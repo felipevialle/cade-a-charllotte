@@ -1,9 +1,9 @@
-import { houseSVG, trailSVG, ROOMS, RW, RH, messSVG, lockedOverlay } from './art.js';
+import { houseSVG, trailSVG, ROOMS, RW, RH, MESS, messSVG, lockedOverlay, KEY_SPOTS, keySVG, rng } from './art.js';
 import { charllotte, VARIANTS } from './charllotte.js';
 import {
-  HIDEOUTS, TOTAL_DAYS, season, dayLabel, dayShort, dayTitle, GREETINGS,
-  BASE_STICKERS, DAY_STICKERS, BONUS_STICKERS, DECOY_INFO, decoyCount, messFor, roomOpenOn,
-  SANTA_REPLY_DAY, defaultSantaReply,
+  HIDEOUTS, BACKUPS, TOTAL_DAYS, season, dayLabel, dayShort, dayTitle, GREETINGS,
+  BASE_STICKERS, DAY_STICKERS, BONUS_STICKERS, DECOY_INFO, decoyCount, messFor, localFace,
+  SANTA_REPLY_DAY, defaultSantaReply, KEY_RULES, HIDDEN_KEY_FROM, ROOM_OPEN_TEXT,
 } from './days.js';
 import { play, unlockAudio, setMuted, sfx } from './audio.js';
 import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askPersistence } from './store.js';
@@ -38,18 +38,36 @@ function available(d) {
   return false;
 }
 
-// dia até onde os cômodos estão abertos
-function openUntil() {
-  if (state.unlockAll || DEBUG) return 99;
-  if (S.state === 'active') return S.today;
-  if (S.state === 'over') return 99;
-  return -1;
+// ---- chaves douradas e cômodos ----
+function keysForDay(d) {
+  const k = keyOf(d);
+  let n = 0;
+  if (state.stk[k]) n += KEY_RULES.found;
+  if (state.found[k] && state.found[k].stars >= 3) n += KEY_RULES.perfect;
+  if (state.messDone[k]) n += KEY_RULES.tidy;
+  if (state.keyFound[k]) n += KEY_RULES.hidden;
+  return n;
 }
-const roomOpen = (i) => ROOMS[i].unlock <= openUntil();
+const totalKeys = () => HIDEOUTS.reduce((s, _, d) => s + keysForDay(d), 0);
+
+const openedKey = (i) => `${S.year}-${ROOMS[i].id}`;
+function roomOpen(i) {
+  if (!ROOMS[i].cost || state.unlockAll || (DEBUG && !params.has('locks'))) return true;
+  return !!state.opened[openedKey(i)];
+}
 function maxOpenRoom() {
   let m = 0;
   for (let i = 0; i < ROOMS.length; i++) { if (roomOpen(i)) m = i; else break; }
   return m;
+}
+// dá para ir até a porta trancada logo depois do último cômodo aberto
+const maxNavRoom = () => Math.min(ROOMS.length - 1, maxOpenRoom() + 1);
+const roomReady = (i) => !roomOpen(i) && i === maxOpenRoom() + 1 && totalKeys() >= ROOMS[i].cost;
+const roomName = (i) => `${ROOMS[i].art} ${ROOMS[i].name.toLowerCase()}`;
+
+// esconderijo do dia (o reserva, se o cômodo estava trancado quando o dia começou)
+function hideoutFor(d) {
+  return state.pick[keyOf(d)] === 'backup' && BACKUPS[d] ? BACKUPS[d] : HIDEOUTS[d];
 }
 
 function vibrate(ms) {
@@ -132,7 +150,10 @@ function letterHTML({ title, greet, body, sign = 'Beijinhos,<br>Charllotte', but
 }
 
 function dayLetterBody(d) {
-  let body = `<p>${esc(HIDEOUTS[d].letter)}</p>`;
+  let body = `<p>${esc(hideoutFor(d).letter)}</p>`;
+  if (d >= HIDDEN_KEY_FROM && !state.keyFound[keyOf(d)]) {
+    body += '<p class="warn">🗝️ Psiu: hoje eu também escondi uma <b>chave dourada</b> pela casa!</p>';
+  }
   if (decoyCount(d) > 0) {
     body += `<p class="warn">⚠️ Cuidado! Hoje tem ${decoyCount(d) === 1 ? 'um elfo parecido' : 'dois elfos parecidos'} comigo pela casa. Eu sou a de gorro e saia <b>VERMELHOS</b>!</p>`;
   }
@@ -287,8 +308,9 @@ function renderHome() {
     }
     const late = HIDEOUTS.filter((_, i) => i < d && !isFound(i)).length;
     if (late) extra.push(`Tem ${late} ${late === 1 ? 'esconderijo atrasado' : 'esconderijos atrasados'} no álbum!`);
-    const newRoom = ROOMS.find((r) => r.unlock === d && d > 0);
-    if (newRoom) extra.push(`✨ Novidade: o ${newRoom.name.toUpperCase()} abriu hoje!`);
+    extra.push(`🗝️ Você tem ${totalKeys()} ${totalKeys() === 1 ? 'chave dourada' : 'chaves douradas'}`);
+    const ready = ROOMS.findIndex((_, i) => roomReady(i));
+    if (ready >= 0) extra.push(`✨ Você já pode abrir ${roomName(ready)}! Vá até a porta trancada.`);
   } else if (S.state === 'before') {
     st.innerHTML = `A Charllotte chega no dia <b>30 de novembro</b>!<br>Faltam ${S.daysLeft} ${S.daysLeft === 1 ? 'dia' : 'dias'}.`;
     if (state.unlockAll || DEBUG) btn.textContent = 'Testar (modo pais)';
@@ -406,9 +428,9 @@ function buildRoombar() {
   $('#roombar').querySelectorAll('.room-btn').forEach((b) =>
     b.addEventListener('click', () => {
       const i = +b.dataset.room;
-      if (!roomOpen(i)) {
+      if (!roomOpen(i) && i > maxNavRoom()) {
         play('locked');
-        toast(`🔒 O ${ROOMS[i].name.toLowerCase()} abre no dia ${dayShort(ROOMS[i].unlock)}!`);
+        toast(`🔒 Primeiro abra ${roomName(i - 1)}!`);
         return;
       }
       play('tap');
@@ -420,9 +442,10 @@ function updateRoombar() {
   $('#roombar').querySelectorAll('.room-btn').forEach((b) => {
     const i = +b.dataset.room;
     b.classList.toggle('active', i === G.room);
-    b.classList.toggle('locked', !roomOpen(i));
-    b.classList.toggle('new', S.state === 'active' && ROOMS[i].unlock === S.today && S.today > 0);
-    b.querySelector('.ri').textContent = roomOpen(i) ? ROOMS[i].icon : '🔒';
+    const ready = roomReady(i);
+    b.classList.toggle('locked', !roomOpen(i) && !ready);
+    b.classList.toggle('ready', ready);
+    b.querySelector('.ri').textContent = roomOpen(i) ? ROOMS[i].icon : ready ? '✨' : '🔒';
   });
 }
 
@@ -470,7 +493,7 @@ function animateVB(to, ms = 420) {
 }
 
 function goRoom(i, animate = true) {
-  const n = Math.max(0, Math.min(maxOpenRoom(), i));
+  const n = Math.max(0, Math.min(maxNavRoom(), i));
   if (n !== G.room) clearSpeech();
   G.room = n;
   const v = roomView(n);
@@ -490,7 +513,8 @@ function placeCharacter(h, cls, opts = {}) {
 }
 
 function buildScene(d) {
-  const h = HIDEOUTS[d];
+  const h = G.h;
+  const k = keyOf(d);
   svg.innerHTML = houseSVG();
   const roomEl = (i) => svg.querySelector(`[data-room="${i}"]`);
   const room = roomEl(h.room);
@@ -505,7 +529,7 @@ function buildScene(d) {
   if (nDecoys) {
     const variants = ['bento', 'lia', 'rosa'];
     const candidates = HIDEOUTS.map((o, i) => ({ o, i })).filter(({ o, i }) => {
-      if (i === d || o.slot === h.slot || (h.front && o.slot === h.front.slot) || !roomOpenOn(o.room, d)) return false;
+      if (i === d || o.slot === h.slot || (h.front && o.slot === h.front.slot) || !roomOpen(o.room)) return false;
       const sl = roomEl(o.room).querySelector(`[data-slot="${o.slot}"]`);
       return sl && !sl.closest('.inside') && !sl.innerHTML;
     });
@@ -519,18 +543,40 @@ function buildScene(d) {
     });
   }
 
-  // bagunça
-  G.mess = messFor(d);
-  const cleaned = state.mess[keyOf(d)] || [];
+  // bagunça (a escolha do dia fica salva para não mudar)
+  if (!state.messPick[k]) {
+    state.messPick[k] = messFor(d, h, roomOpen).map((m) => m.id);
+    save();
+  }
+  G.mess = state.messPick[k].map((id) => MESS.find((m) => m.id === id)).filter((m) => m && roomOpen(m.room));
+  const cleaned = state.mess[k] || [];
   G.mess.forEach((m) => {
     if (!cleaned.includes(m.id)) roomEl(m.room).querySelector('.messes').insertAdjacentHTML('beforeend', messSVG(m));
   });
   updateMessChip();
 
+  // chave dourada escondida
+  if (d >= HIDDEN_KEY_FROM) {
+    if (state.keySpot[k] === undefined) {
+      const hSlot = room.querySelector(`[data-slot="${h.slot}"]`);
+      const hCtr = hSlot && hSlot.closest('.ctr') ? hSlot.closest('.ctr').dataset.ctr : null;
+      const f = localFace(h);
+      const options = KEY_SPOTS.map((s, i) => ({ s, i })).filter(({ s }) =>
+        roomOpen(s.room) && !(s.ctr && s.ctr === hCtr) && !(s.room === h.room && Math.hypot(s.x - f.x, s.y - f.y) < 160));
+      const rnd = rng(d * 71 + 3);
+      state.keySpot[k] = options.length ? options[Math.floor(rnd() * options.length)].i : -1;
+      save();
+    }
+    const spot = KEY_SPOTS[state.keySpot[k]];
+    if (spot && !state.keyFound[k] && roomOpen(spot.room)) {
+      const target = spot.ctr ? roomEl(spot.room).querySelector(`[data-ctr="${spot.ctr}"] .inside`) : roomEl(spot.room).querySelector('.keys');
+      if (target) target.insertAdjacentHTML('beforeend', keySVG(spot.x, spot.y, spot.rot ?? -20));
+    }
+  }
+  updateKeysChip();
+
   // cômodos trancados
-  ROOMS.forEach((r, i) => {
-    if (!roomOpen(i)) roomEl(i).querySelector('.lockslot').innerHTML = lockedOverlay(i, `Abre em ${dayShort(r.unlock)}`);
-  });
+  refreshLocks();
 
   // as gatinhas
   if (cats) cats.stop();
@@ -548,6 +594,70 @@ function buildScene(d) {
       if (o.front) rm.querySelector(`[data-slot="${o.front.slot}"]`).innerHTML = o.front.svg;
     });
   }
+}
+
+function refreshLocks() {
+  const have = totalKeys();
+  ROOMS.forEach((r, i) => {
+    const slotEl = svg.querySelector(`[data-lockslot="${i}"]`);
+    if (!slotEl) return;
+    if (roomOpen(i)) { slotEl.innerHTML = ''; return; }
+    const ready = roomReady(i);
+    const prev = i === maxOpenRoom() + 1;
+    const title = ready ? `Toque para abrir ${roomName(i)}! ✨` : prev ? `🗝️ ${have}/${r.cost} chaves` : `Primeiro abra ${roomName(i - 1)}`;
+    const sub = ready ? '' : prev ? 'Ache a Charllotte, arrume a bagunça e procure chaves douradas!' : '';
+    slotEl.innerHTML = lockedOverlay(i, title, sub, ready);
+  });
+  updateRoombar();
+}
+
+function updateKeysChip(pulse = false) {
+  const btn = $('#btn-keys');
+  $('#keys-count').textContent = totalKeys();
+  if (pulse) {
+    btn.classList.remove('bump');
+    void btn.offsetWidth;
+    btn.classList.add('bump');
+  }
+}
+
+// mostra as chaves ganhas e avisa quando dá para abrir uma porta
+function afterKeys(before, cx, cy) {
+  const after = totalKeys();
+  const gained = after - before;
+  if (gained <= 0) return 0;
+  updateKeysChip(true);
+  if (cx != null) setTimeout(() => floatLabel(`+${gained} 🗝️`, cx, cy - 30), 250);
+  ROOMS.forEach((r, i) => {
+    if (r.cost && !roomOpen(i) && before < r.cost && after >= r.cost && i === maxOpenRoom() + 1) {
+      setTimeout(() => {
+        play('reward');
+        toast(`✨ ${after} chaves! Você já pode abrir ${roomName(i)}!<br>Vá até a porta trancada e toque nela.`, 4600);
+      }, 3400);
+    }
+  });
+  refreshLocks();
+  return gained;
+}
+
+async function openRoom(i) {
+  const r = ROOMS[i];
+  state.opened[openedKey(i)] = true;
+  save();
+  const ov = svg.querySelector(`[data-locked="${i}"]`);
+  if (ov) ov.classList.add('opening');
+  play('reward');
+  vibrate([30, 60, 30]);
+  const sr = stage.getBoundingClientRect();
+  burst(sr.left + sr.width / 2, sr.top + sr.height / 2, ['🗝️', '✨', '⭐', '🎉'], 20);
+  await wait(800);
+  refreshLocks();
+  await openModal(letterHTML({
+    title: '🗝️ Porta aberta!',
+    greet: `Uhuuu, ${nome()}!`,
+    body: ROOM_OPEN_TEXT[r.id] || '',
+    button: 'Vamos explorar!',
+  }), 'paper');
 }
 
 function messKey() { return keyOf(G.day); }
@@ -574,13 +684,23 @@ async function startDay(d) {
     state.introSeen = true;
     save();
   }
+  ensurePick(d);
   const already = isFound(d);
   if (!already) await showLetter(d);
   enterGame(d, already);
 }
 
+function ensurePick(d) {
+  const k = keyOf(d);
+  if (!state.pick[k]) {
+    state.pick[k] = roomOpen(HIDEOUTS[d].room) || !BACKUPS[d] ? 'main' : 'backup';
+    save();
+  }
+}
+
 function enterGame(d, already) {
-  Object.assign(G, { day: d, found: already, camera: false, hint: 0, thermo: false, busy: false, zoom: 1 });
+  ensurePick(d);
+  Object.assign(G, { day: d, h: hideoutFor(d), found: already, camera: false, hint: 0, thermo: false, busy: false, zoom: 1 });
   $('#day-chip').textContent = d === 0 ? '30/11' : `Dia ${d}`;
   $('#game').classList.remove('camera-mode');
   $('#btn-back').textContent = '🏠';
@@ -626,6 +746,16 @@ $('#btn-back').addEventListener('click', () => {
   renderHome();
 });
 $('#btn-letter').addEventListener('click', () => showLetter(G.day));
+$('#btn-keys').addEventListener('click', () => {
+  play('tap');
+  const have = totalKeys();
+  const k = keyOf(G.day);
+  const next = ROOMS.findIndex((r, i) => !roomOpen(i));
+  let msg = `🗝️ Você tem <b>${have}</b> ${have === 1 ? 'chave dourada' : 'chaves douradas'}.`;
+  if (next >= 0) msg += roomReady(next) ? `<br>✨ Já dá para abrir ${roomName(next)}! Vá até a porta.` : `<br>Faltam ${ROOMS[next].cost - have} para abrir ${roomName(next)}.`;
+  if (G.day >= HIDDEN_KEY_FROM && state.keySpot[k] >= 0) msg += state.keyFound[k] ? '<br>Chave de hoje: achada ✓' : '<br>A chave de hoje ainda está escondida!';
+  toast(msg, 4200);
+});
 $('#btn-mess').addEventListener('click', () => {
   play('tap');
   const total = G.mess.length;
@@ -636,7 +766,7 @@ $('#btn-mess').addEventListener('click', () => {
 $('#btn-hint').addEventListener('click', async () => {
   play('tap');
   $('#btn-hint').classList.remove('pulse');
-  const h = HIDEOUTS[G.day];
+  const h = G.h;
   if (G.hint === 0) {
     G.hint = 1;
     $('#roombar').querySelector(`[data-room="${h.room}"]`).classList.add('hinted');
@@ -678,7 +808,7 @@ stage.addEventListener('pointerup', (ev) => {
   const dy = ev.clientY - p.y;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
     const next = G.room + (dx < 0 ? 1 : -1);
-    if (next > maxOpenRoom() && next < ROOMS.length) toast(`🔒 O ${ROOMS[next].name.toLowerCase()} abre no dia ${dayShort(ROOMS[next].unlock)}!`);
+    if (next > maxNavRoom() && next < ROOMS.length) toast(`🔒 Primeiro abra ${roomName(next - 1)}!`);
     goRoom(next);
     return;
   }
@@ -695,12 +825,20 @@ function boing(el) {
 
 function handleTap(target, cx, cy) {
   if (!target || !target.closest) return;
-  if (target.closest('.locked')) {
+  const lockEl = target.closest('.locked');
+  if (lockEl) {
+    const i = +lockEl.dataset.locked;
+    if (roomReady(i)) return openRoom(i);
     play('locked');
+    const left = ROOMS[i].cost - totalKeys();
+    if (i === maxOpenRoom() + 1) toast(`🔒 Faltam ${left} ${left === 1 ? 'chave' : 'chaves'} para abrir ${roomName(i)}!`);
+    else toast(`🔒 Primeiro abra ${roomName(i - 1)}!`);
     return;
   }
   const catEl = target.closest('.cat');
   if (catEl) return onCat(catEl.dataset.cat);
+  const keyEl = target.closest('.gkey');
+  if (keyEl) return onKey(keyEl, cx, cy);
   if (target.closest('.charllotte')) return onFound(cx, cy);
   const decoy = target.closest('.decoy');
   if (decoy) return onDecoy(decoy);
@@ -733,7 +871,7 @@ function handleTap(target, cx, cy) {
 
 function thermo(cx, cy) {
   if (!G.thermo || G.found) return;
-  const h = HIDEOUTS[G.day];
+  const h = G.h;
   let label;
   let hot = false;
   if (G.room !== h.room) {
@@ -800,7 +938,7 @@ function clearSpeech() {
   clearTimeout(speechTimer);
   document.querySelectorAll('.speech').forEach((el) => el.remove());
 }
-function speech(text, h = HIDEOUTS[G.day]) {
+function speech(text, h = G.h) {
   const fc = faceCenter(h);
   speechAt(text, fc.x, fc.y, 46 * h.s);
 }
@@ -834,13 +972,15 @@ function onFound(cx, cy) {
   G.found = true;
   clearTimeout(G.hintTimer);
   vibrate([40, 60, 40]);
-  speech(HIDEOUTS[G.day].found);
+  speech(G.h.found);
   $('#btn-hint').classList.add('hidden');
   const k = keyOf(G.day);
   const newSticker = !state.stk[k];
   if (newSticker) {
+    const before = totalKeys();
     state.stk[k] = true;
     save();
+    afterKeys(before, cx, cy);
   }
   setTimeout(() => {
     $('#btn-camera').textContent = '📸 Tirar a foto!';
@@ -860,7 +1000,7 @@ function onCat(id) {
   const hy = c.y - 66 * c.s;
   const p = svgToClient(hx, hy);
   burst(p.x, p.y, ['💖', '🐾', '💕'], 8);
-  const h = HIDEOUTS[G.day];
+  const h = G.h;
   let text = c.lines[Math.floor(Math.random() * c.lines.length)];
   if (!G.found && Math.random() < 0.3) text = `Miau! Acho que vi a Charllotte ${ROOMS[h.room].prep}! 😼`;
   speechAt(`${c.name}: ${text}`, hx, hy, 24 * c.s);
@@ -877,6 +1017,21 @@ function onDecoy(el) {
   speech(`${DECOY_INFO[v]} Continue procurando!`, o);
 }
 
+function onKey(el, cx, cy) {
+  const k = keyOf(G.day);
+  if (state.keyFound[k]) return;
+  el.classList.add('got');
+  setTimeout(() => el.remove(), 750);
+  vibrate([20, 40, 20]);
+  play('reward');
+  burst(cx, cy, ['🗝️', '✨', '⭐'], 12);
+  const before = totalKeys();
+  state.keyFound[k] = true;
+  save();
+  afterKeys(before, cx, cy);
+  toast('🗝️ Você achou a chave dourada de hoje!', 2600);
+}
+
 function onMess(el, cx, cy) {
   const id = el.dataset.messId;
   el.classList.add('poof');
@@ -890,13 +1045,15 @@ function onMess(el, cx, cy) {
   const total = G.mess.length;
   const done = state.mess[k].filter((x) => G.mess.some((m) => m.id === x)).length;
   if (done >= total && !state.messDone[k]) {
+    const before = totalKeys();
     state.messDone[k] = true;
     save();
+    afterKeys(before, cx, cy);
     const list = unlockedStickers();
     const prize = list[list.length - 1];
     setTimeout(() => {
       play('reward');
-      toast(`✨ Casa arrumada! Prêmio: adesivo <span class="emoji-big">${prize}</span>`, 3200);
+      toast(`✨ Casa arrumada! Prêmio: adesivo <span class="emoji-big">${prize}</span> e +1 🗝️`, 3200);
     }, 450);
   } else if (done < total) {
     floatLabel(`🧹 ${done}/${total}`, cx, cy);
@@ -1018,7 +1175,7 @@ async function resultFlow(stars) {
   let stickers = [];
   let first = true;
   for (;;) {
-    const blob = await composePolaroid(G.photoImg, { day: G.day, caption: HIDEOUTS[G.day].caption, stars, stickers });
+    const blob = await composePolaroid(G.photoImg, { day: G.day, caption: G.h.caption, stars, stickers });
     const url = URL.createObjectURL(blob);
     const p = openModal(`<div class="result">
       <img class="polaroid ${first ? 'develop' : ''}" src="${url}" alt="Foto da Charllotte"/>
@@ -1054,8 +1211,10 @@ async function saveFlow(blob, stars) {
     if (keep !== 'swap') { exitCamera(); return; }
   }
   await putPhoto(k, blob);
-  state.found[k] = { stars, t: Date.now() };
+  const before = totalKeys();
+  state.found[k] = { stars: Math.max(stars, prev ? prev.stars : 0), t: Date.now() };
   save();
+  const gained = afterKeys(before);
   play('sparkle');
   exitCamera();
   $('#btn-camera').textContent = '📸 Tirar outra foto';
@@ -1066,10 +1225,13 @@ async function saveFlow(blob, stars) {
     return;
   }
   const remaining = G.mess.length - (state.mess[k] || []).length;
+  const keyHidden = G.day >= HIDDEN_KEY_FROM && !state.keyFound[k] && state.keySpot[k] >= 0;
   const next = await openModal(`<div class="hint-card">
     <div class="hint-icon">📔</div><div><h2>Foto guardada!</h2>
     <p>Ela já está no seu álbum de Natal. ${G.day === S.today && S.state === 'active' ? 'Amanhã de manhã eu me escondo de novo!' : ''}</p>
-    ${remaining > 0 ? `<p class="small">🧹 Ainda tem ${remaining} ${remaining === 1 ? 'bagunça' : 'bagunças'} pela casa. Arrume tudo e ganhe um adesivo!</p>` : ''}
+    ${gained ? '<p class="small">🗝️ <b>+1 chave dourada</b> pela foto perfeita!</p>' : stars < 3 ? '<p class="small">⭐ Foto com 3 estrelas vale +1 chave dourada!</p>' : ''}
+    ${remaining > 0 ? `<p class="small">🧹 Ainda tem ${remaining} ${remaining === 1 ? 'bagunça' : 'bagunças'} pela casa. Arrume tudo e ganhe um adesivo e uma chave!</p>` : ''}
+    ${keyHidden ? '<p class="small">🗝️ A chave dourada de hoje ainda está escondida pela casa!</p>' : ''}
     <div class="col">
       <button class="big-btn green" data-answer="album">Ver meu álbum</button>
       <div class="row"><button class="big-btn grey" data-answer="phone">💾 Salvar no celular</button><button class="big-btn red" data-answer="play">Brincar na casa</button></div>
@@ -1175,7 +1337,7 @@ async function renderAlbum() {
       ${f ? `<span class="ac-stars">${'★'.repeat(state.found[keyOf(d)].stars)}</span>` : av ? '<span class="ac-tag">Procurar</span>' : ''}
     </button>`;
   }).join('');
-  $('#album-progress').textContent = `📷 ${foundCount()}/${TOTAL_DAYS} · ⭐ ${unlockedStickers().length} adesivos`;
+  $('#album-progress').textContent = `📷 ${foundCount()}/${TOTAL_DAYS} · ⭐ ${unlockedStickers().length} · 🗝️ ${totalKeys()}`;
   $('#album-footer').innerHTML = isFound(TOTAL_DAYS - 1) ? '<button class="big-btn red" id="btn-goodbye">💌 Ler a carta de despedida</button>' : '';
   const gb = $('#btn-goodbye');
   if (gb) gb.addEventListener('click', () => showGoodbye());

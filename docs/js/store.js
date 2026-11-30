@@ -4,6 +4,7 @@ const KEY = 'charllotte-v1';
 const DEFAULTS = () => ({
   name: '', found: {}, sound: true, unlockAll: false, introSeen: false,
   stk: {}, mess: {}, messDone: {}, santa: { text: '', sent: false }, santaReply: '',
+  keyFound: {}, opened: {}, pick: {}, messPick: {}, keySpot: {},
 });
 
 export function loadState() {

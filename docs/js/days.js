@@ -3,7 +3,7 @@
 // slot: lugar na casa (ver art.js). x,y = quadril da Charllotte (coordenadas do cômodo). s = escala. r = rotação.
 // pose: opções do desenho (ver charllotte.js). open: móveis que já começam abertos.
 // back/after: enfeites desenhados atrás/na frente dela no mesmo slot. front: enfeites em outro slot.
-import { MESS, ROOMS, rng } from './art.js';
+import { MESS, rng } from './art.js';
 
 const bubbles = (pts) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" stroke="#D6ECF7" stroke-width="1"/>`).join('');
 const floatBubbles = (pts) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" fill-opacity=".35" stroke="#A9D8F0" stroke-width="1.4"/>`).join('');
@@ -60,7 +60,7 @@ export const HIDEOUTS = [
   },
   { // 8 — o QUINTAL abre hoje
     room: 4, slot: 'snowman', x: 394, y: 360, s: 0.44, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
-    letter: 'NOVIDADE! Hoje a porta do QUINTAL abriu! Fui brincar na neve e fiz um amigo bem geladinho... procure pertinho dele!',
+    letter: 'Fui brincar na neve lá no QUINTAL e fiz um amigo bem geladinho... procure pertinho dele!',
     caption: 'Escondida atrás do boneco de neve', found: 'Achou! Gostou do meu amigo de neve?',
   },
   { // 9
@@ -96,7 +96,7 @@ export const HIDEOUTS = [
   },
   { // 15 — o SÓTÃO abre hoje
     room: 5, slot: 'rockingHorse', x: 385, y: 280, s: 0.4, pose: { arms: 'up', legs: 'dangle', mouth: 'open' },
-    letter: 'NOVIDADE! Descobri uma escada secreta para o SÓTÃO! Lá em cima tem um cavalinho que balança... upa, upa!',
+    letter: 'Hoje eu subi até o SÓTÃO! Lá em cima tem um cavalinho que balança... upa, upa!',
     caption: 'Upa, upa no cavalinho', found: 'Iiiirrá! Achou! Quer dar uma volta?',
   },
   { // 16
@@ -154,6 +154,54 @@ export const HIDEOUTS = [
 
 export const TOTAL_DAYS = HIDEOUTS.length; // 26
 
+// Esconderijos reserva: usados quando o cômodo do esconderijo do dia ainda está trancado.
+export const BACKUPS = {
+  8: {
+    room: 0, slot: 'cushion', x: 1000, y: 302, s: 0.42, pose: { arms: 'edge', legs: 'none' },
+    letter: 'Estou escondida num lugar fofinho, onde a família senta para ver filme.',
+    caption: 'Escondida nas almofadas', found: 'Psiu! Achou! Que almofada gostosa!',
+  },
+  13: {
+    room: 1, slot: 'upperCab', x: 600, y: 88, s: 0.3, pose: { arms: 'wave', legs: 'dangle' },
+    letter: 'Estou num armário lá no alto, junto com as canecas de chocolate quente.',
+    caption: 'Entre as canecas', found: 'Achou! Bora fazer chocolate quente?',
+  },
+  15: {
+    room: 2, slot: 'towel', x: 883, y: 98, s: 0.34, pose: { arms: 'down', legs: 'dangle', eyes: 'happy' },
+    letter: 'Tomei banho e me pendurei para secar junto com as toalhas!',
+    caption: 'Secando no toalheiro', found: 'Achou! Já estou sequinha!',
+  },
+  19: {
+    room: 3, slot: 'bed', x: 180, y: 270, s: 0.4, r: -90, pose: { arms: 'down', legs: 'dangle', eyes: 'closed' },
+    after: zzz(132, 238),
+    letter: 'Ufa, que noite cansativa! Fui dormir num lugar bem quentinho e fofinho...',
+    caption: 'Dormindo na sua cama', found: 'Zzz... Hã? Ah, você me achou!',
+  },
+  20: {
+    room: 1, slot: 'lowerCab', x: 300, y: 392, s: 0.36, pose: { arms: 'hold', legs: 'front', item: 'spoon', mouth: 'open' },
+    letter: 'Fui procurar panelas no armário para ajudar na ceia de Natal!',
+    caption: 'Ajudando na ceia', found: 'Achou! Hoje tem bolo?',
+  },
+  23: {
+    room: 0, slot: 'treeTop', x: 410, y: 86, s: 0.26, pose: { arms: 'wave', legs: 'dangle', eyes: 'happy' },
+    letter: 'Hoje eu quis brilhar como uma estrela! Olhe bem lá no alto da árvore.',
+    caption: 'No topo da árvore', found: 'Brilha, brilha, estrelinha! Achou!',
+  },
+  24: {
+    room: 3, slot: 'window', x: 250, y: 214, s: 0.38, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
+    letter: 'Amanhã é Natal! Estou na janela olhando a neve e procurando o trenó do Papai Noel no céu.',
+    caption: 'Esperando o trenó na janela', found: 'Achou! Será que o trenó já está chegando?',
+  },
+};
+
+// ---------- chaves douradas ----------
+export const KEY_RULES = { found: 2, perfect: 1, tidy: 1, hidden: 1 };
+export const HIDDEN_KEY_FROM = 2; // a chave escondida começa no dia 2
+export const ROOM_OPEN_TEXT = {
+  quintal: '<p>Você abriu o <b>QUINTAL</b>! 🎉</p><p>Lá fora tem neve, um boneco de neve, um trenó e a casinha do Tobi. Às vezes eu vou me esconder por lá!</p>',
+  sotao: '<p>Você abriu o <b>SÓTÃO</b>! 🎉</p><p>Lá em cima tem um baú antigo, um cavalinho de balanço e as caixas de enfeites de Natal. Fique de olho nos meus esconderijos!</p>',
+};
+
 export function dayLabel(d) {
   return d === 0 ? '30 de novembro' : `${d} de dezembro`;
 }
@@ -200,23 +248,16 @@ export function decoyCount(d) {
 }
 
 // ---------- bagunça do dia ----------
-export function roomOpenOn(roomIndex, d) {
-  return ROOMS[roomIndex].unlock <= d;
-}
-
-export function faceCenter(h, RW) {
+// centro do rosto em coordenadas do cômodo
+export function localFace(h) {
   const a = ((h.r || 0) * Math.PI) / 180;
-  const ly = -102 * h.s;
-  return { x: h.room * RW + h.x - ly * Math.sin(a), y: h.y + ly * Math.cos(a) };
+  return { x: h.x + 102 * h.s * Math.sin(a), y: h.y - 102 * h.s * Math.cos(a) };
 }
 
-export function messFor(d) {
+export function messFor(d, h, isOpen) {
   const n = d === 0 ? 2 : d < 8 ? 3 : d === 25 ? 3 : 4;
-  const h = HIDEOUTS[d];
-  const a = ((h.r || 0) * Math.PI) / 180;
-  const fx = h.x + 102 * h.s * Math.sin(a);
-  const fy = h.y - 102 * h.s * Math.cos(a);
-  const pool = MESS.filter((m) => roomOpenOn(m.room, d) && !(m.room === h.room && Math.hypot(m.x - fx, m.y - fy) < 190));
+  const { x: fx, y: fy } = localFace(h);
+  const pool = MESS.filter((m) => isOpen(m.room) && !(m.room === h.room && Math.hypot(m.x - fx, m.y - fy) < 190));
   const rnd = rng(d * 131 + 7);
   const shuffled = pool.map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map(([, m]) => m);
   const out = [];

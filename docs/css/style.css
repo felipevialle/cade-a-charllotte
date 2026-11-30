@@ -94,7 +94,11 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .hud-col.left { left: 0; padding-left: calc(var(--sl) + 8px); padding-right: 8px; }
 .hud-col.right { right: 0; padding-right: calc(var(--sr) + 8px); padding-left: 8px; justify-content: center; }
 .mini-chip { background: var(--red); color: #fff; font-weight: 600; font-size: 13px; border-radius: 12px; padding: 3px 8px; white-space: nowrap; box-shadow: 0 3px 0 var(--red-d); }
-.mess-btn { position: relative; margin-top: auto; }
+.keys-btn { position: relative; margin-top: auto; }
+.keys-btn span { position: absolute; bottom: -7px; right: -9px; background: #FFE66D; color: #7A5A00; font-size: 12px; font-weight: 700; border-radius: 10px; padding: 1px 6px; box-shadow: 0 2px 0 #D9A400; }
+.keys-btn.bump { animation: bump .6s cubic-bezier(.34,1.56,.64,1); }
+@keyframes bump { 40% { scale: 1.35; } }
+.mess-btn { position: relative; }
 .mess-btn span { position: absolute; bottom: -7px; right: -9px; background: var(--gold); color: #7A1020; font-size: 12px; font-weight: 700; border-radius: 10px; padding: 1px 6px; box-shadow: 0 2px 0 var(--gold-d); }
 .mess-btn.done span { background: var(--green); color: #fff; box-shadow: 0 2px 0 var(--green-d); }
 
@@ -109,7 +113,8 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .room-btn.active { background: var(--green); color: #fff; box-shadow: 0 4px 0 var(--green-d); }
 .room-btn.locked { opacity: .6; }
 .room-btn.hinted::after { content: '💡'; position: absolute; top: -8px; left: -10px; font-size: 17px; animation: pulse 1s ease-in-out infinite; }
-.room-btn.new::before { content: 'NOVO'; position: absolute; top: -7px; right: -8px; background: var(--gold); color: #7A1020; font-size: 9px; font-weight: 700; border-radius: 8px; padding: 1px 4px; }
+.room-btn.ready { background: #FFE66D; animation: pulse 1s ease-in-out infinite; }
+.room-btn.ready::before { content: 'ABRIR'; position: absolute; top: -7px; right: -8px; background: var(--red); color: #fff; font-size: 9px; font-weight: 700; border-radius: 8px; padding: 1px 4px; }
 
 #btn-camera { position: absolute; left: 50%; bottom: calc(var(--sb) + 14px); translate: -50% 0; width: auto; white-space: nowrap; padding: 12px 24px; margin: 0; z-index: 4; font-size: 20px; }
 #btn-camera.pop { animation: popin .5s cubic-bezier(.34,1.56,.64,1), wiggle 2.4s 1s ease-in-out infinite; }
@@ -130,7 +135,7 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
   display: block; position: absolute; top: calc(var(--st) + 8px); left: 50%; translate: -50% 0; z-index: 3; white-space: nowrap;
   color: #fff; font-weight: 600; font-size: 14px; background: rgba(0,0,0,.4); padding: 5px 14px; border-radius: 20px;
 }
-.camera-mode #roombar, .camera-mode #btn-hint, .camera-mode #btn-letter, .camera-mode #btn-mess, .camera-mode #day-chip { display: none; }
+.camera-mode #roombar, .camera-mode #btn-hint, .camera-mode #btn-letter, .camera-mode #btn-mess, .camera-mode #btn-keys, .camera-mode #day-chip { display: none; }
 .camera-mode #camera-bar { display: flex; gap: 16px; }
 .shutter { width: 78px; height: 78px; border-radius: 50%; border: 6px solid #fff; background: var(--red); box-shadow: 0 0 0 4px var(--red-d); flex: none; }
 .shutter:active { scale: .92; }

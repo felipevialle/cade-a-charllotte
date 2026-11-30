@@ -7,14 +7,14 @@ export const RW = 1100;
 export const RH = 540;
 export const FLOOR = 330;
 
-// unlock = índice do dia (0 = 30/11, 8 = 8/12...) em que o cômodo abre
+// cost = quantas chaves douradas (somadas) abrem o cômodo. 0 = sempre aberto.
 export const ROOMS = [
-  { id: 'sala', name: 'Sala', prep: 'na sala', icon: '🛋️', unlock: 0 },
-  { id: 'cozinha', name: 'Cozinha', prep: 'na cozinha', icon: '🍪', unlock: 0 },
-  { id: 'banheiro', name: 'Banheiro', prep: 'no banheiro', icon: '🛁', unlock: 0 },
-  { id: 'quarto', name: 'Quarto', prep: 'no quarto', icon: '🛏️', unlock: 0 },
-  { id: 'quintal', name: 'Quintal', prep: 'no quintal', icon: '☃️', unlock: 8 },
-  { id: 'sotao', name: 'Sótão', prep: 'no sótão', icon: '🗝️', unlock: 15 },
+  { id: 'sala', name: 'Sala', art: 'a', prep: 'na sala', icon: '🛋️', cost: 0 },
+  { id: 'cozinha', name: 'Cozinha', art: 'a', prep: 'na cozinha', icon: '🍪', cost: 0 },
+  { id: 'banheiro', name: 'Banheiro', art: 'o', prep: 'no banheiro', icon: '🛁', cost: 0 },
+  { id: 'quarto', name: 'Quarto', art: 'o', prep: 'no quarto', icon: '🛏️', cost: 0 },
+  { id: 'quintal', name: 'Quintal', art: 'o', prep: 'no quintal', icon: '☃️', cost: 6 },
+  { id: 'sotao', name: 'Sótão', art: 'o', prep: 'no sótão', icon: '🏚️', cost: 15 },
 ];
 
 // ---------- helpers ----------
@@ -646,16 +646,45 @@ function frame() {
   return s;
 }
 
-export function lockedOverlay(i, label) {
-  return `<g class="locked" data-locked="${i}">
-    ${r(0, -900, RW, 2400, '#2B2340', 0, 'opacity=".82"')}
-    <g transform="translate(550 250)">
-      ${p('M-34 -20 L-34 -46 Q-34 -84 0 -84 Q34 -84 34 -46 L34 -20', 'none', 'stroke="#F2C14E" stroke-width="14"')}
+export function lockedOverlay(i, title, sub, ready) {
+  return `<g class="locked ${ready ? 'ready' : ''}" data-locked="${i}">
+    ${r(0, -900, RW, 2400, '#2B2340', 0, 'opacity=".84"')}
+    ${ready ? c(550, 230, 150, '#FFE66D', 'class="lockglow" opacity=".25"') : ''}
+    <g transform="translate(550 230)"><g class="lockpad">
+      ${p(ready ? 'M-34 -20 L-34 -46 Q-34 -84 0 -84 Q34 -84 34 -60' : 'M-34 -20 L-34 -46 Q-34 -84 0 -84 Q34 -84 34 -46 L34 -20', 'none', 'stroke="#F2C14E" stroke-width="14" stroke-linecap="round"')}
       ${r(-58, -22, 116, 96, '#F2C14E', 18)}${c(0, 18, 12, '#8C6A10')}${r(-5, 22, 10, 26, '#8C6A10', 4)}
-    </g>
-    ${txt(550, 400, label, 40, '#FFFFFF')}
+    </g></g>
+    ${txt(550, 380, title, 40, '#FFFFFF')}
+    ${sub ? txt(550, 424, sub, 22, '#FFE3B3') : ''}
   </g>`;
 }
+
+// ---------- chave dourada escondida ----------
+export function keySVG(x, y, rot = -20) {
+  return `<g class="gkey" transform="translate(${x} ${y}) rotate(${rot})"><g class="gkey-in">
+    <circle r="24" fill="#FFE66D" class="gkey-glow"/>
+    <circle cx="-10" cy="0" r="7.5" fill="none" stroke="#E0A800" stroke-width="4.5"/>
+    <rect x="-3" y="-2.5" width="23" height="5" rx="2.5" fill="#F2C14E" stroke="#C99400" stroke-width="1"/>
+    <rect x="12" y="1" width="3.5" height="7" rx="1" fill="#E0A800"/><rect x="17" y="1" width="3.5" height="5" rx="1" fill="#E0A800"/>
+    <circle cx="-12" cy="-3" r="2" fill="#FFF7C2"/>
+  </g></g>`;
+}
+
+// lugares onde a chave do dia pode estar (ctr = dentro de um móvel que abre)
+export const KEY_SPOTS = [
+  { room: 0, x: 150, y: 240 }, { room: 0, x: 334, y: 306, rot: 30 }, { room: 0, x: 760, y: 172 }, { room: 0, x: 980, y: 392, rot: 0 },
+  { room: 0, x: 568, y: 368, ctr: 'mailbox' }, { room: 0, x: 822, y: 430 },
+  { room: 1, x: 80, y: 120, ctr: 'freezer' }, { room: 1, x: 112, y: 250, ctr: 'fridge' }, { room: 1, x: 300, y: 322, ctr: 'cabA' },
+  { room: 1, x: 470, y: 330, ctr: 'cabS' }, { room: 1, x: 690, y: 324, ctr: 'cabB' }, { room: 1, x: 592, y: 80, ctr: 'cab1' },
+  { room: 1, x: 715, y: 214 }, { room: 1, x: 1032, y: 358 },
+  { room: 2, x: 465, y: 168, ctr: 'mirror' }, { room: 2, x: 320, y: 272, ctr: 'tub' }, { room: 2, x: 920, y: 230 },
+  { room: 2, x: 1030, y: 318 }, { room: 2, x: 702, y: 396, rot: 0 }, { room: 2, x: 230, y: 440 },
+  { room: 3, x: 520, y: 330, ctr: 'chest' }, { room: 3, x: 360, y: 388, rot: 0 }, { room: 3, x: 700, y: 168 },
+  { room: 3, x: 955, y: 390, rot: 0 }, { room: 3, x: 300, y: 204 }, { room: 3, x: 150, y: 262 },
+  { room: 4, x: 985, y: 226 }, { room: 4, x: 250, y: 352 }, { room: 4, x: 752, y: 282 }, { room: 4, x: 640, y: 338 }, { room: 4, x: 340, y: 204 },
+  { room: 5, x: 200, y: 330, ctr: 'trunk' }, { room: 5, x: 800, y: 296, ctr: 'ornbox' }, { room: 5, x: 540, y: 160 },
+  { room: 5, x: 1070, y: 398, rot: 0 }, { room: 5, x: 950, y: 394, rot: 0 },
+];
 
 export const SCENE_CSS = `
 .ctr{cursor:pointer}
@@ -686,6 +715,20 @@ export const SCENE_CSS = `
 @keyframes poof{to{transform:scale(1.5);opacity:0}}
 .trail,.trail *{pointer-events:none}
 .snow,.snow *{pointer-events:none}
+.gkey{cursor:pointer}
+.gkey-glow{animation:kglow 1.3s ease-in-out infinite alternate}
+@keyframes kglow{from{opacity:.12}to{opacity:.45}}
+.gkey-in{transform-box:fill-box;transform-origin:50% 50%}
+.gkey.got .gkey-in{animation:kgot .7s ease forwards}
+.gkey.got{pointer-events:none}
+@keyframes kgot{40%{transform:translateY(-30px) scale(1.8)}100%{transform:translateY(-60px) scale(.4);opacity:0}}
+.locked{cursor:pointer}
+.lockpad{transform-box:fill-box;transform-origin:50% 0%}
+.locked.ready .lockpad{animation:lockwig 1.2s ease-in-out infinite}
+@keyframes lockwig{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
+.lockglow{animation:kglow 1.2s ease-in-out infinite alternate}
+.locked.opening{animation:unlock .8s ease forwards;pointer-events:none}
+@keyframes unlock{to{opacity:0}}
 `;
 
 export function houseSVG() {
@@ -697,7 +740,7 @@ export function houseSVG() {
     <clipPath id="clipWin5"><circle cx="550" cy="108" r="54"/></clipPath>
   </defs>`;
   const rooms = [sala(), cozinha(), banheiro(), quarto(), quintal(), sotao()]
-    .map((s, i) => `<g data-room="${i}" transform="translate(${i * RW} 0)">${s}<g class="messes" data-mess="${i}"></g><g class="trail" data-trail="${i}"></g><g class="lockslot" data-lockslot="${i}"></g></g>`).join('');
+    .map((s, i) => `<g data-room="${i}" transform="translate(${i * RW} 0)">${s}<g class="keys" data-keys="${i}"></g><g class="messes" data-mess="${i}"></g><g class="trail" data-trail="${i}"></g><g class="lockslot" data-lockslot="${i}"></g></g>`).join('');
   return `<style>${SCENE_CSS}${CAT_CSS}</style>${defs}${outside()}${rooms}<g id="cats"></g>${frame()}`;
 }
 
