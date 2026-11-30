@@ -1,0 +1,92 @@
+// Efeitos sonoros sintetizados (sem arquivos de áudio).
+let ctx = null;
+let muted = false;
+
+export function setMuted(m) { muted = m; }
+export function isMuted() { return muted; }
+
+export function unlockAudio() {
+  try {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+  } catch { ctx = null; }
+  return ctx;
+}
+
+function tone(freq, start, dur, { type = 'sine', gain = 0.18, slideTo = null } = {}) {
+  const a = unlockAudio();
+  if (!a || muted) return;
+  const t0 = a.currentTime + start;
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t0);
+  o.stop(t0 + dur + 0.05);
+}
+
+function bell(freq, start, dur = 0.9, gain = 0.14) {
+  tone(freq, start, dur, { gain });
+  tone(freq * 2.76, start, dur * 0.5, { gain: gain * 0.25 });
+  tone(freq * 5.4, start, dur * 0.25, { gain: gain * 0.1 });
+}
+
+function noise(start, dur, gain = 0.25, freq = 2000) {
+  const a = unlockAudio();
+  if (!a || muted) return;
+  const len = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = 'bandpass';
+  f.frequency.value = freq;
+  const g = a.createGain();
+  g.gain.value = gain;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(a.currentTime + start);
+}
+
+export const sfx = {
+  tap() { tone(700, 0, 0.08, { type: 'triangle', gain: 0.12 }); },
+  open() { tone(320, 0, 0.18, { type: 'triangle', gain: 0.14, slideTo: 640 }); },
+  close() { tone(560, 0, 0.16, { type: 'triangle', gain: 0.12, slideTo: 260 }); },
+  boing() { tone(220, 0, 0.3, { type: 'sine', gain: 0.2, slideTo: 520 }); },
+  squeak() { tone(1200, 0, 0.12, { type: 'square', gain: 0.05, slideTo: 1800 }); tone(1500, 0.12, 0.1, { type: 'square', gain: 0.04, slideTo: 1100 }); },
+  quack() { tone(420, 0, 0.14, { type: 'sawtooth', gain: 0.08, slideTo: 300 }); tone(400, 0.17, 0.14, { type: 'sawtooth', gain: 0.08, slideTo: 280 }); },
+  jingle() { [0, 0.09, 0.18, 0.27].forEach((t, i) => bell(1318 + i * 60, t, 0.4, 0.07)); },
+  sparkle() { [0, 0.06, 0.12, 0.18, 0.24].forEach((t, i) => tone(1500 + i * 220, t, 0.18, { gain: 0.06 })); },
+  click() { tone(1800, 0, 0.03, { type: 'square', gain: 0.06 }); },
+  wind() { noise(0, 0.6, 0.12, 600); },
+  puff() { noise(0, 0.3, 0.25, 1200); },
+  splash() { noise(0, 0.35, 0.2, 2500); tone(900, 0.05, 0.15, { gain: 0.05, slideTo: 500 }); },
+  flush() { noise(0, 1.1, 0.25, 500); tone(300, 0.1, 0.9, { gain: 0.05, slideTo: 120 }); },
+  cuckoo() { tone(784, 0, 0.18, { gain: 0.14 }); tone(622, 0.22, 0.25, { gain: 0.14 }); },
+  beep() { tone(880, 0, 0.08, { type: 'square', gain: 0.05 }); tone(1320, 0.1, 0.08, { type: 'square', gain: 0.05 }); },
+  whoosh() { noise(0, 0.4, 0.2, 900); tone(200, 0, 0.4, { gain: 0.06, slideTo: 900 }); },
+  found() {
+    [523, 659, 784, 1047].forEach((f, i) => bell(f, i * 0.11, 0.7, 0.13));
+    bell(1568, 0.5, 1.2, 0.1);
+  },
+  shutter() { noise(0, 0.06, 0.5, 3000); noise(0.08, 0.05, 0.35, 2000); },
+  star(i) { bell(880 * Math.pow(1.26, i), 0, 0.6, 0.12); },
+  cold() { tone(330, 0, 0.25, { type: 'triangle', gain: 0.1, slideTo: 220 }); },
+  hot() { tone(660, 0, 0.18, { type: 'triangle', gain: 0.1, slideTo: 990 }); },
+  locked() { tone(200, 0, 0.12, { type: 'square', gain: 0.05 }); tone(160, 0.13, 0.15, { type: 'square', gain: 0.05 }); },
+  page() { noise(0, 0.15, 0.12, 3500); },
+};
+
+export function play(name) {
+  try { (sfx[name] || sfx.tap)(); } catch { /* sem som */ }
+}

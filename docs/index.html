@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#C8102E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Charllotte" />
+  <meta name="description" content="Toda manhã de dezembro a elfa Charllotte se esconde num lugar diferente da casa. Encontre, fotografe e monte seu álbum de Natal!" />
+  <title>Cadê a Charllotte?</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- INÍCIO -->
+    <section id="home" class="screen">
+      <div id="snow" aria-hidden="true"></div>
+      <button id="btn-sound" class="round-btn corner" aria-label="Som">🔊</button>
+      <h1 id="logo"><span class="logo-top">Cadê a</span><span class="logo-main">Charllotte?</span></h1>
+      <div id="home-hero"></div>
+      <div class="home-panel">
+        <p id="home-status"></p>
+        <button id="btn-play" class="big-btn gold">Procurar a Charllotte!</button>
+        <button id="btn-album" class="big-btn green">📔 Meu álbum <span id="album-count" class="count"></span></button>
+        <div id="home-extra"></div>
+      </div>
+    </section>
+
+    <!-- JOGO -->
+    <section id="game" class="screen hidden">
+      <header class="topbar">
+        <button id="btn-back" class="round-btn" aria-label="Início">🏠</button>
+        <div id="day-chip" class="chip">Dia 1</div>
+        <button id="btn-letter" class="round-btn" aria-label="Bilhete">✉️</button>
+        <button id="btn-hint" class="round-btn" aria-label="Dica">💡</button>
+      </header>
+      <div id="stage">
+        <svg id="scene" preserveAspectRatio="xMidYMid meet" viewBox="0 0 400 680"></svg>
+        <div id="fx"></div>
+        <div id="viewfinder"><span class="vf-c tl"></span><span class="vf-c tr"></span><span class="vf-c bl"></span><span class="vf-c br"></span><span class="vf-dot"></span></div>
+        <div id="cam-hint">Arraste para enquadrar a Charllotte</div>
+        <button id="arrow-left" class="arrow" aria-label="Cômodo anterior">‹</button>
+        <button id="arrow-right" class="arrow" aria-label="Próximo cômodo">›</button>
+        <button id="btn-camera" class="big-btn red hidden">📸 Tirar a foto!</button>
+      </div>
+      <nav id="roombar"></nav>
+      <div id="camera-bar">
+        <button id="btn-cam-cancel" class="round-btn" aria-label="Cancelar">✖</button>
+        <button id="btn-zoom-out" class="round-btn" aria-label="Afastar">➖</button>
+        <button id="btn-shutter" class="shutter" aria-label="Tirar foto"></button>
+        <button id="btn-zoom-in" class="round-btn" aria-label="Aproximar">➕</button>
+        <span class="spacer"></span>
+      </div>
+    </section>
+
+    <!-- ÁLBUM -->
+    <section id="album" class="screen hidden">
+      <header class="topbar">
+        <button id="btn-album-back" class="round-btn" aria-label="Início">🏠</button>
+        <h2>Meu álbum de Natal</h2>
+        <span id="album-progress" class="pill"></span>
+      </header>
+      <div id="album-grid"></div>
+      <div id="album-footer"></div>
+    </section>
+  </div>
+
+  <div id="modal" class="modal hidden"><div id="modal-card" class="modal-card"></div></div>
+  <div id="toast" class="toast hidden"></div>
+  <div id="flash"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
