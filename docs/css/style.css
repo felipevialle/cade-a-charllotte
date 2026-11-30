@@ -217,6 +217,24 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .check input { width: 24px; height: 24px; margin: 0; flex: none; }
 .kid-letter { background: #FFF8EE; border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; max-height: 120px; overflow: auto; font-family: 'Patrick Hand', cursive; }
 .kid-letter p { font-size: 19px !important; margin: 0 0 6px !important; }
+/* ---------- guarda-roupa, voz e álbum ---------- */
+.wardrobe-btn { position: absolute; left: 6px; bottom: 8px; width: 58px; height: 58px; font-size: 28px; z-index: 2; animation: wiggle 3s ease-in-out infinite; }
+.wardrobe { display: flex; gap: 18px; align-items: center; text-align: left; }
+.wr-preview { width: min(34vw, 220px); height: min(calc(100dvh - 60px), 330px); flex: none; background: radial-gradient(circle at 50% 45%, #FFE3EC 0%, #FFF8EE 70%); border-radius: 20px; }
+.wr-side { flex: 1; min-width: 0; }
+.wr-side h2 { margin: 0 0 10px; }
+.wr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.wr-item { border: 3px solid #EFE8DC; background: #fff; border-radius: 16px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 600 13px 'Fredoka', sans-serif; color: var(--ink); }
+.wr-item.on { border-color: var(--green); background: #E9F8EE; }
+.wr-item.locked { opacity: .55; }
+.wr-icon { font-size: 30px; line-height: 1.1; }
+.wr-when { font-size: 10px; color: var(--red); line-height: 1.1; text-align: center; }
+.speak-btn { border: 0; background: #FFE3B3; color: #7A4A00; border-radius: 14px; padding: 5px 12px; font: 600 14px 'Fredoka', sans-serif; margin: 2px auto 6px; display: block; box-shadow: 0 3px 0 #E8C48A; }
+.speak-btn:active { translate: 0 2px; box-shadow: 0 1px 0 #E8C48A; }
+#album-footer { display: flex; gap: 10px; }
+#album-footer .big-btn { margin-bottom: 0; }
+.yarnball { cursor: pointer; }
+
 /* ---------- novidade do dia ---------- */
 .gift-btn { position: relative; animation: pulse 1s ease-in-out infinite; background: #FFE66D; }
 .gift-btn span { position: absolute; top: -6px; right: -8px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; border-radius: 10px; padding: 1px 6px; }

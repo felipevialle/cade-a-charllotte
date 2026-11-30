@@ -161,11 +161,65 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
   cats.forEach((c) => {
     c.el = layer.querySelector(`[data-cat="${c.id}"]`);
     c.flip = c.el.querySelector('.flip');
+    c.el.classList.remove('walk');
+    c.el.classList.add(c.state);
   });
 
   let raf = 0;
   let last = 0;
   let running = false;
+  let ball = null; // bolinha de lã jogada para o Jack
+
+  function ballSVG() {
+    return `<g class="yarnball"><g class="yb-in"><circle r="11" fill="#E0213B"/><path d="M-8 -4 Q0 -11 8 -4 M-10 3 Q0 -4 10 3 M-7 8 Q0 3 7 8" stroke="#9E1030" stroke-width="1.8" fill="none"/></g>
+      <circle r="26" fill="#fff" fill-opacity="0"/></g>`;
+  }
+
+  // joga a bolinha e o Jack corre atrás
+  function toss() {
+    const J = cats.find((c) => c.special);
+    if (!J) return null;
+    const [minX, maxX] = bounds();
+    const now = performance.now();
+    const fromX = ball ? ball.x : J.x + J.dir * 30;
+    const fromY = ball ? ball.y : J.y - 40;
+    let tx = fromX + (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 260);
+    if (tx < minX + 60 || tx > maxX - 60) tx = fromX - (tx - fromX);
+    tx = Math.max(minX + 60, Math.min(maxX - 60, tx));
+    const ty = groundMin + 10 + Math.random() * (groundMax - groundMin - 10);
+    if (!ball) {
+      layer.insertAdjacentHTML('beforeend', ballSVG());
+      ball = { el: layer.lastElementChild };
+    }
+    Object.assign(ball, { x0: fromX, y0: fromY, x1: tx, y1: ty, x: fromX, y: fromY, t0: now, dur: 900, landed: false });
+    // o Jack sai da cama e vai atrás
+    J.goBed = false;
+    if (J.onBed) {
+      J.hop = { x0: J.x, y0: J.y, x1: J.x + 80, y1: groundMin + 20, t0: now, dur: 500, onBed: false };
+      J.chaseAfterHop = true;
+      setState(J, 'walk');
+    } else {
+      J.chase = true;
+    }
+    return J;
+  }
+
+  function updateBall(t) {
+    if (!ball || !ball.el) return;
+    const k = Math.min(1, (t - ball.t0) / ball.dur);
+    if (!ball.landed) {
+      ball.x = ball.x0 + (ball.x1 - ball.x0) * k;
+      ball.y = ball.y0 + (ball.y1 - ball.y0) * k - Math.sin(Math.PI * k) * 90;
+      if (k >= 1) ball.landed = true;
+    }
+    ball.el.setAttribute('transform', `translate(${ball.x.toFixed(1)} ${(ball.y - 10).toFixed(1)}) scale(.8)`);
+    ball.el.querySelector('.yb-in').setAttribute('transform', `rotate(${((t / 3) % 360).toFixed(0)})`);
+  }
+
+  function removeBall() {
+    if (ball && ball.el) ball.el.remove();
+    ball = null;
+  }
   let orderTimer = 0;
 
   const scaleFor = (y) => Math.max(0.72, 0.72 + ((y - groundMin) / (groundMax - groundMin)) * 0.16);
@@ -239,7 +293,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
 
   function reorder() {
     const sorted = [...cats].sort((a, b) => a.y - b.y);
-    const current = [...layer.children];
+    const current = [...layer.children].filter((el) => el.classList.contains('cat'));
     if (sorted.some((c, i) => current[i] !== c.el)) sorted.forEach((c) => layer.appendChild(c.el));
   }
 
@@ -247,7 +301,25 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
     if (!running) return;
     const dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
     last = t;
+    updateBall(t);
     for (const c of cats) {
+      if (c.special && c.chase && ball) {
+        c.tx = ball.x;
+        c.ty = Math.max(groundMin, ball.y);
+        c.speed = 175;
+        if (c.state !== 'walk') setState(c, 'walk');
+        const dx = ball.x - c.x;
+        if (ball.landed && Math.abs(dx) < 22) {
+          c.chase = false;
+          removeBall();
+          c.el.classList.add('pounce');
+          setTimeout(() => c.el.classList.remove('pounce'), 460);
+          setState(c, 'play');
+          c.until = t + 3500 + Math.random() * 2000;
+          place(c);
+          continue;
+        }
+      }
       if (c.hop) {
         const k = Math.min(1, (t - c.hop.t0) / c.hop.dur);
         c.x = c.hop.x0 + (c.hop.x1 - c.hop.x0) * k;
@@ -255,6 +327,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
         if (k >= 1) {
           c.onBed = c.hop.onBed;
           c.hop = null;
+          if (c.chaseAfterHop) { c.chaseAfterHop = false; c.chase = true; place(c); continue; }
           c.tx = c.x;
           c.ty = c.y;
           if (c.onBed) { setState(c, 'sleep'); c.until = t + 6000 + Math.random() * 6000; } else decide(c, t);
@@ -270,11 +343,11 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
         }
         const dx = c.tx - c.x;
         const step = c.speed * dt;
-        if (Math.abs(dx) <= step) {
+        if (Math.abs(dx) <= step && !c.chase) {
           c.x = c.tx;
           if (c.goBed && bed) { c.goBed = false; hopTo(c, bed.x, bed.y, true, t); place(c); continue; }
           decide(c, t);
-        } else {
+        } else if (Math.abs(dx) > step) {
           c.x += Math.sign(dx) * step;
           c.dir = dx > 0 ? 1 : -1;
         }
@@ -300,6 +373,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
       last = performance.now();
       raf = requestAnimationFrame(tick);
     },
+    toss,
     find(id) {
       return cats.find((x) => x.id === id) || null;
     },

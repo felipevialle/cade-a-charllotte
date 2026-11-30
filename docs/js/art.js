@@ -242,8 +242,8 @@ function sala(F) {
     r(778, 408, 18, 28, '#FFFFFF', 4, 'stroke="#DDE9F0" stroke-width="1.5"') + r(780, 418, 14, 16, '#F4F8FB', 3), 'boing');
 
   return base('#FFE2D6', stripes, woodFloor('#E8B27A', '#CF9761'), '#FFD2C2') +
-    rug(600, 474, 360, 54, '#D9263D', '#F05A6E') + win + curtains + frame + lamp + fireplace + stockings + plant(628, 404, 0.72) +
-    xmasTree() + presents + train + mailbox + sofa + table +
+    rug(600, 474, 360, 54, '#D9263D', '#F05A6E') + win + curtains + slot('picture') + frame + lamp + fireplace + stockings + plant(628, 404, 0.72) +
+    xmasTree() + presents + train + slot('train') + mailbox + sofa + slot('sofaTop') + table +
     (F.has('globe') ? toy('globe', r(210, 236, 44, 12, '#8C5A3C', 4) + r(214, 232, 36, 6, '#A8703F', 3) + c(232, 214, 20, '#D6F1FF') +
       p('M214 222 Q232 214 250 222 Q248 234 232 234 Q216 234 214 222 Z', '#FFFFFF') + p('M226 222 L232 204 L238 222 Z', '#2FA35F') +
       c(224, 206, 1.8, '#fff') + c(240, 210, 1.6, '#fff') + c(233, 200, 1.5, '#fff') + line('M219 204 Q222 198 228 197', '#fff', 2.5, 'opacity=".8"'), 'sparkle') : '') +
@@ -281,7 +281,7 @@ function cozinha() {
     return s;
   })(), 'jingle');
 
-  const hanging = toy('hangplant', r(789, -40, 2, 80, '#8A7B6E') + p('M772 40 L808 40 L802 66 L778 66 Z', '#E9D5C0') + r(768, 36, 44, 8, '#E9D5C0', 4) +
+  const hanging = toy('hangplant', r(789, -40, 2, 80, '#8A7B6E') + slot('hangingPlant') + p('M772 40 L808 40 L802 66 L778 66 Z', '#E9D5C0') + r(768, 36, 44, 8, '#E9D5C0', 4) +
     line('M778 60 Q770 100 776 140 M790 64 Q794 110 788 160 M804 60 Q812 96 806 128', '#3FA66B', 3) +
     [[774, 84], [778, 112], [776, 136], [794, 94], [790, 124], [788, 152], [810, 86], [806, 112]].map(([x, y], i) => e(x + (i % 2 ? 6 : -6), y, 7, 4.5, i % 2 ? '#4CB87A' : '#3FA66B', `transform="rotate(${i % 2 ? 30 : -30} ${x} ${y})"`)).join(''), 'boing');
 
@@ -346,7 +346,7 @@ function cozinha() {
     `<g class="sc">${p('M590 203 Q590 180 615 180 Q640 180 640 203 Z', '#5AA4D6')}${c(615, 177, 5.5, '#3D86BC')}${r(587, 198, 56, 7, '#3D86BC', 3.5)}</g>`);
 
   const fruit = toy('fruit',
-    c(696, 226, 11, '#E74C3C') + c(716, 223, 12, '#F39C12') + p('M682 222 Q700 204 726 214 Q704 212 688 230 Q684 228 682 222 Z', '#FFD43B') + c(734, 226, 10, '#7BC86C') +
+    c(696, 226, 11, '#E74C3C') + c(716, 223, 12, '#F39C12') + p('M682 222 Q700 204 726 214 Q704 212 688 230 Q684 228 682 222 Z', '#FFD43B') + c(734, 226, 10, '#7BC86C') + slot('fruitBowl') +
     p('M680 232 Q715 262 750 232 Z', '#4FA3C7') + r(677, 229, 76, 7, '#3F8BAD', 3.5));
 
   const table = toy('table',
@@ -363,7 +363,7 @@ function cozinha() {
   const mat = r(380, 432, 190, 28, '#F05A6E', 14) + line('M398 446 L552 446', '#FFFFFF', 4, 'stroke-dasharray="14 10"');
 
   return base('#D4F0E4', '', tileFloor('#F7E7D0', '#EBCFAE')) + backsplash + win + clock + wreath + hanging + cab1 + cab2 +
-    fridge + fridgeTop + counter + flour + slot('flour') + jar + fruit + mat + table + plant(1060, 404, 0.8, '#F2A893');
+    fridge + fridgeTop + counter + flour + slot('flour') + jar + fruit + mat + table + slot('kitchenTable') + plant(1060, 404, 0.8, '#F2A893');
 }
 
 // ---------- BANHEIRO ----------
@@ -439,7 +439,7 @@ function banheiro() {
   const snake = toy('snakeplant', p('M748 404 L784 404 L780 372 L752 372 Z', '#FFFFFF') +
     p('M756 374 Q748 330 760 296 Q764 336 766 374 Z', '#3FA66B') + p('M764 374 Q766 316 778 286 Q780 330 774 374 Z', '#4CB87A') + p('M772 374 Q784 336 790 312 Q788 346 780 374 Z', '#3FA66B'), 'boing');
 
-  return base('#D5EBF8', '', tileFloor('#EAF4FA', '#D4E7F2')) + tiles + win + towels + shelf + mirror + mat + sink + toilet + tub + basket + snake;
+  return base('#D5EBF8', '', tileFloor('#EAF4FA', '#D4E7F2')) + tiles + win + slot('windowBath') + towels + shelf + slot('shelfBath') + mirror + mat + sink + toilet + tub + slot('basket') + basket + snake;
 }
 
 // ---------- QUARTO ----------
@@ -512,14 +512,14 @@ function quarto(F) {
   const tent = toy('tent',
     p('M955 150 L1074 404 L836 404 Z', '#FFFFFF') +
     p('M955 150 L898 404 L874 404 Z', '#F7A6C8') + p('M955 150 L1012 404 L1036 404 Z', '#F7A6C8') +
-    p('M955 262 L1004 404 L906 404 Z', '#5A4A7A') + e(955, 396, 40, 8, '#FFD166') + c(940, 384, 10, '#7FD6C4') + c(968, 386, 9, '#F7A6C8') +
+    p('M955 262 L1004 404 L906 404 Z', '#5A4A7A') + e(955, 396, 40, 8, '#FFD166') + c(940, 384, 10, '#7FD6C4') + c(968, 386, 9, '#F7A6C8') + slot('tent') +
     line('M940 130 L970 172 M970 130 L940 172', '#C98B55', 4) +
     line('M850 380 Q955 330 1060 380', 'none', 0) + bulbsOnCurve([900, 210], [955, 236], [1010, 210], 1 / 6, 2), 'boing', 'lights-on');
 
   const slippers = toy('slippers', e(306, 438, 22, 9, '#F7A6C8') + c(296, 434, 6, '#FFFFFF') + e(352, 444, 22, 9, '#F7A6C8') + c(342, 440, 6, '#FFFFFF'), 'squeak');
 
   return base('#E2D9F7', stars, woodFloor('#DDA873', '#C38D58')) + rug(560, 472, 290, 48, '#F7A6C8', '#FBC4DA', '3 10') +
-    win + curtains + sill + slot('window') + poster + lights + slot('lights') + bed + chest + shelf + tent + slippers +
+    win + curtains + sill + slot('window') + slot('poster') + poster + lights + slot('lights') + bed + chest + shelf + slot('rocket') + tent + slippers +
     (F.has('piano') ? toyPiano(812, 428) : '') +
     (F.has('prints') ? starPrints([[1060, 492], [990, 476], [910, 492], [830, 476], [750, 492], [670, 476], [590, 492], [500, 470], [440, 440], [380, 360], [330, 322]]) : '');
 }
@@ -580,7 +580,7 @@ function quintal(F) {
     p('M0 236 Q160 176 330 220 Q520 166 700 214 Q880 170 1100 210 L1100 340 L0 340 Z', '#EAF4FA') + pines + fence +
     r(0, 322, RW, 1200, '#FFFFFF') + p('M0 330 Q90 318 180 330 Q280 318 380 330 Q480 318 580 330 Q680 318 780 330 Q880 318 980 330 Q1040 322 1100 330 L1100 340 L0 340 Z', '#FFFFFF') +
     e(300, 520, 380, 40, '#E8F3FA') + e(820, 456, 300, 26, '#EEF6FB') +
-    bigTree + hill + slot('snowman') + snowman + birdhouse + (F.has('reindeer') ? reindeer(640, 432) : '') + sled + doghouse +
+    bigTree + slot('pineTop') + hill + slot('snowman') + snowman + birdhouse + (F.has('reindeer') ? reindeer(640, 432) : '') + sled + doghouse +
     flakes(0, 0, RW, 560, 28, 91, true);
 }
 
@@ -638,7 +638,7 @@ function sotao(F) {
     c(1037, 282, 2, '#333') + c(1049, 282, 2, '#333') + r(1018, 306, 10, 40, '#D9263D', 5) + r(1058, 306, 10, 40, '#D9263D', 5), 'boing');
 
   return base('#EBCFA8', planks, woodFloor('#C99567', '#B07F52')) + slopes +
-    rug(560, 470, 320, 48, '#C96B5E', '#D98A7C', '20 10') + win + bulb + trunk + horse + boxes + telescope + mirror + nutcracker +
+    rug(560, 470, 320, 48, '#C96B5E', '#D98A7C', '20 10') + win + bulb + trunk + horse + boxes + telescope + slot('mirrorAttic') + mirror + nutcracker +
     (F.has('pumpkin') ? jackLantern(560, 452, F.has('pumpkinKey')) : '');
 }
 

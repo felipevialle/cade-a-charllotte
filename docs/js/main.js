@@ -4,7 +4,7 @@ import {
   HIDEOUTS, BACKUPS, TOTAL_DAYS, REMIX_POOL, effDay, isoOf, adventureIndex, dateOfDay, dateLabel, dayTitle, GREETINGS,
   BASE_STICKERS, DAY_STICKERS, BONUS_STICKERS, DECOY_INFO, decoyCount, messFor, localFace,
   SANTA_REPLY_DAY, defaultSantaReply, KEY_RULES, HIDDEN_KEY_FROM, ROOM_OPEN_TEXT,
-  noveltyFor, STICKER_PACKS, JACK_LETTER,
+  noveltyFor, STICKER_PACKS, JACK_LETTER, NOVELTIES, WARDROBE, EXTRA_HIDEOUTS,
 } from './days.js';
 import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong } from './audio.js';
 import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askPersistence } from './store.js';
@@ -105,14 +105,18 @@ function features() {
 function pendingGifts() {
   return range(S.today + 1).filter((d) => noveltyFor(d) && state.stk[keyOf(d)] && !state.nov[keyOf(d)]);
 }
-function unlockedAccs() {
-  return openedNovelties().filter((n) => n.kind === 'acc').map((n) => n.id);
+// acessórios que a criança já tem (os "free" + os ganhos na novidade do dia)
+function ownedItems() {
+  const opened = new Set(openedNovelties().map((n) => n.id));
+  return WARDROBE.filter((w) => w.free || opened.has(w.id)).map((w) => w.id);
 }
+// o que a Charllotte veste: a escolha do guarda-roupa ou, no automático, um item diferente por dia
 function accFor(d) {
-  const list = unlockedAccs();
-  if (!list.length) return null;
-  const i = d % (list.length + 1);
-  return i === 0 ? null : list[i - 1];
+  const owned = ownedItems();
+  if (state.wear && state.wear.mode === 'manual') return Object.values(state.wear.items || {}).filter((id) => owned.includes(id));
+  if (!owned.length) return [];
+  const i = d % (owned.length + 1);
+  return i === 0 ? [] : [owned[i - 1]];
 }
 const roomName = (i) => `${ROOMS[i].art} ${ROOMS[i].name.toLowerCase()}`;
 
@@ -175,6 +179,8 @@ function openModal(html, cls = '') {
         play('tap');
         closeModal(b.dataset.answer);
       }));
+    card.querySelectorAll('[data-speak]').forEach((b) =>
+      b.addEventListener('click', () => speakCard(card, b.dataset.speak)));
   });
 }
 function closeModal(answer) {
@@ -186,13 +192,53 @@ function closeModal(answer) {
   if (r) r(answer);
 }
 
+// ---- voz (o celular lê com voz de elfa) ----
+const VOICES = { elf: { pitch: 1.75, rate: 1.05 }, elf2: { pitch: 1.35, rate: 1.1 }, santa: { pitch: 0.7, rate: 0.88 }, oss: { pitch: 0.85, rate: 1.12 } };
+let ttsVoice = null;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    ttsVoice = vs.find((v) => /pt[-_]BR/i.test(v.lang)) || vs.find((v) => /^pt/i.test(v.lang)) || null;
+  } catch { ttsVoice = null; }
+}
+if ('speechSynthesis' in window) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text, kind = 'elf') {
+  if (!state.sound || !('speechSynthesis' in window)) return;
+  const clean = String(text).replace(/<[^>]+>/g, ' ').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+  if (!clean) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'pt-BR';
+    if (ttsVoice) u.voice = ttsVoice;
+    Object.assign(u, VOICES[kind] || VOICES.elf);
+    speechSynthesis.speak(u);
+  } catch { /* sem voz */ }
+}
+function stopSpeaking() {
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch { /* */ }
+}
+function speakCard(card, kind) {
+  const parts = [...card.querySelectorAll('.letter-greet, .letter-body, .letter-sign')].map((el) => el.textContent);
+  speak(parts.join('. ').replace('Beijinhos,', 'Beijinhos, '), kind);
+}
+// abre uma carta e, se estiver ligado, lê em voz alta
+function openLetter(html, kind = 'elf') {
+  const p = openModal(html, 'paper');
+  if (state.readAloud !== false) setTimeout(() => speakCard($('#modal-card'), kind), 350);
+  return p.then((a) => { stopSpeaking(); return a; });
+}
+
 const miniFace = () => `<svg class="mini-face" viewBox="-60 -175 120 120" aria-hidden="true">${charllotte({ arms: 'none', legs: 'none', eyes: 'happy', mouth: 'open', body: false })}</svg>`;
 const santaFace = () => `<div class="mini-face santa-face" aria-hidden="true">🎅</div>`;
 
-function letterHTML({ title, greet, body, sign = 'Beijinhos,<br>Charllotte', button = 'Vou te achar!', face = miniFace(), extra = '' }) {
+function letterHTML({ title, greet, body, sign = 'Beijinhos,<br>Charllotte', button = 'Vou te achar!', face = miniFace(), extra = '', voice = 'elf' }) {
   return `<div class="letter">
     <div class="letter-stripe"></div>
-    <div class="letter-head">${face}<div class="letter-title">${title}</div>${greet ? `<p class="letter-greet">${esc(greet)}</p>` : ''}</div>
+    <div class="letter-head">${face}<div class="letter-title">${title}</div><button class="speak-btn" data-speak="${voice}" aria-label="Ouvir">🔊 Ouvir</button>${greet ? `<p class="letter-greet">${esc(greet)}</p>` : ''}</div>
     <div class="letter-main">
       <div class="letter-body">${body}</div>
       ${sign ? `<p class="letter-sign">${sign}</p>` : ''}
@@ -219,31 +265,31 @@ function dayLetterBody(d) {
 function showLetter(d) {
   play('page');
   const greet = GREETINGS[d % GREETINGS.length].replace('{nome}', nome());
-  return openModal(letterHTML({ title: `✉️ Bilhete · ${dayTitle(d)}`, greet, body: dayLetterBody(d) }), 'paper');
+  return openLetter(letterHTML({ title: `✉️ Bilhete · ${dayTitle(d)}`, greet, body: dayLetterBody(d) }));
 }
 
 function showIntro() {
   play('jingle');
-  return openModal(letterHTML({
+  return openLetter(letterHTML({
     title: '✉️ Carta do Polo Norte',
     greet: `Oi, ${nome()}!`,
     body: `<p>Eu sou a <b>Charllotte</b>, uma elfa do Papai Noel! Vim do Polo Norte para passar o mês do Natal com você.</p>
       <p>Toda manhã eu vou me esconder num lugar diferente da casa e deixar um bilhete com uma pista.</p>
       <p>Me encontre, tire uma foto bem bonita e vamos montar juntos o nosso <b>álbum de Natal</b>!</p>`,
     button: 'Vamos lá!',
-  }), 'paper');
+  }));
 }
 
 function showGoodbye() {
   play('found');
-  return openModal(letterHTML({
+  return openLetter(letterHTML({
     title: '✉️ Carta especial',
     greet: `Feliz Natal, ${nome()}!`,
     body: `<p>Que aventura mais divertida! Você me achou <b>${foundCount()}</b> ${foundCount() === 1 ? 'vez' : 'vezes'} e o nosso álbum ficou lindo.</p>
       <p>Contei tudo para o Papai Noel e ele deixou eu continuar morando aqui com você!</p>
       <p>Então nada de tristeza: amanhã de manhã tem esconderijo novo. 😉</p>`,
     button: 'Oba! ❤️',
-  }), 'paper');
+  }));
 }
 
 async function ensureName() {
@@ -341,13 +387,14 @@ async function writeSanta() {
 
 function showSantaReply() {
   play('reward');
-  return openModal(letterHTML({
+  return openLetter(letterHTML({
     title: '📬 Carta do Polo Norte',
     body: paragraphs(state.santaReply.trim() || defaultSantaReply(nome())),
     sign: 'Papai Noel 🎅',
     face: santaFace(),
     button: 'Obrigado, Papai Noel! ❤️',
-  }), 'paper');
+    voice: 'santa',
+  }), 'santa');
 }
 
 // ---------------- INÍCIO ----------------
@@ -401,7 +448,9 @@ $('#home-hero').addEventListener('click', () => {
   hero.classList.remove('jump');
   void hero.offsetWidth;
   hero.classList.add('jump');
-  toast(HERO_LINES[Math.floor(Math.random() * HERO_LINES.length)], 1600);
+  const line = HERO_LINES[Math.floor(Math.random() * HERO_LINES.length)];
+  toast(line, 1600);
+  speak(line);
 });
 
 // portão dos pais: tocar 5x no título
@@ -435,6 +484,7 @@ async function parentPanel() {
     <div class="parent-grid">
       <div>
         <label class="field">Nome da criança<input id="pp-name" maxlength="16" value="${esc(state.name)}"/></label>
+        <label class="check"><input type="checkbox" id="pp-read" ${state.readAloud !== false ? 'checked' : ''}/> A Charllotte lê os bilhetes em voz alta</label>
         <label class="check"><input type="checkbox" id="pp-unlock" ${state.unlockAll ? 'checked' : ''}/> Liberar todos os dias e cômodos (para testar)</label>
         <p class="small">${state.startDate ? `A aventura começou em ${dayDate(0)} (hoje é o ${dayTitle(S.today)}).` : 'A aventura ainda não começou: o Dia 1 começa na primeira caça.'} Fotos guardadas: ${foundCount()}. Elas ficam só neste celular — use “Salvar no celular” no álbum para guardar uma cópia.</p>
         <button class="big-btn grey" id="pp-reset">Apagar fotos e progresso</button>
@@ -456,10 +506,12 @@ async function parentPanel() {
   });
   const nameEl = $('#pp-name');
   const unlockEl = $('#pp-unlock');
+  const readEl = $('#pp-read');
   const replyEl = $('#pp-reply');
   await p;
   state.name = nameEl.value.trim() || state.name;
   state.unlockAll = unlockEl.checked;
+  state.readAloud = readEl.checked;
   state.santaReply = replyEl.value;
   save();
   renderHome();
@@ -640,6 +692,12 @@ function buildScene(d) {
   });
 
   if (DEBUG && params.has('open')) svg.querySelectorAll('.ctr').forEach((el) => el.classList.add('open'));
+  if (DEBUG && params.has('extra')) {
+    EXTRA_HIDEOUTS.forEach((o) => {
+      const sl = roomEl(o.room).querySelector(`[data-slot="${o.slot}"]`);
+      if (sl) sl.innerHTML = placeCharacter(o, 'dbg');
+    });
+  }
   if (DEBUG && params.has('all')) {
     HIDEOUTS.forEach((o, i) => {
       if (i === d) return;
@@ -776,7 +834,7 @@ async function showGift(d) {
   let visual = `<div class="gift-icon">${n.icon}</div>`;
   if (n.kind === 'stickers') visual = `<div class="gift-stickers">${(n.stickers || STICKER_PACKS[n.id] || []).map((e) => `<span>${e}</span>`).join('')}</div>`;
   if (n.kind === 'acc') {
-    G.accOverride = n.id;
+    G.accOverride = [n.id];
     visual = `<svg class="gift-acc" viewBox="-70 -200 140 150">${charllotte({ arms: 'none', legs: 'none', body: false, eyes: 'happy', mouth: 'open', acc: n.id })}</svg>`;
   }
   await openModal(`<div class="gift-card">${visual}<h2>${n.title}</h2><p>${n.text}</p><button class="big-btn red" data-answer="ok">Oba!</button></div>`, 'gift-modal');
@@ -985,6 +1043,10 @@ function handleTap(target, cx, cy) {
   }
   const catEl = target.closest('.cat');
   if (catEl) return onCat(catEl.dataset.cat);
+  if (target.closest('.yarnball')) {
+    if (cats.toss()) play('whoosh');
+    return;
+  }
   const pumpkey = target.closest('.pumpkey');
   if (pumpkey) return onPumpkinKey(pumpkey, cx, cy);
   const pk = target.closest('.pkey');
@@ -1135,6 +1197,7 @@ function onFound(cx, cy) {
   clearTimeout(G.hintTimer);
   vibrate([40, 60, 40]);
   speech(G.h.found);
+  speak(G.h.found);
   $('#btn-hint').classList.add('hidden');
   const k = keyOf(G.day);
   const newSticker = !state.stk[k];
@@ -1202,11 +1265,13 @@ function onOssinho(el) {
   let text = OSSINHO_LINES[Math.floor(Math.random() * OSSINHO_LINES.length)];
   if (!G.found && Math.random() < 0.3) text = `Psiu! Acho que vi a Charllotte ${ROOMS[h.room].prep}!`;
   speechAt(`Ossinho: ${text}`, 6 * RW + 866, 452 - 0.5 * 250, 44);
+  speak(text, 'oss');
 }
 
 function onCat(id) {
   const c = cats && cats.pet(id);
   if (!c) return;
+  if (c.special) setTimeout(() => { if (cats.toss()) play('whoosh'); }, 700);
   play('meow');
   setTimeout(() => play('purr'), 550);
   vibrate(15);
@@ -1235,6 +1300,7 @@ function onDecoy(el) {
   play('nope');
   vibrate(20);
   speech(`${DECOY_INFO[v]} Continue procurando!`, o);
+  speak(DECOY_INFO[v], 'elf2');
 }
 
 function onKey(el, cx, cy) {
@@ -1569,7 +1635,10 @@ async function renderAlbum() {
     }).join('')}<div class="album-section">📔 Todos os dias</div>`);
   }
   $('#album-progress').textContent = `📷 ${foundCount()} · ⭐ ${unlockedStickers().length} · 🗝️ ${totalKeys()}`;
-  $('#album-footer').innerHTML = isFound(TOTAL_DAYS - 1) ? '<button class="big-btn red" id="btn-goodbye">💌 Ler a carta de Natal</button>' : '';
+  $('#album-footer').innerHTML = (foundCount() ? '<button class="big-btn green" id="btn-album-all">💾 Baixar o álbum completo</button>' : '') +
+    (isFound(TOTAL_DAYS - 1) ? '<button class="big-btn red" id="btn-goodbye">💌 Ler a carta de Natal</button>' : '');
+  const all = $('#btn-album-all');
+  if (all) all.addEventListener('click', () => { play('tap'); downloadAlbum(); });
   const gb = $('#btn-goodbye');
   if (gb) gb.addEventListener('click', () => showGoodbye());
   grid.querySelectorAll('.album-card').forEach((b) => b.addEventListener('click', () => onAlbumCard(+b.dataset.day)));
@@ -1584,6 +1653,68 @@ async function renderAlbum() {
       imgs.forEach((img) => { img.src = u; });
     }
   }
+}
+
+// junta todas as polaroids numa imagem só (uma por 30 fotos) e baixa no celular
+async function downloadAlbum() {
+  const days = range(daysSoFar()).filter(isFound);
+  if (!days.length) { toast('Ainda não tem fotos no álbum!'); return; }
+  toast('📔 Montando o álbum... só um instante!', 2400);
+  try {
+    await document.fonts.load('700 60px Fredoka');
+  } catch { /* fonte padrão */ }
+  const PER = 30;
+  const COLS = 6;
+  const CW = 300;
+  const CH = Math.round(CW * 1210 / 1000);
+  const GAP = 34;
+  const HEAD = 170;
+  for (let page = 0; page * PER < days.length; page++) {
+    const chunk = days.slice(page * PER, page * PER + PER);
+    const rows = Math.ceil(chunk.length / COLS);
+    const cv = document.createElement('canvas');
+    cv.width = COLS * (CW + GAP) + GAP;
+    cv.height = HEAD + rows * (CH + GAP) + GAP;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#B3122E';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#FFF3E6';
+    ctx.fillRect(16, 16, cv.width - 32, cv.height - 32);
+    ctx.fillStyle = '#B3122E';
+    ctx.textAlign = 'center';
+    ctx.font = '700 64px Fredoka, "Arial Rounded MT Bold", sans-serif';
+    ctx.fillText(`Álbum de Natal da ${nome()}`, cv.width / 2, 92);
+    ctx.font = '500 30px Fredoka, sans-serif';
+    ctx.fillStyle = '#6B5B53';
+    const pages = Math.ceil(days.length / PER);
+    ctx.fillText(`Cadê a Charllotte? · ${days.length} ${days.length === 1 ? 'foto' : 'fotos'}${pages > 1 ? ` · parte ${page + 1} de ${pages}` : ''}`, cv.width / 2, 140);
+    for (let i = 0; i < chunk.length; i++) {
+      const blob = await getPhoto(keyOf(chunk[i]));
+      if (!blob) continue;
+      const bmp = await createImageBitmap(blob);
+      const x = GAP + (i % COLS) * (CW + GAP);
+      const y = HEAD + Math.floor(i / COLS) * (CH + GAP);
+      ctx.save();
+      ctx.translate(x + CW / 2, y + CH / 2);
+      ctx.rotate(((i % 3) - 1) * 0.025);
+      ctx.shadowColor = 'rgba(0,0,0,.25)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 6;
+      ctx.drawImage(bmp, -CW / 2, -CH / 2, CW, CH);
+      ctx.restore();
+    }
+    const out = await new Promise((resolve) => cv.toBlob(resolve, 'image/jpeg', 0.88));
+    const url = URL.createObjectURL(out);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `album-charllotte${pages > 1 ? `-parte-${page + 1}` : ''}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  play('sparkle');
+  toast('📔 Álbum salvo nos Downloads do celular!', 3200);
 }
 
 async function onAlbumCard(d) {
@@ -1612,11 +1743,55 @@ async function onAlbumCard(d) {
 
 $('#btn-album-back').addEventListener('click', () => { play('tap'); renderHome(); });
 
+// ---------------- guarda-roupa ----------------
+async function openWardrobe() {
+  const owned = ownedItems();
+  const manual = state.wear && state.wear.mode === 'manual';
+  const sel = manual ? { ...(state.wear.items || {}) } : {};
+  const novDay = (id) => {
+    const k = Object.keys(NOVELTIES).find((n) => NOVELTIES[n].id === id);
+    return k ? +k + 1 : null;
+  };
+  const p = openModal(`<div class="wardrobe">
+    <svg class="wr-preview" id="wr-preview" viewBox="-80 -200 160 296"></svg>
+    <div class="wr-side">
+      <h2>👗 Guarda-roupa da Charllotte</h2>
+      <div class="wr-grid">${WARDROBE.map((w) => {
+        const has = owned.includes(w.id);
+        return `<button class="wr-item ${has ? '' : 'locked'}" data-id="${w.id}" data-slot="${w.slot}" ${has ? '' : 'disabled'}>
+          <span class="wr-icon">${has ? w.icon : '🔒'}</span><span class="wr-name">${w.name}</span>
+          ${has ? '' : `<span class="wr-when">🎁 Novidade do Dia ${novDay(w.id)}</span>`}</button>`;
+      }).join('')}</div>
+      <label class="check"><input type="checkbox" id="wr-auto" ${manual ? '' : 'checked'}/> Deixar a Charllotte escolher (muda a cada dia)</label>
+      <button class="big-btn red" data-answer="ok">Pronto!</button>
+    </div>
+  </div>`, 'wide');
+  const auto = $('#wr-auto');
+  const render = () => {
+    const wearing = auto.checked ? accFor(S.today) : Object.values(sel);
+    $('#wr-preview').innerHTML = charllotte({ arms: 'wave', legs: 'dangle', mouth: 'open', eyes: 'happy', acc: wearing });
+    $('#modal-card').querySelectorAll('.wr-item').forEach((b) => b.classList.toggle('on', !auto.checked && sel[b.dataset.slot] === b.dataset.id));
+  };
+  $('#modal-card').querySelectorAll('.wr-item:not(.locked)').forEach((b) => b.addEventListener('click', () => {
+    play('tap');
+    auto.checked = false;
+    const slot = b.dataset.slot;
+    sel[slot] = sel[slot] === b.dataset.id ? null : b.dataset.id;
+    render();
+  }));
+  auto.addEventListener('change', render);
+  render();
+  await p;
+  state.wear = auto.checked ? { mode: 'auto' } : { mode: 'manual', items: sel };
+  save();
+  heroSVG();
+}
+
 // ---------------- início ----------------
 function heroSVG() {
-  const accs = unlockedAccs();
-  $('#home-hero').innerHTML = `<svg viewBox="-80 -190 160 284" aria-label="Charllotte">${charllotte({ arms: 'wave', legs: 'dangle', mouth: 'open', acc: accs[accs.length - 1] })}</svg>`;
+  $('#home-hero').innerHTML = `<svg viewBox="-80 -190 160 284" aria-label="Charllotte">${charllotte({ arms: 'wave', legs: 'dangle', mouth: 'open', acc: accFor(S.today) })}</svg>`;
 }
+$('#btn-wardrobe').addEventListener('click', () => { play('tap'); openWardrobe(); });
 
 function snow() {
   const box = $('#snow');

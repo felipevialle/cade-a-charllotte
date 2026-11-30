@@ -222,15 +222,23 @@ function starD(cx, cy, R, r) {
   }
   return d + 'Z';
 }
-function accBehind(kind) {
-  if (kind !== 'scarf') return '';
+function accBehind(list) {
+  if (!list.includes('scarf')) return '';
   return `<g><rect x="-25" y="-73" width="50" height="13" rx="6.5" fill="#2FA35F"/>
     <rect x="-15" y="-73" width="5" height="13" fill="#fff"/><rect x="-2.5" y="-73" width="5" height="13" fill="#fff"/><rect x="10" y="-73" width="5" height="13" fill="#fff"/>
     <path d="M9 -64 L17 -30 L29 -33 L21 -64 Z" fill="#2FA35F"/><path d="M12 -52 L24 -55 M14 -42 L26 -45" stroke="#fff" stroke-width="4"/>
     <path d="M18 -30 v5 M22 -31 v5 M26 -32 v5" stroke="#2FA35F" stroke-width="2" stroke-linecap="round"/></g>`;
 }
-function accFront(kind) {
+function accFront(list) {
+  return list.map(accOne).join('');
+}
+function accOne(kind) {
   switch (kind) {
+    case 'crown':
+      return `<g transform="translate(-20 -146) rotate(-16)"><path d="M-13 7 L-13 -6 L-6.5 1 L0 -11 L6.5 1 L13 -6 L13 7 Z" fill="#F2C14E" stroke="#C99400" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="0" cy="-11" r="2.4" fill="#FF6FA3"/><circle cx="-13" cy="-6" r="2" fill="#7FD6C4"/><circle cx="13" cy="-6" r="2" fill="#7FD6C4"/><rect x="-13" y="3" width="26" height="4" fill="#E0A800"/></g>`;
+    case 'flower':
+      return `<g transform="translate(-27 -103)">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(Math.cos((a * Math.PI) / 180) * 5).toFixed(1)}" cy="${(Math.sin((a * Math.PI) / 180) * 5).toFixed(1)}" r="4.2" fill="#FF8FB8"/>`).join('')}<circle r="3.2" fill="#FFD23F"/></g>`;
     case 'antlers': {
       const one = (s) => `<g transform="scale(${s} 1)"><path d="M-18 -140 Q-28 -166 -42 -182 M-29 -160 Q-40 -161 -47 -170 M-23 -150 Q-14 -168 -19 -180" stroke="#A0663A" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
       return one(1) + one(-1) + `<circle cx="-30" cy="-150" r="3.5" fill="#F2C14E"/><circle cx="30" cy="-150" r="3.5" fill="#F2C14E"/>`;
@@ -259,12 +267,13 @@ function accFront(kind) {
 export function charllotte(o = {}) {
   const opt = { arms: 'down', legs: 'dangle', eyes: 'open', mouth: 'smile', body: true, ...o };
   C = opt.colors ? { ...BASE, ...opt.colors } : BASE;
+  const accs = [].concat(opt.acc || []).filter(Boolean);
   const legsBottom = !opt.body || opt.legs === 'none' ? 6 : opt.legs === 'front' ? 46 : 90;
   const top = -170;
   const hit = `<rect class="ch-hit" x="-44" y="${top}" width="88" height="${(opt.body ? legsBottom : -50) - top}" fill="#fff" fill-opacity="0"/>`;
   const bodyParts = opt.body ? legs(opt.legs) + armsBack(opt.arms) + torso() : '';
   const face = `<circle class="ch-face" cx="0" cy="-102" r="40" fill="none" pointer-events="none"/>`;
-  return `${hit}<g class="ch-inner">${bodyParts}${opt.body ? accBehind(opt.acc) : ''}${head(opt)}${accFront(opt.acc)}${armsFront(opt.arms)}${item(opt.item, opt)}${face}</g>`;
+  return `${hit}<g class="ch-inner">${bodyParts}${opt.body ? accBehind(accs) : ''}${head(opt)}${accFront(accs)}${armsFront(opt.arms)}${item(opt.item, opt)}${face}</g>`;
 }
 
 export const CHAR_COLORS = BASE;

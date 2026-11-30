@@ -246,7 +246,52 @@ export function dateLabel(date) {
 export const dayTitle = (d) => `Dia ${d + 1}`;
 
 // Depois dos 26 esconderijos, a aventura continua misturando os esconderijos.
-export const REMIX_POOL = [...HIDEOUTS.slice(0, TOTAL_DAYS - 1), ...Object.values(BACKUPS), ...VILA_HIDEOUTS];
+// +15 esconderijos novos (entram na aventura sem fim, misturados com os outros)
+export const EXTRA_HIDEOUTS = [
+  { room: 0, slot: 'sofaTop', x: 940, y: 234, s: 0.36, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
+    letter: 'Hoje eu fui ver o movimento lá de cima... do encosto do sofá!', caption: 'Em cima do sofá', found: 'Achou! Daqui de cima dá para ver tudo!' },
+  { room: 0, slot: 'train', x: 342, y: 400, s: 0.28, pose: { arms: 'up', legs: 'dangle', mouth: 'open' },
+    letter: 'Piuí, piuí! Hoje eu fui passear de trenzinho perto da árvore!', caption: 'Passeando de trenzinho', found: 'Piuí! Achou! Próxima estação: abraço!' },
+  { room: 0, slot: 'picture', x: 978, y: 113, s: 0.3, pose: { arms: 'edge', legs: 'none', mouth: 'o' },
+    letter: 'Estou espiando atrás de um quadro com a foto da família!', caption: 'Atrás do quadro', found: 'Achou! Eu queria sair na foto também!' },
+  { room: 1, slot: 'fruitBowl', x: 715, y: 240, s: 0.26, pose: { arms: 'wave', legs: 'none', eyes: 'happy' },
+    letter: 'Me escondi no meio das frutas! Será que eu pareço uma maçã?', caption: 'Na fruteira', found: 'Achou! Eu sou a fruta mais doce!' },
+  { room: 1, slot: 'kitchenTable', x: 990, y: 358, s: 0.34, pose: { arms: 'hold', legs: 'dangle', item: 'cookie', mouth: 'open' },
+    letter: 'Fui ajudar a montar a casinha de biscoito em cima da mesa!', caption: 'Na mesa da casinha de biscoito', found: 'Achou! Só dei uma mordidinha na casinha!' },
+  { room: 1, slot: 'hangingPlant', x: 790, y: 54, s: 0.26, pose: { arms: 'up', legs: 'none', mouth: 'open' },
+    letter: 'Hoje eu fui me balançar num vasinho pendurado no teto!', caption: 'No vaso pendurado', found: 'Wiii! Achou! Que balanço gostoso!' },
+  { room: 2, slot: 'shelfBath', x: 920, y: 238, s: 0.3, pose: { arms: 'down', legs: 'dangle', eyes: 'happy' },
+    letter: 'Estou sentadinha numa prateleira, no meio dos cremes e das velinhas!', caption: 'Na prateleira do banheiro', found: 'Achou! Estou cheirosinha!' },
+  { room: 2, slot: 'basket', x: 1042, y: 340, s: 0.32, pose: { arms: 'up', legs: 'none', mouth: 'open' },
+    letter: 'Pulei dentro do cesto de roupas! Será que vou parar na máquina de lavar?', caption: 'No cesto de roupas', found: 'Achou! Ufa, antes de ir para a lavanderia!' },
+  { room: 2, slot: 'windowBath', x: 655, y: 122, s: 0.26, pose: { arms: 'wave', legs: 'dangle' },
+    letter: 'Estou na janelinha redonda do banheiro olhando a neve lá fora!', caption: 'Na janelinha do banheiro', found: 'Achou! Olha quanta neve!' },
+  { room: 3, slot: 'tent', x: 955, y: 396, s: 0.32, pose: { arms: 'wave', legs: 'front', mouth: 'open' },
+    letter: 'Fiz um acampamento secreto numa cabaninha cheia de almofadas!', caption: 'Acampando na cabaninha', found: 'Achou! Quer acampar comigo?' },
+  { room: 3, slot: 'poster', x: 914, y: 104, s: 0.28, pose: { arms: 'edge', legs: 'none', mouth: 'o' },
+    letter: 'Estou espiando atrás de um desenho de arco-íris na parede!', caption: 'Atrás do arco-íris', found: 'Achou! No fim do arco-íris tinha... eu!' },
+  { room: 3, slot: 'rocket', x: 699, y: 66, s: 0.24, pose: { arms: 'up', legs: 'dangle', mouth: 'open' },
+    letter: '3, 2, 1... decolar! Hoje eu montei num foguete lá no alto da estante!', caption: 'Montada no foguete', found: 'Achou! Missão espacial cumprida!' },
+  { room: 4, slot: 'doghouse', x: 985, y: 240, s: 0.32, pose: { arms: 'wave', legs: 'dangle' },
+    letter: 'Fui visitar o Tobi e sentei no telhado da casinha dele!', caption: 'No telhado do Tobi', found: 'Au au! Quer dizer... achou!' },
+  { room: 4, slot: 'pineTop', x: 168, y: 74, s: 0.24, pose: { arms: 'wave', legs: 'dangle', eyes: 'happy' },
+    letter: 'Subi no pinheiro enfeitado lá do quintal, bem pertinho da estrela!', caption: 'No topo do pinheiro', found: 'Achou! Que vista linda daqui!' },
+  { room: 5, slot: 'mirrorAttic', x: 996, y: 330, s: 0.34, pose: { arms: 'edge', legs: 'none', mouth: 'o' },
+    letter: 'Estou escondida atrás de um espelho antigo lá no sótão!', caption: 'Atrás do espelho antigo', found: 'Achou! Espelho meu, existe elfa mais esperta do que eu?' },
+];
+
+export const REMIX_POOL = [...HIDEOUTS.slice(0, TOTAL_DAYS - 1), ...Object.values(BACKUPS), ...VILA_HIDEOUTS, ...EXTRA_HIDEOUTS];
+
+// ---------- guarda-roupa da Charllotte ----------
+// slot: um item por parte do corpo. free = já vem liberado; os outros chegam na novidade do dia.
+export const WARDROBE = [
+  { id: 'crown', slot: 'head', icon: '👑', name: 'Coroa', free: true },
+  { id: 'flower', slot: 'hair', icon: '🌸', name: 'Florzinha', free: true },
+  { id: 'antlers', slot: 'head', icon: '🦌', name: 'Tiara de rena' },
+  { id: 'bow', slot: 'head', icon: '🎀', name: 'Laço' },
+  { id: 'glasses', slot: 'face', icon: '🤩', name: 'Óculos de estrela' },
+  { id: 'scarf', slot: 'neck', icon: '🧣', name: 'Cachecol' },
+];
 
 export const GREETINGS = ['Bom dia, {nome}!', 'Oi, {nome}!', 'Acordou, {nome}?', 'Psiu, {nome}!', 'Olá, {nome}!', 'Bom diaaa, {nome}!'];
 
