@@ -217,6 +217,8 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .check input { width: 24px; height: 24px; margin: 0; flex: none; }
 .kid-letter { background: #FFF8EE; border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; max-height: 120px; overflow: auto; font-family: 'Patrick Hand', cursive; }
 .kid-letter p { font-size: 19px !important; margin: 0 0 6px !important; }
+.app-version { position: absolute; right: calc(var(--sr) + 12px); bottom: calc(var(--sb) + 4px); z-index: 2; font-size: 12px; font-weight: 500; color: rgba(255,255,255,.75); pointer-events: none; }
+
 /* ---------- guarda-roupa, voz e álbum ---------- */
 .wardrobe-btn { position: absolute; left: 6px; bottom: 8px; width: 58px; height: 58px; font-size: 28px; z-index: 2; animation: wiggle 3s ease-in-out infinite; }
 .wardrobe { display: flex; gap: 18px; align-items: center; text-align: left; }

@@ -12,6 +12,9 @@ import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles
 import { createCats, CATS, catPortrait } from './cats.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
+// versão mostrada no canto da tela inicial (aumente a cada publicação)
+export const APP_VERSION = '3.1';
+
 const $ = (s) => document.querySelector(s);
 const state = loadState();
 // quem já achou a Charllotte na versão anterior ganha os adesivos desses dias
@@ -1821,6 +1824,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !$('#home').classList.contains('hidden')) renderHome();
 });
 
+$('#app-version').textContent = `versão ${APP_VERSION}`;
 buildRoombar();
 heroSVG();
 snow();
