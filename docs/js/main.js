@@ -17,20 +17,28 @@ const state = loadState();
 // quem já achou a Charllotte na versão anterior ganha os adesivos desses dias
 Object.keys(state.found).forEach((k) => { state.stk[k] = true; });
 // dias de aventura: o "Dia 1" é o primeiro dia em que a criança jogou
+// (a data só é marcada na primeira caça, não quando o app é aberto)
 if (!state.startDate) {
   const old = Object.keys({ ...state.found, ...state.stk, ...state.mess })[0];
   if (old) {
     state.seasonId = old.split('-')[0];
     state.startDate = `${state.seasonId}-11-30`;
-  } else {
-    const t = effDay();
-    state.seasonId = String(t.getFullYear());
-    state.startDate = isoOf(t);
+    saveState(state);
+  } else if (!state.seasonId) {
+    state.seasonId = String(effDay().getFullYear());
+    saveState(state);
   }
-  saveState(state);
 }
 setMuted(!state.sound);
-const adventure = () => ({ today: adventureIndex(state.startDate), year: state.seasonId });
+const adventure = () => ({ today: state.startDate ? adventureIndex(state.startDate) : 0, year: state.seasonId });
+function beginAdventure() {
+  if (state.startDate) return;
+  const t = effDay();
+  state.startDate = isoOf(t);
+  state.seasonId = String(t.getFullYear());
+  saveState(state);
+  S = adventure();
+}
 let S = adventure();
 
 const params = new URLSearchParams(location.search);
@@ -44,7 +52,7 @@ const isFound = (d) => !!state.found[keyOf(d)];
 const daysSoFar = () => Math.max(TOTAL_DAYS, S.today + 1);
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 const foundCount = () => range(daysSoFar()).reduce((n, d) => n + (isFound(d) ? 1 : 0), 0);
-const dayDate = (d) => dateLabel(dateOfDay(state.startDate, d));
+const dayDate = (d) => dateLabel(dateOfDay(state.startDate || isoOf(effDay()), d));
 const nome = () => state.name || 'amiguinho';
 state.nov = state.nov || {};
 state.jackPhotos = state.jackPhotos || [];
@@ -428,7 +436,7 @@ async function parentPanel() {
       <div>
         <label class="field">Nome da criança<input id="pp-name" maxlength="16" value="${esc(state.name)}"/></label>
         <label class="check"><input type="checkbox" id="pp-unlock" ${state.unlockAll ? 'checked' : ''}/> Liberar todos os dias e cômodos (para testar)</label>
-        <p class="small">A aventura começou em ${dayDate(0)} (hoje é o ${dayTitle(S.today)}). Fotos guardadas: ${foundCount()}. Elas ficam só neste celular — use “Salvar no celular” no álbum para guardar uma cópia.</p>
+        <p class="small">${state.startDate ? `A aventura começou em ${dayDate(0)} (hoje é o ${dayTitle(S.today)}).` : 'A aventura ainda não começou: o Dia 1 começa na primeira caça.'} Fotos guardadas: ${foundCount()}. Elas ficam só neste celular — use “Salvar no celular” no álbum para guardar uma cópia.</p>
         <button class="big-btn grey" id="pp-reset">Apagar fotos e progresso</button>
       </div>
       <div>
@@ -815,6 +823,7 @@ async function startDay(d) {
     state.introSeen = true;
     save();
   }
+  beginAdventure();
   ensurePick(d);
   const already = isFound(d);
   if (!already) await showLetter(d);
