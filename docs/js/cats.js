@@ -1,0 +1,246 @@
+// As gatinhas da casa: Jack, Cereja e Amora.
+// Desenho de lado, olhando para a direita, com origem no chão (embaixo do corpo).
+
+export const CATS = [
+  {
+    id: 'jack', name: 'Jack', fur: '#26232D', dark: '#15131A', hi: '#3B3747', eye: '#B5D94A', slim: 1,
+    white: { chest: true, muzzle: true, paws: true }, collar: null,
+    lines: ['Miau! Eu sou o Jack! 🐾', 'Prrrr... carinho é bom demais!', 'Miau! Cadê meu peixinho?'],
+  },
+  {
+    id: 'cereja', name: 'Cereja', fur: '#1F1D25', dark: '#121016', hi: '#34313D', eye: '#F2C14E', slim: 0.8,
+    white: {}, collar: '#D9263D', charm: 'cherry',
+    lines: ['Miau! Eu sou a Cereja! 🍒', 'Prrrr... que cafuné gostoso!', 'Miau! Eu sou a mais rápida da casa!'],
+  },
+  {
+    id: 'amora', name: 'Amora', fur: '#25222C', dark: '#141218', hi: '#3A3645', eye: '#7FD67A', slim: 1,
+    white: { paws: true }, collar: '#8E44AD', charm: 'bell',
+    lines: ['Miaau! Eu sou a Amora! 💜', 'Prrrr... olha minhas meinhas brancas!', 'Miau! Vamos brincar de bolinha?'],
+  },
+];
+
+const r = (x, y, w, h, f, rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+const e = (cx, cy, rx, ry, f, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${extra}/>`;
+const tailPath = (d, col, w) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+
+function eye(c, x, y) {
+  return e(x, y, 4.2, 5.2, c.eye) + e(x + 1, y + 0.3, 1.6, 4, '#111') + `<circle cx="${x - 1.2}" cy="${y - 2}" r="1.3" fill="#fff"/>`;
+}
+
+function head(c, closed = false) {
+  const k = c.slim < 1 ? 0.92 : 1;
+  const mouthCol = c.white.muzzle ? '#6B6675' : '#8C8A96';
+  let s = `<g transform="scale(${k})">`;
+  s += `<path d="M-15 -6 L-13 -28 L-1 -14 Z" fill="${c.fur}"/><path d="M-12.5 -9 L-11.5 -22 L-4 -14 Z" fill="#F4A6B8"/>`;
+  s += `<path d="M1 -15 L14 -28 L16 -6 Z" fill="${c.fur}"/><path d="M4 -14 L12.5 -22 L13.5 -9 Z" fill="#F4A6B8"/>`;
+  s += `<circle r="17" fill="${c.fur}"/><circle cx="-6" cy="-7" r="7" fill="${c.hi}" opacity=".55"/>`;
+  if (c.white.muzzle) s += `<path d="M3 -9 Q7 -3 6 3 L10 3 Q10 -4 7 -10 Z" fill="#fff"/>${e(8, 7, 10, 7.5, '#fff')}`;
+  if (closed) {
+    s += `<path d="M-7 -1 Q-3 2.5 1 -1 M6 -1 Q10 2.5 14 -1" stroke="#9A97A6" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  } else {
+    s += eye(c, -2, -2) + eye(c, 10, -2);
+  }
+  s += `<path d="M13 3 L18 3 L15.5 6 Z" fill="#F4A6B8"/>`;
+  s += `<path d="M15.5 6 Q14 9 11.5 8.5 M15.5 6 Q17 9 19.5 8.5" stroke="${mouthCol}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M18 6 L32 3 M18 8 L32 9.5 M4 6 L-10 3 M4 8 L-10 9.5" stroke="#C9C9D2" stroke-width="1" stroke-linecap="round" opacity=".9"/>`;
+  return s + '</g>';
+}
+
+function collar(c, x, y, rot = 0) {
+  if (!c.collar) return '';
+  let charm = '';
+  if (c.charm === 'cherry') {
+    charm = `<path d="M${x + 1} ${y + 2} Q${x + 3} ${y - 4} ${x + 7} ${y - 3}" stroke="#2FA35F" stroke-width="1.5" fill="none"/><circle cx="${x - 1}" cy="${y + 4}" r="3.2" fill="#E0213B"/><circle cx="${x + 4}" cy="${y + 5}" r="3.2" fill="#C41E3A"/>`;
+  } else if (c.charm === 'bell') {
+    charm = `<circle cx="${x}" cy="${y + 4}" r="3.6" fill="#F2C14E"/><circle cx="${x}" cy="${y + 5.2}" r="1" fill="#8C6A10"/>`;
+  }
+  return `<g transform="rotate(${rot} ${x} ${y})"><path d="M${x - 9} ${y - 7} Q${x} ${y + 2} ${x + 9} ${y - 5}" stroke="${c.collar}" stroke-width="4.5" fill="none" stroke-linecap="round"/>${charm}</g>`;
+}
+
+function leg(c, x, cls, far) {
+  const col = far ? c.dark : c.fur;
+  const paw = c.white.paws ? (far ? '#E2E2EA' : '#FFFFFF') : col;
+  return `<g class="leg ${cls}">${r(x - 4.5, -31, 9, 30, col, 4.5)}${e(x + 1.5, -2.5, 6, 3.8, paw)}</g>`;
+}
+
+function walkPose(c) {
+  const k = c.slim;
+  return `<g class="cp cp-walk">
+    ${leg(c, -20, 'lb', true)}${leg(c, 22, 'la', true)}
+    <g class="tail">${tailPath('M-30 -38 Q-50 -42 -54 -60 Q-57 -74 -47 -80', c.fur, 7.5 * (k < 1 ? 0.85 : 1))}</g>
+    ${e(0, -32, 36 * (k < 1 ? 0.96 : 1), 17 * k, c.fur)}${e(-6, -40, 20, 6 * k, c.hi, 'opacity=".5"')}
+    ${c.white.chest ? e(24, -26, 12, 11, '#FFFFFF') : ''}
+    ${leg(c, -27, 'la', false)}${leg(c, 30, 'lb', false)}
+    ${collar(c, 30, -40, -30)}
+    <g transform="translate(36 ${-50 + (1 - k) * 8})">${head(c)}</g>
+  </g>`;
+}
+
+function sitPose(c) {
+  const k = c.slim;
+  return `<g class="cp cp-sit">
+    ${e(-8, -16, 22 * (k < 1 ? 0.9 : 1), 16, c.fur)}
+    ${e(2, -36, 17 * (k < 1 ? 0.85 : 1), 24, c.fur)}${e(-4, -44, 8, 13, c.hi, 'opacity=".45"')}
+    ${c.white.chest ? e(10, -34, 9, 15, '#FFFFFF') : ''}
+    ${tailPath('M-26 -6 Q-32 6 -6 4 Q14 3 24 -3', c.fur, 7.5 * (k < 1 ? 0.85 : 1))}
+    ${leg(c, 4, '', true)}${leg(c, 13, '', false)}
+    ${collar(c, 12, -52, 0)}
+    <g class="purr-head" transform="translate(9 -66)">${head(c)}</g>
+  </g>`;
+}
+
+function sleepPose(c) {
+  const paw = c.white.paws || c.white.chest ? '#FFFFFF' : c.fur;
+  return `<g class="cp cp-sleep">
+    ${e(0, -16, 35, 16 * (c.slim < 1 ? 0.85 : 1), c.fur)}${e(-8, -24, 20, 6, c.hi, 'opacity=".5"')}
+    ${tailPath('M-32 -8 Q-36 6 -6 5 Q18 4 30 -2', c.fur, 7.5 * (c.slim < 1 ? 0.85 : 1))}
+    ${e(18, -3, 6, 3.6, paw)}${e(30, -3, 6, 3.6, paw)}
+    <g transform="translate(26 -18) scale(.95)">${head(c, true)}</g>
+  </g>`;
+}
+
+export function catSVG(c) {
+  return `<g class="cat walk" data-cat="${c.id}">
+    <g class="flip">${walkPose(c)}${sitPose(c)}${sleepPose(c)}</g>
+    <g class="zz" fill="#8E86D6" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900"><text x="-4" y="-42" font-size="13">z</text><text x="6" y="-56" font-size="17">Z</text></g>
+    <rect x="-60" y="-90" width="120" height="92" fill="#fff" fill-opacity="0"/>
+  </g>`;
+}
+
+// retrato para a apresentação
+export function catPortrait(c) {
+  return `<svg viewBox="-45 -100 90 104" aria-hidden="true"><g class="cat sit">${sitPose(c)}</g></svg>`;
+}
+
+export const CAT_CSS = `
+.cat{cursor:pointer}
+.cat .cp{display:none}
+.cat.walk .cp-walk,.cat.sit .cp-sit,.cat.sleep .cp-sleep{display:inline}
+.cat .leg{transform-box:fill-box;transform-origin:50% 0%}
+.cat.walk .la{animation:catleg .42s ease-in-out infinite alternate}
+.cat.walk .lb{animation:catleg .42s ease-in-out infinite alternate-reverse}
+@keyframes catleg{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+.cat .tail{transform-box:fill-box;transform-origin:100% 100%;animation:cattail 1.6s ease-in-out infinite alternate}
+@keyframes cattail{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+.cat.walk .cp-walk{animation:catbob .21s ease-in-out infinite alternate}
+@keyframes catbob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+.cat .zz{display:none}
+.cat.sleep .zz{display:inline;animation:catzz 2.2s ease-in-out infinite}
+@keyframes catzz{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+.cat .purr-head{transform-box:fill-box;transform-origin:50% 100%}
+.cat.petted .purr-head{animation:catpurr .18s ease-in-out 10 alternate}
+@keyframes catpurr{from{transform:translate(9px,-66px) rotate(-5deg)}to{transform:translate(9px,-66px) rotate(5deg)}}
+`;
+
+// ---------- passeio pela casa ----------
+export function createCats(layer, { bounds, starts, groundMin = 448, groundMax = 518 }) {
+  const cats = CATS.map((c, i) => ({
+    ...c, x: starts[i][0], y: starts[i][1], dir: i % 2 ? -1 : 1, state: 'walk',
+    tx: starts[i][0], ty: starts[i][1], until: 0, speed: 50, s: 0.7, el: null,
+  }));
+  layer.innerHTML = cats.map(catSVG).join('');
+  cats.forEach((c) => {
+    c.el = layer.querySelector(`[data-cat="${c.id}"]`);
+    c.flip = c.el.querySelector('.flip');
+  });
+
+  let raf = 0;
+  let last = 0;
+  let running = false;
+  let orderTimer = 0;
+
+  const scaleFor = (y) => 0.72 + ((y - groundMin) / (groundMax - groundMin)) * 0.16;
+
+  function place(c) {
+    c.s = scaleFor(c.y);
+    c.el.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) scale(${c.s.toFixed(3)})`);
+    c.flip.setAttribute('transform', `scale(${c.dir} 1)`);
+  }
+
+  function setState(c, st) {
+    if (c.state === st) return;
+    c.el.classList.remove(c.state);
+    c.el.classList.add(st);
+    c.state = st;
+  }
+
+  function decide(c, now) {
+    const roll = Math.random();
+    if (roll < 0.58) {
+      const [minX, maxX] = bounds();
+      let tx = c.x + (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 800);
+      if (tx < minX + 50 || tx > maxX - 50) tx = c.x - (tx - c.x);
+      c.tx = Math.max(minX + 50, Math.min(maxX - 50, tx));
+      c.ty = groundMin + Math.random() * (groundMax - groundMin);
+      c.speed = (c.id === 'cereja' ? 62 : 46) + Math.random() * 22;
+      setState(c, 'walk');
+    } else if (roll < 0.86) {
+      setState(c, 'sit');
+      c.until = now + 2500 + Math.random() * 4500;
+    } else {
+      setState(c, 'sleep');
+      c.until = now + 7000 + Math.random() * 7000;
+    }
+  }
+
+  function reorder() {
+    const sorted = [...cats].sort((a, b) => a.y - b.y);
+    const current = [...layer.children];
+    if (sorted.some((c, i) => current[i] !== c.el)) sorted.forEach((c) => layer.appendChild(c.el));
+  }
+
+  function tick(t) {
+    if (!running) return;
+    const dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
+    last = t;
+    for (const c of cats) {
+      if (c.state === 'walk') {
+        const dx = c.tx - c.x;
+        const step = c.speed * dt;
+        if (Math.abs(dx) <= step) {
+          c.x = c.tx;
+          decide(c, t);
+        } else {
+          c.x += Math.sign(dx) * step;
+          c.dir = dx > 0 ? 1 : -1;
+        }
+        c.y += (c.ty - c.y) * Math.min(1, dt * 0.8);
+        place(c);
+      } else if (t > c.until) {
+        decide(c, t);
+        place(c);
+      }
+    }
+    orderTimer += dt;
+    if (orderTimer > 0.6) { orderTimer = 0; reorder(); }
+    raf = requestAnimationFrame(tick);
+  }
+
+  cats.forEach(place);
+  reorder();
+
+  return {
+    start() {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    },
+    stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+    },
+    pet(id) {
+      const c = cats.find((x) => x.id === id);
+      if (!c) return null;
+      setState(c, 'sit');
+      c.until = performance.now() + 4000;
+      c.el.classList.remove('petted');
+      void c.el.getBoundingClientRect();
+      c.el.classList.add('petted');
+      setTimeout(() => c.el.classList.remove('petted'), 2000);
+      place(c);
+      return c;
+    },
+  };
+}

@@ -1,151 +1,152 @@
 // Os 26 esconderijos: 30/11 (chegada) até 25/12 (despedida).
-// room: 0 Sala, 1 Cozinha, 2 Banheiro, 3 Quarto
+// room: 0 Sala, 1 Cozinha, 2 Banheiro, 3 Quarto, 4 Quintal (abre 8/12), 5 Sótão (abre 15/12)
 // slot: lugar na casa (ver art.js). x,y = quadril da Charllotte (coordenadas do cômodo). s = escala. r = rotação.
 // pose: opções do desenho (ver charllotte.js). open: móveis que já começam abertos.
-// back/front: enfeites extras desenhados atrás/na frente dela (no mesmo slot) ou em outro slot (props).
+// back/after: enfeites desenhados atrás/na frente dela no mesmo slot. front: enfeites em outro slot.
+import { MESS, ROOMS, rng } from './art.js';
 
 const bubbles = (pts) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" stroke="#D6ECF7" stroke-width="1"/>`).join('');
-const floatBubbles = (pts) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" fill-opacity=".35" stroke="#A9D8F0" stroke-width="1.2"/>`).join('');
+const floatBubbles = (pts) => pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#FFFFFF" fill-opacity=".35" stroke="#A9D8F0" stroke-width="1.4"/>`).join('');
 const zzz = (x, y) => `<g fill="#7B6FD6" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900">
-  <text x="${x}" y="${y}" font-size="11">z</text><text x="${x - 9}" y="${y - 12}" font-size="15">Z</text><text x="${x - 20}" y="${y - 28}" font-size="19">Z</text></g>`;
-const duck = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="10" ry="7" fill="#FFD43B"/><circle cx="6" cy="-10" r="6" fill="#FFD43B"/><path d="M11 -10 L17 -8 L11 -6 Z" fill="#FF8C42"/><circle cx="7" cy="-12" r="1.3" fill="#333"/></g>`;
-const flourPile = `<ellipse cx="230" cy="447" rx="52" ry="7" fill="#FFFFFF"/><circle cx="190" cy="444" r="6" fill="#fff"/><circle cx="268" cy="443" r="7" fill="#fff"/><circle cx="252" cy="446" r="5" fill="#fff"/>`;
-const flourPuffs = `<g fill="#FFFFFF" opacity=".9"><circle cx="200" cy="430" r="5"/><circle cx="262" cy="426" r="4"/><circle cx="248" cy="418" r="3"/><circle cx="212" cy="418" r="2.5"/><circle cx="232" cy="412" r="2"/></g>`;
-const iceCubes = `<g><rect x="34" y="296" width="14" height="14" rx="3" fill="#E8F8FF" stroke="#A9DDF5"/><rect x="104" y="318" width="13" height="13" rx="3" fill="#E8F8FF" stroke="#A9DDF5"/></g>`;
+  <text x="${x}" y="${y}" font-size="13">z</text><text x="${x - 11}" y="${y - 14}" font-size="18">Z</text><text x="${x - 24}" y="${y - 33}" font-size="23">Z</text></g>`;
+const duck = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="12" ry="8" fill="#FFD43B"/><circle cx="7" cy="-11" r="7" fill="#FFD43B"/><path d="M13 -11 L20 -9 L13 -7 Z" fill="#FF8C42"/><circle cx="9" cy="-13" r="1.5" fill="#333"/></g>`;
+const flourPile = `<ellipse cx="322" cy="249" rx="66" ry="7" fill="#FFFFFF"/><circle cx="268" cy="246" r="7" fill="#fff"/><circle cx="378" cy="245" r="8" fill="#fff"/><circle cx="356" cy="248" r="6" fill="#fff"/>`;
+const flourPuffs = `<g fill="#FFFFFF" opacity=".9"><circle cx="286" cy="226" r="6"/><circle cx="372" cy="220" r="5"/><circle cx="352" cy="208" r="3.5"/><circle cx="300" cy="206" r="3"/><circle cx="326" cy="200" r="2.5"/></g>`;
+const iceCubes = `<g><rect x="58" y="126" width="16" height="16" rx="3" fill="#E8F8FF" stroke="#A9DDF5"/><rect x="80" y="132" width="14" height="14" rx="3" fill="#E8F8FF" stroke="#A9DDF5"/></g>`;
+const tinsel = `<path d="M730 300 Q750 270 772 292 Q794 270 816 300" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/>`;
 
 export const HIDEOUTS = [
   { // 0 — 30/11
-    room: 0, slot: 'mailboxTop', x: 236, y: 456, s: 0.4, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
+    room: 0, slot: 'mailboxTop', x: 568, y: 262, s: 0.45, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
     letter: 'Cheguei do Polo Norte! Estou sentadinha pertinho da árvore, em cima da caixinha onde ficam as cartas para o Papai Noel.',
     caption: 'Cheguei! Em cima da caixa de cartinhas', found: 'Oba, você me achou! Prazer, eu sou a Charllotte!',
   },
   { // 1
-    room: 1, slot: 'freezer', x: 82, y: 330, s: 0.34, pose: { arms: 'hold', legs: 'front', item: 'popsicle', mouth: 'o' }, back: iceCubes,
+    room: 1, slot: 'freezer', x: 112, y: 166, s: 0.36, pose: { arms: 'hold', legs: 'front', item: 'popsicle', mouth: 'o' }, back: iceCubes,
     letter: 'Brrr! Acordei com calor e fui para o lugar mais gelado da casa, onde mora o gelo.',
     caption: 'Picolé no congelador', found: 'Brrr! Achou! Meu nariz virou picolé!',
   },
   { // 2
-    room: 0, slot: 'lamp', x: 215, y: 72, s: 0.32, pose: { arms: 'up', legs: 'swing', mouth: 'open' },
+    room: 0, slot: 'lamp', x: 600, y: 94, s: 0.34, pose: { arms: 'up', legs: 'swing', mouth: 'open' },
     letter: 'Hoje eu fui brincar de balanço... num balanço que acende! Olhe para cima!',
     caption: 'Balançando no lustre', found: 'Wiii! Você me achou lá no alto!',
   },
   { // 3
-    room: 2, slot: 'sink', x: 258, y: 422, s: 0.3, pose: { arms: 'wave', legs: 'none', mouth: 'open' },
-    front: { slot: 'sinkFront', svg: bubbles([[234, 414, 6], [244, 411, 7], [272, 414, 6], [284, 411, 7], [296, 414, 6], [306, 411, 4]]) + floatBubbles([[238, 384, 5], [290, 366, 4], [304, 390, 3]]) },
+    room: 2, slot: 'sink', x: 478, y: 240, s: 0.34, pose: { arms: 'wave', legs: 'none', mouth: 'open' },
+    front: { slot: 'sinkFront', svg: bubbles([[436, 228, 7], [448, 224, 9], [462, 230, 6], [498, 229, 7], [512, 224, 9], [527, 229, 7], [539, 225, 5], [482, 180, 7]]) + floatBubbles([[440, 190, 6], [524, 172, 5], [542, 198, 4]]) },
     letter: 'Fiz um banho de espuma num lugar pequenininho, onde você lava as mãos.',
     caption: 'Banho de espuma na pia', found: 'Ops! Fui pega no banho! Hihihi!',
   },
   { // 4
-    room: 3, slot: 'plush', x: 349, y: 410, s: 0.3, pose: { arms: 'down', legs: 'dangle', eyes: 'happy' },
+    room: 3, slot: 'plush', x: 700, y: 254, s: 0.33, pose: { arms: 'down', legs: 'dangle', eyes: 'happy' },
     letter: 'Hoje eu me disfarcei de bichinho de pelúcia. Será que você vai me reconhecer no meio dos brinquedos?',
     caption: 'Disfarçada de pelúcia', found: 'Ah, não! Meu disfarce era perfeito!',
   },
   { // 5
-    room: 1, slot: 'cookieJar', x: 318, y: 424, s: 0.28, pose: { arms: 'up', legs: 'none', item: 'cookie', mouth: 'open' },
+    room: 1, slot: 'cookieJar', x: 615, y: 222, s: 0.32, pose: { arms: 'up', legs: 'none', item: 'cookie', mouth: 'open' },
     letter: 'Hmmm... que cheirinho de biscoito! Acho que eu me enfiei num potinho...',
     caption: 'Com a mão no pote de biscoitos', found: 'Nhac! Achou! Só comi três... ou dez!',
   },
   { // 6
-    room: 0, slot: 'treeBranch', x: 140, y: 416, s: 0.28, pose: { arms: 'wave', legs: 'dangle' },
+    room: 0, slot: 'treeBranch', x: 432, y: 244, s: 0.32, pose: { arms: 'wave', legs: 'dangle' },
     letter: 'Hoje eu virei enfeite de Natal! Procure no meio das bolinhas e das luzinhas.',
     caption: 'Virei enfeite da árvore', found: 'Plim! Sou o enfeite mais bonito, né?',
   },
   { // 7
-    room: 2, slot: 'tub', x: 128, y: 492, s: 0.4, pose: { arms: 'wave', legs: 'none', mouth: 'open' },
-    front: { slot: 'tubFront', svg: bubbles([[34, 464, 9], [50, 458, 11], [70, 462, 8], [92, 456, 12], [112, 462, 9], [146, 460, 10], [166, 455, 12], [186, 462, 9], [206, 458, 10]]) + duck(66, 452, 0.9) + duck(180, 450, 0.8) + floatBubbles([[92, 420, 6], [168, 410, 5], [140, 396, 4]]) },
+    room: 2, slot: 'tub', x: 210, y: 312, s: 0.48, pose: { arms: 'wave', legs: 'none', mouth: 'open' },
+    front: { slot: 'tubFront', svg: bubbles([[56, 280, 10], [76, 272, 12], [100, 279, 10], [126, 271, 13], [152, 279, 10], [252, 277, 11], [278, 269, 13], [304, 277, 10], [330, 271, 12], [354, 279, 10], [370, 273, 9]]) + duck(116, 266, 1.1) + duck(318, 262, 1) + floatBubbles([[140, 230, 7], [282, 214, 6], [252, 190, 5]]) },
     letter: 'Patinhos, espuma e uma cortina fechada... quem será que está tomando banho aí atrás?',
     caption: 'Banho com os patinhos', found: 'Quack! Achou! Os patinhos me entregaram!',
   },
-  { // 8
-    room: 3, slot: 'lights', x: 160, y: 177, s: 0.34, r: 10, pose: { arms: 'zip', legs: 'swing', item: 'candycane', mouth: 'open' },
-    letter: 'Uhuuul! Hoje eu fiz uma tirolesa num fio cheio de luzinhas coloridas!',
-    caption: 'Tirolesa no pisca-pisca', found: 'Iuhuuu! Você me pegou no meio da descida!',
+  { // 8 — o QUINTAL abre hoje
+    room: 4, slot: 'snowman', x: 394, y: 360, s: 0.44, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
+    letter: 'NOVIDADE! Hoje a porta do QUINTAL abriu! Fui brincar na neve e fiz um amigo bem geladinho... procure pertinho dele!',
+    caption: 'Escondida atrás do boneco de neve', found: 'Achou! Gostou do meu amigo de neve?',
   },
   { // 9
-    room: 1, slot: 'flour', x: 236, y: 434, s: 0.32, r: -90, pose: { arms: 'up', legs: 'spread', eyes: 'happy', mouth: 'open' },
+    room: 1, slot: 'flour', x: 322, y: 232, s: 0.36, r: -90, pose: { arms: 'up', legs: 'spread', eyes: 'happy', mouth: 'open' },
     back: flourPile, after: flourPuffs,
     letter: 'Lá no Polo Norte tem neve... aqui eu fiz neve com uma coisa branquinha de fazer bolo!',
     caption: 'Anjo de neve na farinha', found: 'Atchim! Achou! Fiquei parecendo um boneco de neve!',
   },
   { // 10
-    room: 0, slot: 'cushion', x: 370, y: 494, s: 0.38, pose: { arms: 'edge', legs: 'none' },
-    letter: 'Estou escondida num lugar fofinho, onde a família senta para ver filme.',
-    caption: 'Escondida nas almofadas', found: 'Psiu! Achou! Que almofada gostosa!',
+    room: 3, slot: 'lights', x: 438, y: 144, s: 0.42, r: 10, pose: { arms: 'zip', legs: 'swing', item: 'candycane', mouth: 'open' },
+    letter: 'Uhuuul! Hoje eu fiz uma tirolesa num fio cheio de luzinhas coloridas!',
+    caption: 'Tirolesa no pisca-pisca', found: 'Iuhuuu! Você me pegou no meio da descida!',
   },
   { // 11
-    room: 3, slot: 'chest', x: 269, y: 550, s: 0.32, pose: { arms: 'up', legs: 'none', mouth: 'open' },
+    room: 3, slot: 'chest', x: 515, y: 362, s: 0.38, pose: { arms: 'up', legs: 'none', mouth: 'open' },
     letter: 'Estou guardadinha junto com os brinquedos, dentro de uma caixa com tampa.',
     caption: 'Surpresa no baú!', found: 'Surpresaaa! Buuu! Te assustei?',
   },
   { // 12
-    room: 2, slot: 'mirror', x: 258, y: 328, s: 0.27, pose: { arms: 'hold', legs: 'front', item: 'toothbrush' },
+    room: 2, slot: 'mirror', x: 476, y: 176, s: 0.32, pose: { arms: 'hold', legs: 'front', item: 'toothbrush' },
     letter: 'Escovei os dentes e me escondi atrás do espelho! Espelho, espelho meu...',
     caption: 'Atrás do espelho', found: 'Dentes limpinhos! E você me achou!',
   },
   { // 13
-    room: 1, slot: 'fridgeTop', x: 80, y: 211, s: 0.34, r: -90, pose: { arms: 'down', legs: 'dangle', eyes: 'closed' },
-    after: zzz(54, 186),
-    letter: 'Subi no lugar mais alto da cozinha para tirar uma soneca. Lá em cima é geladinho!',
-    caption: 'Cochilo em cima da geladeira', found: 'Uaaah! Você me acordou! Hihi!',
+    room: 4, slot: 'birdhouse', x: 511, y: 118, s: 0.36, pose: { arms: 'wave', legs: 'dangle', eyes: 'happy' },
+    letter: 'Piu, piu! Hoje eu fui visitar os passarinhos lá fora e subi no telhadinho da casa deles!',
+    caption: 'No telhado da casa dos passarinhos', found: 'Piu! Achou! Os passarinhos são meus amigos!',
   },
   { // 14
-    room: 0, slot: 'stocking', x: 358, y: 338, s: 0.27, pose: { arms: 'edge', legs: 'none', mouth: 'open' },
+    room: 0, slot: 'stocking', x: 790, y: 228, s: 0.3, pose: { arms: 'edge', legs: 'none', mouth: 'open' },
     letter: 'Me escondi dentro de uma meia gigante! Mas não é meia de pé... é meia de Natal!',
     caption: 'Dentro da meia de Natal', found: 'Achou! Será que cabe um presente aqui comigo?',
   },
-  { // 15
-    room: 3, slot: 'bed', x: 116, y: 461, s: 0.34, r: -90, pose: { arms: 'down', legs: 'dangle', eyes: 'closed' },
-    after: zzz(82, 424),
-    letter: 'Ufa, que noite cansativa! Fui dormir num lugar bem quentinho e fofinho...',
-    caption: 'Dormindo na sua cama', found: 'Zzz... Hã? Ah, você me achou!',
+  { // 15 — o SÓTÃO abre hoje
+    room: 5, slot: 'rockingHorse', x: 385, y: 280, s: 0.4, pose: { arms: 'up', legs: 'dangle', mouth: 'open' },
+    letter: 'NOVIDADE! Descobri uma escada secreta para o SÓTÃO! Lá em cima tem um cavalinho que balança... upa, upa!',
+    caption: 'Upa, upa no cavalinho', found: 'Iiiirrá! Achou! Quer dar uma volta?',
   },
   { // 16
-    room: 2, slot: 'toilet', x: 350, y: 404, s: 0.32, open: ['toilet'], pose: { arms: 'hold', legs: 'dangle', item: 'rod', line: 300, mouth: 'open' },
+    room: 2, slot: 'toilet', x: 655, y: 214, s: 0.38, open: ['toilet'], pose: { arms: 'hold', legs: 'dangle', item: 'rod', line: 312, mouth: 'open' },
     letter: 'Fui pescar! Mas não foi num rio nem no mar... foi num lugar que tem descarga!',
     caption: 'Pescando no vaso', found: 'Achou! Pesquei um peixinho de borracha!',
   },
   { // 17
-    room: 1, slot: 'upperCab', x: 244, y: 198, s: 0.31, pose: { arms: 'wave', legs: 'dangle' },
-    letter: 'Estou num armário lá no alto, junto com as canecas de chocolate quente.',
-    caption: 'Entre as canecas', found: 'Achou! Bora fazer chocolate quente?',
+    room: 1, slot: 'fridgeTop', x: 104, y: 49, s: 0.38, r: -90, pose: { arms: 'down', legs: 'dangle', eyes: 'closed' },
+    after: zzz(66, 30),
+    letter: 'Subi no lugar mais alto da cozinha para tirar uma soneca. Lá em cima é geladinho!',
+    caption: 'Cochilo em cima da geladeira', found: 'Uaaah! Você me acordou! Hihi!',
   },
   { // 18
-    room: 0, slot: 'mailboxIn', x: 236, y: 570, s: 0.3, pose: { arms: 'none', legs: 'none', mouth: 'o' },
+    room: 0, slot: 'mailboxIn', x: 568, y: 392, s: 0.34, pose: { arms: 'none', legs: 'none', mouth: 'o' },
     letter: 'Vim conferir se você já escreveu sua cartinha para o Papai Noel! Procure onde as cartas ficam guardadas.',
-    caption: 'Conferindo as cartinhas', found: 'Achou! E aí, cadê a sua cartinha?',
+    caption: 'Conferindo as cartinhas', found: 'Achou! E aí, já mandou a sua cartinha?',
   },
   { // 19
-    room: 3, slot: 'underBed', x: 150, y: 604, s: 0.36, pose: { arms: 'edge', body: false, mouth: 'o' },
+    room: 4, slot: 'sled', x: 748, y: 304, s: 0.42, pose: { arms: 'up', legs: 'front', mouth: 'open' },
+    letter: 'Uhuuu! Hoje eu fui andar de trenó lá fora, em cima do morrinho de neve!',
+    caption: 'Andando de trenó', found: 'Wiii! Achou! Segura que lá vou eu!',
+  },
+  { // 20
+    room: 5, slot: 'trunk', x: 160, y: 346, s: 0.42, pose: { arms: 'up', legs: 'none', mouth: 'open' },
+    letter: 'Achei um baú antigo cheio de tesouros lá no sótão... e entrei nele!',
+    caption: 'Tesouro no baú antigo', found: 'Achou! Eu sou o tesouro mais valioso!',
+  },
+  { // 21
+    room: 3, slot: 'underBed', x: 262, y: 410, s: 0.42, pose: { arms: 'edge', body: false, mouth: 'o' },
     letter: 'Estou num lugar escurinho... bem embaixo de onde você dorme!',
     caption: 'Debaixo da cama', found: 'Bu! Achou! Aqui só tem poeira e meia perdida!',
   },
-  { // 20
-    room: 2, slot: 'towel', x: 120, y: 190, s: 0.34, pose: { arms: 'down', legs: 'dangle', eyes: 'happy' },
-    letter: 'Tomei banho e me pendurei para secar junto com as toalhas!',
-    caption: 'Secando no toalheiro', found: 'Achou! Já estou sequinha!',
-  },
-  { // 21
-    room: 1, slot: 'fridge', x: 92, y: 420, s: 0.33, pose: { arms: 'hold', legs: 'dangle', item: 'cookie', mouth: 'o' },
+  { // 22
+    room: 1, slot: 'fridge', x: 120, y: 258, s: 0.34, pose: { arms: 'hold', legs: 'dangle', item: 'cookie', mouth: 'o' },
     letter: 'Vim buscar leite para os biscoitos do Papai Noel e fiquei presa num lugar bem gelado!',
     caption: 'Dentro da geladeira', found: 'Brrr! Ainda bem que você abriu a porta!',
   },
-  { // 22
-    room: 0, slot: 'treeTop', x: 132, y: 274, s: 0.25, pose: { arms: 'wave', legs: 'dangle', eyes: 'happy' },
-    letter: 'Hoje eu quis brilhar como uma estrela! Olhe bem lá no alto da árvore.',
-    caption: 'No topo da árvore', found: 'Brilha, brilha, estrelinha! Achou!',
-  },
   { // 23
-    room: 3, slot: 'window', x: 130, y: 282, s: 0.36, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
-    letter: 'Estou olhando a neve cair e procurando o trenó do Papai Noel no céu.',
-    caption: 'Esperando o trenó na janela', found: 'Achou! Será que o trenó já está chegando?',
+    room: 5, slot: 'ornamentBox', x: 775, y: 318, s: 0.36, pose: { arms: 'up', legs: 'none', eyes: 'happy' }, back: tinsel,
+    letter: 'Fui buscar os enfeites de Natal guardados no sótão e acabei caindo dentro da caixa!',
+    caption: 'Na caixa de enfeites', found: 'Achou! Eu sou o enfeite que faltava!',
   },
   { // 24
-    room: 1, slot: 'lowerCab', x: 220, y: 568, s: 0.33, pose: { arms: 'hold', legs: 'front', item: 'spoon', mouth: 'open' },
-    letter: 'Amanhã é Natal! Fui procurar panelas para ajudar na ceia.',
-    caption: 'Ajudando na ceia', found: 'Achou! Hoje tem ceia de Natal!',
+    room: 5, slot: 'telescope', x: 584, y: 170, s: 0.36, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
+    letter: 'Amanhã é Natal! Subi no lugar mais alto da casa para procurar o trenó do Papai Noel pela janelinha redonda.',
+    caption: 'Procurando o trenó do Papai Noel', found: 'Achou! Acho que vi uma rena voando!',
   },
   { // 25 — 25/12
-    room: 0, slot: 'presents', x: 160, y: 556, s: 0.4, pose: { arms: 'hold', legs: 'dangle', item: 'gift', eyes: 'happy', mouth: 'open' },
+    room: 0, slot: 'presents', x: 456, y: 366, s: 0.45, pose: { arms: 'hold', legs: 'dangle', item: 'gift', eyes: 'happy', mouth: 'open' },
     letter: 'FELIZ NATAL! Tenho uma última surpresa para você... procure perto dos presentes!',
     caption: 'Feliz Natal!', found: 'Feliz Natal! Esse presente é para você!',
   },
@@ -174,10 +175,71 @@ export function season(now = new Date()) {
   if (m === 10 && d === 30) return { state: 'active', year: y, today: 0 };
   if (m === 11 && d <= 25) return { state: 'active', year: y, today: d };
   if (m === 11) return { state: 'over', year: y, today: 25 };
-  // janeiro a 29/nov: antes da próxima chegada (álbum do ano anterior continua disponível)
   const next = new Date(y, 10, 30, DAY_STARTS_AT);
   const daysLeft = Math.ceil((next.getTime() - now.getTime()) / 86400e3);
-  return { state: 'before', year: m <= 10 && !(m === 10 && d === 30) ? y - 1 : y, nextYear: y, today: -1, daysLeft };
+  return { state: 'before', year: y - 1, today: -1, daysLeft };
 }
 
 export const GREETINGS = ['Bom dia, {nome}!', 'Oi, {nome}!', 'Acordou, {nome}?', 'Psiu, {nome}!', 'Olá, {nome}!', 'Bom diaaa, {nome}!'];
+
+// ---------- adesivos ----------
+export const BASE_STICKERS = ['⭐', '❄️', '❤️', '🎄'];
+export const DAY_STICKERS = ['🧝‍♀️', '🧊', '💡', '🛁', '🧸', '🍪', '🔔', '🦆', '☃️', '🧁', '✨', '🎁', '🦷', '🐦', '🧦', '🐴', '🐟', '😴', '✉️', '🛷', '🗝️', '👀', '🥛', '🎀', '🔭', '🎅'];
+export const BONUS_STICKERS = ['🦌', '🍬', '🐧', '🌟', '🕯️', '🍭', '🎶', '🧤', '🌈', '🐶', '🎉', '🍫', '🍩', '🎈', '🌙', '🦄', '🐱', '🐰', '🦊', '🐻', '🍓', '🌸', '🧣', '🏆', '🚀', '🎠'];
+
+// ---------- Charllottes falsas ----------
+export const DECOY_INFO = {
+  bento: 'Hihi! Esse é o meu primo Bento, de gorro VERDE!',
+  lia: 'Essa é a minha amiga Lia, de roupa AZUL!',
+  rosa: 'Quase! Essa é a minha irmã Rosa, toda COR-DE-ROSA!',
+};
+export function decoyCount(d) {
+  if (d >= 16 && d <= 24) return 2;
+  if (d >= 9 && d <= 15) return 1;
+  return 0;
+}
+
+// ---------- bagunça do dia ----------
+export function roomOpenOn(roomIndex, d) {
+  return ROOMS[roomIndex].unlock <= d;
+}
+
+export function faceCenter(h, RW) {
+  const a = ((h.r || 0) * Math.PI) / 180;
+  const ly = -102 * h.s;
+  return { x: h.room * RW + h.x - ly * Math.sin(a), y: h.y + ly * Math.cos(a) };
+}
+
+export function messFor(d) {
+  const n = d === 0 ? 2 : d < 8 ? 3 : d === 25 ? 3 : 4;
+  const h = HIDEOUTS[d];
+  const a = ((h.r || 0) * Math.PI) / 180;
+  const fx = h.x + 102 * h.s * Math.sin(a);
+  const fy = h.y - 102 * h.s * Math.cos(a);
+  const pool = MESS.filter((m) => roomOpenOn(m.room, d) && !(m.room === h.room && Math.hypot(m.x - fx, m.y - fy) < 190));
+  const rnd = rng(d * 131 + 7);
+  const shuffled = pool.map((m) => [rnd(), m]).sort((x, y) => x[0] - y[0]).map(([, m]) => m);
+  const out = [];
+  const perRoom = {};
+  for (const m of shuffled) {
+    if (out.length >= n) break;
+    if ((perRoom[m.room] || 0) >= 1) continue;
+    perRoom[m.room] = (perRoom[m.room] || 0) + 1;
+    out.push(m);
+  }
+  return out;
+}
+
+// ---------- Papai Noel ----------
+export const SANTA_REPLY_DAY = 24;
+export function defaultSantaReply(nome) {
+  return `Olá, ${nome}!
+
+Recebi a sua cartinha lá no Polo Norte e li tudinho com os meus óculos de leitura!
+
+A Charllotte me contou que você foi muito especial este ano e que encontrou ela todos os dias. As renas ficaram impressionadas!
+
+Vou fazer o possível para realizar os seus desejos. E lembre: a parte mais gostosa do Natal é estar com quem a gente ama.
+
+Um abraço bem apertado e ho-ho-ho!`;
+}

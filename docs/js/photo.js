@@ -46,7 +46,9 @@ function drawStar(ctx, cx, cy, R, filled) {
   ctx.fill();
 }
 
-export async function composePolaroid(img, { day, caption, stars }) {
+export const EMOJI_FONT = '"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+
+export async function composePolaroid(img, { day, caption, stars, stickers = [] }) {
   try {
     await Promise.all([document.fonts.load('600 48px "Patrick Hand"'), document.fonts.load('600 36px Fredoka')]);
   } catch { /* usa fonte padrão */ }
@@ -58,6 +60,26 @@ export async function composePolaroid(img, { day, caption, stars }) {
   ctx.fillRect(0, 0, W, H);
   const pad = (W - PHOTO) / 2;
   ctx.drawImage(img, pad, pad, PHOTO, PHOTO);
+  // adesivos (x, y, s são frações do tamanho da foto)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad, pad, PHOTO, PHOTO);
+  ctx.clip();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const st of stickers) {
+    ctx.save();
+    ctx.translate(pad + st.x * PHOTO, pad + st.y * PHOTO);
+    ctx.rotate(((st.r || 0) * Math.PI) / 180);
+    ctx.font = `${Math.round(st.s * PHOTO)}px ${EMOJI_FONT}`;
+    ctx.shadowColor = 'rgba(0,0,0,.25)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 4;
+    ctx.fillText(st.e, 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.textAlign = 'left';
   ctx.strokeStyle = 'rgba(0,0,0,.08)';
   ctx.lineWidth = 3;
   ctx.strokeRect(pad, pad, PHOTO, PHOTO);

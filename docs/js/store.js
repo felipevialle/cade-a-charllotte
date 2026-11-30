@@ -1,11 +1,16 @@
 // Progresso (localStorage) + fotos (IndexedDB).
 const KEY = 'charllotte-v1';
 
+const DEFAULTS = () => ({
+  name: '', found: {}, sound: true, unlockAll: false, introSeen: false,
+  stk: {}, mess: {}, messDone: {}, santa: { text: '', sent: false }, santaReply: '',
+});
+
 export function loadState() {
   try {
-    return { name: '', found: {}, sound: true, unlockAll: false, introSeen: false, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    return { ...DEFAULTS(), ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   } catch {
-    return { name: '', found: {}, sound: true, unlockAll: false, introSeen: false };
+    return DEFAULTS();
   }
 }
 

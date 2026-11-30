@@ -23,40 +23,42 @@
     <section id="home" class="screen">
       <div id="snow" aria-hidden="true"></div>
       <button id="btn-sound" class="round-btn corner" aria-label="Som">🔊</button>
-      <h1 id="logo"><span class="logo-top">Cadê a</span><span class="logo-main">Charllotte?</span></h1>
-      <div id="home-hero"></div>
+      <div class="home-left">
+        <h1 id="logo"><span class="logo-top">Cadê a</span><span class="logo-main">Charllotte?</span></h1>
+        <div id="home-hero"></div>
+      </div>
       <div class="home-panel">
         <p id="home-status"></p>
         <button id="btn-play" class="big-btn gold">Procurar a Charllotte!</button>
-        <button id="btn-album" class="big-btn green">📔 Meu álbum <span id="album-count" class="count"></span></button>
+        <div class="row">
+          <button id="btn-album" class="big-btn green">📔 Álbum <span id="album-count" class="count"></span></button>
+          <button id="btn-santa" class="big-btn blue">📮 Carta pro Papai Noel</button>
+        </div>
         <div id="home-extra"></div>
       </div>
     </section>
 
     <!-- JOGO -->
     <section id="game" class="screen hidden">
-      <header class="topbar">
-        <button id="btn-back" class="round-btn" aria-label="Início">🏠</button>
-        <div id="day-chip" class="chip">Dia 1</div>
-        <button id="btn-letter" class="round-btn" aria-label="Bilhete">✉️</button>
-        <button id="btn-hint" class="round-btn" aria-label="Dica">💡</button>
-      </header>
       <div id="stage">
-        <svg id="scene" preserveAspectRatio="xMidYMid meet" viewBox="0 0 400 680"></svg>
+        <svg id="scene" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1100 540"></svg>
         <div id="fx"></div>
         <div id="viewfinder"><span class="vf-c tl"></span><span class="vf-c tr"></span><span class="vf-c bl"></span><span class="vf-c br"></span><span class="vf-dot"></span></div>
         <div id="cam-hint">Arraste para enquadrar a Charllotte</div>
-        <button id="arrow-left" class="arrow" aria-label="Cômodo anterior">‹</button>
-        <button id="arrow-right" class="arrow" aria-label="Próximo cômodo">›</button>
         <button id="btn-camera" class="big-btn red hidden">📸 Tirar a foto!</button>
       </div>
-      <nav id="roombar"></nav>
-      <div id="camera-bar">
-        <button id="btn-cam-cancel" class="round-btn" aria-label="Cancelar">✖</button>
-        <button id="btn-zoom-out" class="round-btn" aria-label="Afastar">➖</button>
-        <button id="btn-shutter" class="shutter" aria-label="Tirar foto"></button>
+      <div id="hud-left" class="hud-col left">
+        <button id="btn-back" class="round-btn" aria-label="Início">🏠</button>
+        <div id="day-chip" class="mini-chip">Dia 1</div>
+        <button id="btn-letter" class="round-btn" aria-label="Bilhete">✉️</button>
+        <button id="btn-hint" class="round-btn" aria-label="Dica">💡</button>
+        <button id="btn-mess" class="round-btn mess-btn" aria-label="Bagunça">🧹<span id="mess-count">0/3</span></button>
+      </div>
+      <nav id="roombar" class="hud-col right"></nav>
+      <div id="camera-bar" class="hud-col right">
         <button id="btn-zoom-in" class="round-btn" aria-label="Aproximar">➕</button>
-        <span class="spacer"></span>
+        <button id="btn-shutter" class="shutter" aria-label="Tirar foto"></button>
+        <button id="btn-zoom-out" class="round-btn" aria-label="Afastar">➖</button>
       </div>
     </section>
 
@@ -75,6 +77,12 @@
   <div id="modal" class="modal hidden"><div id="modal-card" class="modal-card"></div></div>
   <div id="toast" class="toast hidden"></div>
   <div id="flash"></div>
+
+  <div id="rotate">
+    <div class="rot-phone">📱</div>
+    <p>Vire o celular deitado para jogar!</p>
+    <button id="btn-rotate" class="big-btn gold">🔄 Virar a tela</button>
+  </div>
 
   <script type="module" src="js/main.js"></script>
 </body>

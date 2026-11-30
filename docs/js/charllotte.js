@@ -2,7 +2,7 @@
 // Origem (0,0) = quadril. Cabeça para cima (y negativo), pernas para baixo.
 // Altura total: do pompom (-160) até a bota (+88).
 
-const C = {
+const BASE = {
   skin: '#FFDCC8', skinSh: '#F2B99C', cheek: '#FF8FA3', freckle: '#CF8A6A',
   hair: '#F8DA7A', hairSh: '#E3B84A', hairHi: '#FFF1BF',
   eye: '#3FAE6A', pupil: '#173826', lash: '#5A3B2E',
@@ -10,6 +10,14 @@ const C = {
   white: '#FFFFFF', whiteSh: '#DCE3EE',
   gold: '#F2C14E', goldSh: '#C2922A', jewel: '#9E1030',
   mouth: '#B5485A',
+};
+let C = BASE;
+
+// Variações de cor (usadas nas "Charllottes falsas")
+export const VARIANTS = {
+  bento: { red: '#2FA35F', redSh: '#1F7A45', redHi: '#7CE0A3' },
+  lia: { red: '#3E7CE0', redSh: '#2A5DB0', redHi: '#8DB8FF', hair: '#9A6440', hairSh: '#7A4A2C', hairHi: '#C08A62' },
+  rosa: { red: '#FF6FA3', redSh: '#D94C82', redHi: '#FFB3CF', eye: '#4A8FE0' },
 };
 
 const ARM_L = 32;
@@ -163,7 +171,7 @@ function item(kind, o) {
   if (!kind) return '';
   switch (kind) {
     case 'cookie': {
-      const [x, y] = o.arms === 'edge' ? [17, -70] : [0, -34];
+      const [x, y] = o.arms === 'edge' ? [17, -70] : o.arms === 'up' ? [41, -94] : [0, -34];
       return `<g transform="translate(${x} ${y})"><circle r="9" fill="#D99A55"/><circle r="9" fill="none" stroke="#B87A3A" stroke-width="1.5"/>
         <circle cx="-3" cy="-2" r="1.6" fill="#5A3420"/><circle cx="3" cy="2" r="1.6" fill="#5A3420"/><circle cx="2.5" cy="-4" r="1.3" fill="#5A3420"/><circle cx="-3.5" cy="3.5" r="1.3" fill="#5A3420"/>
         <circle cx="7" cy="-6" r="3.5" fill="#D99A55" opacity="0"/></g>`;
@@ -216,6 +224,7 @@ function item(kind, o) {
  */
 export function charllotte(o = {}) {
   const opt = { arms: 'down', legs: 'dangle', eyes: 'open', mouth: 'smile', body: true, ...o };
+  C = opt.colors ? { ...BASE, ...opt.colors } : BASE;
   const legsBottom = !opt.body || opt.legs === 'none' ? 6 : opt.legs === 'front' ? 46 : 90;
   const top = -170;
   const hit = `<rect class="ch-hit" x="-44" y="${top}" width="88" height="${(opt.body ? legsBottom : -50) - top}" fill="#fff" fill-opacity="0"/>`;
@@ -224,4 +233,4 @@ export function charllotte(o = {}) {
   return `${hit}<g class="ch-inner">${bodyParts}${head(opt)}${armsFront(opt.arms)}${item(opt.item, opt)}${face}</g>`;
 }
 
-export const CHAR_COLORS = C;
+export const CHAR_COLORS = BASE;

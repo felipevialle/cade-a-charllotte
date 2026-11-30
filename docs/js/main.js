@@ -1,17 +1,25 @@
-import { houseSVG, trailSVG, ROOMS, RW, RH } from './art.js';
-import { charllotte } from './charllotte.js';
-import { HIDEOUTS, TOTAL_DAYS, season, dayLabel, dayShort, dayTitle, GREETINGS } from './days.js';
+import { houseSVG, trailSVG, ROOMS, RW, RH, messSVG, lockedOverlay } from './art.js';
+import { charllotte, VARIANTS } from './charllotte.js';
+import {
+  HIDEOUTS, TOTAL_DAYS, season, dayLabel, dayShort, dayTitle, GREETINGS,
+  BASE_STICKERS, DAY_STICKERS, BONUS_STICKERS, DECOY_INFO, decoyCount, messFor, roomOpenOn,
+  SANTA_REPLY_DAY, defaultSantaReply,
+} from './days.js';
 import { play, unlockAudio, setMuted, sfx } from './audio.js';
 import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askPersistence } from './store.js';
-import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles } from './photo.js';
+import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
+import { createCats, CATS, catPortrait } from './cats.js';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
+// quem já achou a Charllotte na versão anterior ganha os adesivos desses dias
+Object.keys(state.found).forEach((k) => { state.stk[k] = true; });
 setMuted(!state.sound);
 let S = season();
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
 
 // ---------------- util ----------------
 const save = () => saveState(state);
@@ -21,6 +29,7 @@ const foundCount = () => HIDEOUTS.reduce((n, _, d) => n + (isFound(d) ? 1 : 0), 
 const nome = () => state.name || 'amiguinho';
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const paragraphs = (t) => String(t).split(/\n\s*\n/).map((x) => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
 
 function available(d) {
   if (state.unlockAll || DEBUG) return true;
@@ -29,12 +38,28 @@ function available(d) {
   return false;
 }
 
+// dia até onde os cômodos estão abertos
+function openUntil() {
+  if (state.unlockAll || DEBUG) return 99;
+  if (S.state === 'active') return S.today;
+  if (S.state === 'over') return 99;
+  return -1;
+}
+const roomOpen = (i) => ROOMS[i].unlock <= openUntil();
+function maxOpenRoom() {
+  let m = 0;
+  for (let i = 0; i < ROOMS.length; i++) { if (roomOpen(i)) m = i; else break; }
+  return m;
+}
+
 function vibrate(ms) {
   try { navigator.vibrate && navigator.vibrate(ms); } catch { /* */ }
 }
 
+let cats = null;
 function show(id) {
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('hidden', el.id !== id));
+  if (cats) { if (id === 'game') cats.start(); else cats.stop(); }
 }
 
 let toastTimer = 0;
@@ -47,6 +72,21 @@ function toast(msg, ms = 2600) {
   toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
 
+// ---------------- tela deitada / tela cheia ----------------
+function goLandscape() {
+  if (!IS_TOUCH) return;
+  const lock = () => {
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch { /* */ }
+  };
+  try {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).then(lock, lock);
+    else lock();
+  } catch { /* */ }
+}
+document.addEventListener('pointerdown', () => { unlockAudio(); goLandscape(); }, true);
+$('#btn-rotate').addEventListener('click', goLandscape);
+
 // ---------------- modal ----------------
 let modalResolve = null;
 function openModal(html, cls = '') {
@@ -54,6 +94,7 @@ function openModal(html, cls = '') {
   const card = $('#modal-card');
   card.className = `modal-card ${cls}`;
   card.innerHTML = html;
+  card.scrollTop = 0;
   m.classList.remove('hidden');
   requestAnimationFrame(() => m.classList.add('show'));
   return new Promise((resolve) => {
@@ -75,27 +116,33 @@ function closeModal(answer) {
 }
 
 const miniFace = () => `<svg class="mini-face" viewBox="-60 -175 120 120" aria-hidden="true">${charllotte({ arms: 'none', legs: 'none', eyes: 'happy', mouth: 'open', body: false })}</svg>`;
+const santaFace = () => `<div class="mini-face santa-face" aria-hidden="true">🎅</div>`;
 
-function letterHTML({ title, greet, body, sign = true, button = 'Vou te achar!' }) {
+function letterHTML({ title, greet, body, sign = 'Beijinhos,<br>Charllotte', button = 'Vou te achar!', face = miniFace(), extra = '' }) {
   return `<div class="letter">
     <div class="letter-stripe"></div>
-    ${miniFace()}
-    <div class="letter-title">${title}</div>
-    ${greet ? `<p class="letter-greet">${esc(greet)}</p>` : ''}
-    <div class="letter-body">${body}</div>
-    ${sign ? '<p class="letter-sign">Beijinhos,<br>Charllotte</p>' : ''}
-    <button class="big-btn red" data-answer="ok">${button}</button>
+    <div class="letter-head">${face}<div class="letter-title">${title}</div>${greet ? `<p class="letter-greet">${esc(greet)}</p>` : ''}</div>
+    <div class="letter-main">
+      <div class="letter-body">${body}</div>
+      ${sign ? `<p class="letter-sign">${sign}</p>` : ''}
+      ${extra}
+      <button class="big-btn red" data-answer="ok">${button}</button>
+    </div>
   </div>`;
+}
+
+function dayLetterBody(d) {
+  let body = `<p>${esc(HIDEOUTS[d].letter)}</p>`;
+  if (decoyCount(d) > 0) {
+    body += `<p class="warn">⚠️ Cuidado! Hoje tem ${decoyCount(d) === 1 ? 'um elfo parecido' : 'dois elfos parecidos'} comigo pela casa. Eu sou a de gorro e saia <b>VERMELHOS</b>!</p>`;
+  }
+  return body;
 }
 
 function showLetter(d) {
   play('page');
   const greet = GREETINGS[d % GREETINGS.length].replace('{nome}', nome());
-  return openModal(letterHTML({
-    title: `✉️ Bilhete · ${dayLabel(d)}`,
-    greet,
-    body: `<p>${esc(HIDEOUTS[d].letter)}</p>`,
-  }), 'paper');
+  return openModal(letterHTML({ title: `✉️ Bilhete · ${dayLabel(d)}`, greet, body: dayLetterBody(d) }), 'paper');
 }
 
 function showIntro() {
@@ -103,8 +150,7 @@ function showIntro() {
   return openModal(letterHTML({
     title: '✉️ Carta do Polo Norte',
     greet: `Oi, ${nome()}!`,
-    body: `<p>Eu sou a <b>Charllotte</b>, uma elfa do Papai Noel!</p>
-      <p>Vim do Polo Norte para passar o mês do Natal com você.</p>
+    body: `<p>Eu sou a <b>Charllotte</b>, uma elfa do Papai Noel! Vim do Polo Norte para passar o mês do Natal com você.</p>
       <p>Toda manhã eu vou me esconder num lugar diferente da casa e deixar um bilhete com uma pista.</p>
       <p>Me encontre, tire uma foto bem bonita e vamos montar juntos o nosso <b>álbum de Natal</b>!</p>`,
     button: 'Vamos lá!',
@@ -127,9 +173,9 @@ async function ensureName() {
   if (state.name) return;
   const html = `<div class="ask-name">
     ${miniFace()}
-    <h2>Oi! Como você se chama?</h2>
+    <div><h2>Oi! Como você se chama?</h2>
     <input id="name-input" maxlength="16" autocomplete="off" placeholder="Seu nome" />
-    <button class="big-btn red" id="name-ok" disabled>Pronto!</button>
+    <button class="big-btn red" id="name-ok" disabled>Pronto!</button></div>
   </div>`;
   const p = openModal(html, 'paper');
   const input = $('#name-input');
@@ -149,7 +195,81 @@ async function ensureName() {
   await p;
 }
 
-// ---------------- HOME ----------------
+// ---------------- adesivos ----------------
+function unlockedStickers() {
+  const list = [...BASE_STICKERS];
+  HIDEOUTS.forEach((_, d) => { if (state.stk[keyOf(d)]) list.push(DAY_STICKERS[d]); });
+  const nb = Object.keys(state.messDone).filter((k) => k.startsWith(`${S.year}-`) && state.messDone[k]).length;
+  list.push(...BONUS_STICKERS.slice(0, nb));
+  return list;
+}
+
+// ---------------- carta para o Papai Noel ----------------
+function replyAvailable() {
+  if (!state.santa.sent) return false;
+  if (state.unlockAll || DEBUG || S.state === 'over') return true;
+  return S.state === 'active' && S.today >= SANTA_REPLY_DAY;
+}
+
+async function santaFlow() {
+  await ensureName();
+  if (replyAvailable()) return showSantaReply();
+  if (state.santa.sent) {
+    const a = await openModal(letterHTML({
+      title: '📮 Sua carta para o Papai Noel',
+      body: `<div class="santa-sent">${paragraphs(state.santa.text)}</div><p class="small">Ela já está na caixinha! A resposta chega no dia <b>24 de dezembro</b>. 🎅</p>`,
+      sign: '',
+      face: santaFace(),
+      button: 'Fechar',
+      extra: '<button class="big-btn grey" data-answer="edit">✏️ Escrever de novo</button>',
+    }), 'paper');
+    if (a === 'edit') return writeSanta();
+    return null;
+  }
+  return writeSanta();
+}
+
+async function writeSanta() {
+  play('santa');
+  const p = openModal(`<div class="letter santa-write">
+    <div class="letter-stripe"></div>
+    <div class="letter-head">${santaFace()}<div class="letter-title">📮 Carta para o Papai Noel</div><p class="letter-greet">Querido Papai Noel,</p></div>
+    <div class="letter-main">
+      <textarea id="santa-text" maxlength="1200" placeholder="Conte como foi o seu ano e o que você gostaria de ganhar...">${esc(state.santa.text || '')}</textarea>
+      <p class="letter-sign">Com carinho,<br>${esc(nome())}</p>
+      <div class="row"><button class="big-btn grey" data-answer="cancel">Depois</button><button class="big-btn red" id="santa-send" disabled>📮 Colocar na caixinha</button></div>
+    </div>
+  </div>`, 'paper');
+  const ta = $('#santa-text');
+  const send = $('#santa-send');
+  const upd = () => { send.disabled = ta.value.trim().length < 2; };
+  ta.addEventListener('input', upd);
+  upd();
+  send.addEventListener('click', () => {
+    state.santa = { text: ta.value.trim(), sent: true, ts: Date.now() };
+    save();
+    closeModal('sent');
+  });
+  const a = await p;
+  if (a === 'sent') {
+    play('reward');
+    toast('📮 Carta na caixinha!<br>Hoje à noite a Charllotte leva para o Polo Norte ✨', 3600);
+    if (!$('#home').classList.contains('hidden')) renderHome();
+  }
+}
+
+function showSantaReply() {
+  play('reward');
+  return openModal(letterHTML({
+    title: '📬 Carta do Polo Norte',
+    body: paragraphs(state.santaReply.trim() || defaultSantaReply(nome())),
+    sign: 'Papai Noel 🎅',
+    face: santaFace(),
+    button: 'Obrigado, Papai Noel! ❤️',
+  }), 'paper');
+}
+
+// ---------------- INÍCIO ----------------
 function renderHome() {
   S = season();
   const st = $('#home-status');
@@ -167,6 +287,8 @@ function renderHome() {
     }
     const late = HIDEOUTS.filter((_, i) => i < d && !isFound(i)).length;
     if (late) extra.push(`Tem ${late} ${late === 1 ? 'esconderijo atrasado' : 'esconderijos atrasados'} no álbum!`);
+    const newRoom = ROOMS.find((r) => r.unlock === d && d > 0);
+    if (newRoom) extra.push(`✨ Novidade: o ${newRoom.name.toUpperCase()} abriu hoje!`);
   } else if (S.state === 'before') {
     st.innerHTML = `A Charllotte chega no dia <b>30 de novembro</b>!<br>Faltam ${S.daysLeft} ${S.daysLeft === 1 ? 'dia' : 'dias'}.`;
     if (state.unlockAll || DEBUG) btn.textContent = 'Testar (modo pais)';
@@ -178,16 +300,20 @@ function renderHome() {
   if (state.unlockAll) extra.push('🔓 Modo de teste ligado');
   $('#home-extra').innerHTML = extra.map(esc).join('<br>');
   $('#album-count').textContent = `${foundCount()}/${TOTAL_DAYS}`;
+  const santa = $('#btn-santa');
+  santa.classList.toggle('hidden', S.state === 'before' && !state.unlockAll && !DEBUG);
+  santa.classList.toggle('pulse', replyAvailable());
+  santa.innerHTML = replyAvailable() ? '📬 Resposta do Papai Noel!' : state.santa.sent ? '📮 Minha carta' : '📮 Carta pro Papai Noel';
   $('#btn-sound').textContent = state.sound ? '🔊' : '🔇';
   show('home');
 }
 
 $('#btn-play').addEventListener('click', () => {
   play('tap');
-  const d = S.state === 'active' ? S.today : 0;
-  startDay(d);
+  startDay(S.state === 'active' ? S.today : 0);
 });
 $('#btn-album').addEventListener('click', () => { play('tap'); renderAlbum(); });
+$('#btn-santa').addEventListener('click', () => { play('tap'); santaFlow(); });
 $('#btn-sound').addEventListener('click', () => {
   state.sound = !state.sound;
   setMuted(!state.sound);
@@ -231,47 +357,73 @@ async function parentGate() {
 }
 
 async function parentPanel() {
+  const letter = state.santa.sent ? paragraphs(state.santa.text) : '<p class="small">A criança ainda não escreveu a carta.</p>';
   const p = openModal(`<div class="parent">
     <h2>Área dos pais</h2>
-    <label class="field">Nome da criança<input id="pp-name" maxlength="16" value="${esc(state.name)}"/></label>
-    <label class="check"><input type="checkbox" id="pp-unlock" ${state.unlockAll ? 'checked' : ''}/> Liberar todos os dias (para testar)</label>
-    <p class="small">Fotos guardadas: ${foundCount()}/${TOTAL_DAYS}. Elas ficam só neste celular — use “Salvar no celular” no álbum para guardar uma cópia na galeria.</p>
-    <p class="small">Para instalar: no Chrome, toque em ⋮ → <b>Adicionar à tela inicial</b>.</p>
-    <button class="big-btn grey" id="pp-reset">Apagar fotos e progresso</button>
-    <button class="big-btn red" data-answer="ok">Fechar</button>
-  </div>`);
+    <div class="parent-grid">
+      <div>
+        <label class="field">Nome da criança<input id="pp-name" maxlength="16" value="${esc(state.name)}"/></label>
+        <label class="check"><input type="checkbox" id="pp-unlock" ${state.unlockAll ? 'checked' : ''}/> Liberar todos os dias e cômodos (para testar)</label>
+        <p class="small">Fotos guardadas: ${foundCount()}/${TOTAL_DAYS}. Elas ficam só neste celular — use “Salvar no celular” no álbum para guardar uma cópia.</p>
+        <button class="big-btn grey" id="pp-reset">Apagar fotos e progresso</button>
+      </div>
+      <div>
+        <div class="field">📮 Carta da criança para o Papai Noel</div>
+        <div class="kid-letter">${letter}</div>
+        <label class="field">🎅 Resposta do Papai Noel <span class="small">(aparece no dia 24/12; em branco = resposta padrão)</span>
+          <textarea id="pp-reply" maxlength="1500" placeholder="Olá! Recebi sua cartinha...">${esc(state.santaReply)}</textarea></label>
+      </div>
+    </div>
+    <button class="big-btn red" data-answer="ok">Salvar e fechar</button>
+  </div>`, 'wide');
   $('#pp-reset').addEventListener('click', async () => {
-    if (!confirm('Apagar TODAS as fotos e o progresso? Não dá para desfazer.')) return;
+    if (!confirm('Apagar TODAS as fotos, adesivos, carta e progresso? Não dá para desfazer.')) return;
     await clearPhotos();
     clearState();
     location.reload();
   });
+  const nameEl = $('#pp-name');
+  const unlockEl = $('#pp-unlock');
+  const replyEl = $('#pp-reply');
   await p;
-  const n = $('#pp-name');
-  state.name = n ? n.value.trim() : state.name;
-  state.unlockAll = !!($('#pp-unlock') && $('#pp-unlock').checked);
+  state.name = nameEl.value.trim() || state.name;
+  state.unlockAll = unlockEl.checked;
+  state.santaReply = replyEl.value;
   save();
   renderHome();
 }
 
-// ---------------- GAME ----------------
+// ---------------- JOGO ----------------
 const svg = $('#scene');
 const stage = $('#stage');
-const G = { day: 0, room: 0, found: false, camera: false, hint: 0, thermo: false, busy: false, zoom: 1, hintTimer: 0 };
+const G = { day: 0, room: 0, found: false, camera: false, hint: 0, thermo: false, busy: false, zoom: 1, hintTimer: 0, mess: [], ch: null, photoImg: null, photoURL: '' };
 let vb = { x: 0, y: 0, w: RW, h: RH };
 let anim = 0;
 
 function buildRoombar() {
   $('#roombar').innerHTML = ROOMS.map((r, i) =>
-    `<button class="room-btn" data-room="${i}"><span class="ri">${r.icon}</span><span class="rn">${r.name}</span></button>`).join('');
+    `<button class="room-btn" data-room="${i}" aria-label="${r.name}"><span class="ri">${r.icon}</span><span class="rn">${r.name}</span></button>`).join('');
   $('#roombar').querySelectorAll('.room-btn').forEach((b) =>
-    b.addEventListener('click', () => { play('tap'); goRoom(+b.dataset.room); }));
+    b.addEventListener('click', () => {
+      const i = +b.dataset.room;
+      if (!roomOpen(i)) {
+        play('locked');
+        toast(`🔒 O ${ROOMS[i].name.toLowerCase()} abre no dia ${dayShort(ROOMS[i].unlock)}!`);
+        return;
+      }
+      play('tap');
+      goRoom(i);
+    }));
 }
 
 function updateRoombar() {
-  $('#roombar').querySelectorAll('.room-btn').forEach((b) => b.classList.toggle('active', +b.dataset.room === G.room));
-  $('#arrow-left').classList.toggle('hidden', G.room === 0 || G.camera);
-  $('#arrow-right').classList.toggle('hidden', G.room === ROOMS.length - 1 || G.camera);
+  $('#roombar').querySelectorAll('.room-btn').forEach((b) => {
+    const i = +b.dataset.room;
+    b.classList.toggle('active', i === G.room);
+    b.classList.toggle('locked', !roomOpen(i));
+    b.classList.toggle('new', S.state === 'active' && ROOMS[i].unlock === S.today && S.today > 0);
+    b.querySelector('.ri').textContent = roomOpen(i) ? ROOMS[i].icon : '🔒';
+  });
 }
 
 function stageSize() {
@@ -279,12 +431,24 @@ function stageSize() {
   return { W: Math.max(1, r.width), H: Math.max(1, r.height) };
 }
 
-function roomView(i) {
+// área livre entre as colunas de botões
+function freeArea() {
   const { W, H } = stageSize();
-  const ppu = Math.min(W / RW, H / RH);
+  if (G.camera) return { x0: 0, x1: W, W, H };
+  const l = $('#hud-left').getBoundingClientRect();
+  const rb = $('#roombar').getBoundingClientRect();
+  const x0 = Math.min(W * 0.2, Math.max(0, l.right));
+  const x1 = Math.max(W * 0.8, Math.min(W, rb.left || W));
+  return { x0, x1, W, H };
+}
+
+function roomView(i) {
+  const { x0, x1, W, H } = freeArea();
+  const aw = x1 - x0;
+  const ppu = Math.min(aw / RW, H / RH);
   const w = W / ppu;
   const h = H / ppu;
-  return { x: i * RW - (w - RW) / 2, y: -(h - RH) / 2, w, h };
+  return { x: i * RW - x0 / ppu - (aw / ppu - RW) / 2, y: -(h - RH) / 2, w, h };
 }
 
 function setVB(v) {
@@ -306,7 +470,7 @@ function animateVB(to, ms = 420) {
 }
 
 function goRoom(i, animate = true) {
-  const n = Math.max(0, Math.min(ROOMS.length - 1, i));
+  const n = Math.max(0, Math.min(maxOpenRoom(), i));
   if (n !== G.room) clearSpeech();
   G.room = n;
   const v = roomView(n);
@@ -314,27 +478,86 @@ function goRoom(i, animate = true) {
   updateRoombar();
 }
 
+// centro do rosto em coordenadas da casa (funciona mesmo quando está escondida)
+function faceCenter(h) {
+  const a = ((h.r || 0) * Math.PI) / 180;
+  const ly = -102 * h.s;
+  return { x: h.room * RW + h.x - ly * Math.sin(a), y: h.y + ly * Math.cos(a) };
+}
+
+function placeCharacter(h, cls, opts = {}) {
+  return `<g class="${cls}" ${opts.attrs || ''} transform="translate(${h.x} ${h.y}) rotate(${h.r || 0}) scale(${h.s})">${charllotte({ ...h.pose, ...(opts.pose || {}) })}</g>`;
+}
+
 function buildScene(d) {
   const h = HIDEOUTS[d];
   svg.innerHTML = houseSVG();
-  const room = svg.querySelector(`[data-room="${h.room}"]`);
-  const slotEl = room.querySelector(`[data-slot="${h.slot}"]`);
-  slotEl.innerHTML = (h.back || '') +
-    `<g class="charllotte" transform="translate(${h.x} ${h.y}) rotate(${h.r || 0}) scale(${h.s})">${charllotte(h.pose)}</g>` +
-    (h.after || '');
+  const roomEl = (i) => svg.querySelector(`[data-room="${i}"]`);
+  const room = roomEl(h.room);
+  room.querySelector(`[data-slot="${h.slot}"]`).innerHTML = (h.back || '') + placeCharacter(h, 'charllotte') + (h.after || '');
   if (h.front) room.querySelector(`[data-slot="${h.front.slot}"]`).innerHTML = h.front.svg;
   (h.open || []).forEach((n) => { const el = room.querySelector(`[data-ctr="${n}"]`); if (el) el.classList.add('open'); });
   room.querySelector('.trail').innerHTML = trailSVG(d, h.x);
+  G.ch = svg.querySelector('.charllotte');
+
+  // Charllottes falsas
+  const nDecoys = decoyCount(d);
+  if (nDecoys) {
+    const variants = ['bento', 'lia', 'rosa'];
+    const candidates = HIDEOUTS.map((o, i) => ({ o, i })).filter(({ o, i }) => {
+      if (i === d || o.slot === h.slot || (h.front && o.slot === h.front.slot) || !roomOpenOn(o.room, d)) return false;
+      const sl = roomEl(o.room).querySelector(`[data-slot="${o.slot}"]`);
+      return sl && !sl.closest('.inside') && !sl.innerHTML;
+    });
+    let seed = d * 53 + 5;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    candidates.sort(() => rnd() - 0.5);
+    candidates.slice(0, nDecoys).forEach(({ o, i }, k) => {
+      const v = variants[(d + k) % variants.length];
+      roomEl(o.room).querySelector(`[data-slot="${o.slot}"]`).innerHTML =
+        placeCharacter(o, 'decoy', { attrs: `data-variant="${v}" data-hid="${i}"`, pose: { item: null, colors: VARIANTS[v] } });
+    });
+  }
+
+  // bagunça
+  G.mess = messFor(d);
+  const cleaned = state.mess[keyOf(d)] || [];
+  G.mess.forEach((m) => {
+    if (!cleaned.includes(m.id)) roomEl(m.room).querySelector('.messes').insertAdjacentHTML('beforeend', messSVG(m));
+  });
+  updateMessChip();
+
+  // cômodos trancados
+  ROOMS.forEach((r, i) => {
+    if (!roomOpen(i)) roomEl(i).querySelector('.lockslot').innerHTML = lockedOverlay(i, `Abre em ${dayShort(r.unlock)}`);
+  });
+
+  // as gatinhas
+  if (cats) cats.stop();
+  cats = createCats(svg.querySelector('#cats'), {
+    bounds: () => [0, (maxOpenRoom() + 1) * RW],
+    starts: [[250, 474], [790, 508], [RW + 330, 490]],
+  });
+
   if (DEBUG && params.has('open')) svg.querySelectorAll('.ctr').forEach((el) => el.classList.add('open'));
   if (DEBUG && params.has('all')) {
     HIDEOUTS.forEach((o, i) => {
       if (i === d) return;
-      const rm = svg.querySelector(`[data-room="${o.room}"]`);
-      rm.querySelector(`[data-slot="${o.slot}"]`).innerHTML = (o.back || '') +
-        `<g transform="translate(${o.x} ${o.y}) rotate(${o.r || 0}) scale(${o.s})">${charllotte(o.pose)}</g>` + (o.after || '');
+      const rm = roomEl(o.room);
+      rm.querySelector(`[data-slot="${o.slot}"]`).innerHTML = (o.back || '') + placeCharacter(o, 'dbg') + (o.after || '');
       if (o.front) rm.querySelector(`[data-slot="${o.front.slot}"]`).innerHTML = o.front.svg;
     });
   }
+}
+
+function messKey() { return keyOf(G.day); }
+function updateMessChip() {
+  const total = G.mess.length;
+  const done = (state.mess[messKey()] || []).filter((id) => G.mess.some((m) => m.id === id)).length;
+  const btn = $('#btn-mess');
+  btn.classList.toggle('hidden', total === 0);
+  btn.classList.toggle('done', done >= total);
+  $('#mess-count').textContent = done >= total ? '✓' : `${done}/${total}`;
 }
 
 async function startDay(d) {
@@ -358,22 +581,42 @@ async function startDay(d) {
 
 function enterGame(d, already) {
   Object.assign(G, { day: d, found: already, camera: false, hint: 0, thermo: false, busy: false, zoom: 1 });
-  $('#day-chip').textContent = `${dayTitle(d)} · ${dayShort(d)}`;
+  $('#day-chip').textContent = d === 0 ? '30/11' : `Dia ${d}`;
   $('#game').classList.remove('camera-mode');
+  $('#btn-back').textContent = '🏠';
   $('#btn-hint').classList.toggle('hidden', already);
   $('#btn-hint').classList.remove('pulse');
   $('#btn-camera').classList.toggle('hidden', !already);
+  $('#btn-camera').classList.remove('pop');
   $('#btn-camera').textContent = already ? '📸 Tirar outra foto' : '📸 Tirar a foto!';
   $('#roombar').querySelectorAll('.room-btn').forEach((b) => b.classList.remove('hinted'));
   clearSpeech();
   show('game');
   buildScene(d);
+  updateRoombar();
   G.room = DEBUG && params.has('room') ? +params.get('room') : 0;
   goRoom(G.room, false);
   requestAnimationFrame(() => goRoom(G.room, false));
-  if (already) svg.querySelector('.charllotte').classList.add('found');
+  if (already) G.ch.classList.add('found');
+  cats.start();
   clearTimeout(G.hintTimer);
   if (!already) G.hintTimer = setTimeout(() => { if (!G.found) $('#btn-hint').classList.add('pulse'); }, 50000);
+  if (!state.catsIntro) {
+    state.catsIntro = true;
+    save();
+    setTimeout(showCatsIntro, 500);
+  }
+}
+
+function showCatsIntro() {
+  play('meow');
+  const desc = { jack: 'preto e branco', cereja: 'a magrinha', amora: 'patinhas brancas' };
+  return openModal(`<div class="cats-intro">
+    <h2>🐾 Novidade na casa!</h2>
+    <div class="cat-row">${CATS.map((c) => `<div class="cat-card">${catPortrait(c)}<b>${c.name}</b><span>${desc[c.id]}</span></div>`).join('')}</div>
+    <p>O <b>Jack</b>, a <b>Cereja</b> e a <b>Amora</b> agora moram aqui e passeiam pela casa o tempo todo. Toque nelas para fazer carinho!</p>
+    <button class="big-btn red" data-answer="ok">Oba! 🐱</button>
+  </div>`);
 }
 
 $('#btn-back').addEventListener('click', () => {
@@ -383,6 +626,13 @@ $('#btn-back').addEventListener('click', () => {
   renderHome();
 });
 $('#btn-letter').addEventListener('click', () => showLetter(G.day));
+$('#btn-mess').addEventListener('click', () => {
+  play('tap');
+  const total = G.mess.length;
+  const done = (state.mess[messKey()] || []).length;
+  if (done >= total) toast('✨ A casa está arrumadinha! Obrigada!');
+  else toast(`🧹 A Charllotte bagunçou a casa de noite!<br>Ache e toque em ${total - done} ${total - done === 1 ? 'coisa fora do lugar' : 'coisas fora do lugar'}.`, 3600);
+});
 $('#btn-hint').addEventListener('click', async () => {
   play('tap');
   $('#btn-hint').classList.remove('pulse');
@@ -390,25 +640,22 @@ $('#btn-hint').addEventListener('click', async () => {
   if (G.hint === 0) {
     G.hint = 1;
     $('#roombar').querySelector(`[data-room="${h.room}"]`).classList.add('hinted');
-    await openModal(`<div class="hint-card"><div class="hint-icon">💡</div><h2>Dica</h2><p>Estou <b>${ROOMS[h.room].prep}</b>!</p>
+    await openModal(`<div class="hint-card"><div class="hint-icon">💡</div><div><h2>Dica</h2><p>Estou <b>${ROOMS[h.room].prep}</b>!</p>
       <p class="small">Lembre: às vezes eu me escondo <b>dentro</b> das coisas. Toque nos móveis para abrir!</p>
-      <button class="big-btn red" data-answer="ok">Entendi!</button></div>`);
+      <button class="big-btn red" data-answer="ok">Entendi!</button></div></div>`);
   } else {
     G.hint = 2;
     G.thermo = true;
-    await openModal(`<div class="hint-card"><div class="hint-icon">🌡️</div><h2>Termômetro mágico</h2>
+    await openModal(`<div class="hint-card"><div class="hint-icon">🌡️</div><div><h2>Termômetro mágico</h2>
       <p>Agora toque nos lugares da casa. Quanto mais <b>quente</b>, mais perto de mim você está!</p>
-      <button class="big-btn red" data-answer="ok">Bora!</button></div>`);
+      <button class="big-btn red" data-answer="ok">Bora!</button></div></div>`);
   }
 });
-$('#arrow-left').addEventListener('click', () => { play('tap'); goRoom(G.room - 1); });
-$('#arrow-right').addEventListener('click', () => { play('tap'); goRoom(G.room + 1); });
 
 // ---- toque e arraste ----
 let ptr = null;
 stage.addEventListener('pointerdown', (ev) => {
   if (ev.target.closest('button')) return;
-  unlockAudio();
   ptr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, target: ev.target, vb: { ...vb }, moved: false };
   if (G.camera) { try { stage.setPointerCapture(ev.pointerId); } catch { /* */ } }
 });
@@ -429,8 +676,10 @@ stage.addEventListener('pointerup', (ev) => {
   if (G.camera) return;
   const dx = ev.clientX - p.x;
   const dy = ev.clientY - p.y;
-  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-    goRoom(G.room + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    const next = G.room + (dx < 0 ? 1 : -1);
+    if (next > maxOpenRoom() && next < ROOMS.length) toast(`🔒 O ${ROOMS[next].name.toLowerCase()} abre no dia ${dayShort(ROOMS[next].unlock)}!`);
+    goRoom(next);
     return;
   }
   if (!p.moved) handleTap(p.target, ev.clientX, ev.clientY);
@@ -446,7 +695,17 @@ function boing(el) {
 
 function handleTap(target, cx, cy) {
   if (!target || !target.closest) return;
+  if (target.closest('.locked')) {
+    play('locked');
+    return;
+  }
+  const catEl = target.closest('.cat');
+  if (catEl) return onCat(catEl.dataset.cat);
   if (target.closest('.charllotte')) return onFound(cx, cy);
+  const decoy = target.closest('.decoy');
+  if (decoy) return onDecoy(decoy);
+  const mess = target.closest('.mess');
+  if (mess) return onMess(mess, cx, cy);
   const box = target.closest('.ctr');
   if (box) {
     if (G.found && box.classList.contains('open') && box.querySelector('.charllotte')) {
@@ -464,9 +723,10 @@ function handleTap(target, cx, cy) {
   if (t) {
     boing(t);
     const name = t.dataset.toy;
-    if (name === 'tree' || name === 'lights') t.classList.toggle('lights-on');
-    if (name === 'lamp') t.classList.toggle('lamp-on');
+    if (t.classList.contains('lights-on') || ['tree', 'lights', 'tent', 'pine'].includes(name)) t.classList.toggle('lights-on');
+    if (name === 'lamp' || name === 'attic-lamp') t.classList.toggle('lamp-on');
     play(t.dataset.sfx);
+    if (name === 'mailbox' && !G.camera) setTimeout(() => santaFlow(), 300);
   }
   thermo(cx, cy);
 }
@@ -482,17 +742,10 @@ function thermo(cx, cy) {
     const f = faceCenter(h);
     const t = clientToSvg(cx, cy);
     const dist = Math.hypot(t.x - f.x, t.y - f.y);
-    if (dist < 45) { label = '🔥 Pelando!'; hot = true; } else if (dist < 100) { label = '♨️ Quente!'; hot = true; } else if (dist < 170) label = '🌤️ Morno...'; else label = '❄️ Frio!';
+    if (dist < 70) { label = '🔥 Pelando!'; hot = true; } else if (dist < 160) { label = '♨️ Quente!'; hot = true; } else if (dist < 300) label = '🌤️ Morno...'; else label = '❄️ Frio!';
   }
   play(hot ? 'hot' : 'cold');
   floatLabel(label, cx, cy);
-}
-
-// centro do rosto da Charllotte em coordenadas da casa (funciona mesmo quando ela está escondida)
-function faceCenter(h) {
-  const a = ((h.r || 0) * Math.PI) / 180;
-  const ly = -102 * h.s;
-  return { x: h.room * RW + h.x - ly * Math.sin(a), y: h.y + ly * Math.cos(a) };
 }
 
 function clientToSvg(cx, cy) {
@@ -525,15 +778,14 @@ function floatLabel(text, cx, cy) {
   setTimeout(() => el.remove(), 1400);
 }
 
-function burst(cx, cy) {
+function burst(cx, cy, chars = ['✨', '⭐', '❄️', '🎉', '💖'], n = 16) {
   const { x, y } = stagePoint(cx, cy);
-  const chars = ['✨', '⭐', '❄️', '🎉', '💖'];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < n; i++) {
     const el = document.createElement('span');
     el.className = 'particle';
     el.textContent = chars[i % chars.length];
-    const a = (i / 16) * Math.PI * 2;
-    const dist = 70 + Math.random() * 70;
+    const a = (i / n) * Math.PI * 2;
+    const dist = 60 + Math.random() * 70;
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
     el.style.setProperty('--dx', `${Math.cos(a) * dist}px`);
@@ -548,19 +800,20 @@ function clearSpeech() {
   clearTimeout(speechTimer);
   document.querySelectorAll('.speech').forEach((el) => el.remove());
 }
-function speech(text) {
-  clearSpeech();
-  const h = HIDEOUTS[G.day];
+function speech(text, h = HIDEOUTS[G.day]) {
   const fc = faceCenter(h);
-  const rad = 44 * h.s;
-  const top = svgToClient(fc.x, fc.y - rad);
-  const bottom = svgToClient(fc.x, fc.y + rad);
+  speechAt(text, fc.x, fc.y, 46 * h.s);
+}
+function speechAt(text, fx, fy, rad) {
+  clearSpeech();
+  const top = svgToClient(fx, fy - rad);
+  const bottom = svgToClient(fx, fy + rad);
   const sr = stage.getBoundingClientRect();
   const el = document.createElement('div');
   el.className = 'speech';
   el.textContent = text;
-  const x = Math.min(Math.max(top.x - sr.left, 110), sr.width - 110);
-  const above = top.y - sr.top > 120;
+  const x = Math.min(Math.max(top.x - sr.left, 130), sr.width - 130);
+  const above = top.y - sr.top > 110;
   el.style.left = `${x}px`;
   if (above) { el.style.top = `${top.y - sr.top - 8}px`; el.classList.add('above'); } else { el.style.top = `${bottom.y - sr.top + 8}px`; el.classList.add('below'); }
   $('#fx').appendChild(el);
@@ -568,7 +821,7 @@ function speech(text) {
 }
 
 function onFound(cx, cy) {
-  const ch = svg.querySelector('.charllotte');
+  const ch = G.ch;
   ch.classList.remove('found');
   void ch.getBoundingClientRect();
   ch.classList.add('found');
@@ -583,54 +836,117 @@ function onFound(cx, cy) {
   vibrate([40, 60, 40]);
   speech(HIDEOUTS[G.day].found);
   $('#btn-hint').classList.add('hidden');
+  const k = keyOf(G.day);
+  const newSticker = !state.stk[k];
+  if (newSticker) {
+    state.stk[k] = true;
+    save();
+  }
   setTimeout(() => {
     $('#btn-camera').textContent = '📸 Tirar a foto!';
     $('#btn-camera').classList.remove('hidden');
     $('#btn-camera').classList.add('pop');
-  }, 1300);
+    if (newSticker) toast(`🎁 Você ganhou um adesivo novo: <span class="emoji-big">${DAY_STICKERS[G.day]}</span>`, 3000);
+  }, 1500);
+}
+
+function onCat(id) {
+  const c = cats && cats.pet(id);
+  if (!c) return;
+  play('meow');
+  setTimeout(() => play('purr'), 550);
+  vibrate(15);
+  const hx = c.x + c.dir * 9 * c.s;
+  const hy = c.y - 66 * c.s;
+  const p = svgToClient(hx, hy);
+  burst(p.x, p.y, ['💖', '🐾', '💕'], 8);
+  const h = HIDEOUTS[G.day];
+  let text = c.lines[Math.floor(Math.random() * c.lines.length)];
+  if (!G.found && Math.random() < 0.3) text = `Miau! Acho que vi a Charllotte ${ROOMS[h.room].prep}! 😼`;
+  speechAt(`${c.name}: ${text}`, hx, hy, 24 * c.s);
+}
+
+function onDecoy(el) {
+  const v = el.dataset.variant;
+  const o = HIDEOUTS[+el.dataset.hid];
+  el.classList.remove('nope');
+  void el.getBoundingClientRect();
+  el.classList.add('nope');
+  play('nope');
+  vibrate(20);
+  speech(`${DECOY_INFO[v]} Continue procurando!`, o);
+}
+
+function onMess(el, cx, cy) {
+  const id = el.dataset.messId;
+  el.classList.add('poof');
+  setTimeout(() => el.remove(), 420);
+  play('clean');
+  burst(cx, cy, ['✨', '💫', '⭐'], 8);
+  const k = messKey();
+  state.mess[k] = [...new Set([...(state.mess[k] || []), id])];
+  save();
+  updateMessChip();
+  const total = G.mess.length;
+  const done = state.mess[k].filter((x) => G.mess.some((m) => m.id === x)).length;
+  if (done >= total && !state.messDone[k]) {
+    state.messDone[k] = true;
+    save();
+    const list = unlockedStickers();
+    const prize = list[list.length - 1];
+    setTimeout(() => {
+      play('reward');
+      toast(`✨ Casa arrumada! Prêmio: adesivo <span class="emoji-big">${prize}</span>`, 3200);
+    }, 450);
+  } else if (done < total) {
+    floatLabel(`🧹 ${done}/${total}`, cx, cy);
+  }
 }
 
 // ---------------- CÂMERA ----------------
-const ZOOMS = [300, 220, 160]; // unidades do cenário visíveis no visor
+const ZOOMS = [320, 240, 170]; // unidades do cenário visíveis no visor
+function vfSize() {
+  const { W, H } = stageSize();
+  return Math.min(H * 0.8, (W - 200) * 0.9);
+}
 function camView(centerX, centerY) {
   const { W, H } = stageSize();
-  const vf = vfSize();
-  const ppu = vf / ZOOMS[G.zoom];
+  const ppu = vfSize() / ZOOMS[G.zoom];
   const w = W / ppu;
   const h = H / ppu;
   return clampCam({ x: centerX - w / 2, y: centerY - h / 2, w, h });
 }
-function vfSize() {
-  const { W, H } = stageSize();
-  return Math.min(W * 0.86, H * 0.72);
-}
 function clampCam(v) {
   const half = ZOOMS[G.zoom] / 2;
-  const cx = Math.max(half - 20, Math.min(ROOMS.length * RW - half + 20, v.x + v.w / 2));
-  const cy = Math.max(half - 40, Math.min(RH - half + 20, v.y + v.h / 2));
+  const maxX = (maxOpenRoom() + 1) * RW;
+  const cx = Math.max(half - 20, Math.min(maxX - half + 20, v.x + v.w / 2));
+  const cy = Math.max(half - 40, Math.min(RH - half + 30, v.y + v.h / 2));
   return { x: cx - v.w / 2, y: cy - v.h / 2, w: v.w, h: v.h };
 }
 
 function enterCamera() {
   play('click');
   clearSpeech();
+  const fa = freeArea();
+  const sr = stage.getBoundingClientRect();
+  const mid = clientToSvg(sr.left + (fa.x0 + fa.x1) / 2, sr.top + fa.H / 2);
   G.camera = true;
   $('#game').classList.add('camera-mode');
+  $('#btn-back').textContent = '✖';
   $('#btn-camera').classList.add('hidden');
   const vf = vfSize();
   const el = $('#viewfinder');
   el.style.width = `${vf}px`;
   el.style.height = `${vf}px`;
-  updateRoombar();
-  animateVB(camView(vb.x + vb.w / 2, vb.y + vb.h / 2), 450);
+  animateVB(camView(mid.x, mid.y), 450);
 }
 
 function exitCamera() {
   G.camera = false;
   $('#game').classList.remove('camera-mode');
-  // volta para o cômodo mais próximo do centro
+  $('#btn-back').textContent = '🏠';
   const cx = vb.x + vb.w / 2;
-  G.room = Math.max(0, Math.min(ROOMS.length - 1, Math.floor(cx / RW)));
+  G.room = Math.max(0, Math.min(maxOpenRoom(), Math.floor(cx / RW)));
   goRoom(G.room);
   $('#btn-camera').classList.remove('hidden');
 }
@@ -646,12 +962,8 @@ function setZoom(delta) {
 }
 
 function screenToSvgRect(r) {
-  const m = svg.getScreenCTM().inverse();
-  const pt = svg.createSVGPoint();
-  pt.x = r.left; pt.y = r.top;
-  const a = pt.matrixTransform(m);
-  pt.x = r.right; pt.y = r.bottom;
-  const b = pt.matrixTransform(m);
+  const a = clientToSvg(r.left, r.top);
+  const b = clientToSvg(r.right, r.bottom);
   return [a.x, a.y, b.x - a.x, b.y - a.y];
 }
 
@@ -676,7 +988,7 @@ async function shoot() {
   void fl.offsetWidth;
   fl.classList.add('go');
   const vfr = $('#viewfinder').getBoundingClientRect();
-  const face = svg.querySelector('.ch-face').getBoundingClientRect();
+  const face = G.ch.querySelector('.ch-face').getBoundingClientRect();
   const stars = computeStars(face, vfr);
   if (stars === 0) {
     G.busy = false;
@@ -686,8 +998,13 @@ async function shoot() {
   }
   try {
     const img = await renderRegion(svg, screenToSvgRect(vfr));
-    const blob = await composePolaroid(img, { day: G.day, caption: HIDEOUTS[G.day].caption, stars });
-    await showResult(blob, stars);
+    const cv = document.createElement('canvas');
+    cv.width = img.width || 880;
+    cv.height = img.height || 880;
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    G.photoImg = cv;
+    G.photoURL = cv.toDataURL('image/jpeg', 0.9);
+    await resultFlow(stars);
   } catch (err) {
     console.error(err);
     toast('Não consegui revelar a foto. Tente de novo!');
@@ -697,23 +1014,43 @@ async function shoot() {
 
 const STAR_MSG = ['', 'Boa! Mas dá para enquadrar melhor...', 'Ficou ótima!', 'Foto PERFEITA! Você é fotógrafo profissional!'];
 
-async function showResult(blob, stars) {
-  const url = URL.createObjectURL(blob);
-  const p = openModal(`<div class="result">
-    <img class="polaroid" src="${url}" alt="Foto da Charllotte"/>
-    <div class="stars">${[0, 1, 2].map((i) => `<span class="star ${i < stars ? 'on' : ''}" style="animation-delay:${0.25 + i * 0.25}s">★</span>`).join('')}</div>
-    <p class="result-msg">${STAR_MSG[stars]}</p>
-    <div class="row"><button class="big-btn grey" data-answer="retake">Tirar outra</button><button class="big-btn red" data-answer="save">Guardar no álbum</button></div>
-  </div>`, 'result-card');
-  for (let i = 0; i < stars; i++) setTimeout(() => { try { sfx.star(i); } catch { /* */ } }, 300 + i * 250);
-  const a = await p;
-  URL.revokeObjectURL(url);
-  if (a !== 'save') return;
+async function resultFlow(stars) {
+  let stickers = [];
+  let first = true;
+  for (;;) {
+    const blob = await composePolaroid(G.photoImg, { day: G.day, caption: HIDEOUTS[G.day].caption, stars, stickers });
+    const url = URL.createObjectURL(blob);
+    const p = openModal(`<div class="result">
+      <img class="polaroid ${first ? 'develop' : ''}" src="${url}" alt="Foto da Charllotte"/>
+      <div class="result-side">
+        <div class="stars">${[0, 1, 2].map((i) => `<span class="star ${i < stars ? 'on' : ''}" style="animation-delay:${first ? 0.25 + i * 0.25 : 0}s">★</span>`).join('')}</div>
+        <p class="result-msg">${STAR_MSG[stars]}</p>
+        <div class="col">
+          <button class="big-btn blue" data-answer="decorate">🎨 Decorar com adesivos</button>
+          <div class="row"><button class="big-btn grey" data-answer="retake">Tirar outra</button><button class="big-btn red" data-answer="save">Guardar no álbum</button></div>
+        </div>
+      </div>
+    </div>`, 'result-card');
+    if (first) for (let i = 0; i < stars; i++) setTimeout(() => { try { sfx.star(i); } catch { /* */ } }, 300 + i * 250);
+    first = false;
+    const a = await p;
+    URL.revokeObjectURL(url);
+    if (a === 'decorate') {
+      const res = await stickerEditor(stickers);
+      if (res) stickers = res;
+      continue;
+    }
+    if (a === 'save') await saveFlow(blob, stars);
+    return;
+  }
+}
+
+async function saveFlow(blob, stars) {
   const k = keyOf(G.day);
   const prev = state.found[k];
   if (prev && prev.stars > stars) {
-    const keep = await openModal(`<div class="hint-card"><h2>Trocar a foto?</h2><p>A foto que já está no álbum tem <b>${prev.stars}</b> ${prev.stars === 1 ? 'estrela' : 'estrelas'}. Quer trocar pela nova?</p>
-      <div class="row"><button class="big-btn grey" data-answer="keep">Manter a antiga</button><button class="big-btn red" data-answer="swap">Trocar</button></div></div>`);
+    const keep = await openModal(`<div class="hint-card"><div class="hint-icon">🤔</div><div><h2>Trocar a foto?</h2><p>A foto que já está no álbum tem <b>${prev.stars}</b> ${prev.stars === 1 ? 'estrela' : 'estrelas'}. Quer trocar pela nova?</p>
+      <div class="row"><button class="big-btn grey" data-answer="keep">Manter a antiga</button><button class="big-btn red" data-answer="swap">Trocar</button></div></div></div>`);
     if (keep !== 'swap') { exitCamera(); return; }
   }
   await putPhoto(k, blob);
@@ -728,21 +1065,95 @@ async function showResult(blob, stars) {
     renderAlbum();
     return;
   }
+  const remaining = G.mess.length - (state.mess[k] || []).length;
   const next = await openModal(`<div class="hint-card">
-    <div class="hint-icon">📔</div><h2>Foto guardada!</h2>
+    <div class="hint-icon">📔</div><div><h2>Foto guardada!</h2>
     <p>Ela já está no seu álbum de Natal. ${G.day === S.today && S.state === 'active' ? 'Amanhã de manhã eu me escondo de novo!' : ''}</p>
+    ${remaining > 0 ? `<p class="small">🧹 Ainda tem ${remaining} ${remaining === 1 ? 'bagunça' : 'bagunças'} pela casa. Arrume tudo e ganhe um adesivo!</p>` : ''}
     <div class="col">
       <button class="big-btn green" data-answer="album">Ver meu álbum</button>
-      <button class="big-btn grey" data-answer="phone">💾 Salvar no celular</button>
-      <button class="big-btn red" data-answer="play">Brincar na casa</button>
-    </div></div>`);
+      <div class="row"><button class="big-btn grey" data-answer="phone">💾 Salvar no celular</button><button class="big-btn red" data-answer="play">Brincar na casa</button></div>
+    </div></div></div>`);
   if (next === 'album') renderAlbum();
   else if (next === 'phone') { downloadPhoto(blob, G.day); toast('Foto salva nos Downloads do celular! 📲'); }
 }
 
+// ---- editor de adesivos ----
+function stickerEditor(current) {
+  const items = current.map((s) => ({ ...s }));
+  let sel = items.length ? items.length - 1 : -1;
+  const list = unlockedStickers();
+  const p = openModal(`<div class="stk-editor">
+    <div class="stk-photo" id="stk-photo"><img src="${G.photoURL}" alt=""/></div>
+    <div class="stk-side">
+      <h2>Decore sua foto!</h2>
+      <p class="small">Toque num adesivo para colocar. Arraste para mudar de lugar.</p>
+      <div class="stk-tray">${list.map((e) => `<button class="stk-pick" data-e="${e}">${e}</button>`).join('')}</div>
+      <div class="stk-tools"><button class="round-btn" data-t="smaller">➖</button><button class="round-btn" data-t="bigger">➕</button><button class="round-btn" data-t="rot">↻</button><button class="round-btn" data-t="del">🗑️</button></div>
+      <div class="row"><button class="big-btn grey" data-answer="cancel">Voltar</button><button class="big-btn red" data-answer="ok">Pronto!</button></div>
+    </div>
+  </div>`, 'stk-card');
+  const photo = $('#stk-photo');
+  const render = () => {
+    const px = photo.getBoundingClientRect().width || 300;
+    photo.querySelectorAll('.stk').forEach((n) => n.remove());
+    items.forEach((it, i) => {
+      const el = document.createElement('span');
+      el.className = `stk ${i === sel ? 'sel' : ''}`;
+      el.textContent = it.e;
+      el.style.left = `${it.x * 100}%`;
+      el.style.top = `${it.y * 100}%`;
+      el.style.fontSize = `${it.s * px}px`;
+      el.style.fontFamily = EMOJI_FONT;
+      el.style.transform = `translate(-50%, -50%) rotate(${it.r}deg)`;
+      el.dataset.i = i;
+      photo.appendChild(el);
+    });
+  };
+  let drag = null;
+  photo.addEventListener('pointerdown', (ev) => {
+    const t = ev.target.closest('.stk');
+    if (!t) { sel = -1; render(); return; }
+    sel = +t.dataset.i;
+    const r = photo.getBoundingClientRect();
+    drag = { id: ev.pointerId, ox: ev.clientX, oy: ev.clientY, x: items[sel].x, y: items[sel].y, w: r.width };
+    try { photo.setPointerCapture(ev.pointerId); } catch { /* */ }
+    render();
+  });
+  photo.addEventListener('pointermove', (ev) => {
+    if (!drag || ev.pointerId !== drag.id || sel < 0) return;
+    items[sel].x = Math.max(0, Math.min(1, drag.x + (ev.clientX - drag.ox) / drag.w));
+    items[sel].y = Math.max(0, Math.min(1, drag.y + (ev.clientY - drag.oy) / drag.w));
+    const el = photo.querySelector(`.stk[data-i="${sel}"]`);
+    if (el) { el.style.left = `${items[sel].x * 100}%`; el.style.top = `${items[sel].y * 100}%`; }
+  });
+  const end = () => { drag = null; };
+  photo.addEventListener('pointerup', end);
+  photo.addEventListener('pointercancel', end);
+  $('#modal-card').querySelectorAll('.stk-pick').forEach((b) => b.addEventListener('click', () => {
+    play('tap');
+    const spots = [[0.17, 0.17], [0.83, 0.17], [0.17, 0.83], [0.83, 0.83], [0.5, 0.13], [0.13, 0.5], [0.87, 0.5], [0.5, 0.87]];
+    const [x, y] = spots[items.length % spots.length];
+    items.push({ e: b.dataset.e, x, y, s: 0.2, r: (items.length % 2 ? 12 : -12) });
+    sel = items.length - 1;
+    render();
+  }));
+  $('#modal-card').querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
+    if (sel < 0) { toast('Toque primeiro num adesivo da foto 😉', 1800); return; }
+    play('tap');
+    const it = items[sel];
+    if (b.dataset.t === 'smaller') it.s = Math.max(0.08, it.s - 0.04);
+    if (b.dataset.t === 'bigger') it.s = Math.min(0.5, it.s + 0.04);
+    if (b.dataset.t === 'rot') it.r = (it.r + 20) % 360;
+    if (b.dataset.t === 'del') { items.splice(sel, 1); sel = -1; }
+    render();
+  }));
+  requestAnimationFrame(render);
+  return p.then((a) => (a === 'ok' ? items : null));
+}
+
 $('#btn-camera').addEventListener('click', enterCamera);
 $('#btn-shutter').addEventListener('click', shoot);
-$('#btn-cam-cancel').addEventListener('click', () => { play('tap'); exitCamera(); });
 $('#btn-zoom-in').addEventListener('click', () => setZoom(1));
 $('#btn-zoom-out').addEventListener('click', () => setZoom(-1));
 
@@ -764,7 +1175,7 @@ async function renderAlbum() {
       ${f ? `<span class="ac-stars">${'★'.repeat(state.found[keyOf(d)].stars)}</span>` : av ? '<span class="ac-tag">Procurar</span>' : ''}
     </button>`;
   }).join('');
-  $('#album-progress').textContent = `${foundCount()}/${TOTAL_DAYS}`;
+  $('#album-progress').textContent = `📷 ${foundCount()}/${TOTAL_DAYS} · ⭐ ${unlockedStickers().length} adesivos`;
   $('#album-footer').innerHTML = isFound(TOTAL_DAYS - 1) ? '<button class="big-btn red" id="btn-goodbye">💌 Ler a carta de despedida</button>' : '';
   const gb = $('#btn-goodbye');
   if (gb) gb.addEventListener('click', () => showGoodbye());
@@ -794,11 +1205,12 @@ async function onAlbumCard(d) {
   const share = canShareFiles();
   const a = await openModal(`<div class="result">
     <img class="polaroid" src="${url}" alt="Foto"/>
-    <div class="col">
+    <div class="result-side"><div class="col">
       <button class="big-btn green" data-answer="phone">💾 Salvar no celular</button>
       ${share ? '<button class="big-btn blue" data-answer="share">📤 Enviar para a família</button>' : ''}
-      <div class="row"><button class="big-btn grey" data-answer="again">Procurar de novo</button><button class="big-btn red" data-answer="close">Fechar</button></div>
-    </div></div>`, 'result-card');
+      <button class="big-btn grey" data-answer="again">🔍 Procurar de novo</button>
+      <button class="big-btn red" data-answer="close">Fechar</button>
+    </div></div></div>`, 'result-card');
   URL.revokeObjectURL(url);
   if (a === 'phone') { downloadPhoto(blob, d); toast('Foto salva nos Downloads do celular! 📲'); }
   if (a === 'share') sharePhoto(blob, d);
@@ -815,14 +1227,14 @@ function heroSVG() {
 function snow() {
   const box = $('#snow');
   let s = '';
-  for (let i = 0; i < 36; i++) {
+  for (let i = 0; i < 40; i++) {
     const size = 3 + Math.random() * 6;
     s += `<i style="left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-duration:${6 + Math.random() * 8}s;animation-delay:${-Math.random() * 14}s;opacity:${0.5 + Math.random() * 0.5}"></i>`;
   }
   box.innerHTML = s;
 }
 
-window.addEventListener('resize', () => {
+function onResize() {
   if ($('#game').classList.contains('hidden')) return;
   if (G.camera) {
     const vf = vfSize();
@@ -832,7 +1244,9 @@ window.addEventListener('resize', () => {
   } else {
     goRoom(G.room, false);
   }
-});
+}
+window.addEventListener('resize', onResize);
+if (screen.orientation) screen.orientation.addEventListener('change', () => setTimeout(onResize, 200));
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && !$('#home').classList.contains('hidden')) renderHome();
