@@ -212,6 +212,40 @@ function item(kind, o) {
   }
 }
 
+// ---------- acessórios (ganhos na novidade do dia) ----------
+function starD(cx, cy, R, r) {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 ? r : R;
+    const a = ((-90 + i * 36) * Math.PI) / 180;
+    d += `${i ? 'L' : 'M'}${(cx + Math.cos(a) * rad).toFixed(1)} ${(cy + Math.sin(a) * rad).toFixed(1)} `;
+  }
+  return d + 'Z';
+}
+function accBehind(kind) {
+  if (kind !== 'scarf') return '';
+  return `<g><rect x="-25" y="-73" width="50" height="13" rx="6.5" fill="#2FA35F"/>
+    <rect x="-15" y="-73" width="5" height="13" fill="#fff"/><rect x="-2.5" y="-73" width="5" height="13" fill="#fff"/><rect x="10" y="-73" width="5" height="13" fill="#fff"/>
+    <path d="M9 -64 L17 -30 L29 -33 L21 -64 Z" fill="#2FA35F"/><path d="M12 -52 L24 -55 M14 -42 L26 -45" stroke="#fff" stroke-width="4"/>
+    <path d="M18 -30 v5 M22 -31 v5 M26 -32 v5" stroke="#2FA35F" stroke-width="2" stroke-linecap="round"/></g>`;
+}
+function accFront(kind) {
+  switch (kind) {
+    case 'antlers': {
+      const one = (s) => `<g transform="scale(${s} 1)"><path d="M-18 -140 Q-28 -166 -42 -182 M-29 -160 Q-40 -161 -47 -170 M-23 -150 Q-14 -168 -19 -180" stroke="#A0663A" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+      return one(1) + one(-1) + `<circle cx="-30" cy="-150" r="3.5" fill="#F2C14E"/><circle cx="30" cy="-150" r="3.5" fill="#F2C14E"/>`;
+    }
+    case 'glasses':
+      return `<g><path d="${starD(-11.5, -95, 12.5, 6)}" fill="#FFE66D" fill-opacity=".35" stroke="#F2A900" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="${starD(11.5, -95, 12.5, 6)}" fill="#FFE66D" fill-opacity=".35" stroke="#F2A900" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M-4 -96 Q0 -99 4 -96" stroke="#F2A900" stroke-width="2.4" fill="none"/></g>`;
+    case 'bow':
+      return `<g transform="translate(24 -128) rotate(18)"><path d="M0 0 Q-16 -14 -18 0 Q-16 14 0 0 Z" fill="#FF6FA3"/><path d="M0 0 Q16 -14 18 0 Q16 14 0 0 Z" fill="#FF6FA3"/>
+        <circle r="4.5" fill="#E0457F"/><path d="M-2 3 L-7 14 M2 3 L7 14" stroke="#FF6FA3" stroke-width="3.5" stroke-linecap="round"/></g>`;
+    default: return '';
+  }
+}
+
 /**
  * Gera o SVG da Charllotte.
  * @param {object} o
@@ -230,7 +264,7 @@ export function charllotte(o = {}) {
   const hit = `<rect class="ch-hit" x="-44" y="${top}" width="88" height="${(opt.body ? legsBottom : -50) - top}" fill="#fff" fill-opacity="0"/>`;
   const bodyParts = opt.body ? legs(opt.legs) + armsBack(opt.arms) + torso() : '';
   const face = `<circle class="ch-face" cx="0" cy="-102" r="40" fill="none" pointer-events="none"/>`;
-  return `${hit}<g class="ch-inner">${bodyParts}${head(opt)}${armsFront(opt.arms)}${item(opt.item, opt)}${face}</g>`;
+  return `${hit}<g class="ch-inner">${bodyParts}${opt.body ? accBehind(opt.acc) : ''}${head(opt)}${accFront(opt.acc)}${armsFront(opt.arms)}${item(opt.item, opt)}${face}</g>`;
 }
 
 export const CHAR_COLORS = BASE;

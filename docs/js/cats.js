@@ -4,8 +4,8 @@
 export const CATS = [
   {
     id: 'jack', name: 'Jack', fur: '#26232D', dark: '#15131A', hi: '#3B3747', eye: '#B5D94A', slim: 1,
-    white: { chest: true, muzzle: true, paws: true }, collar: null,
-    lines: ['Miau! Eu sou o Jack! 🐾', 'Prrrr... carinho é bom demais!', 'Miau! Cadê meu peixinho?'],
+    white: { chest: true, muzzle: true, paws: true }, collar: '#F2C14E', charm: 'star', special: true,
+    lines: ['Prrr... estou sempre pertinho de você ⭐', 'Miau! Vamos brincar de bolinha?', 'Te peguei! Hihi 😼', 'Miau! A sua cama é o meu lugar preferido!', 'Prrr... adoro quando você me faz carinho!'],
   },
   {
     id: 'cereja', name: 'Cereja', fur: '#1F1D25', dark: '#121016', hi: '#34313D', eye: '#F2C14E', slim: 0.8,
@@ -51,6 +51,8 @@ function collar(c, x, y, rot = 0) {
   let charm = '';
   if (c.charm === 'cherry') {
     charm = `<path d="M${x + 1} ${y + 2} Q${x + 3} ${y - 4} ${x + 7} ${y - 3}" stroke="#2FA35F" stroke-width="1.5" fill="none"/><circle cx="${x - 1}" cy="${y + 4}" r="3.2" fill="#E0213B"/><circle cx="${x + 4}" cy="${y + 5}" r="3.2" fill="#C41E3A"/>`;
+  } else if (c.charm === 'star') {
+    charm = `<path d="M${x} ${y - 1} L${x + 1.8} ${y + 2.6} L${x + 5.6} ${y + 3} L${x + 2.8} ${y + 5.6} L${x + 3.6} ${y + 9.4} L${x} ${y + 7.4} L${x - 3.6} ${y + 9.4} L${x - 2.8} ${y + 5.6} L${x - 5.6} ${y + 3} L${x - 1.8} ${y + 2.6} Z" fill="#FFE066" stroke="#E0A800" stroke-width="1"/>`;
   } else if (c.charm === 'bell') {
     charm = `<circle cx="${x}" cy="${y + 4}" r="3.6" fill="#F2C14E"/><circle cx="${x}" cy="${y + 5.2}" r="1" fill="#8C6A10"/>`;
   }
@@ -100,8 +102,10 @@ function sleepPose(c) {
 }
 
 export function catSVG(c) {
-  return `<g class="cat walk" data-cat="${c.id}">
-    <g class="flip">${walkPose(c)}${sitPose(c)}${sleepPose(c)}</g>
+  const glow = c.special ? '<ellipse class="jglow" cx="0" cy="-36" rx="62" ry="46" fill="#FFF1A8"/>' : '';
+  const yarn = c.special ? `<g class="yarn"><g class="yarn-in"><circle r="8" fill="#E0213B"/><path d="M-6 -3 Q0 -8 6 -3 M-7 2 Q0 -3 7 2 M-5 6 Q0 2 5 6" stroke="#9E1030" stroke-width="1.4" fill="none"/></g><path d="M-8 2 Q-20 8 -26 0" stroke="#E0213B" stroke-width="1.6" fill="none"/></g>` : '';
+  return `<g class="cat walk" data-cat="${c.id}">${glow}
+    <g class="flip"><g class="hopper">${walkPose(c)}${sitPose(c)}${sleepPose(c)}${yarn}</g></g>
     <g class="zz" fill="#8E86D6" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900"><text x="-4" y="-42" font-size="13">z</text><text x="6" y="-56" font-size="17">Z</text></g>
     <rect x="-60" y="-90" width="120" height="92" fill="#fff" fill-opacity="0"/>
   </g>`;
@@ -129,15 +133,30 @@ export const CAT_CSS = `
 @keyframes catzz{0%{opacity:0;transform:translateY(4px)}40%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 .cat .purr-head{transform-box:fill-box;transform-origin:50% 100%}
 .cat.petted .purr-head{animation:catpurr .18s ease-in-out 10 alternate}
+.jglow{opacity:.22;animation:jglow 2.4s ease-in-out infinite alternate}
+@keyframes jglow{from{opacity:.12}to{opacity:.32}}
+.cat .yarn{display:none}
+.cat.play .cp-sit,.cat.play .yarn{display:inline}
+.cat .yarn{transform:translate(30px,-8px)}
+.cat .yarn-in{transform-box:fill-box;transform-origin:50% 50%;animation:yarn 1s ease-in-out infinite alternate}
+@keyframes yarn{from{transform:translateX(-6px) rotate(-90deg)}to{transform:translateX(10px) rotate(120deg)}}
+.cat .hopper{transform-box:fill-box;transform-origin:50% 100%}
+.cat.pounce .hopper{animation:pounce .45s ease-out}
+@keyframes pounce{40%{transform:translateY(-22px) rotate(-8deg)}100%{transform:translateY(0)}}
 @keyframes catpurr{from{transform:translate(9px,-66px) rotate(-5deg)}to{transform:translate(9px,-66px) rotate(5deg)}}
 `;
 
 // ---------- passeio pela casa ----------
-export function createCats(layer, { bounds, starts, groundMin = 448, groundMax = 518 }) {
+export function createCats(layer, { bounds, starts, jack = false, bed = null, groundMin = 448, groundMax = 518 }) {
   const cats = CATS.map((c, i) => ({
     ...c, x: starts[i][0], y: starts[i][1], dir: i % 2 ? -1 : 1, state: 'walk',
-    tx: starts[i][0], ty: starts[i][1], until: 0, speed: 50, s: 0.7, el: null,
-  }));
+    tx: starts[i][0], ty: starts[i][1], until: 0, speed: 50, s: 0.7, el: null, hop: null, onBed: false,
+  })).filter((c) => !c.special || jack);
+  // o Jack começa cochilando na cama
+  const J = cats.find((c) => c.special);
+  if (J && bed) {
+    Object.assign(J, { x: bed.x, y: bed.y, tx: bed.x, ty: bed.y, onBed: true, state: 'sleep', until: performance.now() + 5000 });
+  }
   layer.innerHTML = cats.map(catSVG).join('');
   cats.forEach((c) => {
     c.el = layer.querySelector(`[data-cat="${c.id}"]`);
@@ -149,7 +168,7 @@ export function createCats(layer, { bounds, starts, groundMin = 448, groundMax =
   let running = false;
   let orderTimer = 0;
 
-  const scaleFor = (y) => 0.72 + ((y - groundMin) / (groundMax - groundMin)) * 0.16;
+  const scaleFor = (y) => Math.max(0.72, 0.72 + ((y - groundMin) / (groundMax - groundMin)) * 0.16);
 
   function place(c) {
     c.s = scaleFor(c.y);
@@ -164,7 +183,42 @@ export function createCats(layer, { bounds, starts, groundMin = 448, groundMax =
     c.state = st;
   }
 
+  function hopTo(c, x, y, onBed, now) {
+    c.hop = { x0: c.x, y0: c.y, x1: x, y1: y, t0: now, dur: 650, onBed };
+    c.dir = x >= c.x ? 1 : -1;
+    setState(c, 'walk');
+    c.el.classList.add('pounce');
+    setTimeout(() => c.el.classList.remove('pounce'), 460);
+  }
+
+  function decideJack(c, now) {
+    if (c.onBed) {
+      hopTo(c, c.x + 90, groundMin + 26, false, now);
+      return;
+    }
+    const roll = Math.random();
+    if (bed && roll < 0.24) {
+      c.goBed = true;
+      c.tx = bed.x - 70;
+      c.ty = groundMin + 10;
+      c.speed = 95;
+      setState(c, 'walk');
+    } else if (roll < 0.46) {
+      setState(c, 'play');
+      c.until = now + 3000 + Math.random() * 3000;
+    } else {
+      const [minX, maxX] = bounds();
+      let tx = c.x + (Math.random() < 0.5 ? -1 : 1) * (200 + Math.random() * 900);
+      if (tx < minX + 50 || tx > maxX - 50) tx = c.x - (tx - c.x);
+      c.tx = Math.max(minX + 50, Math.min(maxX - 50, tx));
+      c.ty = groundMin + Math.random() * (groundMax - groundMin);
+      c.speed = 85 + Math.random() * 45;
+      setState(c, 'walk');
+    }
+  }
+
   function decide(c, now) {
+    if (c.special) return decideJack(c, now);
     const roll = Math.random();
     if (roll < 0.58) {
       const [minX, maxX] = bounds();
@@ -194,17 +248,37 @@ export function createCats(layer, { bounds, starts, groundMin = 448, groundMax =
     const dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
     last = t;
     for (const c of cats) {
+      if (c.hop) {
+        const k = Math.min(1, (t - c.hop.t0) / c.hop.dur);
+        c.x = c.hop.x0 + (c.hop.x1 - c.hop.x0) * k;
+        c.y = c.hop.y0 + (c.hop.y1 - c.hop.y0) * k - Math.sin(Math.PI * k) * 70;
+        if (k >= 1) {
+          c.onBed = c.hop.onBed;
+          c.hop = null;
+          c.tx = c.x;
+          c.ty = c.y;
+          if (c.onBed) { setState(c, 'sleep'); c.until = t + 6000 + Math.random() * 6000; } else decide(c, t);
+        }
+        place(c);
+        continue;
+      }
       if (c.state === 'walk') {
+        if (c.special && Math.random() < dt * 0.5) {
+          c.el.classList.remove('pounce');
+          void c.el.getBoundingClientRect();
+          c.el.classList.add('pounce');
+        }
         const dx = c.tx - c.x;
         const step = c.speed * dt;
         if (Math.abs(dx) <= step) {
           c.x = c.tx;
+          if (c.goBed && bed) { c.goBed = false; hopTo(c, bed.x, bed.y, true, t); place(c); continue; }
           decide(c, t);
         } else {
           c.x += Math.sign(dx) * step;
           c.dir = dx > 0 ? 1 : -1;
         }
-        c.y += (c.ty - c.y) * Math.min(1, dt * 0.8);
+        if (!c.onBed) c.y += (c.ty - c.y) * Math.min(1, dt * 0.8);
         place(c);
       } else if (t > c.until) {
         decide(c, t);
@@ -226,6 +300,9 @@ export function createCats(layer, { bounds, starts, groundMin = 448, groundMax =
       last = performance.now();
       raf = requestAnimationFrame(tick);
     },
+    find(id) {
+      return cats.find((x) => x.id === id) || null;
+    },
     stop() {
       running = false;
       cancelAnimationFrame(raf);
@@ -233,7 +310,8 @@ export function createCats(layer, { bounds, starts, groundMin = 448, groundMax =
     pet(id) {
       const c = cats.find((x) => x.id === id);
       if (!c) return null;
-      setState(c, 'sit');
+      if (c.hop) return c;
+      setState(c, c.special && !c.onBed ? 'play' : 'sit');
       c.until = performance.now() + 4000;
       c.el.classList.remove('petted');
       void c.el.getBoundingClientRect();

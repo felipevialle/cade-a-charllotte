@@ -1,5 +1,4 @@
 // Transforma um pedaço da cena SVG numa foto polaroid (JPEG).
-import { dayLabel, dayTitle } from './days.js';
 
 const PHOTO = 880;
 const W = 1000;
@@ -48,7 +47,7 @@ function drawStar(ctx, cx, cy, R, filled) {
 
 export const EMOJI_FONT = '"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
 
-export async function composePolaroid(img, { day, caption, stars, stickers = [] }) {
+export async function composePolaroid(img, { title, caption, stars, stickers = [] }) {
   try {
     await Promise.all([document.fonts.load('600 48px "Patrick Hand"'), document.fonts.load('600 36px Fredoka')]);
   } catch { /* usa fonte padrão */ }
@@ -98,7 +97,7 @@ export async function composePolaroid(img, { day, caption, stars, stickers = [] 
   ctx.fillStyle = '#B3122E';
   ctx.font = '600 38px Fredoka, "Arial Rounded MT Bold", sans-serif';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(`${dayTitle(day)} · ${dayLabel(day)}`, pad + 4, baseY + 70);
+  ctx.fillText(title, pad + 4, baseY + 70);
   ctx.fillStyle = '#3B2A2A';
   ctx.font = '50px "Patrick Hand", "Comic Sans MS", cursive';
   let text = caption;
@@ -116,7 +115,7 @@ export async function composePolaroid(img, { day, caption, stars, stickers = [] 
 }
 
 export function fileName(day) {
-  return day === 0 ? 'charllotte-30-nov.jpg' : `charllotte-${String(day).padStart(2, '0')}-dez.jpg`;
+  return `charllotte-dia-${String(day + 1).padStart(2, '0')}.jpg`;
 }
 
 export function downloadPhoto(blob, day) {
@@ -142,7 +141,7 @@ export function canShareFiles() {
 export async function sharePhoto(blob, day) {
   const file = new File([blob], fileName(day), { type: 'image/jpeg' });
   try {
-    await navigator.share({ files: [file], title: 'Charllotte', text: `Achei a Charllotte! (${dayLabel(day)})` });
+    await navigator.share({ files: [file], title: 'Charllotte', text: `Achei a Charllotte! (Dia ${day + 1})` });
     return true;
   } catch {
     return false;

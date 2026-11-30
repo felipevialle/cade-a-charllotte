@@ -15,6 +15,7 @@ export const ROOMS = [
   { id: 'quarto', name: 'Quarto', art: 'o', prep: 'no quarto', icon: '🛏️', cost: 0 },
   { id: 'quintal', name: 'Quintal', art: 'o', prep: 'no quintal', icon: '☃️', cost: 6 },
   { id: 'sotao', name: 'Sótão', art: 'o', prep: 'no sótão', icon: '🏚️', cost: 15 },
+  { id: 'vila', name: 'Vila das Abóboras', art: 'a', prep: 'na Vila das Abóboras', icon: '🎃', cost: 25, pumpkinKey: true, short: 'Vila' },
 ];
 
 // ---------- helpers ----------
@@ -161,7 +162,7 @@ function xmasTree() {
     'jingle', 'lights-on');
 }
 
-function sala() {
+function sala(F) {
   let stripes = '';
   for (let x = 20; x < RW; x += 56) stripes += r(x, -900, 24, 900 + FLOOR, '#FFD7CA');
   const win = toy('window',
@@ -242,7 +243,13 @@ function sala() {
 
   return base('#FFE2D6', stripes, woodFloor('#E8B27A', '#CF9761'), '#FFD2C2') +
     rug(600, 474, 360, 54, '#D9263D', '#F05A6E') + win + curtains + frame + lamp + fireplace + stockings + plant(628, 404, 0.72) +
-    xmasTree() + presents + train + mailbox + sofa + table;
+    xmasTree() + presents + train + mailbox + sofa + table +
+    (F.has('globe') ? toy('globe', r(210, 236, 44, 12, '#8C5A3C', 4) + r(214, 232, 36, 6, '#A8703F', 3) + c(232, 214, 20, '#D6F1FF') +
+      p('M214 222 Q232 214 250 222 Q248 234 232 234 Q216 234 214 222 Z', '#FFFFFF') + p('M226 222 L232 204 L238 222 Z', '#2FA35F') +
+      c(224, 206, 1.8, '#fff') + c(240, 210, 1.6, '#fff') + c(233, 200, 1.5, '#fff') + line('M219 204 Q222 198 228 197', '#fff', 2.5, 'opacity=".8"'), 'sparkle') : '') +
+    (F.has('musicbox') ? toy('musicbox', r(700, 162, 40, 20, '#9B59B6', 4) + r(700, 168, 40, 4, '#F2C14E') + p('M698 164 L742 164 L736 150 L704 150 Z', '#B07CC6') +
+      c(720, 157, 3, '#F2C14E') + r(741, 170, 8, 3, '#C9A86A', 1.5) + c(750, 171, 3, '#C9A86A'), 'click') : '') +
+    (F.has('prints') ? starPrints([[1040, 470], [960, 488], [880, 470], [800, 486], [720, 470]]) : '');
 }
 
 // ---------- COZINHA ----------
@@ -436,7 +443,7 @@ function banheiro() {
 }
 
 // ---------- QUARTO ----------
-function quarto() {
+function quarto(F) {
   const rnd = rng(77);
   let stars = '';
   for (let i = 0; i < 40; i++) stars += sparkle(Math.round(rnd() * 1080 + 10), Math.round(rnd() * 300 + 12), 4 + rnd() * 3, '#FFF6C9');
@@ -512,11 +519,13 @@ function quarto() {
   const slippers = toy('slippers', e(306, 438, 22, 9, '#F7A6C8') + c(296, 434, 6, '#FFFFFF') + e(352, 444, 22, 9, '#F7A6C8') + c(342, 440, 6, '#FFFFFF'), 'squeak');
 
   return base('#E2D9F7', stars, woodFloor('#DDA873', '#C38D58')) + rug(560, 472, 290, 48, '#F7A6C8', '#FBC4DA', '3 10') +
-    win + curtains + sill + slot('window') + poster + lights + slot('lights') + bed + chest + shelf + tent + slippers;
+    win + curtains + sill + slot('window') + poster + lights + slot('lights') + bed + chest + shelf + tent + slippers +
+    (F.has('piano') ? toyPiano(812, 428) : '') +
+    (F.has('prints') ? starPrints([[1060, 492], [990, 476], [910, 492], [830, 476], [750, 492], [670, 476], [590, 492], [500, 470], [440, 440], [380, 360], [330, 322]]) : '');
 }
 
 // ---------- QUINTAL ----------
-function quintal() {
+function quintal(F) {
   let pines = '';
   [[60, 230, 30], [160, 236, 24], [520, 226, 28], [600, 232, 22], [860, 228, 30], [960, 234, 22], [1060, 230, 28]].forEach(([x, y, s]) => {
     pines += p(`M${x} ${y - s * 2.6} L${x + s} ${y} L${x - s} ${y} Z`, '#A8D1BC');
@@ -563,16 +572,20 @@ function quintal() {
       e(985, 387, 10, 7, '#F3E0C8') + c(985, 383, 3.5, '#333') + line('M975 374 Q979 377 983 374 M987 374 Q991 377 995 374', '#333', 2) + c(962, 400, 6, '#C98B55') + c(1008, 400, 6, '#C98B55'), 'woof') +
     slot('doghouse');
 
-  return r(0, -900, RW, 1230, '#BFE3F7') + c(1000, 70, 40, '#FFF6C9', 'opacity=".8"') +
+  const aurora = F.has('aurora') ? `<g class="aurora">
+      ${p('M-20 120 Q160 40 340 110 Q520 170 700 80 Q880 10 1120 90 L1120 140 Q880 70 700 130 Q520 220 340 160 Q160 100 -20 170 Z', '#7CF29C', 'opacity=".45"')}
+      ${p('M-20 70 Q200 10 400 60 Q600 110 800 40 Q960 0 1120 40 L1120 80 Q960 40 800 80 Q600 150 400 100 Q200 50 -20 110 Z', '#B58CF2', 'opacity=".35"')}
+    </g>` : '';
+  return r(0, -900, RW, 1230, F.has('aurora') ? '#8FB8E6' : '#BFE3F7') + aurora + c(1000, 70, 40, '#FFF6C9', 'opacity=".8"') +
     p('M0 236 Q160 176 330 220 Q520 166 700 214 Q880 170 1100 210 L1100 340 L0 340 Z', '#EAF4FA') + pines + fence +
     r(0, 322, RW, 1200, '#FFFFFF') + p('M0 330 Q90 318 180 330 Q280 318 380 330 Q480 318 580 330 Q680 318 780 330 Q880 318 980 330 Q1040 322 1100 330 L1100 340 L0 340 Z', '#FFFFFF') +
     e(300, 520, 380, 40, '#E8F3FA') + e(820, 456, 300, 26, '#EEF6FB') +
-    bigTree + hill + slot('snowman') + snowman + birdhouse + sled + doghouse +
+    bigTree + hill + slot('snowman') + snowman + birdhouse + (F.has('reindeer') ? reindeer(640, 432) : '') + sled + doghouse +
     flakes(0, 0, RW, 560, 28, 91, true);
 }
 
 // ---------- SÓTÃO ----------
-function sotao() {
+function sotao(F) {
   let planks = '';
   for (let x = 0; x < RW; x += 50) planks += r(x, -900, 3, 900 + FLOOR, '#DDBB90');
   const slopes = p('M0 -900 L280 -900 L280 0 L0 200 Z', '#A8784F') + p('M1100 -900 L820 -900 L820 0 L1100 200 Z', '#A8784F') +
@@ -625,7 +638,103 @@ function sotao() {
     c(1037, 282, 2, '#333') + c(1049, 282, 2, '#333') + r(1018, 306, 10, 40, '#D9263D', 5) + r(1058, 306, 10, 40, '#D9263D', 5), 'boing');
 
   return base('#EBCFA8', planks, woodFloor('#C99567', '#B07F52')) + slopes +
-    rug(560, 470, 320, 48, '#C96B5E', '#D98A7C', '20 10') + win + bulb + trunk + horse + boxes + telescope + mirror + nutcracker;
+    rug(560, 470, 320, 48, '#C96B5E', '#D98A7C', '20 10') + win + bulb + trunk + horse + boxes + telescope + mirror + nutcracker +
+    (F.has('pumpkin') ? jackLantern(560, 452, F.has('pumpkinKey')) : '');
+}
+
+// ---------- novidades da casa ----------
+function starPrints(pts) {
+  return `<g class="trail starprints">${pts.map(([x, y], i) => `<g transform="translate(${x} ${y}) rotate(${i % 2 ? 12 : -12})">
+    <ellipse rx="7" ry="6" fill="#FFE066" opacity=".9"/>${[[-7, -8], [-2, -11], [3, -11], [8, -8]].map(([dx, dy]) => `<circle cx="${dx}" cy="${dy}" r="2.6" fill="#FFE066"/>`).join('')}
+    <circle r="12" fill="#FFF3A8" opacity=".35"/></g>`).join('')}</g>`;
+}
+
+function toyPiano(x, y) {
+  const colors = ['#FF5C7A', '#FF9F43', '#FFD23F', '#7BD389', '#4FC3F7', '#5D8CF2', '#9B6BF2', '#FF6FA3'];
+  const keys = colors.map((col, i) => `<rect class="pkey" data-note="${i}" x="${x + 10 + i * 15}" y="${y + 10}" width="13" height="28" rx="3" fill="${col}"/>`).join('');
+  return `<g class="piano">${r(x, y, 140, 48, '#E74C5C', 10)}${r(x + 6, y + 6, 128, 36, '#FFF4E6', 6)}${keys}
+    ${r(x + 14, y + 48, 8, 18, '#B03A48', 3)}${r(x + 118, y + 48, 8, 18, '#B03A48', 3)}${c(x + 70, y - 2, 6, '#F2C14E')}</g>`;
+}
+
+function reindeer(x, y) {
+  return toy('reindeer', `<g transform="translate(${x} ${y})">
+    ${r(-30, -48, 8, 48, '#7A4B2A', 4)}${r(-14, -48, 8, 48, '#8C5A3C', 4)}${r(16, -48, 8, 48, '#7A4B2A', 4)}${r(30, -48, 8, 48, '#8C5A3C', 4)}
+    ${e(4, -58, 46, 24, '#A0663A')}${e(8, -50, 30, 12, '#C98B55', 'opacity=".5"')}${c(46, -64, 7, '#FFFFFF')}
+    ${p('M-26 -66 L-48 -104 L-30 -112 L-12 -74 Z', '#A0663A')}
+    <g transform="translate(-44 -112)">${e(0, 0, 20, 15, '#A0663A')}${e(-16, 6, 11, 8, '#C98B55')}${c(-24, 4, 4, '#4A2A1A')}
+      ${c(-4, -4, 3, '#222')}${c(-3, -5, 1, '#fff')}${e(10, -10, 7, 4, '#8C5A3C', 'transform="rotate(-30 10 -10)"')}
+      ${line('M-4 -14 Q-10 -34 -22 -42 M-12 -30 Q-22 -30 -28 -36 M2 -14 Q4 -36 16 -44 M8 -32 Q16 -32 20 -38', '#6B4226', 4)}</g>
+    ${r(-36, -84, 22, 10, '#D9263D', 5)}${r(-28, -82, 8, 22, '#2FA35F', 3)}
+  </g>`, 'jingle');
+}
+
+function jackLantern(x, y, withKey) {
+  return `<g class="pumpkin-wrap">
+    ${withKey ? `<g class="pumpkey" transform="translate(${x + 6} ${y - 78}) rotate(-60)"><circle r="26" fill="#FFB347" class="gkey-glow"/>
+      <circle cx="-11" cy="0" r="8" fill="none" stroke="#E07400" stroke-width="5"/><rect x="-3" y="-3" width="26" height="6" rx="3" fill="#FF8C1A" stroke="#C25E00" stroke-width="1"/>
+      <rect x="14" y="1" width="4" height="8" rx="1" fill="#C25E00"/><rect x="20" y="1" width="4" height="6" rx="1" fill="#C25E00"/></g>` : ''}
+    ${toy('pumpkin', `${e(x - 26, y - 30, 26, 30, '#FF8C1A')}${e(x + 26, y - 30, 26, 30, '#FF8C1A')}${e(x, y - 32, 30, 33, '#FF9F2E')}
+      ${line(`M${x - 14} ${y - 60} Q${x - 18} ${y - 32} ${x - 14} ${y - 2} M${x + 14} ${y - 60} Q${x + 18} ${y - 32} ${x + 14} ${y - 2}`, '#E07400', 2.5)}
+      ${r(x - 4, y - 74, 9, 14, '#5B8C4A', 3)}
+      ${p(`M${x - 26} ${y - 44} L${x - 14} ${y - 56} L${x - 8} ${y - 40} Z`, '#FFE066')}${p(`M${x + 26} ${y - 44} L${x + 14} ${y - 56} L${x + 8} ${y - 40} Z`, '#FFE066')}
+      ${p(`M${x - 26} ${y - 26} Q${x} ${y - 4} ${x + 26} ${y - 26} L${x + 16} ${y - 24} L${x + 12} ${y - 18} L${x + 6} ${y - 24} L${x - 2} ${y - 16} L${x - 8} ${y - 24} L${x - 14} ${y - 18} Z`, '#FFE066')}`, 'boing')}
+  </g>`;
+}
+
+// ---------- VILA DAS ABÓBORAS ----------
+function smallPumpkin(x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${e(-12, -16, 14, 16, '#FF8C1A')}${e(12, -16, 14, 16, '#FF8C1A')}${e(0, -17, 16, 18, '#FF9F2E')}
+    ${p('M-16 -30 Q-4 -66 22 -58 Q30 -56 28 -48 Q14 -52 8 -34 Z', '#D9263D')}${c(28, -50, 6, '#fff')}${r(-18, -34, 36, 8, '#fff', 4)}
+    ${p('M-9 -18 L-5 -23 L-2 -17 Z', '#5A2A00')}${p('M9 -18 L5 -23 L2 -17 Z', '#5A2A00')}${p('M-8 -10 Q0 -4 8 -10 Q0 -7 -8 -10 Z', '#5A2A00')}</g>`;
+}
+
+function bat(x, y, s, col) {
+  return toy(`bat${x}`, `<g transform="translate(${x} ${y}) scale(${s})"><g class="batwing">
+    ${p('M0 0 Q-18 -16 -40 -6 Q-30 -2 -32 6 Q-22 0 -18 8 Q-10 0 0 4 Z', '#3A2E50')}${p('M0 0 Q18 -16 40 -6 Q30 -2 32 6 Q22 0 18 8 Q10 0 0 4 Z', '#3A2E50')}</g>
+    ${e(0, 2, 9, 11, '#4A3A66')}${c(-3, -1, 2.4, '#FFE066')}${c(3, -1, 2.4, '#FFE066')}${p('M-5 -8 L-4 -15 L-1 -9 Z M5 -8 L4 -15 L1 -9 Z', '#4A3A66')}
+    ${r(-8, 6, 16, 5, col, 2.5)}${r(4, 8, 4, 9, col, 2)}</g>`, 'squeak');
+}
+
+function vila() {
+  const rnd = rng(613);
+  let stars = '';
+  for (let i = 0; i < 46; i++) stars += c(Math.round(rnd() * 1100), Math.round(rnd() * 230), (0.8 + rnd() * 1.8).toFixed(1), '#FFF6C9', `opacity="${(0.5 + rnd() * 0.5).toFixed(2)}"`);
+  const house = (x, w, h, roof, wall) => `<g>${p(`M${x} 340 L${x + 4} ${340 - h} L${x + w - 2} ${340 - h + 6} L${x + w} 340 Z`, wall)}
+    ${p(`M${x - 12} ${346 - h} L${x + w / 2 + 6} ${300 - h - roof} L${x + w + 12} ${352 - h} Z`, '#2A2140')}
+    ${p(`M${x - 12} ${346 - h} L${x + w / 2 + 6} ${300 - h - roof} L${x + w + 12} ${352 - h} L${x + w + 4} ${356 - h} L${x + w / 2 + 6} ${312 - h - roof} L${x - 4} ${352 - h} Z`, '#F2F0FF')}
+    ${r(x + 14, 360 - h, 18, 22, '#FFB347', 3)}${r(x + w - 34, 364 - h, 18, 22, '#FFB347', 3)}${p(`M${x + w / 2 - 12} 340 L${x + w / 2 - 12} 312 Q${x + w / 2} 300 ${x + w / 2 + 12} 312 L${x + w / 2 + 12} 340 Z`, '#3A2E2A')}</g>`;
+  const tree = toy('crooked', line('M392 424 Q360 340 392 270 Q420 210 372 150', '#3A2E2A', 22) +
+    line('M384 248 Q430 214 470 204 Q500 198 494 176 Q486 160 470 170', '#3A2E2A', 11) +
+    line('M378 196 Q330 180 300 150 Q284 132 300 122 Q312 116 316 130', '#3A2E2A', 10) +
+    line('M372 150 Q352 118 370 96 Q384 82 394 96', '#3A2E2A', 8) +
+    slot('crookedTree') +
+    bulbsOnCurve([300, 150], [340, 190], [380, 196], 0.2, 2) + bulbsOnCurve([388, 246], [440, 220], [490, 186], 0.2, 2) +
+    [[318, 160, '#7CF29C'], [452, 220, '#B58CF2'], [400, 300, '#FF8C1A'], [370, 120, '#FFE066']].map(([x, y, col]) => c(x, y + 10, 8, col)).join(''), 'jingle', 'lights-on');
+  const cauldron = toy('cauldron', `${r(650, 418, 8, 22, '#2B2340', 3)}${r(742, 418, 8, 22, '#2B2340', 3)}${e(700, 396, 64, 42, '#2B2340')}
+    ${e(700, 362, 62, 12, '#3A2E50')}${e(700, 362, 54, 8, '#7A4B3A')}${c(682, 360, 6, '#FFFFFF')}${c(712, 362, 6, '#FFFFFF')}${c(698, 358, 5, '#FFFFFF')}
+    <g class="steam">${line('M684 344 Q674 324 688 306 Q700 290 690 272', '#FFFFFF', 5, 'opacity=".55"')}${line('M716 344 Q728 322 714 302 Q702 286 714 268', '#FFFFFF', 5, 'opacity=".45"')}</g>`, 'bubble');
+  const bigPumpkin = ctr('bigPumpkin',
+    `<g class="so"><g transform="rotate(-30 590 300)">${p('M500 316 Q520 250 580 256 Q610 260 606 286 Q590 270 572 276 Q586 300 578 316 Z', '#D9263D')}${c(606, 288, 9, '#fff')}${r(496, 310, 90, 14, '#fff', 7)}</g></g>` +
+    e(535, 330, 40, 9, '#5A2A00') +
+    inside(slot('pumpkinIn')) +
+    e(480, 378, 46, 52, '#FF8C1A') + e(590, 378, 46, 52, '#FF8C1A') + e(535, 380, 54, 56, '#FF9F2E') +
+    line('M512 332 Q500 380 512 432 M558 332 Q570 380 558 432', '#E07400', 4) +
+    p('M494 366 L512 346 L522 372 Z', '#5A2A00') + p('M576 366 L558 346 L548 372 Z', '#5A2A00') +
+    p('M494 396 Q535 430 576 396 L560 398 L554 408 L544 398 L535 410 L526 398 L516 408 L510 398 Z', '#5A2A00') +
+    `<g class="sc">${p('M484 336 Q500 262 556 254 Q600 250 612 286 Q596 270 576 274 Q590 300 586 334 Z', '#D9263D')}${c(612, 288, 10, '#fff')}${r(478, 326, 116, 16, '#fff', 8)}</g>`);
+  const lamp = toy('lamppost', `${r(1036, 220, 12, 190, '#FFFFFF', 4)}${[232, 260, 288, 316, 344, 372, 400].map((y) => p(`M1036 ${y} L1048 ${y - 10} L1048 ${y} L1036 ${y + 10} Z`, '#D9263D')).join('')}
+    ${p('M1020 220 L1064 220 L1056 196 L1028 196 Z', '#3A2E50')}${c(1042, 208, 10, '#FFE066')}${c(1042, 208, 24, '#FFE066', 'opacity=".25"')}`, 'click');
+  return r(0, -900, RW, 1240, '#2E2347') + stars + c(930, 92, 46, '#FFF3C4') + c(914, 80, 8, '#F0E2A8') + c(944, 104, 6, '#F0E2A8') +
+    p('M0 252 Q150 192 300 232 Q470 172 640 222 Q820 182 1100 222 L1100 340 L0 340 Z', '#3B2E5A') +
+    p('M120 214 Q150 200 180 210 M440 190 Q470 178 500 188 M860 196 Q890 186 920 194', 'none', 'stroke="#E8E6F5" stroke-width="6" stroke-linecap="round"') +
+    house(110, 120, 120, 30, '#4A3A6E') + house(590, 80, 70, 20, '#3F315F') + house(810, 130, 150, 36, '#4A3A6E') +
+    line('M230 236 Q420 280 590 262', '#1E1830', 2) + bulbsOnCurve([230, 236], [420, 280], [590, 262], 0.08, 4) +
+    r(0, 330, RW, 1200, '#E6E3F4') + p('M0 334 Q120 322 240 334 Q360 322 480 334 Q600 322 720 334 Q840 322 960 334 Q1030 326 1100 334 L1100 346 L0 346 Z', '#E6E3F4') +
+    p('M380 540 Q440 450 560 430 Q700 410 820 470 Q900 510 960 540 Z', '#D4CFEA') +
+    tree + bat(250, 150, 0.9, '#2FA35F') + bat(760, 120, 0.75, '#D9263D') + bat(990, 170, 0.8, '#F2C14E') +
+    smallPumpkin(90, 452, 1.1) + smallPumpkin(270, 470, 0.9) + smallPumpkin(990, 474, 1) +
+    cauldron + bigPumpkin + lamp + slot('ossinho') +
+    flakes(0, 0, RW, 560, 22, 77, true);
 }
 
 // ---------- casa inteira ----------
@@ -684,6 +793,7 @@ export const KEY_SPOTS = [
   { room: 4, x: 985, y: 226 }, { room: 4, x: 250, y: 352 }, { room: 4, x: 752, y: 282 }, { room: 4, x: 640, y: 338 }, { room: 4, x: 340, y: 204 },
   { room: 5, x: 200, y: 330, ctr: 'trunk' }, { room: 5, x: 800, y: 296, ctr: 'ornbox' }, { room: 5, x: 540, y: 160 },
   { room: 5, x: 1070, y: 398, rot: 0 }, { room: 5, x: 950, y: 394, rot: 0 },
+  { room: 6, x: 270, y: 432 }, { room: 6, x: 720, y: 352 }, { room: 6, x: 990, y: 436 }, { room: 6, x: 175, y: 196 },
 ];
 
 export const SCENE_CSS = `
@@ -722,6 +832,22 @@ export const SCENE_CSS = `
 .gkey.got .gkey-in{animation:kgot .7s ease forwards}
 .gkey.got{pointer-events:none}
 @keyframes kgot{40%{transform:translateY(-30px) scale(1.8)}100%{transform:translateY(-60px) scale(.4);opacity:0}}
+.pkey{cursor:pointer}
+.pkey.hit{opacity:.6}
+.aurora{animation:aurora 6s ease-in-out infinite alternate}
+@keyframes aurora{from{opacity:.6;transform:translateX(-20px)}to{opacity:1;transform:translateX(20px)}}
+.steam{animation:steam 2.4s ease-in-out infinite alternate}
+@keyframes steam{from{opacity:.4;transform:translateY(4px)}to{opacity:.9;transform:translateY(-6px)}}
+.batwing{transform-box:fill-box;transform-origin:50% 60%;animation:bat .35s ease-in-out infinite alternate}
+@keyframes bat{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
+.pumpkey{cursor:pointer}
+.pumpkey.got{animation:kgot .7s ease forwards;pointer-events:none}
+.oss-in{transform-box:fill-box;transform-origin:50% 100%;animation:osssway 2.8s ease-in-out infinite alternate}
+@keyframes osssway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.oss-wave{transform-box:fill-box;transform-origin:0% 100%;animation:osswave .8s ease-in-out infinite alternate}
+@keyframes osswave{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.ossinho{cursor:pointer}
+.ossinho.boing .oss-in{animation:boing .55s ease}
 .locked{cursor:pointer}
 .lockpad{transform-box:fill-box;transform-origin:50% 0%}
 .locked.ready .lockpad{animation:lockwig 1.2s ease-in-out infinite}
@@ -731,7 +857,7 @@ export const SCENE_CSS = `
 @keyframes unlock{to{opacity:0}}
 `;
 
-export function houseSVG() {
+export function houseSVG(F = new Set()) {
   const defs = `<defs>
     <clipPath id="clipWin0"><rect x="72" y="72" width="166" height="166" rx="5"/></clipPath>
     <clipPath id="clipWin1"><rect x="398" y="40" width="132" height="96" rx="4"/></clipPath>
@@ -739,7 +865,7 @@ export function houseSVG() {
     <clipPath id="clipWin3"><rect x="178" y="72" width="144" height="132" rx="5"/></clipPath>
     <clipPath id="clipWin5"><circle cx="550" cy="108" r="54"/></clipPath>
   </defs>`;
-  const rooms = [sala(), cozinha(), banheiro(), quarto(), quintal(), sotao()]
+  const rooms = [sala(F), cozinha(), banheiro(), quarto(F), quintal(F), sotao(F), vila()]
     .map((s, i) => `<g data-room="${i}" transform="translate(${i * RW} 0)">${s}<g class="keys" data-keys="${i}"></g><g class="messes" data-mess="${i}"></g><g class="trail" data-trail="${i}"></g><g class="lockslot" data-lockslot="${i}"></g></g>`).join('');
   return `<style>${SCENE_CSS}${CAT_CSS}</style>${defs}${outside()}${rooms}<g id="cats"></g>${frame()}`;
 }

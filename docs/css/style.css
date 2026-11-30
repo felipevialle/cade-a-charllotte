@@ -135,7 +135,13 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
   display: block; position: absolute; top: calc(var(--st) + 8px); left: 50%; translate: -50% 0; z-index: 3; white-space: nowrap;
   color: #fff; font-weight: 600; font-size: 14px; background: rgba(0,0,0,.4); padding: 5px 14px; border-radius: 20px;
 }
-.camera-mode #roombar, .camera-mode #btn-hint, .camera-mode #btn-letter, .camera-mode #btn-mess, .camera-mode #btn-keys, .camera-mode #day-chip { display: none; }
+.camera-mode #roombar, .camera-mode #btn-hint, .camera-mode #btn-letter, .camera-mode #btn-mess, .camera-mode #btn-keys, .camera-mode #btn-gift, .camera-mode #day-chip { display: none; }
+@media (max-height: 390px) {
+  .hud-col { gap: 6px; padding-top: calc(var(--st) + 6px); padding-bottom: calc(var(--sb) + 6px); }
+  .hud-col .round-btn { width: 40px; height: 40px; font-size: 18px; }
+  .room-btn { width: 50px; height: 42px; }
+  .room-btn .ri { font-size: 18px; }
+}
 .camera-mode #camera-bar { display: flex; gap: 16px; }
 .shutter { width: 78px; height: 78px; border-radius: 50%; border: 6px solid #fff; background: var(--red); box-shadow: 0 0 0 4px var(--red-d); flex: none; }
 .shutter:active { scale: .92; }
@@ -211,6 +217,24 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .check input { width: 24px; height: 24px; margin: 0; flex: none; }
 .kid-letter { background: #FFF8EE; border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; max-height: 120px; overflow: auto; font-family: 'Patrick Hand', cursive; }
 .kid-letter p { font-size: 19px !important; margin: 0 0 6px !important; }
+/* ---------- novidade do dia ---------- */
+.gift-btn { position: relative; animation: pulse 1s ease-in-out infinite; background: #FFE66D; }
+.gift-btn span { position: absolute; top: -6px; right: -8px; background: var(--red); color: #fff; font-size: 12px; font-weight: 700; border-radius: 10px; padding: 1px 6px; }
+.pulse-soft { animation: wiggle 2.4s ease-in-out infinite; }
+.gift-modal { max-width: 460px; }
+.gift-card { text-align: center; }
+.gift-box { font-size: 96px; line-height: 1.1; animation: giftshake 1.2s ease-in-out infinite; }
+@keyframes giftshake { 0%, 60%, 100% { rotate: 0deg; scale: 1; } 70% { rotate: -10deg; scale: 1.06; } 80% { rotate: 10deg; } 90% { rotate: -6deg; } }
+.gift-icon { font-size: 84px; line-height: 1.1; animation: popin .5s cubic-bezier(.34,1.56,.64,1); }
+.gift-stickers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 10px; }
+.gift-stickers span { font-size: 40px; background: #F6F1EA; border-radius: 14px; padding: 2px 8px; animation: popin .5s cubic-bezier(.34,1.56,.64,1) both; }
+.gift-acc { width: 150px; height: 160px; display: block; margin: 0 auto; animation: popin .5s cubic-bezier(.34,1.56,.64,1); }
+.jack-face svg { width: 110px; height: 120px; }
+.mini-face svg { width: 100%; height: 100%; }
+.indoor-flake { position: absolute; top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 0 4px rgba(120,160,200,.6); animation: indoorsnow linear forwards; }
+@keyframes indoorsnow { to { transform: translate(30px, 110vh); } }
+.album-section { grid-column: 1 / -1; font-weight: 700; color: var(--red); font-size: 16px; margin: 4px 0 -4px; }
+.album-card.jack-card { background: #FFF7D1; }
 .cats-intro .cat-row { display: flex; justify-content: center; gap: 12px; margin-bottom: 10px; }
 .cat-card { display: flex; flex-direction: column; align-items: center; background: #FFF3E6; border-radius: 18px; padding: 6px 14px 8px; }
 .cat-card svg { width: 84px; height: 96px; }

@@ -200,33 +200,53 @@ export const HIDDEN_KEY_FROM = 2; // a chave escondida começa no dia 2
 export const ROOM_OPEN_TEXT = {
   quintal: '<p>Você abriu o <b>QUINTAL</b>! 🎉</p><p>Lá fora tem neve, um boneco de neve, um trenó e a casinha do Tobi. Às vezes eu vou me esconder por lá!</p>',
   sotao: '<p>Você abriu o <b>SÓTÃO</b>! 🎉</p><p>Lá em cima tem um baú antigo, um cavalinho de balanço e as caixas de enfeites de Natal. Fique de olho nos meus esconderijos!</p>',
+  vila: '<p>Você abriu a <b>VILA DAS ABÓBORAS</b>! 🎃</p><p>Lá mora o <b>Ossinho</b>, um esqueletinho que nunca viu um Natal e quer muito aprender. Vamos ensinar tudo para ele?</p>',
 };
 
-export function dayLabel(d) {
-  return d === 0 ? '30 de novembro' : `${d} de dezembro`;
-}
-export function dayShort(d) {
-  return d === 0 ? '30/11' : `${d}/12`;
-}
-export function dayTitle(d) {
-  return d === 0 ? 'Chegada' : `Dia ${d}`;
-}
+// esconderijos da Vila das Abóboras (aparecem na aventura sem fim, depois do dia 26)
+export const VILA_HIDEOUTS = [
+  {
+    room: 6, slot: 'crookedTree', x: 452, y: 196, s: 0.34, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
+    letter: 'Fui visitar a Vila das Abóboras e subi numa árvore toda torta e enfeitada!',
+    caption: 'Na árvore torta da Vila', found: 'Achou! Que árvore mais doida, né?',
+  },
+  {
+    room: 6, slot: 'pumpkinIn', x: 535, y: 346, s: 0.34, pose: { arms: 'up', legs: 'none', mouth: 'open' },
+    letter: 'Me escondi dentro de uma abóbora gigante... de gorro de Papai Noel!',
+    caption: 'Dentro da abóbora gigante', found: 'Buuu! Achou! Abóbora com recheio de elfa!',
+  },
+];
 
-// O dia "vira" às 6h da manhã.
+// ---------- dias de aventura (sem calendário) ----------
+// O "Dia 1" é o primeiro dia em que a criança jogou. Um esconderijo novo a cada manhã (6h).
 const DAY_STARTS_AT = 6;
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-export function season(now = new Date()) {
-  const eff = new Date(now.getTime() - DAY_STARTS_AT * 3600e3);
-  const y = eff.getFullYear();
-  const m = eff.getMonth();
-  const d = eff.getDate();
-  if (m === 10 && d === 30) return { state: 'active', year: y, today: 0 };
-  if (m === 11 && d <= 25) return { state: 'active', year: y, today: d };
-  if (m === 11) return { state: 'over', year: y, today: 25 };
-  const next = new Date(y, 10, 30, DAY_STARTS_AT);
-  const daysLeft = Math.ceil((next.getTime() - now.getTime()) / 86400e3);
-  return { state: 'before', year: y - 1, today: -1, daysLeft };
+export function effDay(now = new Date()) {
+  const e = new Date(now.getTime() - DAY_STARTS_AT * 3600e3);
+  return new Date(e.getFullYear(), e.getMonth(), e.getDate());
 }
+export function isoOf(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+function parseISO(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+export function adventureIndex(startISO, now = new Date()) {
+  return Math.max(0, Math.round((effDay(now) - parseISO(startISO)) / 86400e3));
+}
+export function dateOfDay(startISO, d) {
+  const s = parseISO(startISO);
+  return new Date(s.getFullYear(), s.getMonth(), s.getDate() + d);
+}
+export function dateLabel(date) {
+  return `${date.getDate()} de ${MONTHS[date.getMonth()]}`;
+}
+export const dayTitle = (d) => `Dia ${d + 1}`;
+
+// Depois dos 26 esconderijos, a aventura continua misturando os esconderijos.
+export const REMIX_POOL = [...HIDEOUTS.slice(0, TOTAL_DAYS - 1), ...Object.values(BACKUPS), ...VILA_HIDEOUTS];
 
 export const GREETINGS = ['Bom dia, {nome}!', 'Oi, {nome}!', 'Acordou, {nome}?', 'Psiu, {nome}!', 'Olá, {nome}!', 'Bom diaaa, {nome}!'];
 
@@ -242,6 +262,7 @@ export const DECOY_INFO = {
   rosa: 'Quase! Essa é a minha irmã Rosa, toda COR-DE-ROSA!',
 };
 export function decoyCount(d) {
+  if (d >= TOTAL_DAYS) return 2;
   if (d >= 16 && d <= 24) return 2;
   if (d >= 9 && d <= 15) return 1;
   return 0;
@@ -284,3 +305,52 @@ Vou fazer o possível para realizar os seus desejos. E lembre: a parte mais gost
 
 Um abraço bem apertado e ho-ho-ho!`;
 }
+
+// ---------- novidade do dia 🎁 ----------
+// Abre depois de achar a Charllotte daquele dia. Índice = dia da aventura (0 = Dia 1).
+export const STICKER_PACKS = {
+  natal: ['🤶', '🦌', '⛄', '🍭', '🧣', '🌟'],
+  bichos: ['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐸', '🐨'],
+  doces: ['🍰', '🧁', '🍩', '🍫', '🍬', '🍓'],
+  halloween: ['🎃', '🦇', '👻', '🕸️', '💀', '🌙'],
+  inverno: ['☃️', '🧤', '🛷', '🏔️', '🌨️', '🔥'],
+  fofos: ['💖', '🌈', '🦄', '🎀', '🌸', '🦋'],
+};
+const SURPRISE_POOL = ['🐳', '🐙', '🦕', '🦖', '🐞', '🌻', '🍉', '🍦', '🎨', '🎸', '⚽', '🎯', '🚂', '✈️', '🚁', '🏰', '🎡', '🎪', '🪁', '🧩',
+  '🐬', '🦩', '🦚', '🦜', '🐢', '🐝', '🌵', '🍄', '🍕', '🍔', '🥨', '🧸', '🎹', '🥁', '🎺', '🏆', '🥇', '💎', '🔮', '🪄', '🌍', '🪐', '☄️', '🌟'];
+
+export const NOVELTIES = {
+  1: { id: 'natal', kind: 'stickers', icon: '🎄', title: 'Pacote de adesivos de Natal!', text: 'Seis adesivos novos para decorar as suas fotos.' },
+  2: { id: 'antlers', kind: 'acc', icon: '🦌', title: 'Tiara de rena para a Charllotte!', text: 'Agora às vezes ela vai se esconder fantasiada de rena.' },
+  3: { id: 'globe', kind: 'house', icon: '🔮', title: 'Globo de neve gigante!', text: 'Ele está na janela da sala. Toque nele para nevar dentro de casa!' },
+  4: { id: 'jack', kind: 'jack', icon: '⭐', title: 'Um amigo muito especial chegou!', text: '' },
+  5: { id: 'musicbox', kind: 'house', icon: '🎶', title: 'Caixinha de música!', text: 'Ela está na lareira da sala. Toque para ouvir uma música de Natal!' },
+  6: { id: 'scarf', kind: 'acc', icon: '🧣', title: 'Cachecol listrado para a Charllotte!', text: 'Bem quentinho para os dias de neve.' },
+  7: { id: 'reindeer', kind: 'house', icon: '🦌', title: 'Uma rena veio visitar o quintal!', text: 'Ela adora cenoura e carinho. Vá até o quintal para conhecer!' },
+  8: { id: 'aurora', kind: 'house', icon: '🌌', title: 'Aurora boreal!', text: 'O céu do quintal ficou todo colorido. Que lindo!' },
+  9: { id: 'piano', kind: 'house', icon: '🎹', title: 'Piano de brinquedo!', text: 'Está no quarto. Toque nas teclas coloridas para fazer música!' },
+  10: { id: 'bichos', kind: 'stickers', icon: '🐶', title: 'Pacote de adesivos de bichinhos!', text: 'Oito bichinhos fofos para as suas fotos.' },
+  11: { id: 'pumpkin', kind: 'house', icon: '🎃', title: 'Uma abóbora misteriosa...', text: 'Apareceu uma abóbora diferente lá no sótão. Dizem que ela guarda uma chave mágica para quem juntar 25 chaves douradas!' },
+  12: { id: 'glasses', kind: 'acc', icon: '🤩', title: 'Óculos de estrela para a Charllotte!', text: 'Ela ficou toda estilosa!' },
+  13: { id: 'doces', kind: 'stickers', icon: '🧁', title: 'Pacote de adesivos de doces!', text: 'Hmm, que delícia!' },
+  14: { id: 'halloween', kind: 'stickers', icon: '🦇', title: 'Adesivos da Vila das Abóboras!', text: 'Abóboras, morceguinhos e fantasminhas camaradas.' },
+  15: { id: 'bow', kind: 'acc', icon: '🎀', title: 'Laço de presente para a Charllotte!', text: 'Ela parece um presentinho!' },
+  16: { id: 'inverno', kind: 'stickers', icon: '☃️', title: 'Pacote de adesivos de inverno!', text: 'Para as fotos ficarem bem geladinhas.' },
+  17: { id: 'fofos', kind: 'stickers', icon: '🌈', title: 'Pacote de adesivos fofos!', text: 'Arco-íris, unicórnio e muito amor.' },
+};
+
+export function noveltyFor(d) {
+  if (d <= 0) return null;
+  if (NOVELTIES[d]) return NOVELTIES[d];
+  // depois do calendário: um pacote surpresa com 3 adesivos por dia
+  const start = (d - 18) * 3;
+  if (start + 3 <= SURPRISE_POOL.length) {
+    return { id: `surpresa${d}`, kind: 'stickers', icon: '🎁', title: 'Pacote surpresa!', text: 'Três adesivos novos para a sua coleção.', stickers: SURPRISE_POOL.slice(start, start + 3) };
+  }
+  return { id: `abraco${d}`, kind: 'hug', icon: '🤗', title: 'Um abraço da Charllotte!', text: 'Obrigada por brincar comigo todos os dias. Você é demais!' };
+}
+
+export const JACK_LETTER = `<p>Hoje eu trouxe um amigo muito especial para passar o Natal com você.</p>
+<p>Ele mora lá no céu estrelado e veio seguindo as pegadinhas brilhantes até aqui.</p>
+<p>É o <b>Jack</b>! Ele é brincalhão, adora uma bolinha e o lugar preferido dele é a sua <b>cama</b>.</p>
+<p>Faça carinho nele: às vezes ele te ajuda a achar a chave dourada. ⭐</p>`;

@@ -142,9 +142,39 @@ export const sfx = {
     o.stop(t0 + 1.5);
     lfo.stop(t0 + 1.5);
   },
+  bubble() { [0, 0.12, 0.22].forEach((t, i) => tone(300 + i * 120, t, 0.12, { type: 'sine', gain: 0.1, slideTo: 600 + i * 150 })); },
+  bones() { [0, 0.07, 0.14, 0.21].forEach((t, i) => tone([1046, 1318, 1175, 1568][i], t, 0.12, { type: 'triangle', gain: 0.1 })); },
+  magic() { [0, 0.08, 0.16, 0.24, 0.32, 0.4].forEach((t, i) => bell(784 * Math.pow(1.12, i), t, 0.5, 0.07)); },
+  gift() { noise(0, 0.25, 0.15, 3000); [523, 784, 1047].forEach((f, i) => bell(f, 0.15 + i * 0.1, 0.6, 0.1)); },
   reward() { [784, 988, 1175, 1568, 1976].forEach((f, i) => bell(f, i * 0.08, 0.5, 0.09)); },
 };
 
 export function play(name) {
   try { (sfx[name] || sfx.tap)(); } catch { /* sem som */ }
+}
+
+// ---------- música ----------
+const NOTE = { C5: 523, D5: 587, E5: 659, F5: 698, Fs5: 740, G5: 784, A5: 880, B5: 988, C6: 1047 };
+export const PIANO = [262, 294, 330, 349, 392, 440, 494, 523];
+export function playNote(freq, start = 0, dur = 0.5) {
+  try { bell(freq, start, dur, 0.13); } catch { /* sem som */ }
+}
+// músicas de Natal tradicionais (domínio público)
+const SONGS = [
+  // Jingle Bells
+  'E5 E5 E5- E5 E5 E5- E5 G5 C5 D5 E5-- F5 F5 F5 F5 F5 E5 E5 E5 E5 D5 D5 E5 D5- G5-',
+  // We Wish You a Merry Christmas
+  'D5 G5 G5 A5 G5 Fs5 E5 E5 E5 A5 A5 B5 A5 G5 Fs5 D5 D5 B5 B5 C6 B5 A5 G5 E5 D5 D5 E5 A5 Fs5 G5-',
+];
+let songIdx = 0;
+export function playSong() {
+  const song = SONGS[songIdx++ % SONGS.length].split(' ');
+  let t = 0;
+  for (const tok of song) {
+    const len = 1 + (tok.match(/-/g) || []).length;
+    const name = tok.replace(/-/g, '');
+    playNote(NOTE[name] || 523, t, 0.35 * len + 0.2);
+    t += 0.26 * len;
+  }
+  return t;
 }

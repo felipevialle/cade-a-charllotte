@@ -1,21 +1,37 @@
 import { houseSVG, trailSVG, ROOMS, RW, RH, MESS, messSVG, lockedOverlay, KEY_SPOTS, keySVG, rng } from './art.js';
 import { charllotte, VARIANTS } from './charllotte.js';
 import {
-  HIDEOUTS, BACKUPS, TOTAL_DAYS, season, dayLabel, dayShort, dayTitle, GREETINGS,
+  HIDEOUTS, BACKUPS, TOTAL_DAYS, REMIX_POOL, effDay, isoOf, adventureIndex, dateOfDay, dateLabel, dayTitle, GREETINGS,
   BASE_STICKERS, DAY_STICKERS, BONUS_STICKERS, DECOY_INFO, decoyCount, messFor, localFace,
   SANTA_REPLY_DAY, defaultSantaReply, KEY_RULES, HIDDEN_KEY_FROM, ROOM_OPEN_TEXT,
+  noveltyFor, STICKER_PACKS, JACK_LETTER,
 } from './days.js';
-import { play, unlockAudio, setMuted, sfx } from './audio.js';
+import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong } from './audio.js';
 import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askPersistence } from './store.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait } from './cats.js';
+import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
 // quem já achou a Charllotte na versão anterior ganha os adesivos desses dias
 Object.keys(state.found).forEach((k) => { state.stk[k] = true; });
+// dias de aventura: o "Dia 1" é o primeiro dia em que a criança jogou
+if (!state.startDate) {
+  const old = Object.keys({ ...state.found, ...state.stk, ...state.mess })[0];
+  if (old) {
+    state.seasonId = old.split('-')[0];
+    state.startDate = `${state.seasonId}-11-30`;
+  } else {
+    const t = effDay();
+    state.seasonId = String(t.getFullYear());
+    state.startDate = isoOf(t);
+  }
+  saveState(state);
+}
 setMuted(!state.sound);
-let S = season();
+const adventure = () => ({ today: adventureIndex(state.startDate), year: state.seasonId });
+let S = adventure();
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
@@ -25,17 +41,19 @@ const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
 const save = () => saveState(state);
 const keyOf = (d) => `${S.year}-${d}`;
 const isFound = (d) => !!state.found[keyOf(d)];
-const foundCount = () => HIDEOUTS.reduce((n, _, d) => n + (isFound(d) ? 1 : 0), 0);
+const daysSoFar = () => Math.max(TOTAL_DAYS, S.today + 1);
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+const foundCount = () => range(daysSoFar()).reduce((n, d) => n + (isFound(d) ? 1 : 0), 0);
+const dayDate = (d) => dateLabel(dateOfDay(state.startDate, d));
 const nome = () => state.name || 'amiguinho';
+state.nov = state.nov || {};
+state.jackPhotos = state.jackPhotos || [];
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const paragraphs = (t) => String(t).split(/\n\s*\n/).map((x) => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
 
 function available(d) {
-  if (state.unlockAll || DEBUG) return true;
-  if (S.state === 'active') return d <= S.today;
-  if (S.state === 'over') return true;
-  return false;
+  return state.unlockAll || DEBUG || d <= S.today;
 }
 
 // ---- chaves douradas e cômodos ----
@@ -48,7 +66,7 @@ function keysForDay(d) {
   if (state.keyFound[k]) n += KEY_RULES.hidden;
   return n;
 }
-const totalKeys = () => HIDEOUTS.reduce((s, _, d) => s + keysForDay(d), 0);
+const totalKeys = () => range(daysSoFar()).reduce((s, d) => s + keysForDay(d), 0);
 
 const openedKey = (i) => `${S.year}-${ROOMS[i].id}`;
 function roomOpen(i) {
@@ -62,12 +80,39 @@ function maxOpenRoom() {
 }
 // dá para ir até a porta trancada logo depois do último cômodo aberto
 const maxNavRoom = () => Math.min(ROOMS.length - 1, maxOpenRoom() + 1);
-const roomReady = (i) => !roomOpen(i) && i === maxOpenRoom() + 1 && totalKeys() >= ROOMS[i].cost;
+const roomReady = (i) => !roomOpen(i) && i === maxOpenRoom() + 1 &&
+  (ROOMS[i].pumpkinKey ? !!state.pumpkinKey : totalKeys() >= ROOMS[i].cost);
+
+// ---- novidade do dia 🎁 ----
+const JACK = CATS.find((c) => c.special);
+function openedNovelties() {
+  return range(daysSoFar()).filter((d) => state.nov[keyOf(d)]).map((d) => noveltyFor(d)).filter(Boolean);
+}
+function features() {
+  const F = new Set(openedNovelties().map((n) => n.id));
+  if (!F.has('jack') && S.today >= 2) F.add('prints');
+  if (F.has('pumpkin') && !state.pumpkinKey && totalKeys() >= 25) F.add('pumpkinKey');
+  return F;
+}
+function pendingGifts() {
+  return range(S.today + 1).filter((d) => noveltyFor(d) && state.stk[keyOf(d)] && !state.nov[keyOf(d)]);
+}
+function unlockedAccs() {
+  return openedNovelties().filter((n) => n.kind === 'acc').map((n) => n.id);
+}
+function accFor(d) {
+  const list = unlockedAccs();
+  if (!list.length) return null;
+  const i = d % (list.length + 1);
+  return i === 0 ? null : list[i - 1];
+}
 const roomName = (i) => `${ROOMS[i].art} ${ROOMS[i].name.toLowerCase()}`;
 
 // esconderijo do dia (o reserva, se o cômodo estava trancado quando o dia começou)
 function hideoutFor(d) {
-  return state.pick[keyOf(d)] === 'backup' && BACKUPS[d] ? BACKUPS[d] : HIDEOUTS[d];
+  const pick = state.pick[keyOf(d)];
+  if (d >= TOTAL_DAYS) return REMIX_POOL[pick && pick[0] === 'r' ? +pick.slice(1) : d % REMIX_POOL.length];
+  return pick === 'backup' && BACKUPS[d] ? BACKUPS[d] : HIDEOUTS[d];
 }
 
 function vibrate(ms) {
@@ -154,6 +199,9 @@ function dayLetterBody(d) {
   if (d >= HIDDEN_KEY_FROM && !state.keyFound[keyOf(d)]) {
     body += '<p class="warn">🗝️ Psiu: hoje eu também escondi uma <b>chave dourada</b> pela casa!</p>';
   }
+  if (d === S.today && features().has('prints')) {
+    body += '<p class="warn">✨ Apareceram umas <b>pegadinhas brilhantes</b> pela casa... elas vão até o seu quarto. De quem será?</p>';
+  }
   if (decoyCount(d) > 0) {
     body += `<p class="warn">⚠️ Cuidado! Hoje tem ${decoyCount(d) === 1 ? 'um elfo parecido' : 'dois elfos parecidos'} comigo pela casa. Eu sou a de gorro e saia <b>VERMELHOS</b>!</p>`;
   }
@@ -163,7 +211,7 @@ function dayLetterBody(d) {
 function showLetter(d) {
   play('page');
   const greet = GREETINGS[d % GREETINGS.length].replace('{nome}', nome());
-  return openModal(letterHTML({ title: `✉️ Bilhete · ${dayLabel(d)}`, greet, body: dayLetterBody(d) }), 'paper');
+  return openModal(letterHTML({ title: `✉️ Bilhete · ${dayTitle(d)}`, greet, body: dayLetterBody(d) }), 'paper');
 }
 
 function showIntro() {
@@ -181,12 +229,12 @@ function showIntro() {
 function showGoodbye() {
   play('found');
   return openModal(letterHTML({
-    title: '✉️ Carta de despedida',
+    title: '✉️ Carta especial',
     greet: `Feliz Natal, ${nome()}!`,
-    body: `<p>Que mês mais divertido! Você me achou <b>${foundCount()}</b> ${foundCount() === 1 ? 'vez' : 'vezes'} e o nosso álbum ficou lindo.</p>
-      <p>Hoje à noite eu volto para o Polo Norte para contar ao Papai Noel como você foi especial.</p>
-      <p>Guarde o nosso álbum com carinho. No dia <b>30 de novembro</b> do ano que vem, eu volto!</p>`,
-    button: 'Até o ano que vem! ❤️',
+    body: `<p>Que aventura mais divertida! Você me achou <b>${foundCount()}</b> ${foundCount() === 1 ? 'vez' : 'vezes'} e o nosso álbum ficou lindo.</p>
+      <p>Contei tudo para o Papai Noel e ele deixou eu continuar morando aqui com você!</p>
+      <p>Então nada de tristeza: amanhã de manhã tem esconderijo novo. 😉</p>`,
+    button: 'Oba! ❤️',
   }), 'paper');
 }
 
@@ -219,17 +267,21 @@ async function ensureName() {
 // ---------------- adesivos ----------------
 function unlockedStickers() {
   const list = [...BASE_STICKERS];
-  HIDEOUTS.forEach((_, d) => { if (state.stk[keyOf(d)]) list.push(DAY_STICKERS[d]); });
+  range(daysSoFar()).forEach((d) => { if (state.stk[keyOf(d)]) list.push(DAY_STICKERS[d % DAY_STICKERS.length]); });
   const nb = Object.keys(state.messDone).filter((k) => k.startsWith(`${S.year}-`) && state.messDone[k]).length;
   list.push(...BONUS_STICKERS.slice(0, nb));
-  return list;
+  openedNovelties().filter((n) => n.kind === 'stickers').forEach((n) => list.push(...(n.stickers || STICKER_PACKS[n.id] || [])));
+  return [...new Set(list)];
 }
 
 // ---------------- carta para o Papai Noel ----------------
 function replyAvailable() {
   if (!state.santa.sent) return false;
-  if (state.unlockAll || DEBUG || S.state === 'over') return true;
-  return S.state === 'active' && S.today >= SANTA_REPLY_DAY;
+  if (state.unlockAll || DEBUG) return true;
+  // a resposta chega na véspera de Natal de verdade (e continua disponível depois)
+  const now = new Date();
+  const m = now.getMonth();
+  return !(m === 10 || (m === 11 && now.getDate() < SANTA_REPLY_DAY));
 }
 
 async function santaFlow() {
@@ -292,47 +344,37 @@ function showSantaReply() {
 
 // ---------------- INÍCIO ----------------
 function renderHome() {
-  S = season();
+  S = adventure();
   const st = $('#home-status');
   const btn = $('#btn-play');
   const extra = [];
-  btn.classList.remove('hidden');
-  if (S.state === 'active') {
-    const d = S.today;
-    if (isFound(d)) {
-      st.innerHTML = `<b>${dayTitle(d)} · ${dayLabel(d)}</b><br>Você já me achou hoje! ⭐ Amanhã de manhã eu me escondo de novo.`;
-      btn.textContent = 'Brincar na casa';
-    } else {
-      st.innerHTML = `<b>${dayTitle(d)} · ${dayLabel(d)}</b><br>${d === 0 ? 'A Charllotte chegou! Vamos procurar?' : 'Onde será que ela se escondeu hoje?'}`;
-      btn.textContent = 'Procurar a Charllotte!';
-    }
-    const late = HIDEOUTS.filter((_, i) => i < d && !isFound(i)).length;
-    if (late) extra.push(`Tem ${late} ${late === 1 ? 'esconderijo atrasado' : 'esconderijos atrasados'} no álbum!`);
-    extra.push(`🗝️ Você tem ${totalKeys()} ${totalKeys() === 1 ? 'chave dourada' : 'chaves douradas'}`);
-    const ready = ROOMS.findIndex((_, i) => roomReady(i));
-    if (ready >= 0) extra.push(`✨ Você já pode abrir ${roomName(ready)}! Vá até a porta trancada.`);
-  } else if (S.state === 'before') {
-    st.innerHTML = `A Charllotte chega no dia <b>30 de novembro</b>!<br>Faltam ${S.daysLeft} ${S.daysLeft === 1 ? 'dia' : 'dias'}.`;
-    if (state.unlockAll || DEBUG) btn.textContent = 'Testar (modo pais)';
-    else btn.classList.add('hidden');
+  const d = S.today;
+  if (isFound(d)) {
+    st.innerHTML = `<b>${dayTitle(d)}</b><br>Você já me achou hoje! ⭐ Amanhã de manhã eu me escondo de novo.`;
+    btn.textContent = 'Brincar na casa';
   } else {
-    st.innerHTML = 'A Charllotte voltou para o Polo Norte.<br>Até <b>30 de novembro</b>! ❤️';
-    btn.classList.add('hidden');
+    st.innerHTML = `<b>${dayTitle(d)}</b><br>${d === 0 ? 'A Charllotte chegou! Vamos procurar?' : 'Onde será que ela se escondeu hoje?'}`;
+    btn.textContent = 'Procurar a Charllotte!';
   }
+  const late = range(d).filter((i) => !isFound(i)).length;
+  if (late) extra.push(`Tem ${late} ${late === 1 ? 'esconderijo atrasado' : 'esconderijos atrasados'} no álbum!`);
+  extra.push(`🗝️ Você tem ${totalKeys()} ${totalKeys() === 1 ? 'chave dourada' : 'chaves douradas'}`);
+  const ready = ROOMS.findIndex((_, i) => roomReady(i));
+  if (ready >= 0) extra.push(`✨ Você já pode abrir ${roomName(ready)}! Vá até a porta trancada.`);
   if (state.unlockAll) extra.push('🔓 Modo de teste ligado');
   $('#home-extra').innerHTML = extra.map(esc).join('<br>');
-  $('#album-count').textContent = `${foundCount()}/${TOTAL_DAYS}`;
+  $('#album-count').textContent = `${foundCount()}`;
   const santa = $('#btn-santa');
-  santa.classList.toggle('hidden', S.state === 'before' && !state.unlockAll && !DEBUG);
   santa.classList.toggle('pulse', replyAvailable());
   santa.innerHTML = replyAvailable() ? '📬 Resposta do Papai Noel!' : state.santa.sent ? '📮 Minha carta' : '📮 Carta pro Papai Noel';
   $('#btn-sound').textContent = state.sound ? '🔊' : '🔇';
+  updateGiftButtons();
   show('home');
 }
 
 $('#btn-play').addEventListener('click', () => {
   play('tap');
-  startDay(S.state === 'active' ? S.today : 0);
+  startDay(S.today);
 });
 $('#btn-album').addEventListener('click', () => { play('tap'); renderAlbum(); });
 $('#btn-santa').addEventListener('click', () => { play('tap'); santaFlow(); });
@@ -386,7 +428,7 @@ async function parentPanel() {
       <div>
         <label class="field">Nome da criança<input id="pp-name" maxlength="16" value="${esc(state.name)}"/></label>
         <label class="check"><input type="checkbox" id="pp-unlock" ${state.unlockAll ? 'checked' : ''}/> Liberar todos os dias e cômodos (para testar)</label>
-        <p class="small">Fotos guardadas: ${foundCount()}/${TOTAL_DAYS}. Elas ficam só neste celular — use “Salvar no celular” no álbum para guardar uma cópia.</p>
+        <p class="small">A aventura começou em ${dayDate(0)} (hoje é o ${dayTitle(S.today)}). Fotos guardadas: ${foundCount()}. Elas ficam só neste celular — use “Salvar no celular” no álbum para guardar uma cópia.</p>
         <button class="big-btn grey" id="pp-reset">Apagar fotos e progresso</button>
       </div>
       <div>
@@ -424,7 +466,7 @@ let anim = 0;
 
 function buildRoombar() {
   $('#roombar').innerHTML = ROOMS.map((r, i) =>
-    `<button class="room-btn" data-room="${i}" aria-label="${r.name}"><span class="ri">${r.icon}</span><span class="rn">${r.name}</span></button>`).join('');
+    `<button class="room-btn" data-room="${i}" aria-label="${r.name}"><span class="ri">${r.icon}</span><span class="rn">${r.short || r.name}</span></button>`).join('');
   $('#roombar').querySelectorAll('.room-btn').forEach((b) =>
     b.addEventListener('click', () => {
       const i = +b.dataset.room;
@@ -515,10 +557,11 @@ function placeCharacter(h, cls, opts = {}) {
 function buildScene(d) {
   const h = G.h;
   const k = keyOf(d);
-  svg.innerHTML = houseSVG();
+  const F = features();
+  svg.innerHTML = houseSVG(F);
   const roomEl = (i) => svg.querySelector(`[data-room="${i}"]`);
   const room = roomEl(h.room);
-  room.querySelector(`[data-slot="${h.slot}"]`).innerHTML = (h.back || '') + placeCharacter(h, 'charllotte') + (h.after || '');
+  room.querySelector(`[data-slot="${h.slot}"]`).innerHTML = (h.back || '') + placeCharacter(h, 'charllotte', { pose: { acc: G.acc } }) + (h.after || '');
   if (h.front) room.querySelector(`[data-slot="${h.front.slot}"]`).innerHTML = h.front.svg;
   (h.open || []).forEach((n) => { const el = room.querySelector(`[data-ctr="${n}"]`); if (el) el.classList.add('open'); });
   room.querySelector('.trail').innerHTML = trailSVG(d, h.x);
@@ -580,7 +623,10 @@ function buildScene(d) {
 
   // as gatinhas
   if (cats) cats.stop();
+  roomEl(6).querySelector('[data-slot="ossinho"]').innerHTML = `<g class="ossinho" transform="translate(866 452) scale(.5)">${ossinhoSVG()}</g>`;
   cats = createCats(svg.querySelector('#cats'), {
+    jack: F.has('jack'),
+    bed: { x: 3 * RW + 300, y: 296 },
     bounds: () => [0, (maxOpenRoom() + 1) * RW],
     starts: [[250, 474], [790, 508], [RW + 330, 490]],
   });
@@ -604,8 +650,14 @@ function refreshLocks() {
     if (roomOpen(i)) { slotEl.innerHTML = ''; return; }
     const ready = roomReady(i);
     const prev = i === maxOpenRoom() + 1;
-    const title = ready ? `Toque para abrir ${roomName(i)}! ✨` : prev ? `🗝️ ${have}/${r.cost} chaves` : `Primeiro abra ${roomName(i - 1)}`;
-    const sub = ready ? '' : prev ? 'Ache a Charllotte, arrume a bagunça e procure chaves douradas!' : '';
+    let title = ready ? `Toque para abrir ${roomName(i)}! ✨` : prev ? `🗝️ ${have}/${r.cost} chaves` : `Primeiro abra ${roomName(i - 1)}`;
+    let sub = ready ? '' : prev ? 'Ache a Charllotte, arrume a bagunça e procure chaves douradas!' : '';
+    if (r.pumpkinKey && prev && !ready) {
+      const F = features();
+      if (!F.has('pumpkin')) { title = '🎃 Um mistério...'; sub = 'Continue brincando: uma novidade do dia vai mostrar o caminho!'; }
+      else if (have < r.cost) { title = `🎃 ${have}/${r.cost} chaves`; sub = 'Junte 25 chaves douradas e procure a abóbora do sótão!'; }
+      else { title = '🎃 Pegue a chave de abóbora no sótão!'; sub = ''; }
+    }
     slotEl.innerHTML = lockedOverlay(i, title, sub, ready);
   });
   updateRoombar();
@@ -657,7 +709,86 @@ async function openRoom(i) {
     greet: `Uhuuu, ${nome()}!`,
     body: ROOM_OPEN_TEXT[r.id] || '',
     button: 'Vamos explorar!',
+    face: r.id === 'vila' ? `<div class="mini-face">${ossinhoPortrait()}</div>` : miniFace(),
   }), 'paper');
+}
+
+function rebuildScene() {
+  const keep = { ...vb };
+  buildScene(G.day);
+  setVB(keep);
+  if (G.found) {
+    G.ch.classList.add('found');
+    const box = G.ch.closest('.ctr');
+    if (box) box.classList.add('open');
+  }
+  updateRoombar();
+  cats.start();
+}
+
+// ---------- abrir a novidade do dia ----------
+function updateGiftButtons() {
+  const n = pendingGifts().length;
+  const hud = $('#btn-gift');
+  if (hud) {
+    hud.classList.toggle('hidden', n === 0);
+    $('#gift-count').textContent = n;
+  }
+  const home = $('#btn-home-gift');
+  if (home) {
+    home.classList.toggle('hidden', n === 0);
+    home.innerHTML = n > 1 ? `🎁 Abrir ${n} novidades!` : '🎁 Abrir a novidade do dia!';
+  }
+}
+
+async function showGift(d) {
+  const n = noveltyFor(d);
+  const k = keyOf(d);
+  const a = await openModal(`<div class="gift-card">
+    <div class="gift-box">🎁</div>
+    <h2>Novidade do ${dayTitle(d)}!</h2>
+    <p>A Charllotte deixou um presente para você...</p>
+    <button class="big-btn gold" data-answer="open">Abrir o presente!</button>
+  </div>`, 'gift-modal');
+  if (a !== 'open') return false;
+  state.nov[k] = true;
+  save();
+  play('gift');
+  vibrate([20, 40, 20]);
+  if (n.kind === 'jack') {
+    await openModal(letterHTML({
+      title: '⭐ Um amigo especial',
+      greet: `Oi, ${nome()}!`,
+      body: JACK_LETTER,
+      face: `<div class="mini-face jack-face">${catPortrait(JACK)}</div>`,
+      button: 'Oi, Jack! ❤️',
+    }), 'paper');
+    return true;
+  }
+  let visual = `<div class="gift-icon">${n.icon}</div>`;
+  if (n.kind === 'stickers') visual = `<div class="gift-stickers">${(n.stickers || STICKER_PACKS[n.id] || []).map((e) => `<span>${e}</span>`).join('')}</div>`;
+  if (n.kind === 'acc') {
+    G.accOverride = n.id;
+    visual = `<svg class="gift-acc" viewBox="-70 -200 140 150">${charllotte({ arms: 'none', legs: 'none', body: false, eyes: 'happy', mouth: 'open', acc: n.id })}</svg>`;
+  }
+  await openModal(`<div class="gift-card">${visual}<h2>${n.title}</h2><p>${n.text}</p><button class="big-btn red" data-answer="ok">Oba!</button></div>`, 'gift-modal');
+  return true;
+}
+
+async function openGifts() {
+  for (const d of pendingGifts()) {
+    const ok = await showGift(d);
+    if (!ok) break;
+  }
+  updateGiftButtons();
+  heroSVG();
+  if (!$('#game').classList.contains('hidden')) {
+    if (G.accOverride) { G.acc = G.accOverride; G.accOverride = null; }
+    rebuildScene();
+  } else {
+    G.accOverride = null;
+    renderHome();
+  }
 }
 
 function messKey() { return keyOf(G.day); }
@@ -674,7 +805,7 @@ async function startDay(d) {
   unlockAudio();
   if (!available(d)) {
     play('locked');
-    toast(`Ainda não! Volte no dia ${dayShort(d)} 😉`);
+    toast('Ainda não! Esse esconderijo só aparece num outro dia 😉');
     return;
   }
   await ensureName();
@@ -692,16 +823,22 @@ async function startDay(d) {
 
 function ensurePick(d) {
   const k = keyOf(d);
-  if (!state.pick[k]) {
+  if (state.pick[k]) return;
+  if (d >= TOTAL_DAYS) {
+    const prev = state.pick[keyOf(d - 1)];
+    const options = REMIX_POOL.map((h, i) => ({ h, i })).filter(({ h, i }) => roomOpen(h.room) && `r${i}` !== prev);
+    const rnd = rng(d * 977 + 11);
+    state.pick[k] = `r${options[Math.floor(rnd() * options.length)].i}`;
+  } else {
     state.pick[k] = roomOpen(HIDEOUTS[d].room) || !BACKUPS[d] ? 'main' : 'backup';
-    save();
   }
+  save();
 }
 
 function enterGame(d, already) {
   ensurePick(d);
-  Object.assign(G, { day: d, h: hideoutFor(d), found: already, camera: false, hint: 0, thermo: false, busy: false, zoom: 1 });
-  $('#day-chip').textContent = d === 0 ? '30/11' : `Dia ${d}`;
+  Object.assign(G, { day: d, h: hideoutFor(d), acc: accFor(d), found: already, camera: false, hint: 0, thermo: false, busy: false, zoom: 1, jackInPhoto: false });
+  $('#day-chip').textContent = dayTitle(d);
   $('#game').classList.remove('camera-mode');
   $('#btn-back').textContent = '🏠';
   $('#btn-hint').classList.toggle('hidden', already);
@@ -733,8 +870,8 @@ function showCatsIntro() {
   const desc = { jack: 'preto e branco', cereja: 'a magrinha', amora: 'patinhas brancas' };
   return openModal(`<div class="cats-intro">
     <h2>🐾 Novidade na casa!</h2>
-    <div class="cat-row">${CATS.map((c) => `<div class="cat-card">${catPortrait(c)}<b>${c.name}</b><span>${desc[c.id]}</span></div>`).join('')}</div>
-    <p>O <b>Jack</b>, a <b>Cereja</b> e a <b>Amora</b> agora moram aqui e passeiam pela casa o tempo todo. Toque nelas para fazer carinho!</p>
+    <div class="cat-row">${CATS.filter((c) => !c.special).map((c) => `<div class="cat-card">${catPortrait(c)}<b>${c.name}</b><span>${desc[c.id]}</span></div>`).join('')}</div>
+    <p>A <b>Cereja</b> e a <b>Amora</b> agora moram aqui e passeiam pela casa o tempo todo. Toque nelas para fazer carinho!</p>
     <button class="big-btn red" data-answer="ok">Oba! 🐱</button>
   </div>`);
 }
@@ -746,6 +883,8 @@ $('#btn-back').addEventListener('click', () => {
   renderHome();
 });
 $('#btn-letter').addEventListener('click', () => showLetter(G.day));
+$('#btn-gift').addEventListener('click', () => { play('tap'); openGifts(); });
+$('#btn-home-gift').addEventListener('click', () => { play('tap'); openGifts(); });
 $('#btn-keys').addEventListener('click', () => {
   play('tap');
   const have = totalKeys();
@@ -837,6 +976,12 @@ function handleTap(target, cx, cy) {
   }
   const catEl = target.closest('.cat');
   if (catEl) return onCat(catEl.dataset.cat);
+  const pumpkey = target.closest('.pumpkey');
+  if (pumpkey) return onPumpkinKey(pumpkey, cx, cy);
+  const pk = target.closest('.pkey');
+  if (pk) return onPianoKey(pk, cx, cy);
+  const oss = target.closest('.ossinho');
+  if (oss) return onOssinho(oss);
   const keyEl = target.closest('.gkey');
   if (keyEl) return onKey(keyEl, cx, cy);
   if (target.closest('.charllotte')) return onFound(cx, cy);
@@ -865,6 +1010,14 @@ function handleTap(target, cx, cy) {
     if (name === 'lamp' || name === 'attic-lamp') t.classList.toggle('lamp-on');
     play(t.dataset.sfx);
     if (name === 'mailbox' && !G.camera) setTimeout(() => santaFlow(), 300);
+    if (name === 'globe') indoorSnow();
+    if (name === 'musicbox') musicBox(cx, cy);
+    if (name === 'pumpkin') {
+      const msg = state.pumpkinKey ? 'Hihi! A porta da Vila já está esperando por você!'
+        : totalKeys() >= 25 ? 'Pegue a chave de abóbora que está em cima de mim!'
+          : `Psiu... junte 25 chaves douradas e eu te dou uma chave mágica! (você tem ${totalKeys()})`;
+      toast(`🎃 ${msg}`, 3600);
+    }
   }
   thermo(cx, cy);
 }
@@ -986,8 +1139,60 @@ function onFound(cx, cy) {
     $('#btn-camera').textContent = '📸 Tirar a foto!';
     $('#btn-camera').classList.remove('hidden');
     $('#btn-camera').classList.add('pop');
-    if (newSticker) toast(`🎁 Você ganhou um adesivo novo: <span class="emoji-big">${DAY_STICKERS[G.day]}</span>`, 3000);
+    if (newSticker) toast(`🎁 Você ganhou um adesivo novo: <span class="emoji-big">${DAY_STICKERS[G.day % DAY_STICKERS.length]}</span>`, 3000);
+    updateGiftButtons();
+    if (pendingGifts().length) setTimeout(() => toast('🎁 A <b>novidade do dia</b> está pronta! Toque no presente ao lado.', 3400), newSticker ? 3300 : 0);
   }, 1500);
+}
+
+function indoorSnow() {
+  const fx = $('#fx');
+  for (let i = 0; i < 46; i++) {
+    const el = document.createElement('i');
+    el.className = 'indoor-flake';
+    const size = 4 + Math.random() * 7;
+    el.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-duration:${3 + Math.random() * 3}s;animation-delay:${Math.random() * 2.5}s`;
+    fx.appendChild(el);
+    setTimeout(() => el.remove(), 9000);
+  }
+}
+
+function musicBox(cx, cy) {
+  const secs = playSong();
+  const notes = ['♪', '♫', '♬'];
+  for (let i = 0; i < Math.floor(secs / 0.6); i++) {
+    setTimeout(() => floatLabel(notes[i % 3], cx + (Math.random() - 0.5) * 60, cy - 10), i * 600);
+  }
+}
+
+function onPianoKey(el, cx, cy) {
+  const i = +el.dataset.note;
+  playNote(PIANO[i], 0, 0.6);
+  el.classList.add('hit');
+  setTimeout(() => el.classList.remove('hit'), 160);
+  floatLabel(['♪', '♫'][i % 2], cx, cy);
+}
+
+function onPumpkinKey(el, cx, cy) {
+  el.classList.add('got');
+  setTimeout(() => el.remove(), 750);
+  state.pumpkinKey = true;
+  save();
+  play('magic');
+  vibrate([30, 60, 30]);
+  burst(cx, cy, ['🎃', '✨', '🦇', '⭐'], 16);
+  setTimeout(() => toast('🎃 Você achou a <b>chave de abóbora</b>!<br>Ela abre uma porta secreta depois do sótão...', 4200), 500);
+  refreshLocks();
+}
+
+function onOssinho(el) {
+  boing(el);
+  play('bones');
+  vibrate(15);
+  const h = G.h;
+  let text = OSSINHO_LINES[Math.floor(Math.random() * OSSINHO_LINES.length)];
+  if (!G.found && Math.random() < 0.3) text = `Psiu! Acho que vi a Charllotte ${ROOMS[h.room].prep}!`;
+  speechAt(`Ossinho: ${text}`, 6 * RW + 866, 452 - 0.5 * 250, 44);
 }
 
 function onCat(id) {
@@ -1002,7 +1207,13 @@ function onCat(id) {
   burst(p.x, p.y, ['💖', '🐾', '💕'], 8);
   const h = G.h;
   let text = c.lines[Math.floor(Math.random() * c.lines.length)];
-  if (!G.found && Math.random() < 0.3) text = `Miau! Acho que vi a Charllotte ${ROOMS[h.room].prep}! 😼`;
+  if (!G.found && Math.random() < 0.3 && !c.special) text = `Miau! Acho que vi a Charllotte ${ROOMS[h.room].prep}! 😼`;
+  if (c.special) {
+    // o Jack ajuda a achar a chave dourada
+    const k = keyOf(G.day);
+    const spot = KEY_SPOTS[state.keySpot[k]];
+    if (spot && !state.keyFound[k] && roomOpen(spot.room) && Math.random() < 0.5) text = `Miau! Acho que a chave dourada está ${ROOMS[spot.room].prep}! ⭐`;
+  }
   speechAt(`${c.name}: ${text}`, hx, hy, 24 * c.s);
 }
 
@@ -1147,6 +1358,8 @@ async function shoot() {
   const vfr = $('#viewfinder').getBoundingClientRect();
   const face = G.ch.querySelector('.ch-face').getBoundingClientRect();
   const stars = computeStars(face, vfr);
+  const jackEl = svg.querySelector('.cat[data-cat="jack"] .flip');
+  G.jackInPhoto = !!jackEl && computeStars(jackEl.getBoundingClientRect(), vfr) > 0;
   if (stars === 0) {
     G.busy = false;
     await wait(250);
@@ -1175,7 +1388,7 @@ async function resultFlow(stars) {
   let stickers = [];
   let first = true;
   for (;;) {
-    const blob = await composePolaroid(G.photoImg, { day: G.day, caption: G.h.caption, stars, stickers });
+    const blob = await composePolaroid(G.photoImg, { title: `${dayTitle(G.day)} · ${dayDate(G.day)}`, caption: G.h.caption, stars, stickers });
     const url = URL.createObjectURL(blob);
     const p = openModal(`<div class="result">
       <img class="polaroid ${first ? 'develop' : ''}" src="${url}" alt="Foto da Charllotte"/>
@@ -1211,6 +1424,8 @@ async function saveFlow(blob, stars) {
     if (keep !== 'swap') { exitCamera(); return; }
   }
   await putPhoto(k, blob);
+  state.jackPhotos = state.jackPhotos.filter((x) => x !== k);
+  if (G.jackInPhoto) state.jackPhotos.push(k);
   const before = totalKeys();
   state.found[k] = { stars: Math.max(stars, prev ? prev.stars : 0), t: Date.now() };
   save();
@@ -1228,7 +1443,7 @@ async function saveFlow(blob, stars) {
   const keyHidden = G.day >= HIDDEN_KEY_FROM && !state.keyFound[k] && state.keySpot[k] >= 0;
   const next = await openModal(`<div class="hint-card">
     <div class="hint-icon">📔</div><div><h2>Foto guardada!</h2>
-    <p>Ela já está no seu álbum de Natal. ${G.day === S.today && S.state === 'active' ? 'Amanhã de manhã eu me escondo de novo!' : ''}</p>
+    <p>Ela já está no seu álbum de Natal. ${G.day === S.today ? 'Amanhã de manhã eu me escondo de novo!' : ''}</p>
     ${gained ? '<p class="small">🗝️ <b>+1 chave dourada</b> pela foto perfeita!</p>' : stars < 3 ? '<p class="small">⭐ Foto com 3 estrelas vale +1 chave dourada!</p>' : ''}
     ${remaining > 0 ? `<p class="small">🧹 Ainda tem ${remaining} ${remaining === 1 ? 'bagunça' : 'bagunças'} pela casa. Arrume tudo e ganhe um adesivo e uma chave!</p>` : ''}
     ${keyHidden ? '<p class="small">🗝️ A chave dourada de hoje ainda está escondida pela casa!</p>' : ''}
@@ -1322,35 +1537,42 @@ $('#btn-zoom-out').addEventListener('click', () => setZoom(-1));
 // ---------------- ÁLBUM ----------------
 let albumUrls = [];
 async function renderAlbum() {
-  S = season();
+  S = adventure();
   albumUrls.forEach((u) => URL.revokeObjectURL(u));
   albumUrls = [];
   const grid = $('#album-grid');
-  grid.innerHTML = HIDEOUTS.map((_, d) => {
+  grid.innerHTML = range(daysSoFar()).map((d) => {
     const f = isFound(d);
     const av = available(d);
     const cls = f ? 'found' : av ? 'open' : 'locked';
-    const isToday = S.state === 'active' && d === S.today;
+    const isToday = d === S.today;
     return `<button class="album-card ${cls} ${isToday ? 'today' : ''}" data-day="${d}">
-      <span class="ac-date">${dayShort(d)}</span>
+      <span class="ac-date">${dayTitle(d)}</span>
       <span class="ac-body">${f ? '<img alt=""/>' : av ? '<span class="ac-q">?</span>' : '<span class="ac-lock">🔒</span>'}</span>
       ${f ? `<span class="ac-stars">${'★'.repeat(state.found[keyOf(d)].stars)}</span>` : av ? '<span class="ac-tag">Procurar</span>' : ''}
     </button>`;
   }).join('');
-  $('#album-progress').textContent = `📷 ${foundCount()}/${TOTAL_DAYS} · ⭐ ${unlockedStickers().length} · 🗝️ ${totalKeys()}`;
-  $('#album-footer').innerHTML = isFound(TOTAL_DAYS - 1) ? '<button class="big-btn red" id="btn-goodbye">💌 Ler a carta de despedida</button>' : '';
+  const jackKeys = state.jackPhotos.filter((k) => state.found[k]);
+  if (jackKeys.length) {
+    grid.insertAdjacentHTML('afterbegin', `<div class="album-section">⭐ Fotos com o Jack</div>${jackKeys.map((k) => {
+      const d = +k.split('-')[1];
+      return `<button class="album-card found jack-card" data-day="${d}"><span class="ac-date">⭐ ${dayTitle(d)}</span><span class="ac-body"><img alt=""/></span><span class="ac-stars">Jack</span></button>`;
+    }).join('')}<div class="album-section">📔 Todos os dias</div>`);
+  }
+  $('#album-progress').textContent = `📷 ${foundCount()} · ⭐ ${unlockedStickers().length} · 🗝️ ${totalKeys()}`;
+  $('#album-footer').innerHTML = isFound(TOTAL_DAYS - 1) ? '<button class="big-btn red" id="btn-goodbye">💌 Ler a carta de Natal</button>' : '';
   const gb = $('#btn-goodbye');
   if (gb) gb.addEventListener('click', () => showGoodbye());
   grid.querySelectorAll('.album-card').forEach((b) => b.addEventListener('click', () => onAlbumCard(+b.dataset.day)));
   show('album');
-  for (let d = 0; d < TOTAL_DAYS; d++) {
+  for (let d = 0; d < daysSoFar(); d++) {
     if (!isFound(d)) continue;
     const blob = await getPhoto(keyOf(d));
-    const img = grid.querySelector(`[data-day="${d}"] img`);
-    if (blob && img) {
+    const imgs = grid.querySelectorAll(`[data-day="${d}"] img`);
+    if (blob && imgs.length) {
       const u = URL.createObjectURL(blob);
       albumUrls.push(u);
-      img.src = u;
+      imgs.forEach((img) => { img.src = u; });
     }
   }
 }
@@ -1383,7 +1605,8 @@ $('#btn-album-back').addEventListener('click', () => { play('tap'); renderHome()
 
 // ---------------- início ----------------
 function heroSVG() {
-  $('#home-hero').innerHTML = `<svg viewBox="-80 -178 160 272" aria-label="Charllotte">${charllotte({ arms: 'wave', legs: 'dangle', mouth: 'open' })}</svg>`;
+  const accs = unlockedAccs();
+  $('#home-hero').innerHTML = `<svg viewBox="-80 -190 160 284" aria-label="Charllotte">${charllotte({ arms: 'wave', legs: 'dangle', mouth: 'open', acc: accs[accs.length - 1] })}</svg>`;
 }
 
 function snow() {

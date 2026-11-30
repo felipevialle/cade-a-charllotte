@@ -12,6 +12,7 @@ const CORE = [
   'js/store.js',
   'js/photo.js',
   'js/cats.js',
+  'js/ossinho.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

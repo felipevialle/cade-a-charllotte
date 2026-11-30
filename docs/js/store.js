@@ -5,6 +5,7 @@ const DEFAULTS = () => ({
   name: '', found: {}, sound: true, unlockAll: false, introSeen: false,
   stk: {}, mess: {}, messDone: {}, santa: { text: '', sent: false }, santaReply: '',
   keyFound: {}, opened: {}, pick: {}, messPick: {}, keySpot: {},
+  nov: {}, pumpkinKey: false, jackPhotos: [],
 });
 
 export function loadState() {
