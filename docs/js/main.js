@@ -11,7 +11,7 @@ import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askP
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait, depthSort } from './cats.js';
 import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty, avatarSVG } from './avatar.js';
-import { travelMapSVG, runTrip, DESTINOS } from './travel.js';
+import { travelMapSVG, runTrip, runPortal, DESTINOS } from './travel.js';
 import { initBeach } from './beach.js';
 import { initActs } from './acts.js';
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
@@ -19,7 +19,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.2';
+export const APP_VERSION = '5.3';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -273,6 +273,7 @@ function letterHTML({ title, greet, body, sign = 'Beijinhos,<br>Charllotte', but
 function dayLetterBody(d) {
   let body = `<p>${esc(hideoutFor(d).letter)}</p>`;
   if (locOf(hideoutFor(d).room) === 'praia') body = '<p class="warn">🏖️ Psiu: eu viajei com vocês! Hoje eu me escondi na <b>Casa de Praia</b>.</p>' + body;
+  if (locOf(hideoutFor(d).room) === 'vila') body = '<p class="warn">🎃 Psiu: hoje eu fui para a <b>Vila das Abóboras</b>! Use o ✈️ Viajar e o portal mágico.</p>' + body;
   if (d >= HIDDEN_KEY_FROM && !state.keyFound[keyOf(d)]) {
     body += '<p class="warn">🗝️ Psiu: hoje eu também escondi uma <b>chave dourada</b> pela casa!</p>';
   }
@@ -654,7 +655,8 @@ function buildScene(d) {
   svg.querySelectorAll('[data-loc]').forEach((g) => g.setAttribute('display', g.dataset.loc === G.loc ? 'inline' : 'none'));
   const roomEl = (i) => svg.querySelector(`[data-room="${i}"]`);
   const hLoc = locOf(h.room);
-  const openHere = (i) => roomOpen(i) && locOf(i) === hLoc;
+  const sameLoc = (i) => (hLoc === 'vila' ? ['casa', 'vila'].includes(locOf(i)) : locOf(i) === hLoc);
+  const openHere = (i) => roomOpen(i) && sameLoc(i);
   const room = roomEl(h.room);
   room.querySelector(`[data-slot="${h.slot}"]`).innerHTML = (h.back || '') + placeCharacter(h, 'charllotte', { pose: { acc: G.acc } }) + (h.after || '');
   if (h.front) room.querySelector(`[data-slot="${h.front.slot}"]`).innerHTML = h.front.svg;
@@ -685,7 +687,7 @@ function buildScene(d) {
 
   // bagunça (a escolha do dia fica salva para não mudar)
   // se os pais mudaram o lugar da família, a bagunça muda junto (se ninguém arrumou nada ainda)
-  const messElsewhere = (state.messPick[k] || []).some((id) => { const m = MESS.find((x) => x.id === id); return m && locOf(m.room) !== hLoc; });
+  const messElsewhere = (state.messPick[k] || []).some((id) => { const m = MESS.find((x) => x.id === id); return m && !sameLoc(m.room); });
   if (!state.messPick[k] || (messElsewhere && !(state.mess[k] || []).length)) {
     state.messPick[k] = messFor(d, h, openHere).map((m) => m.id);
     save();
@@ -700,7 +702,7 @@ function buildScene(d) {
   // chave dourada escondida
   if (d >= HIDDEN_KEY_FROM) {
     const ks = KEY_SPOTS[state.keySpot[k]];
-    if (ks && locOf(ks.room) !== hLoc && !state.keyFound[k]) delete state.keySpot[k];
+    if (ks && !sameLoc(ks.room) && !state.keyFound[k]) delete state.keySpot[k];
     if (state.keySpot[k] === undefined) {
       const hSlot = room.querySelector(`[data-slot="${h.slot}"]`);
       const hCtr = hSlot && hSlot.closest('.ctr') ? hSlot.closest('.ctr').dataset.ctr : null;
@@ -729,10 +731,11 @@ function buildScene(d) {
   const bx = LOCATIONS.praia.first * RW;
   cats = createCats(svg.querySelector('#cats'), {
     jack: F.has('jack'),
-    bed: atBeach ? { x: bx + 470, y: 286 } : { x: 3 * RW + 806, y: 268 },
+    bed: atBeach ? { x: bx + 470, y: 286 } : G.loc === 'vila' ? null : { x: 3 * RW + 806, y: 268 },
     // na praia as gatas ficam dentro de casa (quarto, suíte e sala)
     bounds: () => (atBeach ? [bx, bx + 3 * RW] : [LOC().first * RW, (maxOpenRoom() + 1) * RW]),
-    starts: atBeach ? [[bx + 2 * RW + 300, 474], [bx + 2 * RW + 560, 508], [bx + RW + 330, 490]] : [[250, 474], [790, 508], [RW + 330, 490]],
+    starts: atBeach ? [[bx + 2 * RW + 300, 474], [bx + 2 * RW + 560, 508], [bx + RW + 330, 490]]
+      : G.loc === 'vila' ? [[7 * RW + 300, 486], [7 * RW + 720, 506], [7 * RW + 460, 496]] : [[250, 474], [790, 508], [RW + 330, 490]],
     nooks: atBeach ? [] : [{ x: 4 * RW + 220, y: 350, z: 404 }],
   });
 
@@ -761,7 +764,7 @@ function refreshLocks() {
   const have = totalKeys();
   ROOMS.forEach((r, i) => {
     const slotEl = svg.querySelector(`[data-lockslot="${i}"]`);
-    if (!slotEl) return;
+    if (!slotEl || locOf(i) === 'vila') return;
     if (roomOpen(i)) { slotEl.innerHTML = ''; return; }
     const ready = roomReady(i);
     const prev = i === maxOpenRoom(locOf(i)) + 1;
@@ -1001,6 +1004,7 @@ function enterGame(d, already) {
   // começa onde a Charllotte está (é onde a família está); depois de achar, onde parou
   if (DEBUG && params.has('room')) G.loc = locOf(+params.get('room'));
   else G.loc = !already ? locOf(G.h.room) : (state.loc || locOf(G.h.room));
+  if (!(DEBUG && params.has('room')) && G.loc === 'vila' && (!already || !roomOpen(7))) G.loc = 'casa';
   G.room = DEBUG && params.has('room') ? +params.get('room') : LOC().start;
   G.playerPos = { x: G.room * RW + 220, y: 478 };
   buildRoombar();
@@ -1047,9 +1051,10 @@ $('#btn-keys').addEventListener('click', () => {
   play('tap');
   const have = totalKeys();
   const k = keyOf(G.day);
-  const next = ROOMS.findIndex((r, i) => !roomOpen(i));
+  const next = ROOMS.findIndex((r, i) => !roomOpen(i) && locOf(i) === 'casa');
   let msg = `🗝️ Você tem <b>${have}</b> ${have === 1 ? 'chave dourada' : 'chaves douradas'}.`;
   if (next >= 0) msg += roomReady(next) ? `<br>✨ Já dá para abrir ${roomName(next)}! Vá até a porta.` : `<br>Faltam ${ROOMS[next].cost - have} para abrir ${roomName(next)}.`;
+  else if (!roomOpen(7) && features().has('pumpkin')) msg += state.pumpkinKey ? '<br>🎃 Você tem a chave de abóbora! Toque em ✈️ Viajar.' : have >= 25 ? '<br>🎃 Pegue a chave de abóbora no sótão!' : `<br>🎃 Faltam ${25 - have} para a chave de abóbora.`;
   if (G.day >= HIDDEN_KEY_FROM && state.keySpot[k] >= 0) msg += state.keyFound[k] ? '<br>Chave de hoje: achada ✓' : '<br>A chave de hoje ainda está escondida!';
   toast(msg, 4200);
 });
@@ -1071,7 +1076,7 @@ $('#btn-hint').addEventListener('click', async () => {
     const rb = $('#roombar').querySelector(`[data-room="${h.room}"]`);
     if (rb) rb.classList.add('hinted');
     const away = locOf(h.room) !== G.loc;
-    await openModal(`<div class="hint-card"><div class="hint-icon">💡</div><div><h2>Dica</h2><p>Estou <b>${ROOMS[h.room].prep}</b>!</p>${away ? `<p>✈️ Toque em <b>Viajar</b> para ir até ${locOf(h.room) === 'praia' ? 'a Casa de Praia' : 'a nossa casa'}!</p>` : ''}
+    await openModal(`<div class="hint-card"><div class="hint-icon">💡</div><div><h2>Dica</h2><p>Estou <b>${ROOMS[h.room].prep}</b>!</p>${away ? `<p>✈️ Toque em <b>Viajar</b> para ir até ${{ praia: 'a Casa de Praia', vila: 'a Vila das Abóboras', casa: 'a nossa casa' }[locOf(h.room)]}!</p>` : ''}
       <p class="small">Lembre: às vezes eu me escondo <b>dentro</b> das coisas. Toque nos móveis para abrir!</p>
       <button class="big-btn red" data-answer="ok">Entendi!</button></div></div>`);
   } else {
@@ -1232,7 +1237,7 @@ function handleTap(target, cx, cy) {
     if (name === 'globe') indoorSnow();
     if (name === 'musicbox') musicBox(cx, cy);
     if (name === 'pumpkin') {
-      const msg = state.pumpkinKey ? 'Hihi! A porta da Vila já está esperando por você!'
+      const msg = state.pumpkinKey ? 'Hihi! Use a chave de abóbora no mapa: toque em ✈️ Viajar e procure a ilha mágica!'
         : totalKeys() >= 25 ? 'Pegue a chave de abóbora que está em cima de mim!'
           : `Psiu... junte 25 chaves douradas e eu te dou uma chave mágica! (você tem ${totalKeys()})`;
       toast(`🎃 ${msg}`, 3600);
@@ -1474,7 +1479,7 @@ function onPumpkinKey(el, cx, cy) {
   play('magic');
   vibrate([30, 60, 30]);
   burst(cx, cy, ['🎃', '✨', '🦇', '⭐'], 16);
-  setTimeout(() => toast('🎃 Você achou a <b>chave de abóbora</b>!<br>Ela abre uma porta secreta depois do sótão...', 4200), 500);
+  setTimeout(() => toast('🎃 Você achou a <b>chave de abóbora</b>!<br>Ela abre um lugar mágico: toque em ✈️ Viajar e procure a ilha nas nuvens!', 4600), 500);
   refreshLocks();
 }
 
@@ -2352,20 +2357,49 @@ async function openTravel() {
   closeBubble();
   clearSpeech();
   play('tap');
-  const p = openModal(`<div class="travel"><h2>✈️ Para onde vamos?</h2>${travelMapSVG(G.loc)}
+  const vOpen = roomOpen(7);
+  const vReady = !vOpen && !!state.pumpkinKey;
+  const vila = { open: vOpen || vReady, ready: vReady, sub: vReady ? '🗝️ usar a chave!' : undefined };
+  const p = openModal(`<div class="travel"><h2>✈️ Para onde vamos?</h2>${travelMapSVG(G.loc, { vila })}
     <p class="small tm-msg">Toque num lugar do mapa para viajar.</p>
     <button class="big-btn grey" data-answer="no">Ficar aqui</button></div>`, 'wide travel-modal');
   const card = $('#modal-card');
   card.querySelectorAll('[data-locked-pin]').forEach((el) => el.addEventListener('click', () => {
     const d = DESTINOS[el.dataset.lockedPin];
     play('locked');
-    card.querySelector('.tm-msg').innerHTML = `🔒 <b>${d.name}</b> (${d.sub}): a vovó ainda está preparando tudo para você! Em breve! 💛`;
+    let msg = `🔒 <b>${d.name}</b> (${d.sub}): a vovó ainda está preparando tudo para você! Em breve! 💛`;
+    if (d.id === 'vila') {
+      const have = totalKeys();
+      msg = !features().has('pumpkin') ? '🎃 <b>Um lugar mágico...</b> Continue brincando: uma novidade do dia vai mostrar o caminho!'
+        : have < 25 ? `🎃 <b>Vila das Abóboras</b>: junte 25 chaves douradas (${have}/25) e procure a abóbora do sótão!`
+          : '🎃 <b>Vila das Abóboras</b>: pegue a chave de abóbora lá no sótão!';
+    }
+    card.querySelector('.tm-msg').innerHTML = msg;
   }));
   card.querySelector('.tm-pin.here') && card.querySelector('.tm-pin.here').addEventListener('click', () => {
     card.querySelector('.tm-msg').innerHTML = '📍 Você já está aqui! 😉';
   });
   const a = await p;
-  if ((a === 'casa' || a === 'praia') && a !== G.loc) travelTo(a);
+  if (a === 'vila' && !roomOpen(7)) { await unlockVila(); travelTo('vila'); return; }
+  if (['casa', 'praia', 'vila'].includes(a) && a !== G.loc) travelTo(a);
+}
+
+// a chave de abóbora abre a Vila (no mapa, não mais por uma porta da casa)
+async function unlockVila() {
+  state.opened[openedKey(7)] = true;
+  save();
+  play('reward');
+  vibrate([30, 60, 30]);
+  const sr = stage.getBoundingClientRect();
+  burst(sr.left + sr.width / 2, sr.top + sr.height / 2, ['🎃', '🗝️', '✨', '🦇'], 22);
+  await wait(500);
+  await openModal(letterHTML({
+    title: '🎃 A chave de abóbora funcionou!',
+    greet: `Uhuuu, ${nome()}!`,
+    body: ROOM_OPEN_TEXT.vila || '',
+    button: 'Abrir o portal! ✨',
+    face: `<div class="mini-face">${ossinhoPortrait()}</div>`,
+  }), 'paper');
 }
 
 async function travelTo(loc) {
@@ -2377,13 +2411,19 @@ async function travelTo(loc) {
   if (cats) cats.stop();
   if (player) player.stop();
   if (beach) beach.stop();
-  const res = await runTrip({ from: G.loc, to: loc, look: myLook(), play, playSong, stopSong, SONG_BOOK });
-  if (res && res.counts && res.counts.capy) { state.stats.roadCapy = (state.stats.roadCapy || 0) + res.counts.capy; }
+  // para a Vila (ou saindo dela) é por mágica: portal de abóbora. Entre a casa e a praia, de carro.
+  const magic = loc === 'vila' || G.loc === 'vila';
+  let closePortal = null;
+  if (magic) closePortal = await runPortal({ look: myLook(), play });
+  else {
+    const res = await runTrip({ from: G.loc, to: loc, look: myLook(), play, playSong, stopSong, SONG_BOOK });
+    if (res && res.counts && res.counts.capy) { state.stats.roadCapy = (state.stats.roadCapy || 0) + res.counts.capy; }
+  }
   G.loc = loc;
   state.loc = loc;
   save();
   G.room = LOC().start;
-  G.playerPos = { x: G.room * RW + 220, y: 478 };
+  G.playerPos = loc === 'vila' ? { x: 7 * RW + 535, y: 486 } : { x: G.room * RW + 220, y: 478 };
   buildRoombar();
   buildScene(G.day);
   if (G.found) {
@@ -2397,6 +2437,19 @@ async function travelTo(loc) {
   cats.start();
   player.start();
   if (beach) beach.start();
+  if (closePortal) {
+    closePortal();
+    const pt = svgToClient(player.x, player.y - 120);
+    burst(pt.x, pt.y, ['✨', '🎃', '⭐', '🦇'], 16);
+    if (loc === 'vila') {
+      const pk = svg.querySelector('[data-ctr="bigPumpkin"]');
+      if (pk) { pk.classList.add('open'); setTimeout(() => { if (!pk.querySelector('.charllotte')) pk.classList.remove('open'); }, 1600); }
+      player.doAct('jump');
+      setTimeout(() => { speechAt('Ossinho: Bem-vinda à Vila das Abóboras! 🎃', 7 * RW + 866, 452 - 0.5 * 250, 44); speak('Bem-vinda à Vila das Abóboras!', 'oss'); play('bones'); }, 900);
+    } else {
+      player.doAct('twirl');
+    }
+  }
   const h = G.h;
   if (!G.found && locOf(h.room) === loc) setTimeout(() => toast('👀 Hmm... acho que a Charllotte está por aqui!', 3000), 900);
 }

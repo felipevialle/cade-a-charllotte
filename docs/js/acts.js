@@ -187,12 +187,12 @@ export function initActs(api) {
     cancelAnimationFrame(bubbleRaf);
     snowEl = null;
     pumpkinEl = null;
-    if (G().loc !== 'casa') return;
     const a = st();
+    if (G().loc === 'vila') { if (a.pumpkin) renderPumpkin(); return; }
+    if (G().loc !== 'casa') return;
     const k = dayKey();
     if (a.snowman[k]) renderSnowman(a.snowman[k]);
     if (a.angel[k]) addActor(`<g transform="translate(${X(5, 330)} 500) scale(.82 .5)">${angelSVG()}</g>`, 440, 'act-angel');
-    if (a.pumpkin) renderPumpkin();
   }
   function renderSnowman(stage) {
     const html = `<g transform="translate(${X(5, 820)} 506) scale(.95)">${snowmanSVG(stage)}</g>`;

@@ -17,12 +17,14 @@ export const DESTINOS = {
   praia: { id: 'praia', name: 'Casa de Praia', sub: 'Frade · Angra dos Reis', icon: '🏖️', x: 318, y: 312, hours: 4, how: 'carro', open: true },
   silvana: { id: 'silvana', name: 'Casa da vó Silvana', sub: 'Piratininga · Niterói', icon: '🏡', x: 742, y: 226, hours: 1, how: 'carro', open: false },
   rosanne: { id: 'rosanne', name: 'Casa da vó Rosanne', sub: 'Brasília', icon: '🏡', x: 250, y: 92, hours: 2, how: 'avião', open: false },
+  vila: { id: 'vila', name: 'Vila das Abóboras', sub: 'um lugar mágico', icon: '🎃', x: 700, y: 74, hours: 0, how: 'magia', open: false },
 };
 export const tripSeconds = (hours) => Math.max(4, Math.min(10, hours * 2.5));
 const howIcon = (d) => (d.how === 'avião' ? '✈️' : '🚗');
 
 // ---------- mapa ----------
-export function travelMapSVG(current) {
+// opts: { vila: { open, ready, sub } } (a Vila depende do progresso da criança)
+export function travelMapSVG(current, opts = {}) {
   const R = rng(7);
   let trees = '';
   for (let i = 0; i < 46; i++) {
@@ -42,18 +44,26 @@ export function travelMapSVG(current) {
   const planePath = line('M548 222 Q420 40 262 86', '#FFFFFF', 3.4, 'stroke-dasharray="1 10" opacity=".95"');
   const plane = `<g transform="translate(404 96) rotate(-12)">${T(0, 10, '✈️', 26, '#fff')}</g>`;
   const island = p('M268 400 Q290 384 318 390 Q336 396 326 408 Q300 418 272 412 Z', '#5DB866') + p('M690 330 Q700 322 712 328 Q716 336 704 338 Q692 338 690 330 Z', '#5DB866');
+  // ilha mágica nas nuvens (Vila das Abóboras) e a trilha de estrelinhas até ela
+  const magic = `<g class="tm-magic">${c(700, 74, 78, '#B58CF2', 'opacity=".28"')}${c(700, 74, 52, '#D7B8FF', 'opacity=".3"')}
+    ${p('M630 96 L770 96 Q752 136 700 148 Q648 136 630 96 Z', '#6B4E8A')}${p('M646 112 L756 112 Q740 132 700 140 Q660 132 646 112 Z', '#55396F')}${p('M630 96 L770 96 L762 88 L638 88 Z', '#5DB866')}
+    ${e(620, 100, 30, 11, '#FFFFFF', 'opacity=".95"')}${e(782, 98, 28, 10, '#FFFFFF', 'opacity=".95"')}${e(700, 150, 46, 9, '#FFFFFF', 'opacity=".9"')}
+    ${c(614, 62, 12, '#FFF4C2')}${c(620, 58, 10, '#C9A6F5')}${T(780, 132, '✦', 14, '#FFF4C2')}${T(760, 70, '✦', 11, '#FFF4C2')}${T(604, 112, '🦇', 15, '#000')}${T(790, 84, '🦇', 13, '#000')}
+    ${line('M566 222 Q620 170 676 118', '#FFD23F', 4, 'stroke-dasharray="1 10" opacity=".95"')}${T(624, 172, '✨', 16, '#000')}</g>`;
   const pins = Object.values(DESTINOS).map((d) => {
     const here = d.id === current;
-    const attrs = here ? 'class="tm-pin here"' : d.open ? `class="tm-pin" data-answer="${d.id}"` : `class="tm-pin locked" data-locked-pin="${d.id}"`;
-    const below = d.y < 150 || d.id === 'casa';
+    const o = opts[d.id] || {};
+    const open = o.open != null ? o.open : d.open;
+    const attrs = here ? 'class="tm-pin here"' : open ? `class="tm-pin${o.ready ? ' ready' : ''}" data-answer="${d.id}"` : `class="tm-pin locked" data-locked-pin="${d.id}"`;
+    const below = d.id !== 'vila' && (d.y < 150 || d.id === 'casa');
     const ly = below ? d.y + 46 : d.y - 66;
-    const sub = d.hours ? `${howIcon(d)} ${d.hours}h${d.open ? '' : ' · 🔒'}` : '';
+    const sub = o.sub || (d.how === 'magia' ? `🪄 mágica${open ? '' : ' · 🔒'}` : d.hours ? `${howIcon(d)} ${d.hours}h${open ? '' : ' · 🔒'}` : '');
     const w = Math.max(116, d.name.length * 9.2 + 24);
     const lx = Math.max(w / 2 + 6, Math.min(800 - w / 2 - 6, d.x));
     return `<g ${attrs}>
-      ${c(d.x, d.y, 26, here ? '#FFE66D' : '#FFFFFF', `stroke="${here ? '#E0A800' : d.open ? '#D9263D' : '#9AA7B4'}" stroke-width="4"`)}
+      ${c(d.x, d.y, 26, here ? '#FFE66D' : '#FFFFFF', `stroke="${here ? '#E0A800' : open ? (d.how === 'magia' ? '#8E5CD8' : '#D9263D') : '#9AA7B4'}" stroke-width="4"`)}
       ${T(d.x, d.y + 10, d.icon, 26, '#000')}
-      ${d.open ? '' : `${c(d.x + 20, d.y - 20, 11, '#9AA7B4')}${T(d.x + 20, d.y - 15, '🔒', 13, '#fff')}`}
+      ${open ? '' : `${c(d.x + 20, d.y - 20, 11, '#9AA7B4')}${T(d.x + 20, d.y - 15, '🔒', 13, '#fff')}`}
       ${r(lx - w / 2, ly, w, sub || here ? 40 : 26, '#FFFFFF', 12, 'stroke="#E9DED0" stroke-width="2" opacity=".96"')}
       ${T(lx, ly + 18, d.name, 15, '#3B2A2A')}
       ${here ? T(lx, ly + 34, '📍 você está aqui', 11.5, '#D9263D') : sub ? T(lx, ly + 34, sub, 11.5, '#6B5A50') : ''}
@@ -63,7 +73,7 @@ export function travelMapSVG(current) {
   return `<svg class="travel-map" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid meet">
     ${r(0, 0, 800, 420, '#7CC8F0')}${waves}${p(land, '#7BC96F')}${hills}${trees}${island}
     ${line(coast, '#F2E3B3', 6, 'opacity=".8"')}
-    ${roadPraia}${bridge}${roadSilvana}${planePath}${plane}
+    ${roadPraia}${bridge}${roadSilvana}${planePath}${plane}${magic}
     ${T(700, 404, 'Oceano Atlântico', 15, '#FFFFFF', 'opacity=".85"')}
     ${pins}
   </svg>`;
@@ -179,6 +189,45 @@ function carSVG(look) {
     ${line('M546 410 L546 470 M466 410 L466 470', '#2E8CB8', 4)}${r(520, 462, 18, 5, '#2E8CB8', 2)}${r(600, 462, 18, 5, '#2E8CB8', 2)}
     ${e(704, 468, 8, 6, '#FFE9A8')}${r(394, 456, 10, 10, '#FF5C5C', 3)}
   </g>${wheel(462)}${wheel(652)}</g>`;
+}
+
+// ---------- portal de abóbora (para a Vila e de volta) ----------
+/** Mostra o portal e a criança sendo sugada. Devolve uma Promise com close(): chame depois de trocar de lugar. */
+export function runPortal({ look, play }) {
+  const R = rng(91);
+  const cols = ['#FF8C1A', '#B58CF2', '#FFD23F', '#8E5CD8', '#FF6B3D', '#C9A6F5'];
+  let rings = '';
+  for (let i = 0; i < 6; i++) {
+    rings += `<g class="pt-ring" style="animation-duration:${(1.1 + i * 0.32).toFixed(2)}s;animation-direction:${i % 2 ? 'reverse' : 'normal'}">` +
+      `<circle cx="550" cy="270" r="${44 + i * 27}" fill="none" stroke="${cols[i]}" stroke-width="${12 - i}" stroke-dasharray="${70 + i * 24} ${34 + i * 12}" stroke-linecap="round" opacity="${(0.95 - i * 0.1).toFixed(2)}"/></g>`;
+  }
+  let stars = '';
+  for (let i = 0; i < 34; i++) stars += `<circle class="pt-star" cx="${(R() * 1100).toFixed(0)}" cy="${(R() * 540).toFixed(0)}" r="${(1.2 + R() * 2.4).toFixed(1)}" fill="#FFF4C2" style="animation-delay:${(R() * 2).toFixed(2)}s"/>`;
+  let bats = '';
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.3;
+    bats += `<text class="pt-bat" x="550" y="282" font-size="30" text-anchor="middle" style="--dx:${(Math.cos(a) * 620).toFixed(0)}px;--dy:${(Math.sin(a) * 340).toFixed(0)}px;animation-delay:${(0.5 + i * 0.08).toFixed(2)}s">🦇</text>`;
+  }
+  const el = document.createElement('div');
+  el.className = 'portal';
+  el.innerHTML = `<svg class="pt-svg" viewBox="0 0 1100 540" preserveAspectRatio="xMidYMid slice">
+      ${stars}
+      <g class="pt-portal">${c(550, 270, 210, '#8E5CD8', 'opacity=".18"')}${c(550, 270, 120, '#FF8C1A', 'opacity=".22"')}${rings}${c(550, 270, 34, '#FFE9A8')}${c(550, 270, 20, '#FFFFFF')}</g>
+      <g class="pt-kid"><g transform="translate(550 470) scale(.95)">${avatarSVG(look, { hit: false })}</g></g>
+      ${bats}
+    </svg>
+    <div class="pt-words">✨ Abóbora, abóbora, me leva! ✨</div>
+    <div class="pt-flash"></div>`;
+  document.getElementById('app').appendChild(el);
+  play('magic');
+  setTimeout(() => play('whoosh'), 650);
+  setTimeout(() => play('bones'), 1500);
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(() => {
+      el.classList.add('bye');
+      setTimeout(() => el.remove(), 600);
+    }), 2300);
+  });
 }
 
 const ASK = ['Ainda não! 😄', 'Falta pouquinho!', 'Só mais três músicas!', 'Quase lá!', 'Olha que paisagem bonita!', 'Conta as vaquinhas pela janela!', 'Já, já!', 'Paciência, filhota! 😉'];
