@@ -114,7 +114,7 @@ const SEE = [
   { id: 'gaivota', name: 'uma gaivota', icon: '🕊️' },
 ];
 
-const BOOTH_LINES = ['Bom dia! Hoje passou uma família de capivaras por aqui! 🐾', 'Olá! Cuidado com o sol: passe protetor! 🧴', 'Bem-vindos ao Frade! A Rocinha já abriu! 🍦', 'Psiu... vi uma elfa de gorro vermelho correndo por aí! 🤫'];
+const BOOTH_LINES = ['Bom dia! Hoje passou uma família de capivaras por aqui! 🐾', 'Olá! Cuidado com o sol: passe protetor! 🧴', 'Bem-vindos ao Frade! A Rochinha já abriu! 🍦', 'Psiu... vi uma elfa de gorro vermelho correndo por aí! 🤫'];
 
 // ---------- piscina (coordenadas do cômodo) ----------
 const POOL = { yb: 346, yf: 420, xb0: 250, xb1: 750, xf0: 230, xf1: 770 };
@@ -684,7 +684,7 @@ export function initBeach(api) {
     const comp = { base: 'casquinha', scoops: ['morango'], top: 'granulado' };
     const prev = () => `<svg viewBox="-55 -130 110 180">${icecreamSVG(comp, 2)}</svg>`;
     const btn = (g, it, on) => `<button class="icb-b ${on ? 'on' : ''}" data-g="${g}" data-v="${it.id}" ${it.c ? `style="--dot:${it.c}"` : ''}>${it.c ? '<i></i>' : ''}<span>${it.icon || ''}</span>${it.name}</button>`;
-    const html = () => `<div class="icb"><h2>🍦 Sorveteria Rocinha</h2>
+    const html = () => `<div class="icb"><h2>🍦 Sorveteria Rochinha</h2>
       <div class="icb-row"><div class="icb-prev">${prev()}</div><div class="icb-opts">
         <p>1. Casquinha ou copinho?</p><div class="icb-btns">${[{ id: 'casquinha', name: 'Casquinha', icon: '🍦' }, { id: 'copinho', name: 'Copinho', icon: '🥤' }].map((it) => btn('base', it, comp.base === it.id)).join('')}</div>
         <p>2. Sabores (até 3 bolas) <button class="icb-mini" data-g="clear">↩️ Recomeçar</button></p><div class="icb-btns">${FLAVORS.map((f) => btn('flavor', f, false)).join('')}</div>

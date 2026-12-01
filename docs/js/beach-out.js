@@ -1,4 +1,4 @@
-// Casa de Praia — lado de fora: 11 marina/gramado (com a churrasqueira), 12 piscina (com a Sorveteria Rocinha), 13 praia.
+// Casa de Praia — lado de fora: 11 marina/gramado (com a churrasqueira), 12 piscina (com a Sorveteria Rochinha), 13 praia.
 // Desenho original inspirado nas fotos do Frade (Angra dos Reis). Coordenadas locais do cômodo (0..1100 x 0..540).
 // K = kit de desenho do art.js (r, c, e, p, line, txt, slot, ctr, inside, door, toy, base, rng, ...).
 // Este arquivo não importa o art.js (evita import circular): tudo que precisa vem no K.
@@ -221,7 +221,7 @@ function marina(K) {
     grill + counter + pergola + slot('maGrill') + tufts;
 }
 
-// ================= 12 — PISCINA (com a Sorveteria Rocinha ao lado) =================
+// ================= 12 — PISCINA (com a Sorveteria Rochinha ao lado) =================
 function condo(K) {
   const { r, p, line } = K;
   let s = '';
@@ -292,10 +292,10 @@ function piscina(K) {
     .forEach(([x, y, col], i) => (sprinkles += r(x, y, 7, 2.6, col, 1.3, `transform="rotate(${i * 37} ${x} ${y})"`)));
   const donut = `<g transform="rotate(-12 790 394)">${e(790, 394, 28, 22, '#FF8FB8')}${e(790, 388, 22, 13, '#FFB3CF', 'opacity=".6"')}${sprinkles}${e(790, 394, 9, 7, '#ECE4D3')}</g>`;
 
-  // Sorveteria Rocinha (quiosque ao lado da piscina)
+  // Sorveteria Rochinha (quiosque ao lado da piscina)
   let awning = '';
   for (let x = 800, i = 0; x < 1094; x += 21, i++) {
-    const col = i % 2 ? '#FFFFFF' : '#FF8FB8';
+    const col = i % 2 ? '#FFFFFF' : '#1E5E3A';
     awning += r(x, 198, 21, 34, col) + c(x + 10.5, 232, 10.5, col);
   }
   awning += r(800, 198, 294, 6, '#000', 0, 'opacity=".06"');
@@ -308,25 +308,34 @@ function piscina(K) {
   let drips = 'M816 322 L1082 322 L1082 332';
   for (let x = 1082; x > 816; x -= 19) drips += ` Q${x - 4} ${x % 2 ? 350 : 342} ${x - 9.5} 334 Q${x - 14} 338 ${x - 19} 332`;
   drips += ' L816 332 Z';
+  // picolé do logo (corpo verde com contorno branco e palito)
+  const popsicle = (x, y, rot, w = 16, h = 26) => `<g transform="translate(${x} ${y}) rotate(${rot})">` +
+    r(-2.6, -2, 5.2, h * 0.5, '#D8B46A', 2) + r(-w / 2, -h, w, h, '#1E5E3A', w / 2, 'stroke="#FFFFFF" stroke-width="3"') + '</g>';
+  const popIcon = (x, y) => popsicle(x - 5, y + 18, -38, 12, 20) + popsicle(x + 5, y + 18, 38, 12, 20);
   const coneIcon = (x, y) => p(`M${x - 9} ${y} L${x + 9} ${y} L${x} ${y + 24} Z`, '#E7B573') + line(`M${x - 6} ${y + 4} L${x + 4} ${y + 14} M${x + 6} ${y + 4} L${x - 4} ${y + 14}`, '#C98B45', 1.4) + c(x, y - 4, 10, '#FFFFFF');
   const icecream = toy('icecream',
     r(826, 276, 240, 46, '#E9F7FC', 6) + tubs + slot('piTub') + slot('piTubFront') +
     `<g class="bp-glass">${p('M826 282 L1066 282 L1066 322 L826 322 Z', '#DFF4FB', 'opacity=".28"')}${line('M842 288 L862 288 M960 288 L1000 288', '#FFFFFF', 2.5, 'opacity=".75"')}</g>` +
-    r(822, 272, 248, 8, '#F48FB1', 4) +
-    r(816, 322, 266, 98, '#FFC2D6', 8) + p(drips, '#FFFFFF') + coneIcon(880, 362) + coneIcon(949, 362) + coneIcon(1018, 362) +
-    r(816, 412, 266, 8, '#E58FB0', 4), 'pop');
+    r(822, 272, 248, 8, '#1E5E3A', 4) +
+    r(816, 322, 266, 98, '#2E7A4E', 8) + p(drips, '#FFFFFF') + popIcon(882, 360) + coneIcon(949, 362) + popIcon(1016, 360) +
+    r(816, 412, 266, 8, '#164A2D', 4), 'pop');
   const kiosk =
     r(812, 198, 268, 222, '#FFF3E4') +
     r(838, 244, 96, 46, '#5A3A2A', 6) + txt(886, 262, 'SABORES', 11, '#FFFFFF') + line('M850 272 L922 272 M850 280 L906 280', '#FFFFFF', 1.6, 'opacity=".7"') +
     r(952, 252, 112, 5, '#C98B55', 2) + [970, 994, 1018, 1042].map((x) => p(`M${x - 6} 252 L${x + 6} 252 L${x} 236 Z`, '#E7B573')).join('') +
-    r(804, 190, 12, 230, '#F48FB1', 4) + r(1078, 190, 12, 230, '#F48FB1', 4) +
-    r(794, 180, 306, 16, '#F7A6C8', 6) + awning +
-    r(844, 168, 8, 14, '#E58FB0') + r(1040, 168, 8, 14, '#E58FB0') + slot('piKiosk') +
-    r(822, 116, 248, 62, '#FF6FA3', 16) + r(830, 124, 232, 46, 'none', 12, 'stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="6 5"') +
-    txt(946, 144, 'Sorveteria', 17, '#FFFFFF') + txt(946, 170, 'Rocinha', 27, '#FFF4B0') +
+    r(804, 190, 12, 230, '#1E5E3A', 4) + r(1078, 190, 12, 230, '#1E5E3A', 4) +
+    r(794, 180, 306, 16, '#2E7A4E', 6) + awning +
+    r(844, 168, 8, 14, '#164A2D') + r(1040, 168, 8, 14, '#164A2D') + slot('piKiosk') +
+    // placa com o logo da Rochinha: verde-escuro, moldura branca, coração de picolés e "sorvetes" dourado
+    p('M834 98 Q834 90 842 90 L902 90 Q943 50 984 90 L1046 90 Q1054 90 1054 98 L1054 172 Q1054 180 1046 180 L842 180 Q834 180 834 172 Z', '#1E5E3A') +
+    p('M846 104 Q852 104 852 98 L906 98 Q943 62 980 98 L1036 98 Q1036 104 1042 104 L1042 166 Q1036 166 1036 172 L852 172 Q852 166 846 166 Z', 'none', 'stroke="#FFFFFF" stroke-width="1.8"') +
+    popsicle(937, 104, -42, 17, 30) + popsicle(951, 104, 42, 17, 30) +
+    `<text x="944" y="146" font-size="30" fill="#FFFFFF" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700">Rochinha</text>` +
+    `<text x="944" y="166" font-size="15" fill="#E9CF73" text-anchor="middle" font-family="Fredoka, Arial Rounded MT Bold, Arial, sans-serif" font-weight="600">sorvetes</text>` +
     slot('piCone') +
-    p('M1060 118 L1096 118 L1078 172 Z', '#E7B573') + line('M1066 128 L1084 150 M1090 128 L1072 150 M1070 142 L1080 160', '#C98B45', 1.6) +
-    c(1078, 108, 20, '#FF9EC4') + c(1066, 100, 9, '#FFB8D4') + p('M1060 112 Q1064 124 1068 114 Q1074 126 1080 114 Q1088 124 1096 110', '#FF9EC4') + c(1080, 86, 6, '#E5303F') +
+    // picolé gigante no canto do quiosque
+    r(1074, 132, 9, 40, '#D8B46A', 3) + r(1060, 74, 36, 66, '#2E7A4E', 18, 'stroke="#FFFFFF" stroke-width="4"') +
+    r(1066, 82, 7, 40, '#FFFFFF', 3.5, 'opacity=".35"') +
     icecream;
 
   const palmR = palmParts(K, 768, 352, 262, 22, 1);
