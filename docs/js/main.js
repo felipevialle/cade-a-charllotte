@@ -13,12 +13,13 @@ import { createCats, CATS, catPortrait, depthSort } from './cats.js';
 import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty, avatarSVG } from './avatar.js';
 import { travelMapSVG, runTrip, DESTINOS } from './travel.js';
 import { initBeach } from './beach.js';
+import { initActs } from './acts.js';
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.1';
+export const APP_VERSION = '5.2';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -149,6 +150,7 @@ function vibrate(ms) {
 
 let cats = null;
 let beach = null; // brincadeiras da Casa de Praia (initBeach, mais abaixo)
+let acts = null; // brincadeiras do balão (initActs, mais abaixo)
 function show(id) {
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('hidden', el.id !== id));
   if (cats) { if (id === 'game') cats.start(); else cats.stop(); }
@@ -736,6 +738,7 @@ function buildScene(d) {
 
   setupPlayer();
   if (beach) beach.setup();
+  if (acts) acts.setup();
 
   if (DEBUG && params.has('open')) svg.querySelectorAll('.ctr').forEach((el) => el.classList.add('open'));
   if (DEBUG && params.has('extra')) {
@@ -1184,6 +1187,7 @@ function handleTap(target, cx, cy) {
   const mess = target.closest('.mess');
   if (mess) { const pt = clientToSvg(cx, cy); playerNear(pt.x, pt.y); return onMess(mess, cx, cy); }
   // Casa de Praia: capivaras, conchas, caranguejo, piscina, churrasco...
+  if (acts && acts.tap(target, cx, cy)) return null;
   if (beach && G.loc === 'praia' && !G.camera && beach.tap(target, cx, cy)) { thermo(cx, cy); return null; }
   const box = target.closest('.ctr');
   if (box && box.dataset.ctr === 'closet') {
@@ -1575,7 +1579,7 @@ const myLook = () => normalizeLook(state.avatar);
 const actorsLayer = () => svg.querySelector('#cats');
 const roomMinX = () => G.room * RW;
 const roomMaxX = () => (G.room + 1) * RW;
-const STICKY = ['sleep', 'sofa', 'bath', 'ride', 'chairRide', 'sunbathe'];
+const STICKY = ['sleep', 'sofa', 'bath', 'ride', 'chairRide', 'sunbathe', 'sea', 'bury'];
 
 function ownsAv(item) {
   if (item.free) return true;
@@ -1680,18 +1684,68 @@ function closeBubble() {
   clearTimeout(bubbleTimer);
   document.querySelectorAll('.pl-bubble').forEach((b) => b.remove());
 }
-function openBubble() {
-  closeBubble();
-  const items = [];
-  const held = player.held;
-  if (held) {
-    const u = USES[held.kind] || USES.glow;
-    const jackHere = held.kind === 'yarn' && cats && cats.find('jack');
-    items.push({ id: 'use', icon: u.icon, label: jackHere ? 'Jogar pro Jack' : u.label }, { id: 'drop', icon: '👇', label: 'Soltar' });
+// ---- ações de cada cômodo (aparecem primeiro no balão; ela vai sozinha até o lugar) ----
+function tapToy(name) {
+  const room = Math.floor(player.x / RW);
+  const el = [...svg.querySelectorAll(`[data-toy="${name}"]`)].find((t) => { const rr = t.closest('[data-room]'); return rr && +rr.dataset.room === room; });
+  if (!el) return;
+  const b = el.getBoundingClientRect();
+  handleTap(el.querySelector('path, rect, circle, ellipse') || el, b.x + b.width / 2, b.y + b.height / 2);
+}
+function roomActions(room) {
+  const A = (id, icon, label, run) => ({ id, icon, label, run });
+  const sp = (name) => () => { const s = spotFor(name, room); if (s) goSpot(s); };
+  const toyA = (name) => () => tapToy(name);
+  const bctx = (id) => () => beach && beach.ctx(id);
+  const ac = (fn, ...args) => () => acts && acts[fn](...args);
+  switch (room) {
+    case 0: return [A('lareira', '🔥', 'Lareira', sp('fire')), A('caixinha', '🎶', 'Caixinha', toyA('musicbox')), A('carta', '📮', 'Carta', () => playerNear(568, 380, { then: () => santaFlow() }))];
+    case 1: return [A('biscoitos', '🍪', 'Biscoitos', ac('cookies')), A('lanche', '🍽️', 'Lanchar', sp('table'))];
+    case 2: return [A('banho', '🚿', 'Banho', sp('duck')), A('dentes', '🪥', 'Dentes', sp('sink')), A('bolhas', '🫧', 'Bolhas', ac('soapBubbles'))];
+    case 3: return [A('dormir', '😴', 'Dormir', sp('bed')), A('historia', '📖', 'Historinha', ac('story', { stand: [3 * RW + 700, 452], at: [3 * RW + 700, 294], z: 320 })),
+      A('desenhar', '🖍️', 'Desenhar', sp('desk')), A('ninar', '🎵', 'Ninar', toyA('soundbox'))];
+    case 4: return [A('polo', '📞', 'Polo Norte', sp('monitorA')), A('ioga', '🧘', 'Ioga', sp('yoga')), A('musica', '🎧', 'Música', sp('headphones')),
+      A('quadro', '✏️', 'Quadro', sp('whiteboard')), A('cadeira', '🪑', 'Cadeira', sp('chairA')), A('guias', '📚', 'Guias', sp('guides'))];
+    case 5: return [A('boneco', '☃️', 'Boneco', ac('snowman')), A('anjo', '👼', 'Anjo', ac('snowAngel')), A('treno', '🛷', 'Trenó', sp('sled'))];
+    case 6: return [A('bau', '🧳', 'Baú', ac('trunk')), A('telescopio', '🔭', 'Telescópio', sp('telescope')), A('cavalinho', '🐴', 'Cavalinho', sp('horse'))];
+    case 7: return [A('abobora', '🎃', 'Abóbora', ac('carvePumpkin')), A('ossinho', '💀', 'Ossinho', () => {
+      const o = svg.querySelector('.ossinho');
+      if (o) { const b = o.getBoundingClientRect(); handleTap(o, b.x + b.width / 2, b.y + b.height / 2); }
+    })];
+    case 8: return [A('pularcama', '🛏️', 'Pular cama', bctx('bedjump')), A('historia', '📖', 'Historinha', ac('story', { stand: [8 * RW + 470, 452], at: [8 * RW + 470, 300], z: 330 })), A('dormir', '😴', 'Dormir', sp('bedA'))];
+    case 9: return [A('protetor', '🧴', 'Protetor', ac('sunscreen')), A('dormir', '😴', 'Dormir', sp('bedS')), A('chapeu', '👒', 'Chapéu', toyA('hat'))];
+    case 10: return [A('binoculo', '🔭', 'Binóculo', toyA('binoculars')), A('fruta', '🍌', 'Fruta', toyA('fruitbowl')), A('sofa', '🛋️', 'Sofá', sp('sofaP')), A('tv', '📺', 'TV', toyA('tv'))];
+    case 11: return [A('pipa', '🪁', 'Pipa', ac('kite')), A('churrasco', '🔥', 'Churrasco', toyA('grill')), A('lancha', '🚤', 'Lancha', toyA('lancha')), A('capivaras', '🐾', 'Capivaras', bctx('capy'))];
+    case 12: return [A('piscina', '💦', 'Piscina', bctx('pool')), A('sorvete', '🍦', 'Sorvete', toyA('icecream')), A('sol', '😎', 'Tomar sol', sp('lounger1'))];
+    case 13: return [A('mar', '🌊', 'Mar', ac('seaBath')), A('castelo', '🏰', 'Castelo', toyA('sandcastle')), A('enterrar', '🏖️', 'Enterrar', ac('bury')),
+      A('conchas', '🐚', 'Conchas', bctx('shell')), A('sol', '😎', 'Tomar sol', sp('umbrella'))];
+    default: return [];
   }
-  if (beach && beach.swimming) items.length = 0;
-  if (beach && beach.swimming) items.push(...beach.swimBubbleItems());
-  else items.push({ id: 'dance', icon: '💃', label: 'Dançar' }, { id: 'jump', icon: '🤸', label: 'Pular' }, { id: 'wave', icon: '👋', label: 'Oi!' }, { id: 'closet', icon: '👗', label: 'Roupas' }, ...(beach ? beach.bubbleItems() : []));
+}
+
+function openBubble(page = 0) {
+  closeBubble();
+  let items = [];
+  const held = player.held;
+  if (beach && beach.swimming) items = beach.swimBubbleItems();
+  else {
+    const heldItems = [];
+    if (held) {
+      const u = USES[held.kind] || USES.glow;
+      const jackHere = held.kind === 'yarn' && cats && cats.find('jack');
+      heldItems.push({ id: 'use', icon: u.icon, label: jackHere ? 'Jogar pro Jack' : u.label });
+      if (held.kind === 'cookies') heldItems.push({ id: 'feedcats', icon: '🐱', label: 'Dar às gatas' });
+      heldItems.push({ id: 'drop', icon: '👇', label: 'Soltar' });
+    }
+    G.ctx = roomActions(Math.floor(player.x / RW));
+    const ctxItems = G.ctx.map((a) => ({ id: `ctx:${a.id}`, icon: a.icon, label: a.label }));
+    const free = Math.max(0, 3 - heldItems.length);
+    if (page === 0) {
+      items = [...heldItems, ...ctxItems.slice(0, free), { id: 'dance', icon: '💃', label: 'Dançar' }, { id: 'closet', icon: '👗', label: 'Roupas' }, { id: 'more', icon: '➕', label: 'Mais' }];
+    } else {
+      items = [...ctxItems.slice(free), { id: 'jump', icon: '🤸', label: 'Pular' }, { id: 'wave', icon: '👋', label: 'Oi!' }, { id: 'cats', icon: '🐱', label: 'Chamar gatas' }, { id: 'back', icon: '⬅️', label: 'Voltar' }];
+    }
+  }
   const el = document.createElement('div');
   el.className = 'pl-bubble';
   el.innerHTML = items.map((it) => `<button data-pb="${it.id}"><span>${it.icon}</span><small>${it.label}</small></button>`).join('');
@@ -1749,7 +1803,26 @@ function bubbleAction(id) {
       return null;
     case 'closet':
       return openCloset('eu').then(() => player && player.doAct('twirl'));
+    case 'more':
+      play('tap');
+      openBubble(1);
+      return null;
+    case 'back':
+      play('tap');
+      openBubble(0);
+      return null;
+    case 'cats':
+      if (acts) acts.callCats();
+      return null;
+    case 'feedcats':
+      if (acts) acts.feedCats();
+      return null;
     default:
+      if (id.startsWith('ctx:')) {
+        const a = (G.ctx || []).find((x) => `ctx:${x.id}` === id);
+        if (a) { play('tap'); a.run(); }
+        return null;
+      }
       if (beach) beach.bubbleAction(id);
       return null;
   }
@@ -1867,6 +1940,9 @@ function useHeld() {
   switch (def.kind) {
     case 'icecream':
       if (beach) beach.eatIcecream();
+      break;
+    case 'cookies':
+      if (acts) acts.eatCookie();
       break;
     case 'food':
     case 'drink':
@@ -2815,6 +2891,12 @@ beach = initBeach({
   svgToClient, clientToSvg, speechAt, bumpStat, actorsLayer, depthSort, headClient, keyOf, avatarSVG, look: myLook, setNight, clampGround,
   addOverlaySVG, releaseCats, perched: (id) => G.perched.push(id), dropHeld,
 });
+acts = initActs({
+  svg, state, save, get G() { return G; }, player: () => player, cats: () => cats, play, playSong, stopSong, floatLabel, burst, toast, openModal, closeModal,
+  svgToClient, clientToSvg, speechAt, speak, stopSpeaking, bumpStat, actorsLayer, depthSort, headClient, keyOf, nome, clampGround, addOverlaySVG, dropHeld,
+  myLook, readAloud: () => state.readAloud !== false,
+  setLook: (look) => { state.avatar = look; save(); if (player) player.setLook(normalizeLook(look)); },
+});
 
 // ---------------- CÂMERA ----------------
 const ZOOMS = [320, 240, 170]; // unidades do cenário visíveis no visor
@@ -3257,7 +3339,7 @@ heroSVG();
 snow();
 renderHome();
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo };
 
 if (DEBUG && params.has('day')) {
   state.name = state.name || 'Teste';

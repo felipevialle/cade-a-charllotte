@@ -375,6 +375,8 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
           c.x = c.tx;
           if (c.goBed && bed) { c.goBed = false; hopTo(c, bed.x, bed.y, true, t); place(c); continue; }
           if (c.goPerch && c.perch) { c.goPerch = false; hopTo(c, c.perch.x, c.perch.y, true, t); place(c); continue; }
+          // chamada pela criança: senta pertinho e fica olhando para ela
+          if (c.called) { c.called = false; if (c.lookAt != null) c.dir = c.lookAt >= c.x ? 1 : -1; setState(c, 'sit'); c.until = t + 6500; place(c); continue; }
           decide(c, t);
         } else if (Math.abs(dx) > step) {
           c.x += Math.sign(dx) * step;
@@ -449,6 +451,32 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
         c.until = now + ms;
         place(c);
       });
+    },
+    // "Chamar as gatas": todas vêm correndo para perto de (x, y). Devolve false se ela está fora do alcance delas.
+    come(x, y) {
+      const [minX, maxX] = bounds();
+      const tx0 = Math.max(minX + 60, Math.min(maxX - 60, x));
+      const now = performance.now();
+      cats.forEach((c, i) => {
+        if (c.hop) return;
+        c.perch = null;
+        c.goPerch = false;
+        c.goBed = false;
+        c.chase = false;
+        if (c.onBed) { c.onBed = false; c.y = groundMin + 16; }
+        const side = i % 2 ? 1 : -1;
+        c.tx = Math.max(minX + 40, Math.min(maxX - 40, tx0 + side * (64 + i * 36)));
+        c.ty = Math.max(groundMin, Math.min(groundMax, y + (i - 1) * 9));
+        // quem está muito longe entra correndo pela porta do lado
+        if (Math.abs(c.x - c.tx) > 900) c.x = c.tx - Math.sign(c.tx - c.x) * 640;
+        c.speed = 150 + i * 18;
+        c.called = true;
+        c.lookAt = tx0;
+        c.until = now + 20000;
+        setState(c, 'walk');
+        place(c);
+      });
+      return Math.abs(tx0 - x) < 2;
     },
     pet(id) {
       const c = cats.find((x) => x.id === id);

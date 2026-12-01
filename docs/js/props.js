@@ -52,6 +52,8 @@ export const USES = {
   gift: { icon: '🎁', label: 'Chacoalhar' },
   duck: { icon: '🦆', label: 'Apertar' },
   glow: { icon: '✨', label: 'Brilhar' },
+  icecream: { icon: '🍦', label: 'Tomar' },
+  cookies: { icon: '🍪', label: 'Comer' },
 };
 
 export const OBJECTS = [

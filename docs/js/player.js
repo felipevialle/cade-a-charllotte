@@ -20,6 +20,20 @@ const TOOLS = {
     '<rect x="-71" y="3" width="16" height="5" rx="1.4" fill="#E6F5FF" stroke="#9CC9E6" stroke-width=".8"/>' +
     '<circle cx="-70" cy="-6" r="3.4" fill="#FFFFFF"/><circle cx="-63" cy="-7.5" r="2.8" fill="#FFFFFF"/><circle cx="-75" cy="1" r="2.6" fill="#FFFFFF"/><circle cx="-57" cy="9" r="2.2" fill="#FFFFFF"/>' +
     '</g>',
+  wand: '<g class="tb-scrub">' +
+    '<rect x="-50" y="-2.4" width="54" height="4.8" rx="2.4" fill="#B58CF2"/>' +
+    '<circle cx="-60" cy="-4" r="10" fill="#E9F7FF" fill-opacity=".45" stroke="#7FD6C4" stroke-width="3"/>' +
+    '<circle cx="-64" cy="-8" r="2.4" fill="#FFFFFF" opacity=".8"/></g>',
+  bowl: '<g transform="translate(-10 4)">' +
+    '<path d="M-22 -10 L22 -10 Q20 12 0 14 Q-20 12 -22 -10 Z" fill="#FFFFFF" stroke="#D6E4EE" stroke-width="1.5"/>' +
+    '<ellipse cx="0" cy="-10" rx="22" ry="5" fill="#F2D9A6"/><path d="M6 -10 L18 -34" stroke="#C98B45" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M-16 -2 L16 -2" stroke="#7FD6C4" stroke-width="3"/></g>',
+  book: '<g transform="translate(-14 -6)">' +
+    '<path d="M0 0 L-20 -6 L-20 16 L0 22 Z" fill="#FFFFFF" stroke="#D9C9B0" stroke-width="1.2"/>' +
+    '<path d="M0 0 L20 -6 L20 16 L0 22 Z" fill="#FFFDF6" stroke="#D9C9B0" stroke-width="1.2"/>' +
+    '<path d="M-22 -8 L0 -2 L22 -8 L22 18 L0 24 L-22 18 Z" fill="none" stroke="#E5533D" stroke-width="2.4"/>' +
+    '<path d="M-16 2 L-4 5 M-16 8 L-4 11 M4 5 L16 2 M4 11 L16 8" stroke="#B8AA98" stroke-width="1.4"/></g>',
+  spool: '<g><rect x="-7" y="-9" width="14" height="18" rx="4" fill="#E9C79A"/><rect x="-9" y="-3" width="18" height="6" rx="2" fill="#E5533D"/></g>',
 };
 
 const ACTS = {
@@ -58,6 +72,14 @@ const ACTS = {
   dig: { pos: 'stand', dur: 2.2 },
   sunbathe: { pos: 'lie', dur: Infinity },
   grill: { pos: 'stand', dur: 3 },
+  // brincadeiras do balão (v5.2)
+  angel: { pos: 'lie', dur: 3.4 },
+  kite: { pos: 'stand', dur: 14 },
+  sea: { pos: 'tub', dur: Infinity },
+  bury: { pos: 'tub', dur: Infinity },
+  lotion: { pos: 'stand', dur: 2.4 },
+  blow: { pos: 'stand', dur: 5.5 },
+  stir: { pos: 'stand', dur: Infinity },
 };
 
 export function createPlayer(layer, opts) {
@@ -364,6 +386,59 @@ export function createPlayer(layer, opts) {
         q.head = 7;
         q.eyes = 'h';
         break;
+      case 'angel': {
+        const k = (1 + Math.sin(at * 6)) / 2;
+        q.armL = 40 + k * 110;
+        q.armR = -q.armL;
+        q.legL = 6 + k * 18;
+        q.legR = -q.legL;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        break;
+      }
+      case 'kite':
+        q.armR = -150 + Math.sin(at * 2.2) * 6;
+        q.armL = 10;
+        q.head = -5 + Math.sin(at * 1.4) * 2;
+        q.eyes = 'h';
+        q.mouth = at % 2.4 < 1.2 ? 's' : 'o';
+        break;
+      case 'sea': {
+        const jump = P.act && P.act.jumping;
+        q.armL = jump ? 160 : 70 + Math.sin(at * 3) * 25;
+        q.armR = jump ? -160 : -70 - Math.sin(at * 3) * 25;
+        q.eyes = 'h';
+        q.mouth = jump ? 'o' : 's';
+        q.rr = Math.sin(at * 1.8) * 2;
+        break;
+      }
+      case 'bury':
+        q.armL = 0;
+        q.armR = 0;
+        q.eyes = at % 2 < 1.4 ? 'h' : 'o';
+        q.mouth = at % 0.7 < 0.35 ? 'o' : 's';
+        q.head = Math.sin(at * 3) * 6;
+        break;
+      case 'lotion':
+        q.armL = 162 + Math.sin(at * 12) * 8;
+        q.armR = -162 - Math.sin(at * 12 + 1) * 8;
+        q.eyes = 'c';
+        q.mouth = 's';
+        break;
+      case 'blow':
+        q.armR = -124 + Math.sin(at * 3) * 3;
+        q.armL = 6;
+        q.mouth = 'o';
+        q.eyes = at % 1.6 < 1.2 ? 'o' : 'h';
+        q.head = Math.sin(at * 2) * 2;
+        break;
+      case 'stir':
+        q.armR = 44 + Math.sin(at * 8) * 14;
+        q.armL = -36;
+        q.head = 8;
+        q.eyes = 'h';
+        q.mouth = at % 1.4 < 0.7 ? 's' : 'o';
+        break;
       case 'oops':
         q.armL = 40;
         q.armR = -40;
@@ -373,7 +448,7 @@ export function createPlayer(layer, opts) {
       default:
         break;
     }
-    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'brush', 'dance', 'sled', 'twirl', 'wave', 'jump', 'swim', 'bounce', 'cannon', 'sunbathe', 'dig', 'grill'].includes(name)) {
+    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'brush', 'dance', 'sled', 'twirl', 'wave', 'jump', 'swim', 'bounce', 'cannon', 'sunbathe', 'dig', 'grill', 'angel', 'kite', 'sea', 'bury', 'lotion', 'blow', 'stir'].includes(name)) {
       // segurando algo: braço um pouco para a frente
       q.armR = Math.max(q.armR, 26);
     }

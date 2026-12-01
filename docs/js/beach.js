@@ -1185,12 +1185,34 @@ export function initBeach(api) {
     if (id === 'out') { climbOut(); return true; }
     return false;
   }
+  // atalhos do balão (ela vai sozinha até lá)
+  function ctx(id) {
+    const pl = P();
+    if (id === 'bedjump') { bedJump(); return true; }
+    if (id === 'capy') {
+      const live = capys.filter((k) => !k.gone && !k.fleeing);
+      if (!live.length) { sayHead('As capivaras foram nadar! Já voltam 🐾'); return true; }
+      live.sort((a, b) => Math.abs(a.x - pl.x) - Math.abs(b.x - pl.x));
+      petCapy(live[0]);
+      return true;
+    }
+    if (id === 'pool') { jumpIn(Math.max(300, Math.min(700, pl.x - X(BP, 0)))); return true; }
+    if (id === 'shell') {
+      const els = [...api.svg.querySelectorAll('.bp-shell')];
+      if (!els.length) { sayHead('Já peguei todas as conchas daqui! 🐚'); return true; }
+      const pos = (g) => { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform')); return m ? Math.abs(+m[1] - pl.x) : 1e9; };
+      els.sort((a, b) => pos(a) - pos(b));
+      pickShell(els[0]);
+      return true;
+    }
+    return false;
+  }
   function swimBubbleItems() {
     return [{ id: 'float', icon: '🛟', label: 'Boia' }, { id: 'dive', icon: '🤿', label: 'Mergulhar' }, { id: 'out', icon: '🪜', label: 'Sair' }];
   }
 
   return {
-    setup, teardown, start, stop, tap, toy, spot, bubbleItems, bubbleAction, swimBubbleItems, eatIcecream,
+    setup, teardown, start, stop, tap, toy, spot, bubbleItems, bubbleAction, swimBubbleItems, eatIcecream, ctx,
     get swimming() { return !!swim; },
     get night() { return night; },
   };
