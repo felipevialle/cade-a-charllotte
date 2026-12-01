@@ -13,13 +13,13 @@ import { createCats, CATS, catPortrait, depthSort } from './cats.js';
 import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty, avatarSVG } from './avatar.js';
 import { travelMapSVG, runTrip, runPortal, DESTINOS } from './travel.js';
 import { initBeach } from './beach.js';
-import { initActs } from './acts.js';
+import { initActs, SING_SONGS, FACES } from './acts.js';
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.4';
+export const APP_VERSION = '5.5';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -1747,8 +1747,15 @@ function openBubble(page = 0) {
     const free = Math.max(0, 3 - heldItems.length);
     if (page === 0) {
       items = [...heldItems, ...ctxItems.slice(0, free), { id: 'dance', icon: '💃', label: 'Dançar' }, { id: 'closet', icon: '👗', label: 'Roupas' }, { id: 'more', icon: '➕', label: 'Mais' }];
+    } else if (page === 'sing') {
+      items = [...SING_SONGS.map((s) => ({ id: `sing:${s.id}`, icon: s.icon, label: s.label })), { id: 'more', icon: '⬅️', label: 'Voltar' }];
+    } else if (page === 'faces') {
+      items = [...FACES.map((f) => ({ id: `face:${f.id}`, icon: f.icon, label: f.label })), { id: 'more', icon: '⬅️', label: 'Voltar' }];
     } else {
-      items = [...ctxItems.slice(free), { id: 'jump', icon: '🤸', label: 'Pular' }, { id: 'wave', icon: '👋', label: 'Oi!' }, { id: 'cats', icon: '🐱', label: 'Chamar gatas' }, { id: 'back', icon: '⬅️', label: 'Voltar' }];
+      const snake = myLook().neck === 'cobra' ? [{ id: 'snake', icon: '🐍', label: 'Cobrinha' }] : [];
+      items = [...ctxItems.slice(free), { id: 'jump', icon: '🦘', label: 'Pular' }, { id: 'acro', icon: '🤸', label: acts ? acts.acroLabel() : 'Estrela' },
+        { id: 'singmenu', icon: '🎤', label: 'Cantar' }, { id: 'facemenu', icon: '😜', label: 'Caretas' }, ...snake,
+        { id: 'wave', icon: '👋', label: 'Oi!' }, { id: 'cats', icon: '🐱', label: 'Chamar gatas' }, { id: 'back', icon: '⬅️', label: 'Voltar' }];
     }
   }
   const el = document.createElement('div');
@@ -1822,7 +1829,23 @@ function bubbleAction(id) {
     case 'feedcats':
       if (acts) acts.feedCats();
       return null;
+    case 'snake':
+      if (acts) acts.snakePet();
+      return null;
+    case 'acro':
+      if (acts) acts.acrobat();
+      return null;
+    case 'singmenu':
+      play('tap');
+      openBubble('sing');
+      return null;
+    case 'facemenu':
+      play('tap');
+      openBubble('faces');
+      return null;
     default:
+      if (id.startsWith('sing:')) { if (acts) acts.sing(id.slice(5)); return null; }
+      if (id.startsWith('face:')) { if (acts) acts.face(id.slice(5)); return null; }
       if (id.startsWith('ctx:')) {
         const a = (G.ctx || []).find((x) => `ctx:${x.id}` === id);
         if (a) { play('tap'); a.run(); }
@@ -2947,7 +2970,7 @@ beach = initBeach({
 acts = initActs({
   svg, state, save, get G() { return G; }, player: () => player, cats: () => cats, play, playSong, stopSong, floatLabel, burst, toast, openModal, closeModal,
   svgToClient, clientToSvg, speechAt, speak, stopSpeaking, bumpStat, actorsLayer, depthSort, headClient, keyOf, nome, clampGround, addOverlaySVG, dropHeld,
-  myLook, readAloud: () => state.readAloud !== false,
+  myLook, readAloud: () => state.readAloud !== false, roomBounds: () => [roomMinX(), roomMaxX()],
   setLook: (look) => { state.avatar = look; save(); if (player) player.setLook(normalizeLook(look)); },
 });
 

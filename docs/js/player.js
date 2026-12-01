@@ -34,6 +34,12 @@ const TOOLS = {
     '<path d="M-22 -8 L0 -2 L22 -8 L22 18 L0 24 L-22 18 Z" fill="none" stroke="#E5533D" stroke-width="2.4"/>' +
     '<path d="M-16 2 L-4 5 M-16 8 L-4 11 M4 5 L16 2 M4 11 L16 8" stroke="#B8AA98" stroke-width="1.4"/></g>',
   spool: '<g><rect x="-7" y="-9" width="14" height="18" rx="4" fill="#E9C79A"/><rect x="-9" y="-3" width="18" height="6" rx="2" fill="#E5533D"/></g>',
+  // microfone rosa de brinquedo (cantar)
+  mic: '<g transform="rotate(-10)">' +
+    '<rect x="-42" y="-4" width="44" height="8" rx="4" fill="#FF6FA3"/><rect x="-14" y="-4.5" width="5" height="9" rx="2" fill="#FFD23F"/>' +
+    '<circle cx="-49" cy="0" r="9.5" fill="#D5DAE2" stroke="#8C939E" stroke-width="1.6"/>' +
+    '<path d="M-55 -4.5 L-43 -4.5 M-57.5 0 L-40.5 0 M-55 4.5 L-43 4.5 M-49 -9 L-49 9" stroke="#8C939E" stroke-width="1"/>' +
+    '<circle cx="-52" cy="-4" r="2" fill="#FFFFFF" opacity=".8"/></g>',
 };
 
 const ACTS = {
@@ -80,7 +86,17 @@ const ACTS = {
   lotion: { pos: 'stand', dur: 2.4 },
   blow: { pos: 'stand', dur: 5.5 },
   stir: { pos: 'stand', dur: Infinity },
+  // ações 11 a 14 do balão (v5.5)
+  snake: { pos: 'stand', dur: 3.2 },
+  cartwheel: { pos: 'stand', dur: 1.15 },
+  flip: { pos: 'stand', dur: 1.3 },
+  sing: { pos: 'stand', dur: 12 },
+  laugh: { pos: 'stand', dur: 2.6 },
+  yawn: { pos: 'stand', dur: 3 },
+  sneeze: { pos: 'stand', dur: 2.4 },
+  scare: { pos: 'stand', dur: 2.1 },
 };
+const smooth = (k) => { const u = Math.min(1, Math.max(0, k)); return u * u * (3 - 2 * u); };
 
 export function createPlayer(layer, opts) {
   const o = {
@@ -105,7 +121,8 @@ export function createPlayer(layer, opts) {
     parts = {
       rig: q('.av-rig'), head: q('.av-head'), hairb: q('.av-hairb'), legL: q('.av-legL'), legR: q('.av-legR'),
       armL: q('.av-armL'), armR: q('.av-armR'), held: q('.av-held'), stand: q('.av-stand'), sit: q('.av-sit'),
-      eo: q('.av-eo'), ec: q('.av-ec'), eh: q('.av-eh'), ms: q('.av-ms'), mo: q('.av-mo'), mc: q('.av-mc'), shadow: q('.av-shadow'), zz: q('.pl-zz'),
+      eo: q('.av-eo'), ec: q('.av-ec'), eh: q('.av-eh'), ew: q('.av-ew'), ms: q('.av-ms'), mo: q('.av-mo'), mc: q('.av-mc'), my: q('.av-my'),
+      shadow: q('.av-shadow'), zz: q('.pl-zz'), snake: q('.av-snake'), tongue: q('.av-tongue'), snakeUp: q('.av-snakeUp'), tongueUp: q('.av-tongueUp'),
     };
     cache = new Map();
   }
@@ -124,8 +141,11 @@ export function createPlayer(layer, opts) {
 
   // ---------- pose a cada quadro ----------
   function pose(t) {
-    const q = { legL: 0, legR: 0, armL: 5, armR: -5, head: 0, rx: 0, ry: 0, rr: 0, legs: 'stand', eyes: 'o', mouth: 's', sx: 1 };
+    // rp: altura do pivô do giro do corpo; sn: giro da cobrinha levantada (null = deitada no pescoço); tg: tamanho da linguinha
+    const q = { legL: 0, legR: 0, armL: 5, armR: -5, head: 0, rx: 0, ry: 0, rr: 0, rp: -40, legs: 'stand', eyes: 'o', mouth: 's', sx: 1, sn: null, tg: 0.001 };
     if (t % 4.1 < 0.13) q.eyes = 'c';
+    // a píton mostra a linguinha de vez em quando
+    if (t % 5.3 < 0.45) q.tg = Math.sin(t * 40) > 0 ? 1 : 0.4;
     const name = P.mode === 'act' ? P.act.name : P.mode;
     const at = P.mode === 'act' ? t - P.act.t0 : t;
     switch (name) {
@@ -439,6 +459,162 @@ export function createPlayer(layer, opts) {
         q.eyes = 'h';
         q.mouth = at % 1.4 < 0.7 ? 's' : 'o';
         break;
+      case 'snake':
+        // carinho na cobrinha: a mão faz carinho no corpo, ela levanta a cabeça até a bochecha e mostra a língua
+        q.armR = 60 + Math.sin(at * 8) * 10;
+        q.armL = 8;
+        q.head = -8 + Math.sin(at * 2) * 2;
+        q.eyes = 'h';
+        q.mouth = at % 1 < 0.5 ? 's' : 'o';
+        q.sn = Math.sin(at * 3) * 7 - 2;
+        q.tg = (at * 6) % 1 < 0.5 ? 1.35 : 0.25;
+        break;
+      case 'cartwheel': {
+        // estrela: gira de lado em volta da cintura, com braços e pernas abertos
+        const k = smooth(at / 1.15);
+        q.rr = 360 * k;
+        q.rp = -110;
+        q.rx = 150 * k;
+        // como uma roda: a ponta mais baixa (mão ou pé) sempre encosta no chão
+        const th = (q.rr * Math.PI) / 180;
+        const low = Math.max(...[[-34, -63], [34, -63], [-46, 104], [46, 104]].map(([px, py]) => px * Math.sin(th) + py * Math.cos(th)));
+        q.ry = 110 - low - 6;
+        q.armL = 170;
+        q.armR = -170;
+        q.legL = 28;
+        q.legR = -28;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        break;
+      }
+      case 'flip': {
+        // cambalhota: agacha, rola encolhidinha para a frente e termina de braços para cima
+        const k = at / 1.3;
+        if (k < 0.2) {
+          const u = k / 0.2;
+          q.ry = 16 * u;
+          q.armL = 30 * u;
+          q.armR = -30 * u;
+          q.head = 8 * u;
+          q.legL = -10 * u;
+          q.legR = -10 * u;
+        } else if (k < 0.88) {
+          const u = smooth((k - 0.2) / 0.68);
+          q.rr = 360 * u;
+          q.rp = -100;
+          q.rx = 110 * u;
+          q.ry = 16 * (1 - u) - Math.sin(Math.PI * u) * 64;
+          q.legL = -75;
+          q.legR = -68;
+          q.armL = -40;
+          q.armR = -40;
+          q.head = 14;
+          q.eyes = 'c';
+          q.mouth = 'o';
+        } else {
+          q.rx = 110;
+          q.ry = Math.sin(Math.PI * Math.min(1, (k - 0.88) / 0.12)) * 5;
+          q.armL = 150;
+          q.armR = -150;
+          q.eyes = 'h';
+          q.mouth = 'o';
+        }
+        break;
+      }
+      case 'sing':
+        // microfone na boca, o outro braço acompanhando a música
+        q.armR = -122 + Math.sin(at * 2) * 4;
+        q.armL = 40 + Math.sin(at * 1.6) * 40;
+        q.head = Math.sin(at * 2) * 5;
+        q.rr = Math.sin(at * 2) * 3;
+        q.ry = -Math.abs(Math.sin(at * 4)) * 2;
+        if (at % 3 > 2.2) { q.mouth = 'y'; q.eyes = 'c'; } else { q.mouth = at % 0.5 < 0.3 ? 'o' : 's'; q.eyes = 'h'; }
+        break;
+      case 'laugh':
+        // gargalhada: mãos na barriga, sacudindo
+        q.ry = -Math.abs(Math.sin(at * 14)) * 4;
+        q.rr = Math.sin(at * 7) * 3 - 3;
+        q.armL = -34 + Math.sin(at * 14) * 4;
+        q.armR = 34 - Math.sin(at * 14) * 4;
+        q.head = -6 + Math.sin(at * 14) * 3;
+        q.eyes = 'h';
+        q.mouth = (at * 7) % 1 < 0.5 ? 'o' : 'y';
+        break;
+      case 'yawn':
+        if (at < 1.7) {
+          // espreguiça na ponta do pé, bocão aberto
+          const e = smooth(at / 0.6);
+          q.armL = 165 * e + Math.sin(at * 3) * 4;
+          q.armR = -165 * e - Math.sin(at * 3) * 4;
+          q.head = -8 * e;
+          q.ry = -5 * e;
+          q.mouth = 'y';
+          q.eyes = 'c';
+        } else {
+          const e = smooth((at - 1.7) / 0.7);
+          q.armL = 165 * (1 - e) + 5 * e;
+          q.armR = -165 * (1 - e) - 5 * e;
+          q.head = 6 * e;
+          q.eyes = (at % 1.1) < 0.55 ? 'c' : 'o';
+          q.mouth = 's';
+        }
+        break;
+      case 'sneeze':
+        if (at < 1.1) {
+          // "Aaa... aaa...": a cabeça vai para trás
+          const u = at / 1.1;
+          q.head = -12 * u;
+          q.rr = -4 * u;
+          q.ry = -3 * u;
+          q.armL = 18;
+          q.armR = -18;
+          q.eyes = 'c';
+          q.mouth = u > 0.3 ? 'y' : 'o';
+        } else if (at < 1.5) {
+          // ATCHIM!
+          q.head = 14;
+          q.rr = 7;
+          q.ry = 3;
+          q.armL = -24;
+          q.armR = 24;
+          q.eyes = 'c';
+          q.mouth = 'o';
+        } else {
+          q.armR = 30 + Math.sin(at * 12) * 8;
+          q.head = 3;
+          q.eyes = 'h';
+          q.mouth = 's';
+        }
+        break;
+      case 'scare':
+        if (at < 0.25) {
+          // pulinho para trás, mãos para cima
+          const u = at / 0.25;
+          q.rx = -26 * u;
+          q.ry = -Math.sin(Math.PI * u) * 30;
+          q.armL = 150;
+          q.armR = -150;
+          q.eyes = 'w';
+          q.mouth = 'y';
+        } else if (at < 1.35) {
+          // tremendo de susto
+          q.rx = -26 + Math.sin(at * 50) * 1.6;
+          q.armL = 130 + Math.sin(at * 40) * 6;
+          q.armR = -130 - Math.sin(at * 40) * 6;
+          q.legL = 6;
+          q.legR = -6;
+          q.eyes = 'w';
+          q.mouth = 'y';
+        } else {
+          // ufa! mão no peito
+          q.rx = -26;
+          q.armR = 36;
+          q.armL = 8;
+          q.head = 4;
+          q.eyes = 'h';
+          q.mouth = 's';
+        }
+        break;
       case 'oops':
         q.armL = 40;
         q.armR = -40;
@@ -448,7 +624,7 @@ export function createPlayer(layer, opts) {
       default:
         break;
     }
-    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'brush', 'dance', 'sled', 'twirl', 'wave', 'jump', 'swim', 'bounce', 'cannon', 'sunbathe', 'dig', 'grill', 'angel', 'kite', 'sea', 'bury', 'lotion', 'blow', 'stir'].includes(name)) {
+    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'brush', 'dance', 'sled', 'twirl', 'wave', 'jump', 'swim', 'bounce', 'cannon', 'sunbathe', 'dig', 'grill', 'angel', 'kite', 'sea', 'bury', 'lotion', 'blow', 'stir', 'snake', 'cartwheel', 'flip', 'sing', 'laugh', 'yawn', 'sneeze', 'scare'].includes(name)) {
       // segurando algo: braço um pouco para a frente
       q.armR = Math.max(q.armR, 26);
     }
@@ -471,7 +647,7 @@ export function createPlayer(layer, opts) {
     if (P.mode === 'carried') s = scaleFor(GROUND_MAX - 30);
     if (pos === 'lie') { rig = `rotate(-90) translate(0 ${f1(q.ry)})`; dir = 1; } else if (pos === 'sit' || pos === 'hidden') {
       rig = `translate(${f1(q.rx)} ${f1(80 + q.ry)}) rotate(${f1(q.rr)} 0 -80)`;
-    } else rig = `translate(${f1(q.rx)} ${f1(q.ry)}) rotate(${f1(q.rr)} 0 -40)`;
+    } else rig = `translate(${f1(q.rx)} ${f1(q.ry)}) rotate(${f1(q.rr)} 0 ${q.rp})`;
     if (P.fall) y = P.fall.y;
     set(el, 'transform', `translate(${f1(x)} ${f1(y)}) scale(${(dir * s * q.sx).toFixed(3)} ${s.toFixed(3)})`);
     set(parts.rig, 'transform', rig);
@@ -488,10 +664,19 @@ export function createPlayer(layer, opts) {
     set(parts.eo, 'display', q.eyes === 'o' ? 'inline' : 'none');
     set(parts.ec, 'display', q.eyes === 'c' ? 'inline' : 'none');
     set(parts.eh, 'display', q.eyes === 'h' ? 'inline' : 'none');
+    set(parts.ew, 'display', q.eyes === 'w' ? 'inline' : 'none');
+    set(parts.my, 'display', q.mouth === 'y' ? 'inline' : 'none');
+    const snakeUp = q.sn != null;
+    set(parts.snake, 'display', snakeUp ? 'none' : 'inline');
+    set(parts.snakeUp, 'display', snakeUp ? 'inline' : 'none');
+    if (snakeUp) set(parts.snakeUp, 'transform', `rotate(${f1(q.sn)} -17 -110)`);
+    set(parts.tongue, 'transform', `scale(${q.tg.toFixed(3)} 1)`);
+    set(parts.tongueUp, 'transform', `scale(${q.tg.toFixed(3)} 1)`);
     set(parts.ms, 'display', q.mouth === 's' ? 'inline' : 'none');
     set(parts.mo, 'display', q.mouth === 'o' ? 'inline' : 'none');
     set(parts.mc, 'display', q.mouth === 'c' ? 'inline' : 'none');
     set(parts.shadow, 'display', pos === 'stand' && P.mode !== 'carried' ? 'inline' : 'none');
+    set(parts.shadow, 'transform', `translate(${f1(q.rx)} 0)`);
     const sleeping = A && A.name === 'sleep';
     set(parts.zz, 'display', sleeping ? 'inline' : 'none');
     if (sleeping) set(parts.zz, 'transform', `translate(-96 ${f1(-34 - (t % 2) * 8)}) scale(.8)`);

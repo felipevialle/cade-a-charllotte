@@ -329,6 +329,8 @@ function eyesOpen(eye) {
 }
 const eyesClosed = () => L('M-22 -172 Q-15 -166 -8 -172 M8 -172 Q15 -166 22 -172', '#3B2418', 2.4);
 const eyesHappy = () => L('M-22 -170 Q-15 -179 -8 -170 M8 -170 Q15 -179 22 -170', '#3B2418', 2.6);
+// arregalados (susto): mais brancos e pupila pequenininha
+const eyesWide = () => [-15, 15].map((x) => E(x, -174, 10, 11.5, '#fff', 'stroke="#3B2418" stroke-width="1.4"') + C(x, -173, 3.2, '#2A1A12') + C(x + 1.4, -174.4, 1, '#fff')).join('');
 
 function mouthSVG(kind, look, lipC) {
   const lip = lipC || '#B5485A';
@@ -364,7 +366,7 @@ function faceSVG(look) {
   s += E(0, HEAD_Y, 41, 43, skin.c);
   s += P('M22 -208 Q42 -196 41 -172 Q40 -150 28 -140 Q36 -170 22 -208 Z', skin.sh, 'opacity=".35"');
   if (shadow.c) s += E(-15, -179, 10, 6, shadow.c, 'opacity=".75"') + E(15, -179, 10, 6, shadow.c, 'opacity=".75"');
-  s += `<g class="av-eo">${eyesOpen(eye)}</g><g class="av-ec" display="none">${eyesClosed()}</g><g class="av-eh" display="none">${eyesHappy()}</g>`;
+  s += `<g class="av-eo">${eyesOpen(eye)}</g><g class="av-ec" display="none">${eyesClosed()}</g><g class="av-eh" display="none">${eyesHappy()}</g><g class="av-ew" display="none">${eyesWide()}</g>`;
   s += L('M-22 -190 Q-15 -194 -8 -191 M8 -191 Q15 -194 22 -190', hc.sh, 2.6);
   s += L('M-2 -162 Q0 -159.5 2.5 -162', skin.sh, 2.2);
   s += E(-27, -156, 7.5, 4.5, blush.c || '#FF9AAE', `opacity="${blush.c ? '.55' : '.22'}"`) + E(27, -156, 7.5, 4.5, blush.c || '#FF9AAE', `opacity="${blush.c ? '.55' : '.22'}"`);
@@ -381,7 +383,9 @@ function faceSVG(look) {
     case 'protetor': s += E(0, -162, 6, 4.5, '#FFFFFF', 'opacity=".95"') + L('M-33 -160 L-21 -158 M-32 -153 L-21 -152 M33 -160 L21 -158 M32 -153 L21 -152', '#FFFFFF', 3, 'opacity=".9"'); break;
     default: break;
   }
-  s += `<g class="av-ms">${mouthSVG('smile', look, lips.c)}</g><g class="av-mo" display="none">${mouthSVG('open', look, lips.c)}</g><g class="av-mc" display="none">${mouthSVG('chew', look, lips.c)}</g>`;
+  s += `<g class="av-ms">${mouthSVG('smile', look, lips.c)}</g><g class="av-mo" display="none">${mouthSVG('open', look, lips.c)}</g><g class="av-mc" display="none">${mouthSVG('chew', look, lips.c)}</g>` +
+    // boca bem aberta, redondinha (bocejo, susto, nota comprida cantando)
+    `<g class="av-my" display="none">${E(0, -149, 7.5, 9.5, '#7A2E3C', `stroke="${lips.c || '#B5485A'}" stroke-width="1.6"`)}${E(0, -143.5, 4.5, 2.6, '#FF8FA0')}</g>`;
   return s;
 }
 
@@ -436,7 +440,9 @@ function neckSVG(id) {
       const body = 'M-12 -133 C-22 -122 -21 -104 -9 -98 C4 -92 19 -99 18 -114 C17 -122 15 -128 12 -133';
       const tail = 'M18 -112 C22 -104 20 -96 14 -92';
       return L(body, '#5B4330', 11) + L(body, '#D9BE84', 5, 'stroke-dasharray="6 8" opacity=".95"') + L(tail, '#5B4330', 6) +
-        `<g transform="translate(-16 -104) rotate(-20)">${E(0, 0, 9, 6.5, '#5B4330')}${E(-2, 0, 4.5, 3, '#D9BE84', 'opacity=".8"')}${C(4, -3, 1.5, '#1A1410')}${C(4, 3, 1.5, '#1A1410')}${L('M8 0 L13 0 M13 0 L16 -2 M13 0 L16 2', '#E0213B', 1.3)}</g>`;
+        // cabeça e linguinha em grupos próprios: o player mexe nelas no "carinho na cobrinha"
+        `<g transform="translate(-16 -104) rotate(-20)"><g class="av-snake">${E(0, 0, 9, 6.5, '#5B4330')}${E(-2, 0, 4.5, 3, '#D9BE84', 'opacity=".8"')}${C(4, -3, 1.5, '#1A1410')}${C(4, 3, 1.5, '#1A1410')}` +
+        `<g transform="translate(8 0)"><g class="av-tongue">${L('M0 0 L5 0 M5 0 L8 -2 M5 0 L8 2', '#E0213B', 1.3)}</g></g></g></g>`;
     }
     case 'colar': {
       let s = '';
@@ -450,6 +456,14 @@ function neckSVG(id) {
       L('M-16 -126 L-12 -120 M-4 -124 L0 -118 M8 -124 L12 -118 M10 -110 L22 -110 M10 -102 L22 -102', '#FFFFFF', 3) + L('M12 -94 v5 M16 -94 v5 M20 -94 v5', '#3E7CE0', 2);
     default: return '';
   }
+}
+
+// píton levantando a cabeça até a bochecha (só aparece no "carinho na cobrinha"; fica por cima dos braços)
+function snakeUpSVG() {
+  const neck = 'M-17 -110 C-44 -112 -58 -134 -52 -148';
+  return `<g class="av-snakeUp" display="none">${L(neck, '#5B4330', 10)}${L(neck, '#D9BE84', 4.5, 'stroke-dasharray="6 8" opacity=".95"')}` +
+    `<g transform="translate(-46 -151) rotate(-8)">${E(0, 0, 9.5, 7, '#5B4330')}${E(-2, 0, 4.8, 3.2, '#D9BE84', 'opacity=".8"')}${C(4, -3.2, 1.6, '#1A1410')}${C(4, 3.2, 1.6, '#1A1410')}` +
+    `<g transform="translate(9 0)"><g class="av-tongueUp">${L('M0 0 L6 0 M6 0 L9.5 -2.4 M6 0 L9.5 2.4', '#E0213B', 1.4)}</g></g></g></g>`;
 }
 
 // ---------- roupas ----------
@@ -657,6 +671,7 @@ export function avatarSVG(lookIn, { cls = '', hit = true, held = '' } = {}) {
       ${neckSVG(look.neck)}
       ${head}
       ${armL}${armR}
+      ${look.neck === 'cobra' ? snakeUpSVG() : ''}
     </g>
     ${hit ? '<rect class="av-hit" x="-50" y="-245" width="100" height="250" fill="#fff" fill-opacity="0"/>' : ''}
   </g>`;

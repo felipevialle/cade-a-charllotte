@@ -155,6 +155,16 @@ export const sfx = {
   ribbit() { tone(180, 0, 0.12, { type: 'square', gain: 0.06, slideTo: 260 }); tone(200, 0.16, 0.14, { type: 'square', gain: 0.06, slideTo: 300 }); },
   capy() { tone(900, 0, 0.09, { type: 'sine', gain: 0.08, slideTo: 1200 }); tone(950, 0.14, 0.09, { type: 'sine', gain: 0.07, slideTo: 1250 }); },
   scrub() { noise(0, 0.07, 0.1, 3800); noise(0.14, 0.07, 0.1, 3400); },
+  // ações 11 a 14 do balão (v5.5)
+  hiss() { noise(0, 0.55, 0.07, 6500); },
+  laugh() { [0, 0.15, 0.3, 0.45, 0.6].forEach((t, i) => tone(660 - i * 30, t, 0.1, { type: 'triangle', gain: 0.1, slideTo: 540 - i * 30 })); },
+  achoo() {
+    tone(480, 0, 0.5, { type: 'triangle', gain: 0.06, slideTo: 680 });
+    tone(540, 0.55, 0.45, { type: 'triangle', gain: 0.07, slideTo: 800 });
+    noise(1.1, 0.28, 0.35, 2600);
+    tone(1100, 1.1, 0.2, { type: 'sawtooth', gain: 0.05, slideTo: 380 });
+  },
+  scare() { tone(700, 0, 0.12, { type: 'square', gain: 0.05, slideTo: 1500 }); tone(1500, 0.12, 0.3, { type: 'triangle', gain: 0.08, slideTo: 900 }); },
 };
 
 export function play(name) {
@@ -238,7 +248,10 @@ let bus = null;
 let songListener = null;
 let songTimer = 0;
 export function onSongChange(fn) { songListener = fn; }
-const tellSong = (id) => { try { if (songListener) songListener(id); } catch { /* */ } };
+let nowPlaying = null;
+const tellSong = (id) => { nowPlaying = id; try { if (songListener) songListener(id); } catch { /* */ } };
+// qual música está tocando agora (null = nenhuma)
+export const songNow = () => nowPlaying;
 export function stopSong() {
   clearTimeout(songTimer);
   tellSong(null);

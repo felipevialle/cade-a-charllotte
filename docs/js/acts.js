@@ -2,6 +2,24 @@
 // baú do sótão, abóbora esculpida, pipa, banho de mar, enterrar na areia e protetor solar.
 // O main.js entrega as ferramentas dele em `api`.
 import { RW, starPath } from './art.js';
+import { SONG_BOOK, songNow } from './audio.js';
+import { scaleFor } from './player.js';
+
+// cantar: músicas que aparecem no balão
+export const SING_SONGS = [
+  { id: 'jingle', icon: '🔔', label: 'Jingle Bells' },
+  { id: 'silent', icon: '🌟', label: 'Noite Feliz' },
+  { id: 'tannenbaum', icon: '🎄', label: 'Pinheirinho' },
+  { id: 'wewish', icon: '🎅', label: 'We Wish' },
+  { id: 'deck', icon: '🎁', label: 'Deck the Halls' },
+];
+// caretas
+export const FACES = [
+  { id: 'laugh', icon: '😂', label: 'Rir' },
+  { id: 'yawn', icon: '🥱', label: 'Bocejar' },
+  { id: 'sneeze', icon: '🤧', label: 'Espirrar' },
+  { id: 'scare', icon: '😱', label: 'Susto' },
+];
 
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
@@ -620,6 +638,114 @@ export function initActs(api) {
     if (!reached) setTimeout(() => api.toast('🐾 As gatas ficam dentro de casa: elas vieram até a porta!', 3000), 1600);
   }
 
+  // ======================= 11. carinho na cobrinha =======================
+  function snakePet() {
+    const pl = P();
+    if (api.myLook().neck !== 'cobra') return;
+    api.play('hiss');
+    pl.doAct('snake');
+    setTimeout(() => { if (pl.act === 'snake') sayHead(pickOne(['🐍 Ssssss! 💛', 'Ela gosta de carinho! 🐍', 'Sssss... cosquinha! 😆'])); }, 400);
+    setTimeout(() => {
+      if (pl.act !== 'snake') return;
+      api.play('hiss');
+      burstAt(pl.x - pl.dir * 14, pl.y - 100, ['💛', '💚', '✨'], 6);
+    }, 1700);
+  }
+
+  // ======================= 12. estrela e cambalhota (uma de cada vez) =======================
+  let acroN = 0;
+  const acroLabel = () => (acroN % 2 ? 'Cambalhota' : 'Estrela');
+  function acrobat() {
+    const pl = P();
+    const kind = acroN % 2 ? 'flip' : 'cartwheel';
+    acroN++;
+    const dist = (kind === 'cartwheel' ? 150 : 110) * scaleFor(pl.y);
+    const [minX, maxX] = api.roomBounds();
+    // vai para o lado que tiver mais espaço
+    let d = pl.dir;
+    if (pl.x + d * dist > maxX - 60 || pl.x + d * dist < minX + 60) d = -d;
+    const tx = Math.max(minX + 60, Math.min(maxX - 60, pl.x + d * dist));
+    api.play(kind === 'cartwheel' ? 'boing' : 'whoosh');
+    pl.doAct(kind, {
+      face: d,
+      stand: [tx, pl.y],
+      then: () => {
+        api.play('sparkle');
+        sayHead(kind === 'cartwheel' ? pickOne(['🤸 Estrela!', 'Ta-dá! ⭐', 'Uma estrela perfeita! ⭐']) : pickOne(['Cambalhota! 🙌', 'Ta-dá! 🙌', 'Rolei! 😄']));
+        const h = api.headClient();
+        api.burst(h.x, h.y + 20, ['⭐', '✨', '💖'], 8);
+        api.bumpStat('acro');
+      },
+    });
+  }
+
+  // ======================= 13. cantar =======================
+  let singToken = 0;
+  function sing(id) {
+    const pl = P();
+    if (!SONG_BOOK[id]) return;
+    const secs = api.playSong(id);
+    const dur = Math.min(secs, 16);
+    const token = ++singToken;
+    pl.doAct('sing', {
+      dur,
+      tool: 'mic',
+      // parou de cantar antes da música acabar: a música para junto (se ainda for a dela)
+      onEnd: () => { if (token === singToken && songNow() === id) api.stopSong(); },
+    });
+    sayHead(`🎤 ${SONG_BOOK[id].name}`);
+    const notes = ['♪', '♫', '♬', '🎵'];
+    for (let i = 1; i < Math.floor(dur / 0.6); i++) {
+      setTimeout(() => {
+        if (token !== singToken || pl.act !== 'sing') return;
+        const h = api.headClient();
+        api.floatLabel(notes[i % notes.length], h.x + pl.dir * (30 + Math.random() * 50), h.y + 30 + Math.random() * 20);
+      }, i * 600);
+    }
+  }
+
+  // ======================= 14. caretas =======================
+  function face(kind) {
+    const pl = P();
+    switch (kind) {
+      case 'laugh':
+        api.play('laugh');
+        pl.doAct('laugh');
+        sayHead(pickOne(['Hahaha! 😂', 'Kkkkkk! 🤣', 'Hihihi! 😆']));
+        setTimeout(() => { if (pl.act === 'laugh') { api.play('laugh'); sayHead('Hahaha! 🤣'); } }, 1300);
+        break;
+      case 'yawn':
+        api.play('yawn');
+        pl.doAct('yawn');
+        sayHead('🥱 Aaaaahhh...');
+        setTimeout(() => { if (pl.act === 'yawn') sayHead('Que soninho... 😴'); }, 1800);
+        break;
+      case 'sneeze':
+        api.play('achoo');
+        pl.doAct('sneeze');
+        sayHead('Aaa... aaa...');
+        setTimeout(() => {
+          if (pl.act !== 'sneeze') return;
+          const h = api.headClient();
+          api.floatLabel('ATCHIM! 🤧', h.x, h.y);
+          api.burst(h.x + pl.dir * 30, h.y + 40, ['💦', '✨', '💨'], 8);
+        }, 1100);
+        setTimeout(() => { if (pl.act === 'sneeze') { sayHead('Saúde! 😄'); api.play('meow'); } }, 1750);
+        break;
+      case 'scare': {
+        api.play('scare');
+        const [minX, maxX] = api.roomBounds();
+        const tx = Math.max(minX + 50, Math.min(maxX - 50, pl.x - pl.dir * 26 * scaleFor(pl.y)));
+        pl.doAct('scare', { stand: [tx, pl.y] });
+        sayHead('😱 Aaaaah!');
+        setTimeout(() => { if (pl.act === 'scare') sayHead('Ufa! Foi só um susto! 😅'); }, 1450);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
   // ======================= toques =======================
   function tap(target) {
     const soap = target.closest && target.closest('.soap');
@@ -631,5 +757,5 @@ export function initActs(api) {
     return false;
   }
 
-  return { setup, tap, cookies, eatCookie, feedCats, soapBubbles, story, snowman, snowAngel, trunk, carvePumpkin, kite, seaBath, bury, sunscreen, callCats };
+  return { setup, tap, cookies, eatCookie, feedCats, soapBubbles, story, snowman, snowAngel, trunk, carvePumpkin, kite, seaBath, bury, sunscreen, callCats, snakePet, acrobat, acroLabel, sing, face };
 }
