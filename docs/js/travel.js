@@ -1,0 +1,351 @@
+// Viagens: o mapa dos lugares e a viagem animada (de carro) entre eles.
+// A viagem de verdade leva horas; aqui é tudo acelerado (a mais longa dura uns 10 segundos).
+import { avatarSVG } from './avatar.js';
+import { capySVG } from './beach.js';
+
+const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
+const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
+const e = (cx, cy, rx, ry, f, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${extra}/>`;
+const p = (d, f, extra = '') => `<path d="${d}" fill="${f}" ${extra}/>`;
+const line = (d, col, w = 2, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const T = (x, y, s, size, fill, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" font-family="Fredoka, Arial Rounded MT Bold, Arial, sans-serif" font-weight="700" ${extra}>${s}</text>`;
+const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
+
+// ---------- destinos ----------
+export const DESTINOS = {
+  casa: { id: 'casa', name: 'Nossa casa', icon: '🏠', x: 560, y: 236, hours: 0, open: true },
+  praia: { id: 'praia', name: 'Casa de Praia', sub: 'Frade · Angra dos Reis', icon: '🏖️', x: 318, y: 312, hours: 4, how: 'carro', open: true },
+  silvana: { id: 'silvana', name: 'Casa da vó Silvana', sub: 'Piratininga · Niterói', icon: '🏡', x: 742, y: 226, hours: 1, how: 'carro', open: false },
+  rosanne: { id: 'rosanne', name: 'Casa da vó Rosanne', sub: 'Brasília', icon: '🏡', x: 250, y: 92, hours: 2, how: 'avião', open: false },
+};
+export const tripSeconds = (hours) => Math.max(4, Math.min(10, hours * 2.5));
+const howIcon = (d) => (d.how === 'avião' ? '✈️' : '🚗');
+
+// ---------- mapa ----------
+export function travelMapSVG(current) {
+  const R = rng(7);
+  let trees = '';
+  for (let i = 0; i < 46; i++) {
+    const x = 20 + R() * 760;
+    const y = 20 + R() * 260;
+    if (y > 190 + x * 0.12 && x > 420) continue;
+    trees += c(x.toFixed(0), y.toFixed(0), 5 + R() * 4, R() < 0.5 ? '#4FA85A' : '#5DB866');
+  }
+  const coast = 'M800 214 Q760 236 724 246 Q700 262 690 284 Q676 300 650 296 Q636 270 612 266 Q600 284 584 290 Q548 300 520 318 Q470 334 430 332 Q392 334 366 344 Q330 356 300 376 Q262 398 228 420';
+  const land = `M0 0 L800 0 L${coast.slice(1)} L0 420 Z`;
+  const hills = [[80, 160, 90], [180, 120, 70], [360, 150, 110], [470, 120, 80], [620, 150, 90], [130, 300, 80], [420, 250, 90]]
+    .map(([x, y, w]) => p(`M${x - w} ${y} Q${x} ${y - w * 0.8} ${x + w} ${y} Z`, '#3E9150', 'opacity=".45"')).join('');
+  const waves = [[620, 360], [700, 330], [520, 390], [740, 390], [430, 400]].map(([x, y]) => line(`M${x} ${y} q8 -6 16 0 q8 6 16 0`, '#FFFFFF', 2.4, 'opacity=".7"')).join('');
+  const roadPraia = line('M560 252 Q520 300 450 316 Q380 326 330 318', '#FFFFFF', 5, 'stroke-dasharray="2 9" opacity=".95"');
+  const roadSilvana = line('M584 246 Q636 292 688 262 Q712 246 736 232', '#FFFFFF', 5, 'stroke-dasharray="2 9" opacity=".95"');
+  const bridge = line('M604 266 L664 276', '#B8C6D3', 7, 'opacity=".9"');
+  const planePath = line('M548 222 Q420 40 262 86', '#FFFFFF', 3.4, 'stroke-dasharray="1 10" opacity=".95"');
+  const plane = `<g transform="translate(404 96) rotate(-12)">${T(0, 10, '✈️', 26, '#fff')}</g>`;
+  const island = p('M268 400 Q290 384 318 390 Q336 396 326 408 Q300 418 272 412 Z', '#5DB866') + p('M690 330 Q700 322 712 328 Q716 336 704 338 Q692 338 690 330 Z', '#5DB866');
+  const pins = Object.values(DESTINOS).map((d) => {
+    const here = d.id === current;
+    const attrs = here ? 'class="tm-pin here"' : d.open ? `class="tm-pin" data-answer="${d.id}"` : `class="tm-pin locked" data-locked-pin="${d.id}"`;
+    const below = d.y < 150 || d.id === 'casa';
+    const ly = below ? d.y + 46 : d.y - 66;
+    const sub = d.hours ? `${howIcon(d)} ${d.hours}h${d.open ? '' : ' · 🔒'}` : '';
+    const w = Math.max(116, d.name.length * 9.2 + 24);
+    const lx = Math.max(w / 2 + 6, Math.min(800 - w / 2 - 6, d.x));
+    return `<g ${attrs}>
+      ${c(d.x, d.y, 26, here ? '#FFE66D' : '#FFFFFF', `stroke="${here ? '#E0A800' : d.open ? '#D9263D' : '#9AA7B4'}" stroke-width="4"`)}
+      ${T(d.x, d.y + 10, d.icon, 26, '#000')}
+      ${d.open ? '' : `${c(d.x + 20, d.y - 20, 11, '#9AA7B4')}${T(d.x + 20, d.y - 15, '🔒', 13, '#fff')}`}
+      ${r(lx - w / 2, ly, w, sub || here ? 40 : 26, '#FFFFFF', 12, 'stroke="#E9DED0" stroke-width="2" opacity=".96"')}
+      ${T(lx, ly + 18, d.name, 15, '#3B2A2A')}
+      ${here ? T(lx, ly + 34, '📍 você está aqui', 11.5, '#D9263D') : sub ? T(lx, ly + 34, sub, 11.5, '#6B5A50') : ''}
+      ${c(d.x, d.y, 44, '#fff', 'fill-opacity="0"')}
+    </g>`;
+  }).join('');
+  return `<svg class="travel-map" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid meet">
+    ${r(0, 0, 800, 420, '#7CC8F0')}${waves}${p(land, '#7BC96F')}${hills}${trees}${island}
+    ${line(coast, '#F2E3B3', 6, 'opacity=".8"')}
+    ${roadPraia}${bridge}${roadSilvana}${planePath}${plane}
+    ${T(700, 404, 'Oceano Atlântico', 15, '#FFFFFF', 'opacity=".85"')}
+    ${pins}
+  </svg>`;
+}
+
+// ---------- paisagem da viagem ----------
+function cowSVG(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${e(0, -26, 30, 17, '#FFFFFF')}${e(-10, -30, 9, 7, '#2A2A30')}${e(12, -22, 8, 6, '#2A2A30')}
+    ${r(-22, -14, 7, 16, '#FFFFFF', 3)}${r(-8, -14, 7, 16, '#FFFFFF', 3)}${r(8, -14, 7, 16, '#FFFFFF', 3)}${r(18, -14, 7, 16, '#FFFFFF', 3)}
+    ${e(34, -36, 13, 10, '#FFFFFF')}${e(42, -32, 8, 6, '#F7B6CF')}${c(32, -40, 2, '#222')}${p('M26 -46 L22 -54 L30 -47 Z', '#E9E0D0')}${line('M-30 -30 Q-38 -24 -36 -14', '#FFFFFF', 3)}</g>`;
+}
+function boatSVG(x, y, s, col = '#FFFFFF') {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${p('M-46 -10 L46 -10 L36 6 L-38 6 Z', col)}${r(-22, -26, 40, 16, '#FFFFFF', 4, 'stroke="#D6E4EE" stroke-width="1.5"')}
+    ${r(-16, -22, 10, 7, '#5DADE2', 2)}${r(-2, -22, 10, 7, '#5DADE2', 2)}${line('M-38 4 L36 4', '#2E5BD6', 3)}</g>`;
+}
+function sailSVG(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${p('M-26 0 L26 0 L20 10 L-20 10 Z', '#D9263D')}${line('M0 0 L0 -56', '#8C5A3C', 2.4)}${p('M2 -54 L28 -6 L2 -6 Z', '#FFFFFF')}${p('M-2 -46 L-22 -6 L-2 -6 Z', '#FFE3B3')}</g>`;
+}
+function palmSVG(x, y, s) {
+  const leaf = (a) => `<path d="M0 0 Q22 -14 46 4 Q22 -4 0 0 Z" fill="#3FA66B" transform="rotate(${a})"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">${line('M0 0 Q-6 -60 6 -120', '#A0703F', 9)}${line('M-3 -30 L5 -32 M-4 -60 L5 -62 M0 -90 L8 -92', '#7E5530', 2)}
+    <g transform="translate(6 -120)">${[-160, -120, -70, -20, 20, 200].map(leaf).join('')}${c(-3, 4, 5, '#7E5530')}${c(6, 6, 5, '#7E5530')}</g></g>`;
+}
+function treeSVG(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${r(-5, -30, 10, 30, '#8C5A3C', 3)}${c(0, -48, 26, '#4FA85A')}${c(-16, -36, 16, '#5DB866')}${c(16, -38, 17, '#3FA66B')}</g>`;
+}
+function buildingSVG(x, w, h, col, R) {
+  let s = r(x, 430 - h, w, h, col, 4);
+  for (let yy = 430 - h + 14; yy < 412; yy += 22) for (let xx = x + 10; xx < x + w - 16; xx += 22) s += r(xx, yy, 12, 12, R() < 0.3 ? '#FFE9A8' : '#CFE8F7', 2);
+  return s;
+}
+
+function thing(kind, svg, x, y) {
+  return `<g class="tr-thing" data-kind="${kind}">${svg}${c(x, y, 46, '#fff', 'fill-opacity="0"')}</g>`;
+}
+
+// faixa de paisagem: u = 0 (saída) → 1 (chegada)
+function stripSVG(toBeach, R) {
+  const MID = 3000; // quanto a camada do meio anda
+  const at = (u) => 550 + u * MID; // posição na camada do meio que fica no centro da tela em u
+  const section = (u) => {
+    const uu = toBeach ? u : 1 - u;
+    return uu < 0.24 ? 'city' : uu < 0.56 ? 'hills' : 'coast';
+  };
+  let back = '';
+  let mid = '';
+  // chão de fundo de cada trecho
+  for (let x = -200; x < MID + 1400; x += 100) {
+    const u = Math.max(0, Math.min(1, (x - 550) / MID));
+    const sec = section(u);
+    if (sec === 'coast') back += r(x, 300, 101, 100, '#4FB3D9') + (R() < 0.4 ? line(`M${x + 20} ${330 + R() * 50} q8 -5 16 0 q8 5 16 0`, '#FFFFFF', 2.2, 'opacity=".7"') : '');
+    else back += p(`M${x} 430 L${x} ${330 + (sec === 'city' ? 40 : 10 * Math.sin(x / 90))} Q${x + 50} ${300 + (sec === 'city' ? 40 : 24 * Math.cos(x / 130))} ${x + 101} ${330 + (sec === 'city' ? 40 : 10 * Math.sin((x + 100) / 90))} L${x + 101} 430 Z`, sec === 'city' ? '#9FD08F' : '#7BC96F');
+    if (sec === 'coast') back += r(x, 398, 101, 32, '#8ED36F');
+  }
+  let x = 0;
+  while (x < MID + 1300) {
+    const u = Math.max(0, Math.min(1, (x - 550) / MID));
+    const sec = section(u);
+    if (sec === 'city') {
+      const w = 70 + R() * 70;
+      mid += buildingSVG(x, w, 90 + R() * 130, ['#F4C7A1', '#C9D6E3', '#F7E1A8', '#E8B4C8', '#D4E8D0'][Math.floor(R() * 5)], R);
+      x += w + 8 + R() * 20;
+    } else if (sec === 'hills') {
+      const k = R();
+      if (k < 0.32) mid += thing('cow', cowSVG(x, 404 + R() * 14, 0.9), x + 8, 380);
+      else if (k < 0.7) mid += treeSVG(x, 404 + R() * 10, 0.8 + R() * 0.4);
+      else mid += treeSVG(x, 396, 0.6);
+      x += 110 + R() * 90;
+    } else {
+      const k = R();
+      if (k < 0.3) mid += thing('boat', R() < 0.5 ? boatSVG(x, 352 + R() * 30, 0.8) : sailSVG(x, 364 + R() * 20, 0.9), x, 340);
+      else if (k < 0.55) mid += thing('capy', capySVG({ x, y: 424, s: 0.48, dir: R() < 0.5 ? 1 : -1, baby: R() < 0.3 }), x, 400);
+      else mid += palmSVG(x, 428, 0.7 + R() * 0.3);
+      x += 120 + R() * 90;
+    }
+  }
+  return { back, mid };
+}
+
+function nearSVG(toBeach, R) {
+  const NEAR = 5000;
+  let s = '';
+  for (let x = 0; x < NEAR + 1200; x += 140 + R() * 60) {
+    const u = Math.max(0, Math.min(1, (x - 550) / NEAR));
+    const uu = toBeach ? u : 1 - u;
+    if (uu > 0.56 && R() < 0.5) s += palmSVG(x, 436, 0.9 + R() * 0.3);
+    else s += r(x, 404, 6, 34, '#FFFFFF', 2) + r(x, 404, 6, 8, '#D9263D', 2);
+  }
+  // placas
+  const sign = (x, text, col = '#2FA35F') => `<g>${r(x - 4, 360, 8, 76, '#9AA7B4', 3)}${r(x - 90, 326, 180, 44, col, 8, 'stroke="#FFFFFF" stroke-width="4"')}${T(x, 355, text, 19, '#FFFFFF')}</g>`;
+  s += sign(550 + 0.3 * NEAR, toBeach ? 'Rio-Santos →' : 'Rio →');
+  s += sign(550 + 0.62 * NEAR, toBeach ? 'Angra dos Reis 🌴' : 'Mangaratiba');
+  s += sign(550 + 0.985 * NEAR, toBeach ? 'Bem-vindos ao Frade!' : 'Chegamos em casa! 🏠', '#D9263D');
+  return s;
+}
+
+function carSVG(look) {
+  const kid = `<g clip-path="url(#trWinB)"><g transform="translate(500 506) scale(.38)">${avatarSVG(look, { hit: false })}</g></g>`;
+  const dad = `<g clip-path="url(#trWinF)">${r(588, 446, 34, 30, '#3B6EA8', 10)}${c(604, 432, 15, '#E8B48C')}${p('M589 430 Q590 414 605 414 Q620 414 620 428 Q612 420 604 424 Q596 420 589 430 Z', '#4A3426')}${c(610, 430, 1.8, '#2A1A10')}</g>`;
+  const catBox = `<g clip-path="url(#trWinT)">${r(418, 428, 48, 36, '#E9DED0', 6)}${line('M424 434 L460 434 M424 442 L460 442 M424 450 L460 450', '#B8AA98', 2)}
+    ${c(432, 446, 8, '#1F1B24')}${p('M425 441 L426 432 L432 439 Z M439 441 L438 432 L432 439 Z', '#1F1B24')}${c(429.5, 446, 1.6, '#F2D24E')}${c(434.5, 446, 1.6, '#F2D24E')}
+    ${c(452, 448, 8, '#2A2530')}${p('M445 443 L446 434 L452 441 Z M459 443 L458 434 L452 441 Z', '#2A2530')}${c(449.5, 448, 1.6, '#9BD36A')}${c(454.5, 448, 1.6, '#9BD36A')}</g>`;
+  const wheel = (x) => `<g class="tr-wheel" data-x="${x}">${c(x, 496, 24, '#2A2A30')}${c(x, 496, 12, '#C9D1DA')}${r(x - 2, 484, 4, 24, '#9AA7B4', 1)}${r(x - 12, 494, 24, 4, '#9AA7B4', 1)}</g>`;
+  return `<g class="tr-car"><g class="tr-bob">
+    <defs><clipPath id="trWinB"><path d="M470 452 L470 420 Q472 412 482 412 L544 412 L544 452 Z"/></clipPath>
+      <clipPath id="trWinF"><path d="M552 452 L552 412 L590 412 Q604 414 616 432 L626 452 Z"/></clipPath>
+      <clipPath id="trWinT"><path d="M414 452 L420 418 Q422 412 430 412 L462 412 L462 452 Z"/></clipPath></defs>
+    ${r(430, 384, 150, 10, '#5A4636', 4)}${r(446, 362, 56, 24, '#F2C14E', 5)}${r(508, 366, 50, 20, '#5DADE2', 5)}${line('M452 374 L496 374', '#D9A400', 2)}
+    ${p('M394 482 L398 440 Q404 404 438 400 L596 400 Q626 402 640 438 L688 450 Q712 456 712 476 L712 488 Q712 498 700 498 L404 498 Q392 496 394 482 Z', '#3FA7D6')}
+    ${p('M394 470 L712 470 L712 488 Q712 498 700 498 L404 498 Q392 496 394 482 Z', '#2E8CB8')}
+    ${r(470, 412, 74, 40, '#CFEAFB', 6)}${p('M552 452 L552 412 L590 412 Q604 414 616 432 L626 452 Z', '#CFEAFB')}${p('M414 452 L420 418 Q422 412 430 412 L462 412 L462 452 Z', '#CFEAFB')}
+    ${catBox}${kid}${dad}
+    ${line('M546 410 L546 470 M466 410 L466 470', '#2E8CB8', 4)}${r(520, 462, 18, 5, '#2E8CB8', 2)}${r(600, 462, 18, 5, '#2E8CB8', 2)}
+    ${e(704, 468, 8, 6, '#FFE9A8')}${r(394, 456, 10, 10, '#FF5C5C', 3)}
+  </g>${wheel(462)}${wheel(652)}</g>`;
+}
+
+const ASK = ['Ainda não! 😄', 'Falta pouquinho!', 'Só mais três músicas!', 'Quase lá!', 'Olha que paisagem bonita!', 'Conta as vaquinhas pela janela!', 'Já, já!', 'Paciência, filhota! 😉'];
+const RADIO = ['jingle', 'deck', 'wewish', 'joy', 'godrest', 'hark', 'noel'];
+
+/**
+ * Viagem animada. opts: { to, from, look, play, playSong, stopSong, SONG_BOOK }
+ * Devolve uma Promise com { counts } quando a criança desce do carro.
+ */
+export function runTrip(opts) {
+  const { to, look, play, playSong, stopSong, SONG_BOOK } = opts;
+  const toBeach = to === 'praia';
+  const dest = DESTINOS[to];
+  const hours = toBeach ? DESTINOS.praia.hours : DESTINOS[opts.from].hours || 4;
+  const D = tripSeconds(hours);
+  const R = rng(toBeach ? 41 : 43);
+  const { back, mid } = stripSVG(toBeach, R);
+  const near = nearSVG(toBeach, R);
+  let far = '';
+  for (let x = -100; x < 2300; x += 220) far += p(`M${x} 330 Q${x + 110} ${190 + (x % 3) * 30} ${x + 230} 330 Z`, '#9DBBD0');
+  for (let x = -40; x < 2300; x += 170) far += p(`M${x} 330 Q${x + 85} ${240 + (x % 4) * 14} ${x + 180} 330 Z`, '#86A9C2');
+  let clouds = '';
+  for (let x = 0; x < 1800; x += 260) clouds += `<g opacity=".95">${e(x + 60, 70 + (x % 3) * 26, 46, 18, '#FFFFFF')}${e(x + 90, 58 + (x % 3) * 26, 30, 18, '#FFFFFF')}</g>`;
+
+  const el = document.createElement('div');
+  el.className = 'trip';
+  el.innerHTML = `<svg class="trip-svg" viewBox="0 0 1100 540" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="trSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD0F5"/><stop offset="1" stop-color="#DDF2FF"/></linearGradient></defs>
+      ${r(0, 0, 1100, 540, 'url(#trSky)')}${c(940, 86, 40, '#FFE66D')}${c(940, 86, 56, '#FFE66D', 'opacity=".25"')}
+      <g class="tr-clouds">${clouds}</g><g transform="translate(0 -78)"><g class="tr-far">${far}</g><g class="tr-mid">${back}${mid}</g>
+      ${r(0, 430, 1100, 120, '#6E7378')}${r(0, 430, 1100, 6, '#F2F2F2')}${r(0, 522, 1100, 6, '#F2F2F2')}
+      <path class="tr-dash" d="M-200 478 L1300 478" stroke="#FFE066" stroke-width="6" stroke-dasharray="46 40" fill="none"/>
+      <g class="tr-near">${near}</g>
+      ${carSVG(look)}
+      ${r(0, 528, 1100, 220, toBeach ? '#8ED36F' : '#9FD08F')}${line('M0 560 L1100 560', '#7BC06A', 4, 'opacity=".5"')}</g>
+    </svg>
+    <div class="trip-top"><span class="trip-clock"></span><span class="trip-count"></span></div>
+    <div class="trip-say hidden"></div>
+    <div class="trip-nap"><span>💤</span></div>
+    <div class="trip-btns">
+      <button class="big-btn gold" data-t="ask">🙋 Já chegamos?</button>
+      <button class="big-btn blue" data-t="radio">📻 Rádio</button>
+      <button class="big-btn grey" data-t="nap">😴 Cochilar</button>
+    </div>
+    <div class="trip-arrive hidden"><div class="trip-arrive-card"><div class="ta-icon">${dest.icon}</div><h2>Chegamos${toBeach ? ' na Casa de Praia' : ' em casa'}!</h2>
+      <p>${toBeach ? 'Sol, mar, capivaras e sorvete! A Cereja e a Amora vieram junto. 🐾' : 'Que viagem boa! A Cereja e a Amora já estão correndo pela casa. 🐾'}</p>
+      <button class="big-btn red" data-t="out">🚪 Descer do carro</button></div></div>`;
+  document.getElementById('app').appendChild(el);
+  const $ = (s) => el.querySelector(s);
+  const layers = { clouds: $('.tr-clouds'), far: $('.tr-far'), mid: $('.tr-mid'), near: $('.tr-near'), dash: $('.tr-dash'), bob: $('.tr-bob') };
+  const wheels = [...el.querySelectorAll('.tr-wheel')];
+  const counts = { cow: 0, capy: 0, boat: 0 };
+  const clock = $('.trip-clock');
+  const countEl = $('.trip-count');
+  const say = $('.trip-say');
+  let sayTimer = 0;
+  let radioN = -1;
+  let t0 = performance.now();
+  let k = 0;
+  let raf = 0;
+  let done = false;
+  let resolveFn;
+
+  const fmt = (h) => {
+    const mins = Math.max(0, Math.round((h * 60) / 10) * 10);
+    return mins >= 60 ? `${Math.floor(mins / 60)}h${String(mins % 60).padStart(2, '0')}` : `${mins} min`;
+  };
+  const showCounts = () => {
+    countEl.innerHTML = `🐄 ${counts.cow} · <span class="capy-ico">capivaras</span> ${counts.capy} · ⛵ ${counts.boat}`;
+  };
+  showCounts();
+  const speak = (txt) => {
+    clearTimeout(sayTimer);
+    say.textContent = txt;
+    say.classList.remove('hidden');
+    sayTimer = setTimeout(() => say.classList.add('hidden'), 2200);
+  };
+
+  function loop(now) {
+    if (render(now)) { arrive(); return; }
+    raf = requestAnimationFrame(loop);
+  }
+
+  function render(now) {
+    const dt = (now - t0) / 1000;
+    k = Math.min(1, dt / D);
+    layers.clouds.setAttribute('transform', `translate(${(-k * 260).toFixed(1)} 0)`);
+    layers.far.setAttribute('transform', `translate(${(-k * 900).toFixed(1)} 0)`);
+    layers.mid.setAttribute('transform', `translate(${(-k * 3000).toFixed(1)} 0)`);
+    layers.near.setAttribute('transform', `translate(${(-k * 5000).toFixed(1)} 0)`);
+    layers.dash.setAttribute('stroke-dashoffset', (k * 5000).toFixed(1));
+    layers.bob.setAttribute('transform', `translate(0 ${(Math.sin(now / 70) * 1.4).toFixed(2)})`);
+    const ang = ((k * 5000) / (2 * Math.PI * 24)) * 360;
+    wheels.forEach((w) => w.setAttribute('transform', `rotate(${ang.toFixed(0)} ${w.dataset.x} 496)`));
+    clock.textContent = k >= 1 ? `${dest.icon} Chegamos!` : `🚗 ${toBeach ? 'Casa de Praia' : 'Nossa casa'} · faltam ${fmt(hours * (1 - k))}`;
+    return k >= 1;
+  }
+
+  function arrive() {
+    if (done) return;
+    done = true;
+    stopSong();
+    el.classList.remove('napping');
+    play('reward');
+    $('.trip-btns').classList.add('hidden');
+    $('.trip-arrive').classList.remove('hidden');
+    setTimeout(() => finish(), 9000);
+  }
+
+  function finish() {
+    if (!resolveFn) return;
+    cancelAnimationFrame(raf);
+    el.classList.add('bye');
+    setTimeout(() => el.remove(), 380);
+    const r0 = resolveFn;
+    resolveFn = null;
+    r0({ counts });
+  }
+
+  el.addEventListener('pointerdown', (ev) => {
+    const th = ev.target.closest && ev.target.closest('.tr-thing');
+    if (th && !th.classList.contains('got')) {
+      th.classList.add('got');
+      const kind = th.dataset.kind;
+      counts[kind] += 1;
+      showCounts();
+      play(kind === 'cow' ? 'boing' : kind === 'boat' ? 'splash' : 'pop');
+      const lab = document.createElement('div');
+      lab.className = 'trip-plus';
+      lab.textContent = `+1 ${kind === 'cow' ? '🐄' : kind === 'boat' ? '⛵' : '🐾'}`;
+      lab.style.left = `${ev.clientX}px`;
+      lab.style.top = `${ev.clientY}px`;
+      el.appendChild(lab);
+      setTimeout(() => lab.remove(), 1000);
+    }
+  });
+  el.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
+    const what = b.dataset.t;
+    if (what === 'ask') {
+      play('tap');
+      speak(`Papai: ${k > 0.8 ? 'Estamos chegando! 🎉' : ASK[Math.floor(Math.random() * ASK.length)]}`);
+    } else if (what === 'radio') {
+      radioN = (radioN + 1) % RADIO.length;
+      const id = RADIO[radioN];
+      playSong(id, { gain: 0.07 });
+      speak(`📻 ${SONG_BOOK[id].name}`);
+    } else if (what === 'nap') {
+      if (done || el.classList.contains('napping')) return;
+      play('yawn');
+      el.classList.add('napping');
+      // cochilou: a viagem passa num piscar de olhos
+      const startK = k;
+      const tStart = performance.now();
+      cancelAnimationFrame(raf);
+      const fast = (now) => {
+        const q = Math.min(1, (now - tStart) / 1400);
+        t0 = now - (startK + (1 - startK) * q) * D * 1000;
+        if (render(now) || q >= 1) { arrive(); return; }
+        raf = requestAnimationFrame(fast);
+      };
+      raf = requestAnimationFrame(fast);
+    } else if (what === 'out') {
+      play('tap');
+      finish();
+    }
+  }));
+  play('beep');
+  raf = requestAnimationFrame(loop);
+  return new Promise((resolve) => { resolveFn = resolve; });
+}

@@ -3,6 +3,8 @@
 // "ctr": móveis que abrem/fecham. "toy": reagem ao toque. "mess": bagunça do dia.
 import { CAT_CSS } from './cats.js';
 import { ossinhoHead } from './ossinho.js';
+import { beachInside, BEACH_IN_CSS, BEACH_IN_KEYS, BEACH_IN_MESS } from './beach-in.js';
+import { beachOutside, BEACH_OUT_CSS, BEACH_OUT_KEYS, BEACH_OUT_MESS } from './beach-out.js';
 
 export const RW = 1100;
 export const RH = 540;
@@ -18,7 +20,21 @@ export const ROOMS = [
   { id: 'quintal', name: 'Quintal', art: 'o', prep: 'no quintal', icon: '☃️', cost: 6 },
   { id: 'sotao', name: 'Sótão', art: 'o', prep: 'no sótão', icon: '🏚️', cost: 15 },
   { id: 'vila', name: 'Vila das Abóboras', art: 'a', prep: 'na Vila das Abóboras', icon: '🎃', cost: 25, pumpkinKey: true, short: 'Vila' },
+  // Casa de Praia (Frade, Angra dos Reis)
+  { id: 'pQuarto', loc: 'praia', name: 'Quarto', art: 'o', prep: 'no seu quarto da Casa de Praia', icon: '🛏️', cost: 0 },
+  { id: 'pSuite', loc: 'praia', name: 'Suíte', art: 'a', prep: 'na suíte da Casa de Praia', icon: '👒', cost: 0 },
+  { id: 'pSala', loc: 'praia', name: 'Sala', art: 'a', prep: 'na sala da Casa de Praia', icon: '🛋️', cost: 0 },
+  { id: 'pMarina', loc: 'praia', name: 'Marina', art: 'a', prep: 'no gramado da marina', icon: '⛵', cost: 0 },
+  { id: 'pPiscina', loc: 'praia', name: 'Piscina', art: 'a', prep: 'na piscina', icon: '🏊', cost: 0 },
+  { id: 'pPraia', loc: 'praia', name: 'Praia', art: 'a', prep: 'na praia', icon: '🏖️', cost: 0 },
 ];
+
+// lugares que dá para visitar (cada um é uma faixa de cômodos lado a lado)
+export const LOCATIONS = {
+  casa: { id: 'casa', name: 'Nossa casa', first: 0, last: 7, start: 0 },
+  praia: { id: 'praia', name: 'Casa de Praia', first: 8, last: 13, start: 10 },
+};
+export const locOf = (room) => (ROOMS[room] && ROOMS[room].loc) || 'casa';
 
 // ---------- helpers ----------
 const r = (x, y, w, h, f, rx = 0, extra = '') =>
@@ -426,6 +442,9 @@ function banheiro() {
   const tub = r(30, 104, 358, 7, '#B8C6D3', 3.5) +
     ctr('tub',
       p('M38 294 Q38 278 54 278 L364 278 Q380 278 380 294 Z', '#D4EAF5') +
+      r(355, 134, 7, 128, '#B8C6D3', 3.5) + line('M358.5 136 Q358.5 126 348 126 L318 126', '#B8C6D3', 7) +
+      p('M300 128 L336 128 L329 144 L307 144 Z', '#C9D6E0') + e(318, 145, 13, 3.6, '#9AA7B4') +
+      r(343, 236, 30, 11, '#C9D6E0', 5.5) + r(352, 228, 12, 9, '#E3EEF4', 3) + c(358, 241.5, 2.2, '#5DADE2') +
       inside(slot('tub')) +
       door('hl', curtain) +
       p('M42 292 L376 292 L374 360 Q372 396 336 396 L82 396 Q46 396 44 360 Z', '#FFFFFF') +
@@ -1065,18 +1084,21 @@ function vila() {
 
 // ---------- casa inteira ----------
 function outside() {
-  return r(-3000, -2000, 9600 + RW * 6, 5000, '#CFEAFB') + r(-3000, 560, 9600 + RW * 6, 3000, '#FFFFFF');
+  const W = RW * ROOMS.length;
+  return r(-3000, -2000, W + 6000, 5000, '#CFEAFB') + r(-3000, 560, W + 6000, 3000, '#FFFFFF');
 }
 
-function frame() {
-  const W = RW * ROOMS.length;
-  let s = r(-24, -900, W + 48, 882, '#C0392B') + r(-24, -60, W + 48, 42, '#A93226');
-  for (let x = -24; x < W + 20; x += 30) s += c(x + 15, -26, 15, '#C0392B');
-  s += r(-24, -18, W + 48, 22, '#F3E1CF') + r(-24, 0, W + 48, 4, '#E2C8AF');
-  s += r(-24, 540, W + 48, 18, '#F3E1CF') + r(-24, 556, W + 48, 26, '#D9B79A');
-  for (let i = 0; i <= ROOMS.length; i++) {
-    const x = i * RW;
-    s += r(x - 8, -18, 16, 576, '#F3E1CF') + r(x + 4, -18, 4, 576, '#E2C8AF');
+// moldura de casinha de boneca (telhado vermelho em casa, cinza na praia)
+function frame(i0, n, roof = '#C0392B', roofD = '#A93226', trim = '#F3E1CF', trimD = '#E2C8AF', bottom = '#D9B79A') {
+  const X = i0 * RW;
+  const W = RW * n;
+  let s = r(X - 24, -900, W + 48, 882, roof) + r(X - 24, -60, W + 48, 42, roofD);
+  for (let x = X - 24; x < X + W + 20; x += 30) s += c(x + 15, -26, 15, roof);
+  s += r(X - 24, -18, W + 48, 22, trim) + r(X - 24, 0, W + 48, 4, trimD);
+  s += r(X - 24, 540, W + 48, 18, trim) + r(X - 24, 556, W + 48, 26, bottom);
+  for (let i = 0; i <= n; i++) {
+    const x = X + i * RW;
+    s += r(x - 8, -18, 16, 576, trim) + r(x + 4, -18, 4, 576, trimD);
   }
   return s;
 }
@@ -1122,6 +1144,8 @@ export const KEY_SPOTS = [
   { room: 7, x: 270, y: 432 }, { room: 7, x: 720, y: 352 }, { room: 7, x: 990, y: 436 }, { room: 7, x: 175, y: 196 },
   { room: 4, x: 120, y: 330, ctr: 'cabinet' }, { room: 4, x: 400, y: 340, ctr: 'backpack' }, { room: 4, x: 220, y: 384, ctr: 'box' },
   { room: 4, x: 846, y: 104, rot: -10 }, { room: 4, x: 520, y: 404, rot: 0 }, { room: 4, x: 1010, y: 402, rot: 0 },
+  // Casa de Praia (sempre no fim da lista: os índices salvos não mudam)
+  ...BEACH_IN_KEYS, ...BEACH_OUT_KEYS,
 ];
 
 export const SCENE_CSS = `
@@ -1146,6 +1170,14 @@ export const SCENE_CSS = `
 .box-glow{opacity:0;transition:opacity .5s;pointer-events:none}
 .soundbox.on .box-glow{opacity:.5;animation:kglow 1.6s ease-in-out infinite alternate}
 .box-led{opacity:.25}.soundbox.on .box-led{opacity:1}
+.sh-drop{animation:shDrop .62s linear infinite;opacity:0}
+@keyframes shDrop{0%{transform:translateY(0);opacity:0}12%{opacity:.85}85%{opacity:.85}100%{transform:translateY(128px);opacity:0}}
+.sh-foam{opacity:0;animation:shIn .8s ease 1.3s forwards}
+@keyframes shIn{to{opacity:1}}
+.sh-steam{opacity:0;animation:shSteam 3.2s ease-in-out infinite}
+@keyframes shSteam{0%{transform:translateY(0);opacity:0}40%{opacity:.45}100%{transform:translateY(-46px);opacity:0}}
+.tb-scrub{animation:tbScrub .14s ease-in-out infinite alternate}
+@keyframes tbScrub{from{transform:translate(-3px,0)}to{transform:translate(3px,0)}}
 .player{cursor:grab}
 .obj{cursor:pointer}
 .obj-in{transform-box:fill-box;transform-origin:50% 100%}
@@ -1221,10 +1253,16 @@ export function houseSVG(F = new Set()) {
     <clipPath id="clipChair842"><rect x="804" y="298" width="76" height="74" rx="22"/></clipPath>
     <clipPath id="clipChair1012"><rect x="974" y="298" width="76" height="74" rx="22"/></clipPath>
   </defs>`;
-  const rooms = [sala(F), cozinha(), banheiro(), quarto(F), escritorio(F), quintal(F), sotao(F), vila()]
-    .map((s, i) => `<g data-room="${i}" transform="translate(${i * RW} 0)">${s}<g class="keys" data-keys="${i}"></g><g class="messes" data-mess="${i}"></g><g class="trail" data-trail="${i}"></g><g class="lockslot" data-lockslot="${i}"></g></g>`).join('');
-  return `<style>${SCENE_CSS}${CAT_CSS}</style>${defs}${outside()}${rooms}<g id="cats"></g>${frame()}`;
+  const wrap = (s, i) => `<g data-room="${i}" transform="translate(${i * RW} 0)">${s}<g class="keys" data-keys="${i}"></g><g class="messes" data-mess="${i}"></g><g class="trail" data-trail="${i}"></g><g class="lockslot" data-lockslot="${i}"></g></g>`;
+  const home = [sala(F), cozinha(), banheiro(), quarto(F), escritorio(F), quintal(F), sotao(F), vila()].map((s, i) => wrap(s, i)).join('');
+  const beach = [...beachInside(KIT, F), ...beachOutside(KIT, F)].map((s, k) => wrap(s, LOCATIONS.praia.first + k)).join('');
+  return `<style>${SCENE_CSS}${CAT_CSS}${BEACH_IN_CSS}${BEACH_OUT_CSS}</style>${defs}${outside()}` +
+    `<g data-loc="casa">${home}</g><g data-loc="praia">${beach}</g><g id="cats"></g>` +
+    `<g data-loc="casa">${frame(0, 8)}</g><g data-loc="praia">${frame(8, 6, '#8A929C', '#737B86', '#F4F1EC', '#E2DDD5', '#C9C2B6')}</g>`;
 }
+
+// kit de desenho para os cômodos que moram em outros arquivos (Casa de Praia)
+export const KIT = { r, c, e, p, line, txt, slot, ctr, inside, door, toy, base, woodFloor, tileFloor, plant, rug, rng, starPath, sparkle, RW, RH, FLOOR };
 
 // ---------- pistas no chão ----------
 const TRAIL_KINDS = ['boots', 'glitter', 'candy', 'snow', 'cookie'];
@@ -1288,6 +1326,8 @@ export const MESS = [
     `<g transform="rotate(18 712 480)">${r(694, 468, 36, 24, '#FFFFFF', 1, 'stroke="#DDD" stroke-width="1"')}${line('M700 476 L724 476 M700 482 L718 482', '#9AA7B4', 1.5)}</g>` },
   { id: 'markers', room: 4, x: 420, y: 486, svg: [[396, 480, -20, '#2E5BD6'], [420, 492, 15, '#E0213B'], [446, 482, 50, '#1FA35A']].map(([x, y, a, col]) => `<g transform="rotate(${a} ${x} ${y})">${r(x - 14, y - 3, 22, 7, col, 3)}${r(x + 8, y - 2, 6, 5, '#FFFFFF', 2)}</g>`).join('') },
   { id: 'lightsBox', room: 6, x: 960, y: 452, svg: r(930, 440, 60, 36, '#C9A06A', 4) + line('M900 470 Q920 440 944 460 Q966 480 988 452 Q1004 432 1020 462', '#3F3A5A', 2.5) + [[920, 452, '#FF5C7A'], [948, 462, '#FFE66D'], [976, 466, '#5DADE2'], [1004, 446, '#7CF29C']].map(([x, y, col]) => e(x, y, 4, 6, col)).join('') },
+  // Casa de Praia
+  ...BEACH_IN_MESS, ...BEACH_OUT_MESS,
 ];
 
 export function messSVG(item) {

@@ -453,3 +453,114 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .vc-cam { background: linear-gradient(#BDE3FF, #E8F6FF); border-radius: 12px; height: 120px; display: flex; justify-content: center; overflow: hidden; }
 .vc-cam svg { height: 100%; }
 .vcall p { margin: 6px 4px 2px; font-size: 14px; line-height: 1.25; }
+
+/* ---------- viagens (v5.0) ---------- */
+#btn-travel { position: absolute; top: calc(var(--st) + 8px); left: 50%; translate: -50% 0; z-index: 5; border: 0; border-radius: 20px; padding: 6px 16px 7px;
+  background: rgba(255,255,255,.94); color: var(--ink); font: 600 16px 'Fredoka', sans-serif; box-shadow: 0 4px 0 rgba(0,0,0,.18); white-space: nowrap; }
+#btn-travel:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+.camera-mode #btn-travel { display: none; }
+.modal-card.travel-modal { max-width: 880px; width: min(880px, 96vw); padding: 10px 14px; }
+.travel h2 { margin: 0 0 4px; }
+.travel-map { display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); border-radius: 18px; }
+.travel .tm-msg { margin: 6px 0 8px; min-height: 22px; font-size: 15px; }
+.tm-pin { cursor: pointer; }
+.tm-pin.locked { opacity: .82; }
+.tm-pin:not(.here):not(.locked) circle:first-child { animation: tmpulse 1.3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes tmpulse { to { transform: scale(1.12); } }
+.where-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 12px; }
+.where-opt { background: #F6F1EA; border-radius: 14px; padding: 6px 10px; font-size: 15px; }
+
+.trip { position: fixed; inset: 0; z-index: 25; background: #8FD0F5; overflow: hidden; touch-action: none; }
+.trip.bye { opacity: 0; transition: opacity .35s; }
+.trip-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tr-thing { cursor: pointer; }
+.tr-thing.got { animation: trgot .5s ease forwards; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes trgot { 40% { transform: scale(1.25); } 100% { transform: scale(1); opacity: .55; } }
+.trip-top { position: absolute; top: calc(var(--st) + 8px); left: calc(var(--sl) + 10px); right: calc(var(--sr) + 10px); display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+.trip-top span { background: rgba(255,255,255,.92); border-radius: 16px; padding: 5px 12px; font-weight: 600; font-size: 15px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+.trip-btns { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--sb) + 10px); display: flex; gap: 8px; }
+.trip-btns .big-btn { width: auto; margin: 0; padding: 9px 14px; font-size: 16px; white-space: nowrap; }
+.trip-btns.hidden { display: none; }
+.trip-say { position: absolute; left: 50%; top: 18%; translate: -50% 0; background: #fff; border-radius: 18px; padding: 8px 16px; font-weight: 600; font-size: 18px; box-shadow: 0 6px 14px rgba(0,0,0,.2); animation: speechin .2s ease-out; white-space: nowrap; }
+.trip-say.hidden { display: none; }
+.trip-plus { position: absolute; translate: -50% -100%; font-weight: 700; font-size: 20px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.4); pointer-events: none; animation: floatup 1s ease-out forwards; }
+.trip-nap { position: absolute; inset: 0; background: #141033; opacity: 0; pointer-events: none; display: grid; place-items: center; transition: opacity .4s; }
+.trip-nap span { font-size: 70px; animation: bob 1.6s ease-in-out infinite; }
+.trip.napping .trip-nap { opacity: .8; }
+.trip-arrive { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20,40,60,.35); }
+.trip-arrive.hidden { display: none; }
+.trip-arrive-card { background: #fff; border-radius: 26px; padding: 16px 22px; text-align: center; max-width: 440px; animation: popin .35s cubic-bezier(.34,1.56,.64,1); }
+.trip-arrive-card h2 { margin: 2px 0 6px; }
+.trip-arrive-card p { margin: 0 0 12px; font-size: 16px; }
+.ta-icon { font-size: 54px; line-height: 1; }
+.capy-ico::before { content: '🐾 '; }
+
+/* ---------- brincadeiras da praia ---------- */
+.capy .cp-ec { display: none; }
+.capy.happy .cp-eo { display: none; }
+.capy.happy .cp-ec { display: inline; }
+.capy .cp-head { transform-box: fill-box; transform-origin: 20% 80%; transition: transform .5s; }
+.capy.graze .cp-head { transform: rotate(16deg) translateY(4px); }
+.capy.walk .cp-leg { animation: cpleg .45s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+.capy.walk .cp-leg:nth-child(odd) { animation-delay: -.22s; }
+@keyframes cpleg { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.cp-bird { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .9s ease, opacity .9s; }
+.cp-bird.fly { transform: translate(60px, -160px) rotate(20deg); opacity: 0; }
+.bp-capy, .bp-shell, .bp-ring, .bp-food, .bp-crab, .bp-moon, .bp-jack { cursor: pointer; }
+.bp-crab-in { transform-box: fill-box; transform-origin: 50% 100%; animation: crabw .3s ease-in-out infinite alternate; transition: opacity .3s; }
+@keyframes crabw { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-2px) rotate(3deg); } }
+.bp-crab.hide .bp-crab-in { opacity: 0; animation: none; transform: scale(.2, .1); }
+.bp-shell { animation: shellglint 1.8s ease-in-out infinite alternate; }
+@keyframes shellglint { from { opacity: .85; } to { opacity: 1; } }
+.bp-ring { animation: ringbob 2.4s ease-in-out infinite alternate; }
+@keyframes ringbob { from { opacity: .7; } to { opacity: 1; } }
+.bp-food .fd-raw, .bp-food .fd-ck { transition: opacity 4.8s linear; }
+.bp-food .fd-ck { opacity: 0; }
+.bp-food.cooking .fd-ck { opacity: 1; }
+.bp-food.cooking .fd-raw { opacity: 0; }
+.bp-food .fd-smoke { opacity: 0; pointer-events: none; }
+.bp-food.cooking .fd-smoke { animation: fdsmoke 1.5s ease-in-out infinite; }
+.bp-food.ready .fd-smoke { animation: none; opacity: 0; }
+.bp-food.ready .fd-ck { filter: drop-shadow(0 0 3px #FFE066); }
+@keyframes fdsmoke { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: .7; } 100% { opacity: 0; transform: translateY(-16px); } }
+.bp-print { animation: bpprint 4.2s ease forwards; }
+@keyframes bpprint { 0% { opacity: .55; } 70% { opacity: .35; } 100% { opacity: 0; } }
+.bp-firefly { animation: firefly 2.2s ease-in-out infinite alternate; }
+@keyframes firefly { from { opacity: .1; transform: translate(0, 0); } to { opacity: 1; transform: translate(6px, -8px); } }
+.bp-prints { pointer-events: none; }
+
+.modal-card.icb-modal { max-width: 860px; width: min(860px, 96vw); padding: 10px 14px; }
+.icb h2 { margin: 0 0 6px; }
+.icb-row { display: flex; gap: 12px; align-items: stretch; }
+.icb-prev { flex: none; width: 150px; background: #FFF4F8; border-radius: 18px; display: grid; place-items: center; }
+.icb-prev svg { width: 140px; height: 150px; }
+.icb-opts { flex: 1; min-width: 0; }
+.icb-opts p { font-size: 15px; font-weight: 600; margin: 4px 0; }
+.icb-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.icb-b { border: 0; border-radius: 14px; background: #F6F1EA; padding: 6px 10px; font: 600 14px 'Fredoka', sans-serif; color: var(--ink); display: flex; align-items: center; gap: 4px; box-shadow: 0 3px 0 rgba(0,0,0,.1); }
+.icb-b.on { background: var(--green); color: #fff; }
+.icb-b i { width: 14px; height: 14px; border-radius: 50%; background: var(--dot); border: 1px solid rgba(0,0,0,.15); }
+.icb-mini { border: 0; background: none; font: 500 13px 'Fredoka', sans-serif; color: var(--red); margin-left: 6px; }
+.icb .row { margin-top: 8px; }
+.modal-card.see-modal, .modal-card.ride-modal { max-width: 860px; width: min(860px, 96vw); padding: 10px 14px; }
+.see h2, .ride h2 { margin: 0 0 2px; }
+.see-ask { min-height: 24px; margin: 0 0 6px !important; }
+.see-svg, .ride-svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 170px); border-radius: 18px; }
+.see-hit { cursor: pointer; }
+.see-hit.found { animation: seefound .6s ease forwards; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes seefound { 50% { transform: scale(1.4); } 100% { transform: scale(1); filter: drop-shadow(0 0 6px #FFE066); } }
+.ride-stage { border-radius: 18px; overflow: hidden; }
+.ride-boat { animation: rideboat 1.4s ease-in-out infinite alternate; }
+@keyframes rideboat { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(5px) rotate(1deg); } }
+.ride-golfinho .rd-in { animation: dolphin 2.4s ease-in-out forwards; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes dolphin { 0% { transform: translateY(40px) rotate(30deg); opacity: 0; } 20% { opacity: 1; } 50% { transform: translateY(-50px) rotate(0); } 80% { transform: translateY(30px) rotate(-30deg); opacity: 1; } 100% { transform: translateY(50px) rotate(-40deg); opacity: 0; } }
+.ride-tartaruga .rd-in { animation: turtle 2.4s ease-in-out forwards; }
+@keyframes turtle { 0% { transform: translateY(14px); opacity: 0; } 25%, 75% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+.ride-golfinho, .ride-tartaruga { cursor: pointer; }
+.ride-count { margin: 6px 0 8px !important; font-size: 15px !important; }
+.bottle-card { text-align: center; }
+.bottle-ico { font-size: 54px; }
+.bottle-note { font-family: 'Patrick Hand', cursive; font-size: 22px !important; background: #FFF8E6; border-radius: 14px; padding: 12px 16px; transform: rotate(-1deg); }
+.parent .where-opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.parent .where-opt input { width: auto; height: auto; display: inline-block; margin: 0; padding: 0; vertical-align: middle; }
+.modal-card.travel-modal .travel-map { max-height: calc(100vh - 170px); }

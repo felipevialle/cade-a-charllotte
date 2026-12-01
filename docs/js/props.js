@@ -31,6 +31,11 @@ const ART = {
     p('M-2 -19 L2 -19 L0 -15 Z', '#F2A33A') + p('M-12 -30 L-8 -36 L-4 -31 Z M12 -30 L8 -36 L4 -31 Z', '#C9A27A') + line('M-6 -8 l2 2 l2 -2 l2 2 l2 -2', '#C9A27A', 1.2) + e(-11, -12, 4, 8, '#B78F66') + e(11, -12, 4, 8, '#B78F66'),
   soccer: c(0, -12, 12, '#FFFFFF', 'stroke="#C9D1DA" stroke-width="1"') + p('M0 -17 L4.5 -14 L3 -9 L-3 -9 L-4.5 -14 Z', '#22222A') +
     p('M-12 -13 L-8 -15 L-7 -10 L-11 -7 Z M12 -13 L8 -15 L7 -10 L11 -7 Z M-4 -1 L-2 -4 L2 -4 L4 -1 L0 0 Z', '#22222A'),
+  beachball: c(0, -13, 13, '#FFFFFF') + p('M0 -26 A13 13 0 0 1 11 -19 L0 -13 Z', '#E5533D') + p('M11 -19 A13 13 0 0 1 11 -7 L0 -13 Z', '#FFD23F') +
+    p('M11 -7 A13 13 0 0 1 0 0 L0 -13 Z', '#3FA7D6') + p('M0 0 A13 13 0 0 1 -11 -7 L0 -13 Z', '#E5533D') + p('M-11 -7 A13 13 0 0 1 -11 -19 L0 -13 Z', '#FFD23F') +
+    p('M-11 -19 A13 13 0 0 1 0 -26 L0 -13 Z', '#3FA7D6') + c(0, -13, 3, '#FFFFFF') + c(-5, -20, 2.4, '#FFFFFF', 'opacity=".6"'),
+  coconut: c(0, -12, 12, '#8C5A3C') + c(-4, -16, 3, '#A8754E', 'opacity=".6"') + r(-2, -30, 4, 18, '#FF6FA3', 2) + p('M-1 -30 L6 -36', 'none', 'stroke="#FF6FA3" stroke-width="3"') + c(3, -12, 2, '#5A3A22'),
+  floatDuck: e(0, -10, 18, 10, '#FFD43B') + e(0, -12, 9, 4, '#E8B70E') + c(12, -24, 8, '#FFD43B') + p('M19 -24 L27 -22 L19 -20 Z', '#FF8C42') + c(14, -26, 1.6, '#333'),
   pumpkin: e(-6, -10, 8, 10, '#FF8C1A') + e(6, -10, 8, 10, '#FF8C1A') + e(0, -11, 9, 11, '#FF9F2E') + r(-1.5, -26, 3, 6, '#5B8C4A', 1.5) +
     p('M-6 -13 L-3 -17 L-1 -12 Z M6 -13 L3 -17 L1 -12 Z', '#FFE066') + p('M-5 -6 Q0 -2 5 -6 Q0 -4 -5 -6 Z', '#FFE066'),
 };
@@ -68,6 +73,10 @@ export const OBJECTS = [
   { id: 'ursoVelho', room: 6, x: 880, y: 484, art: 'teddy', kind: 'plush', name: 'Ursinho antigo' },
   { id: 'doce', room: 7, x: 620, y: 490, art: 'candy', kind: 'food', name: 'Docinho' },
   { id: 'aboborinha', room: 7, x: 200, y: 494, art: 'pumpkin', kind: 'glow', name: 'Aboborinha' },
+  // Casa de Praia
+  { id: 'bolaPraia', room: 11, x: 760, y: 500, art: 'beachball', kind: 'ball', name: 'Bola de praia' },
+  { id: 'coco', room: 13, x: 220, y: 500, art: 'coconut', kind: 'drink', name: 'Água de coco' },
+  { id: 'boiaPato', room: 12, x: 520, y: 506, art: 'floatDuck', kind: 'duck', name: 'Boia de patinho' },
 ];
 
 export const objArt = (o) => ART[o.art] || '';
@@ -89,7 +98,7 @@ export const SPOTS = {
   'musicbox@0': { act: 'dance', stand: [720, 456] },
   'table@1': { act: 'eat', stand: [940, 456], seat: [940, 358], z: 360, overlay: 'kitchenTable' },
   'gingerbread@1': { act: 'eat', stand: [940, 456], seat: [940, 358], z: 360, overlay: 'kitchenTable' },
-  'duck@2': { act: 'bath', stand: [210, 456], seat: [210, 322], z: 300, overlay: 'tub' },
+  'duck@2': { act: 'bath', stand: [210, 456], seat: [306, 356], z: 300, overlay: 'shower' },
   'sink@2': { act: 'brush', stand: [486, 446] },
   'chairA@4': { act: 'chairRide', stand: [842, 454], seat: [842, 370], z: 430 },
   'chairB@4': { act: 'chairRide', stand: [1012, 454], seat: [1012, 370], z: 430 },
@@ -110,6 +119,13 @@ export const SPOTS = {
   'telescope@6': { act: 'look', stand: [700, 456], face: -1 },
   'mirror@6': { act: 'closet', stand: [948, 462] },
   'ossinho@7': { act: 'dance', stand: [770, 476], face: 1 },
+  // Casa de Praia (bsleep e sunbathe são da beach.js)
+  'bedA@8': { act: 'bsleep', stand: [470, 452], lie: [506, 294], z: 320, s: 0.8, cover: [400, 272, 128, 44], catAt: [712, 288], blanket: 'A' },
+  'bedB@8': { act: 'bsleep', stand: [850, 452], lie: [886, 294], z: 320, s: 0.8, cover: [780, 272, 128, 44], catAt: [520, 288], blanket: 'B' },
+  'bedS@9': { act: 'bsleep', stand: [760, 452], lie: [820, 312], z: 360, s: 0.84, cover: [650, 288, 190, 50], catAt: [560, 302], blanket: 'S' },
+  'sofaP@10': { act: 'sofa', stand: [225, 452], seat: [225, 330], z: 400 },
+  'lounger1@12': { act: 'sunbathe', stand: [150, 452], lie: [206, 366], z: 400, s: 0.72 },
+  'umbrella@13': { act: 'sunbathe', stand: [780, 512], lie: [852, 474], z: 500, s: 0.76 },
 };
 
 export function spotFor(name, room) {
@@ -145,6 +161,27 @@ export function overlaySVG(kind, room) {
         .forEach(([x, y, rad]) => (s += c(x, y, rad, '#FFFFFF', 'stroke="#D6ECF7" stroke-width="1.2"')));
       s += `<g transform="translate(300 270)">${e(0, 0, 12, 8, '#FFD43B')}${c(7, -11, 7, '#FFD43B')}${p('M13 -11 L20 -9 L13 -7 Z', '#FF8C42')}${c(9, -13, 1.5, '#333')}</g>`;
       break;
+    case 'shower':
+      // frente da banheira com um pouco de espuma e o patinho
+      s += p('M42 292 L376 292 L374 360 Q372 396 336 396 L82 396 Q46 396 44 360 Z', '#FFFFFF') + p('M320 292 L376 292 L374 360 Q372 396 336 396 L312 396 Q344 360 320 292 Z', '#E3EEF4') +
+        r(32, 282, 354, 16, '#F4FAFD', 8) + p('M70 388 Q62 416 80 416 L90 416 L88 392 Z', '#E2B04A') + p('M348 388 Q356 416 338 416 L328 416 L330 392 Z', '#E2B04A');
+      [[60, 284, 10], [84, 278, 12], [108, 285, 9], [236, 285, 9], [262, 279, 11], [356, 284, 10]]
+        .forEach(([x, y, rad]) => (s += c(x, y, rad, '#FFFFFF', 'stroke="#D6ECF7" stroke-width="1.2"')));
+      s += `<g transform="translate(150 272)">${e(0, 0, 12, 8, '#FFD43B')}${c(-7, -11, 7, '#FFD43B')}${p('M-13 -11 L-20 -9 L-13 -7 Z', '#FF8C42')}${c(-9, -13, 1.5, '#333')}</g>`;
+      break;
+    case 'showerWater': {
+      // gotas caindo do chuveiro, vapor e espuma de xampu na cabeça
+      const drops = [[302, 0], [308, 0.31], [313, 0.12], [318, 0.44], [323, 0.2], [328, 0.53], [333, 0.07], [305, 0.38], [316, 0.27], [326, 0.48], [298, 0.17], [337, 0.36]];
+      drops.forEach(([x, d], i) => {
+        const dx = (x - 318) * 0.18;
+        s += `<line class="sh-drop" x1="${x}" y1="${150 + (i % 3) * 4}" x2="${(x + dx).toFixed(1)}" y2="${164 + (i % 3) * 4}" stroke="#7CC8F0" stroke-width="2.4" stroke-linecap="round" style="animation-delay:-${d}s"/>`;
+      });
+      s += `<g class="sh-steam">${e(250, 214, 22, 12, '#FFFFFF')}${e(272, 204, 16, 10, '#FFFFFF')}</g>` +
+        `<g class="sh-steam" style="animation-delay:-1.6s">${e(368, 220, 20, 11, '#FFFFFF')}${e(352, 208, 14, 9, '#FFFFFF')}</g>`;
+      s += `<g class="sh-foam">${[[291, 178, 9], [306, 171, 11], [320, 178, 9], [298, 165, 7], [313, 162, 6.5], [284, 188, 6], [327, 189, 6]]
+        .map(([x, y, rad]) => c(x, y, rad, '#FFFFFF', 'stroke="#DCEFFA" stroke-width="1.2"')).join('')}</g>`;
+      break;
+    }
     case 'chairBack':
       // cadeira de escritório de frente (encosto atrás dela); origem = assento
       s += `<g class="ov-chair">${r(-36, -78, 72, 74, '#1F1F26', 22)}${r(-30, -72, 60, 62, '#34343E', 18)}${r(-48, -10, 96, 16, '#25252C', 8)}${r(-54, -40, 12, 30, '#2A2A30', 5)}${r(42, -40, 12, 30, '#2A2A30', 5)}${r(-6, 6, 12, 26, '#2A2A30', 3)}</g>`;

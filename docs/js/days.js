@@ -15,6 +15,12 @@ const flourPuffs = `<g fill="#FFFFFF" opacity=".9"><circle cx="286" cy="226" r="
 const iceCubes = `<g><rect x="58" y="126" width="16" height="16" rx="3" fill="#E8F8FF" stroke="#A9DDF5"/><rect x="80" y="132" width="14" height="14" rx="3" fill="#E8F8FF" stroke="#A9DDF5"/></g>`;
 const tinsel = `<path d="M730 300 Q750 270 772 292 Q794 270 816 300" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/>`;
 
+import { BEACH_IN_HIDEOUTS } from './beach-in.js';
+import { BEACH_OUT_HIDEOUTS } from './beach-out.js';
+
+// esconderijos da Casa de Praia (quando os pais marcam que a família está lá)
+export const BEACH_HIDEOUTS = [...BEACH_IN_HIDEOUTS, ...BEACH_OUT_HIDEOUTS];
+
 export const HIDEOUTS = [
   { // 0 — 30/11
     room: 0, slot: 'mailboxTop', x: 568, y: 262, s: 0.45, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },

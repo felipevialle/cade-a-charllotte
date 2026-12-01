@@ -150,6 +150,11 @@ export const sfx = {
   nham() { noise(0, 0.07, 0.22, 1800); noise(0.11, 0.06, 0.18, 1500); },
   pop() { tone(500, 0, 0.09, { type: 'sine', gain: 0.14, slideTo: 1100 }); },
   yawn() { tone(520, 0, 0.7, { type: 'triangle', gain: 0.08, slideTo: 260 }); },
+  shower() { noise(0, 1.6, 0.05, 5000); },
+  horn() { [0, 0.42].forEach((t) => { tone(220, t, 0.34, { type: 'sawtooth', gain: 0.06 }); tone(277, t, 0.34, { type: 'sawtooth', gain: 0.045 }); }); },
+  ribbit() { tone(180, 0, 0.12, { type: 'square', gain: 0.06, slideTo: 260 }); tone(200, 0.16, 0.14, { type: 'square', gain: 0.06, slideTo: 300 }); },
+  capy() { tone(900, 0, 0.09, { type: 'sine', gain: 0.08, slideTo: 1200 }); tone(950, 0.14, 0.09, { type: 'sine', gain: 0.07, slideTo: 1250 }); },
+  scrub() { noise(0, 0.07, 0.1, 3800); noise(0.14, 0.07, 0.1, 3400); },
 };
 
 export function play(name) {

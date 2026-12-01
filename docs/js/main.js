@@ -1,22 +1,24 @@
-import { houseSVG, trailSVG, ROOMS, RW, RH, MESS, messSVG, lockedOverlay, KEY_SPOTS, keySVG, rng, starPath, PLACES } from './art.js';
+import { houseSVG, trailSVG, ROOMS, RW, RH, MESS, messSVG, lockedOverlay, KEY_SPOTS, keySVG, rng, starPath, PLACES, LOCATIONS, locOf } from './art.js';
 import { charllotte, VARIANTS } from './charllotte.js';
 import {
   HIDEOUTS, BACKUPS, TOTAL_DAYS, REMIX_POOL, effDay, isoOf, adventureIndex, dateOfDay, dateLabel, dayTitle, GREETINGS,
   BASE_STICKERS, DAY_STICKERS, BONUS_STICKERS, DECOY_INFO, decoyCount, messFor, localFace,
   SANTA_REPLY_DAY, defaultSantaReply, KEY_RULES, HIDDEN_KEY_FROM, ROOM_OPEN_TEXT,
-  noveltyFor, STICKER_PACKS, JACK_LETTER, NOVELTIES, WARDROBE, EXTRA_HIDEOUTS, HARD_HIDEOUTS, isHardDay,
+  noveltyFor, STICKER_PACKS, JACK_LETTER, NOVELTIES, WARDROBE, EXTRA_HIDEOUTS, HARD_HIDEOUTS, isHardDay, BEACH_HIDEOUTS,
 } from './days.js';
 import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong, stopSong, songTimeline, songLength, freqOf, SONG_BOOK, onSongChange } from './audio.js';
 import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askPersistence } from './store.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait, depthSort } from './cats.js';
-import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty } from './avatar.js';
+import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty, avatarSVG } from './avatar.js';
+import { travelMapSVG, runTrip, DESTINOS } from './travel.js';
+import { initBeach } from './beach.js';
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '4.3';
+export const APP_VERSION = '5.0';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -90,14 +92,17 @@ function roomOpen(i) {
   if (!ROOMS[i].cost || state.unlockAll || (DEBUG && !params.has('locks'))) return true;
   return !!state.opened[openedKey(i)];
 }
-function maxOpenRoom() {
-  let m = 0;
-  for (let i = 0; i < ROOMS.length; i++) { if (roomOpen(i)) m = i; else break; }
+// cada lugar (nossa casa, Casa de Praia...) é uma faixa de cômodos
+const LOC = () => LOCATIONS[G.loc] || LOCATIONS.casa;
+function maxOpenRoom(loc = G.loc) {
+  const L = LOCATIONS[loc] || LOCATIONS.casa;
+  let m = L.first;
+  for (let i = L.first; i <= L.last; i++) { if (roomOpen(i)) m = i; else break; }
   return m;
 }
 // dá para ir até a porta trancada logo depois do último cômodo aberto
-const maxNavRoom = () => Math.min(ROOMS.length - 1, maxOpenRoom() + 1);
-const roomReady = (i) => !roomOpen(i) && i === maxOpenRoom() + 1 &&
+const maxNavRoom = () => Math.min(LOC().last, maxOpenRoom() + 1);
+const roomReady = (i) => !roomOpen(i) && i === maxOpenRoom(locOf(i)) + 1 &&
   (ROOMS[i].pumpkinKey ? !!state.pumpkinKey : totalKeys() >= ROOMS[i].cost);
 
 // ---- novidade do dia 🎁 ----
@@ -132,6 +137,7 @@ const roomName = (i) => `${ROOMS[i].art} ${ROOMS[i].name.toLowerCase()}`;
 // esconderijo do dia (o reserva, se o cômodo estava trancado quando o dia começou)
 function hideoutFor(d) {
   const pick = state.pick[keyOf(d)];
+  if (pick && pick[0] === 'p' && BEACH_HIDEOUTS[+pick.slice(1)]) return BEACH_HIDEOUTS[+pick.slice(1)];
   if (pick && pick[0] === 'h' && HARD_HIDEOUTS[+pick.slice(1)]) return HARD_HIDEOUTS[+pick.slice(1)];
   if (d >= TOTAL_DAYS) return REMIX_POOL[pick && pick[0] === 'r' ? +pick.slice(1) : d % REMIX_POOL.length];
   return pick === 'backup' && BACKUPS[d] ? BACKUPS[d] : HIDEOUTS[d];
@@ -142,10 +148,12 @@ function vibrate(ms) {
 }
 
 let cats = null;
+let beach = null; // brincadeiras da Casa de Praia (initBeach, mais abaixo)
 function show(id) {
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('hidden', el.id !== id));
   if (cats) { if (id === 'game') cats.start(); else cats.stop(); }
   if (player) { if (id === 'game') player.start(); else player.stop(); }
+  if (beach) { if (id === 'game') beach.start(); else beach.stop(); }
   if (id !== 'game') closeBubble();
 }
 
@@ -262,6 +270,7 @@ function letterHTML({ title, greet, body, sign = 'Beijinhos,<br>Charllotte', but
 
 function dayLetterBody(d) {
   let body = `<p>${esc(hideoutFor(d).letter)}</p>`;
+  if (locOf(hideoutFor(d).room) === 'praia') body = '<p class="warn">🏖️ Psiu: eu viajei com vocês! Hoje eu me escondi na <b>Casa de Praia</b>.</p>' + body;
   if (d >= HIDDEN_KEY_FROM && !state.keyFound[keyOf(d)]) {
     body += '<p class="warn">🗝️ Psiu: hoje eu também escondi uma <b>chave dourada</b> pela casa!</p>';
   }
@@ -500,6 +509,8 @@ async function parentPanel() {
         <label class="field">Nome da criança<input id="pp-name" maxlength="16" value="${esc(state.name)}"/></label>
         <label class="check"><input type="checkbox" id="pp-read" ${state.readAloud !== false ? 'checked' : ''}/> A Charllotte lê os bilhetes em voz alta</label>
         <label class="check"><input type="checkbox" id="pp-unlock" ${state.unlockAll ? 'checked' : ''}/> Liberar todos os dias e cômodos (para testar)</label>
+        <div class="field">📍 Onde a família está? <span class="small">(a Charllotte se esconde lá)</span></div>
+        <div class="where-row">${['casa', 'praia'].map((w) => `<label class="where-opt"><input type="radio" name="pp-where" value="${w}" ${(state.where || 'casa') === w ? 'checked' : ''}/> ${DESTINOS[w].icon} ${DESTINOS[w].name}</label>`).join('')}</div>
         <p class="small">${state.startDate ? `A aventura começou em ${dayDate(0)} (hoje é o ${dayTitle(S.today)}).` : 'A aventura ainda não começou: o Dia 1 começa na primeira caça.'} Fotos guardadas: ${foundCount()}. Elas ficam só neste celular — use “Salvar no celular” no álbum para guardar uma cópia.</p>
         <button class="big-btn grey" id="pp-reset">Apagar fotos e progresso</button>
       </div>
@@ -527,6 +538,8 @@ async function parentPanel() {
   state.unlockAll = unlockEl.checked;
   state.readAloud = readEl.checked;
   state.santaReply = replyEl.value;
+  const whereEl = document.querySelector('input[name="pp-where"]:checked');
+  if (whereEl) state.where = whereEl.value;
   save();
   renderHome();
 }
@@ -534,13 +547,13 @@ async function parentPanel() {
 // ---------------- JOGO ----------------
 const svg = $('#scene');
 const stage = $('#stage');
-const G = { day: 0, room: 0, found: false, camera: false, hint: 0, thermo: false, busy: false, zoom: 1, hintTimer: 0, mess: [], ch: null, photoImg: null, photoURL: '' };
+const G = { loc: 'casa', day: 0, room: 0, found: false, camera: false, hint: 0, thermo: false, busy: false, zoom: 1, hintTimer: 0, mess: [], ch: null, photoImg: null, photoURL: '' };
 let vb = { x: 0, y: 0, w: RW, h: RH };
 let anim = 0;
 
 function buildRoombar() {
-  $('#roombar').innerHTML = ROOMS.map((r, i) =>
-    `<button class="room-btn" data-room="${i}" aria-label="${r.name}"><span class="ri">${r.icon}</span><span class="rn">${r.short || r.name}</span></button>`).join('');
+  $('#roombar').innerHTML = ROOMS.map((r, i) => (locOf(i) !== G.loc ? '' :
+    `<button class="room-btn" data-room="${i}" aria-label="${r.name}"><span class="ri">${r.icon}</span><span class="rn">${r.short || r.name}</span></button>`)).join('');
   $('#roombar').querySelectorAll('.room-btn').forEach((b) =>
     b.addEventListener('click', () => {
       const i = +b.dataset.room;
@@ -609,7 +622,7 @@ function animateVB(to, ms = 420) {
 }
 
 function goRoom(i, animate = true, fromPlayer = false) {
-  const n = Math.max(0, Math.min(maxNavRoom(), i));
+  const n = Math.max(LOC().first, Math.min(maxNavRoom(), i));
   if (n !== G.room) { clearSpeech(); closeBubble(); }
   G.room = n;
   const v = roomView(n);
@@ -635,7 +648,11 @@ function buildScene(d) {
   const k = keyOf(d);
   const F = features();
   svg.innerHTML = houseSVG(F);
+  // só o lugar onde a criança está aparece
+  svg.querySelectorAll('[data-loc]').forEach((g) => g.setAttribute('display', g.dataset.loc === G.loc ? 'inline' : 'none'));
   const roomEl = (i) => svg.querySelector(`[data-room="${i}"]`);
+  const hLoc = locOf(h.room);
+  const openHere = (i) => roomOpen(i) && locOf(i) === hLoc;
   const room = roomEl(h.room);
   room.querySelector(`[data-slot="${h.slot}"]`).innerHTML = (h.back || '') + placeCharacter(h, 'charllotte', { pose: { acc: G.acc } }) + (h.after || '');
   if (h.front) room.querySelector(`[data-slot="${h.front.slot}"]`).innerHTML = h.front.svg;
@@ -648,8 +665,9 @@ function buildScene(d) {
   const nDecoys = decoyCount(d);
   if (nDecoys) {
     const variants = ['bento', 'lia', 'rosa'];
-    const candidates = HIDEOUTS.map((o, i) => ({ o, i })).filter(({ o, i }) => {
-      if (i === d || o.slot === h.slot || (h.front && o.slot === h.front.slot) || !roomOpen(o.room)) return false;
+    const POOL = hLoc === 'praia' ? BEACH_HIDEOUTS : HIDEOUTS;
+    const candidates = POOL.map((o, i) => ({ o, i })).filter(({ o, i }) => {
+      if ((POOL === HIDEOUTS && i === d) || o === h || o.slot === h.slot || (h.front && o.slot === h.front.slot) || !openHere(o.room)) return false;
       const sl = roomEl(o.room).querySelector(`[data-slot="${o.slot}"]`);
       return sl && !sl.closest('.inside') && !sl.innerHTML;
     });
@@ -659,13 +677,15 @@ function buildScene(d) {
     candidates.slice(0, nDecoys).forEach(({ o, i }, k) => {
       const v = variants[(d + k) % variants.length];
       roomEl(o.room).querySelector(`[data-slot="${o.slot}"]`).innerHTML =
-        placeCharacter(o, 'decoy', { attrs: `data-variant="${v}" data-hid="${i}"`, pose: { item: null, colors: VARIANTS[v] } });
+        placeCharacter(o, 'decoy', { attrs: `data-variant="${v}" data-hid="${i}" data-pool="${POOL === HIDEOUTS ? 'c' : 'p'}"`, pose: { item: null, colors: VARIANTS[v] } });
     });
   }
 
   // bagunça (a escolha do dia fica salva para não mudar)
-  if (!state.messPick[k]) {
-    state.messPick[k] = messFor(d, h, roomOpen).map((m) => m.id);
+  // se os pais mudaram o lugar da família, a bagunça muda junto (se ninguém arrumou nada ainda)
+  const messElsewhere = (state.messPick[k] || []).some((id) => { const m = MESS.find((x) => x.id === id); return m && locOf(m.room) !== hLoc; });
+  if (!state.messPick[k] || (messElsewhere && !(state.mess[k] || []).length)) {
+    state.messPick[k] = messFor(d, h, openHere).map((m) => m.id);
     save();
   }
   G.mess = state.messPick[k].map((id) => MESS.find((m) => m.id === id)).filter((m) => m && roomOpen(m.room));
@@ -677,12 +697,14 @@ function buildScene(d) {
 
   // chave dourada escondida
   if (d >= HIDDEN_KEY_FROM) {
+    const ks = KEY_SPOTS[state.keySpot[k]];
+    if (ks && locOf(ks.room) !== hLoc && !state.keyFound[k]) delete state.keySpot[k];
     if (state.keySpot[k] === undefined) {
       const hSlot = room.querySelector(`[data-slot="${h.slot}"]`);
       const hCtr = hSlot && hSlot.closest('.ctr') ? hSlot.closest('.ctr').dataset.ctr : null;
       const f = localFace(h);
       const options = KEY_SPOTS.map((s, i) => ({ s, i })).filter(({ s }) =>
-        roomOpen(s.room) && !(s.ctr && s.ctr === hCtr) && !(s.room === h.room && Math.hypot(s.x - f.x, s.y - f.y) < 160));
+        openHere(s.room) && !(s.ctr && s.ctr === hCtr) && !(s.room === h.room && Math.hypot(s.x - f.x, s.y - f.y) < 160));
       const rnd = rng(d * 71 + 3);
       state.keySpot[k] = options.length ? options[Math.floor(rnd() * options.length)].i : -1;
       save();
@@ -701,15 +723,19 @@ function buildScene(d) {
   // as gatinhas
   if (cats) cats.stop();
   roomEl(7).querySelector('[data-slot="ossinho"]').innerHTML = `<g class="ossinho" transform="translate(866 452) scale(.5)">${ossinhoSVG()}</g>`;
+  const atBeach = G.loc === 'praia';
+  const bx = LOCATIONS.praia.first * RW;
   cats = createCats(svg.querySelector('#cats'), {
     jack: F.has('jack'),
-    bed: { x: 3 * RW + 806, y: 268 },
-    bounds: () => [0, (maxOpenRoom() + 1) * RW],
-    starts: [[250, 474], [790, 508], [RW + 330, 490]],
-    nooks: [{ x: 4 * RW + 220, y: 350, z: 404 }],
+    bed: atBeach ? { x: bx + 470, y: 286 } : { x: 3 * RW + 806, y: 268 },
+    // na praia as gatas ficam dentro de casa (quarto, suíte e sala)
+    bounds: () => (atBeach ? [bx, bx + 3 * RW] : [LOC().first * RW, (maxOpenRoom() + 1) * RW]),
+    starts: atBeach ? [[bx + 2 * RW + 300, 474], [bx + 2 * RW + 560, 508], [bx + RW + 330, 490]] : [[250, 474], [790, 508], [RW + 330, 490]],
+    nooks: atBeach ? [] : [{ x: 4 * RW + 220, y: 350, z: 404 }],
   });
 
   setupPlayer();
+  if (beach) beach.setup();
 
   if (DEBUG && params.has('open')) svg.querySelectorAll('.ctr').forEach((el) => el.classList.add('open'));
   if (DEBUG && params.has('extra')) {
@@ -735,7 +761,7 @@ function refreshLocks() {
     if (!slotEl) return;
     if (roomOpen(i)) { slotEl.innerHTML = ''; return; }
     const ready = roomReady(i);
-    const prev = i === maxOpenRoom() + 1;
+    const prev = i === maxOpenRoom(locOf(i)) + 1;
     let title = ready ? `Toque para abrir ${roomName(i)}! ✨` : prev ? `🗝️ ${have}/${r.cost} chaves` : `Primeiro abra ${roomName(i - 1)}`;
     let sub = ready ? '' : prev ? 'Ache a Charllotte, arrume a bagunça e procure chaves douradas!' : '';
     if (r.pumpkinKey && prev && !ready) {
@@ -768,7 +794,7 @@ function afterKeys(before, cx, cy) {
   updateKeysChip(true);
   if (cx != null) setTimeout(() => floatLabel(`+${gained} 🗝️`, cx, cy - 30), 250);
   ROOMS.forEach((r, i) => {
-    if (r.cost && !roomOpen(i) && before < r.cost && after >= r.cost && i === maxOpenRoom() + 1) {
+    if (r.cost && !roomOpen(i) && before < r.cost && after >= r.cost && i === maxOpenRoom(locOf(i)) + 1) {
       setTimeout(() => {
         play('reward');
         toast(`✨ ${after} chaves! Você já pode abrir ${roomName(i)}!<br>Vá até a porta trancada e toque nela.`, 4600);
@@ -921,7 +947,20 @@ async function startDay(d) {
 
 function ensurePick(d) {
   const k = keyOf(d);
+  const where = state.where || 'casa';
+  const cur = state.pick[k];
+  // os pais mudaram o lugar da família: a Charllotte vai junto (se ainda não foi achada)
+  if (cur && !isFound(d) && (cur[0] === 'p') !== (where === 'praia')) delete state.pick[k];
   if (state.pick[k]) return;
+  if (where === 'praia' && BEACH_HIDEOUTS.length) {
+    const used = new Set(Object.values(state.pick).filter((x) => x && x[0] === 'p'));
+    let options = BEACH_HIDEOUTS.map((_, i) => i).filter((i) => !used.has(`p${i}`));
+    if (!options.length) options = BEACH_HIDEOUTS.map((_, i) => i).filter((i) => `p${i}` !== state.pick[keyOf(d - 1)]);
+    const rnd = rng(d * 211 + 29);
+    state.pick[k] = `p${options[Math.floor(rnd() * options.length)]}`;
+    save();
+    return;
+  }
   if (d < TOTAL_DAYS && isHardDay(d)) {
     const used = new Set(Object.values(state.pick).filter((x) => x && x[0] === 'h'));
     const options = HARD_HIDEOUTS.map((h, i) => i).filter((i) => roomOpen(HARD_HIDEOUTS[i].room) && !used.has(`h${i}`));
@@ -956,8 +995,12 @@ function enterGame(d, already) {
   $('#btn-camera').textContent = already ? '📸 Tirar outra foto' : '📸 Tirar a foto!';
   $('#roombar').querySelectorAll('.room-btn').forEach((b) => b.classList.remove('hinted'));
   clearSpeech();
-  G.room = DEBUG && params.has('room') ? +params.get('room') : 0;
+  // começa onde a Charllotte está (é onde a família está); depois de achar, onde parou
+  if (DEBUG && params.has('room')) G.loc = locOf(+params.get('room'));
+  else G.loc = !already ? locOf(G.h.room) : (state.loc || locOf(G.h.room));
+  G.room = DEBUG && params.has('room') ? +params.get('room') : LOC().start;
   G.playerPos = { x: G.room * RW + 220, y: 478 };
+  buildRoombar();
   G.t0 = performance.now();
   G.hint = 0;
   show('game');
@@ -1012,6 +1055,7 @@ $('#btn-mess').addEventListener('click', () => {
   const total = G.mess.length;
   const done = (state.mess[messKey()] || []).length;
   if (done >= total) toast('✨ A casa está arrumadinha! Obrigada!');
+  else if (G.mess[0] && locOf(G.mess[0].room) !== G.loc) toast(`🧹 A bagunça de hoje está ${locOf(G.mess[0].room) === 'praia' ? 'na Casa de Praia' : 'na nossa casa'}! ✈️`, 3200);
   else toast(`🧹 A Charllotte bagunçou a casa de noite!<br>Ache e toque em ${total - done} ${total - done === 1 ? 'coisa fora do lugar' : 'coisas fora do lugar'}.`, 3600);
 });
 $('#btn-hint').addEventListener('click', async () => {
@@ -1021,8 +1065,10 @@ $('#btn-hint').addEventListener('click', async () => {
   if (G.hint === 0) {
     G.hint = 1;
     showTrail();
-    $('#roombar').querySelector(`[data-room="${h.room}"]`).classList.add('hinted');
-    await openModal(`<div class="hint-card"><div class="hint-icon">💡</div><div><h2>Dica</h2><p>Estou <b>${ROOMS[h.room].prep}</b>!</p>
+    const rb = $('#roombar').querySelector(`[data-room="${h.room}"]`);
+    if (rb) rb.classList.add('hinted');
+    const away = locOf(h.room) !== G.loc;
+    await openModal(`<div class="hint-card"><div class="hint-icon">💡</div><div><h2>Dica</h2><p>Estou <b>${ROOMS[h.room].prep}</b>!</p>${away ? `<p>✈️ Toque em <b>Viajar</b> para ir até ${locOf(h.room) === 'praia' ? 'a Casa de Praia' : 'a nossa casa'}!</p>` : ''}
       <p class="small">Lembre: às vezes eu me escondo <b>dentro</b> das coisas. Toque nos móveis para abrir!</p>
       <button class="big-btn red" data-answer="ok">Entendi!</button></div></div>`);
   } else {
@@ -1074,7 +1120,7 @@ stage.addEventListener('pointerup', (ev) => {
   const dy = ev.clientY - p.y;
   if (!p.drag && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
     const next = G.room + (dx < 0 ? 1 : -1);
-    if (next > maxNavRoom() && next < ROOMS.length) toast(`🔒 Primeiro abra ${roomName(next - 1)}!`);
+    if (next > maxNavRoom() && next <= LOC().last) toast(`🔒 Primeiro abra ${roomName(next - 1)}!`);
     goRoom(next);
     return;
   }
@@ -1112,7 +1158,7 @@ function handleTap(target, cx, cy) {
     if (roomReady(i)) return openRoom(i);
     play('locked');
     const left = ROOMS[i].cost - totalKeys();
-    if (i === maxOpenRoom() + 1) toast(`🔒 Faltam ${left} ${left === 1 ? 'chave' : 'chaves'} para abrir ${roomName(i)}!`);
+    if (i === maxOpenRoom(locOf(i)) + 1) toast(`🔒 Faltam ${left} ${left === 1 ? 'chave' : 'chaves'} para abrir ${roomName(i)}!`);
     else toast(`🔒 Primeiro abra ${roomName(i - 1)}!`);
     return;
   }
@@ -1137,6 +1183,8 @@ function handleTap(target, cx, cy) {
   if (decoy) { const pt = clientToSvg(cx, cy); playerNear(pt.x, pt.y); return onDecoy(decoy); }
   const mess = target.closest('.mess');
   if (mess) { const pt = clientToSvg(cx, cy); playerNear(pt.x, pt.y); return onMess(mess, cx, cy); }
+  // Casa de Praia: capivaras, conchas, caranguejo, piscina, churrasco...
+  if (beach && G.loc === 'praia' && !G.camera && beach.tap(target, cx, cy)) { thermo(cx, cy); return null; }
   const box = target.closest('.ctr');
   if (box && box.dataset.ctr === 'closet') {
     const sp = spotFor('closet', G.room);
@@ -1165,7 +1213,8 @@ function handleTap(target, cx, cy) {
       G.treeSong = !G.treeSong;
       if (G.treeSong) { t.classList.add('lights-on'); playSong('tannenbaum'); floatLabel(`🎶 ${SONG_BOOK.tannenbaum.name}`, cx, cy - 30); } else { t.classList.remove('lights-on'); stopSong(); }
     } else if (t.classList.contains('lights-on') || ['lights', 'tent', 'pine'].includes(name)) t.classList.toggle('lights-on');
-    if (name === 'lamp' || name === 'attic-lamp' || name === 'abajur' || name === 'yellowlamp') t.classList.toggle('lamp-on');
+    if (['lamp', 'attic-lamp', 'abajur', 'yellowlamp', 'sconceA', 'sconceB', 'lampS', 'pendant'].includes(name)) t.classList.toggle('lamp-on');
+    if (beach && G.loc === 'praia' && beach.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
     if (name === 'ossbust') onOssBust(t);
     if (name === 'kidmedals') openMedals();
     if (name === 'fan') { t.classList.toggle('spin'); t.classList.toggle('lamp-on'); }
@@ -1188,7 +1237,11 @@ function handleTap(target, cx, cy) {
   // tocou no chão (ou na parede): ela anda até lá
   if (!t && player && !G.camera) {
     const pt = clientToSvg(cx, cy);
-    if (pt.x > roomMinX() && pt.x < roomMaxX()) player.walkTo(pt.x, pt.y < GROUND_MIN - 40 ? Math.max(player.y, GROUND_MIN + 20) : pt.y);
+    // dois toques rápidos no chão = ela corre
+    const now = performance.now();
+    const run = now - (G.lastGround || 0) < 380;
+    G.lastGround = run ? 0 : now;
+    if (pt.x > roomMinX() && pt.x < roomMaxX()) player.walkTo(pt.x, pt.y < GROUND_MIN - 40 ? Math.max(player.y, GROUND_MIN + 20) : pt.y, null, { run });
   }
   thermo(cx, cy);
 }
@@ -1198,7 +1251,9 @@ function thermo(cx, cy) {
   const h = G.h;
   let label;
   let hot = false;
-  if (G.room !== h.room) {
+  if (locOf(h.room) !== G.loc) {
+    label = '🧊 Geladíssimo! Nem estou nesta casa!';
+  } else if (G.room !== h.room) {
     label = '🧊 Gelado! Não estou neste cômodo';
   } else {
     const f = faceCenter(h);
@@ -1460,7 +1515,7 @@ function onCat(id) {
 
 function onDecoy(el) {
   const v = el.dataset.variant;
-  const o = HIDEOUTS[+el.dataset.hid];
+  const o = (el.dataset.pool === 'p' ? BEACH_HIDEOUTS : HIDEOUTS)[+el.dataset.hid];
   el.classList.remove('nope');
   void el.getBoundingClientRect();
   el.classList.add('nope');
@@ -1520,7 +1575,7 @@ const myLook = () => normalizeLook(state.avatar);
 const actorsLayer = () => svg.querySelector('#cats');
 const roomMinX = () => G.room * RW;
 const roomMaxX = () => (G.room + 1) * RW;
-const STICKY = ['sleep', 'sofa', 'bath', 'ride', 'chairRide'];
+const STICKY = ['sleep', 'sofa', 'bath', 'ride', 'chairRide', 'sunbathe'];
 
 function ownsAv(item) {
   if (item.free) return true;
@@ -1535,7 +1590,7 @@ function setupPlayer() {
   const saved = (state.objPos && state.objPos[k]) || {};
   Object.keys(OBJ).forEach((id) => delete OBJ[id]);
   OBJECTS.forEach((def) => {
-    if (!roomOpen(def.room)) return;
+    if (!roomOpen(def.room) || locOf(def.room) !== G.loc) return;
     const home = [def.room * RW + def.x, def.y];
     const pos = saved[def.id] || home;
     layer.insertAdjacentHTML('beforeend', objSVG(def, pos[0], pos[1]));
@@ -1547,7 +1602,7 @@ function setupPlayer() {
   if (player) player.destroy();
   player = createPlayer(layer, {
     look: myLook(), x: start.x, y: start.y,
-    minX: () => 0,
+    minX: () => LOC().first * RW,
     maxX: () => (maxOpenRoom() + 1) * RW,
     onRoom: (i) => { if (i !== G.room && !G.camera) goRoom(i, true, true); },
     sort: () => depthSort(layer),
@@ -1576,7 +1631,7 @@ function renderExits() {
   let s = '';
   [-1, 1].forEach((d) => {
     const j = i + d;
-    if (j < 0 || j >= ROOMS.length || j > maxNavRoom()) return;
+    if (j < LOC().first || j > LOC().last || j > maxNavRoom()) return;
     const x = d < 0 ? i * RW + 36 : (i + 1) * RW - 36;
     const locked = !roomOpen(j);
     s += `<g class="exit" data-go="${j}" transform="translate(${x} 506)">
@@ -1634,7 +1689,9 @@ function openBubble() {
     const jackHere = held.kind === 'yarn' && cats && cats.find('jack');
     items.push({ id: 'use', icon: u.icon, label: jackHere ? 'Jogar pro Jack' : u.label }, { id: 'drop', icon: '👇', label: 'Soltar' });
   }
-  items.push({ id: 'dance', icon: '💃', label: 'Dançar' }, { id: 'jump', icon: '🤸', label: 'Pular' }, { id: 'wave', icon: '👋', label: 'Oi!' }, { id: 'closet', icon: '👗', label: 'Roupas' });
+  if (beach && beach.swimming) items.length = 0;
+  if (beach && beach.swimming) items.push(...beach.swimBubbleItems());
+  else items.push({ id: 'dance', icon: '💃', label: 'Dançar' }, { id: 'jump', icon: '🤸', label: 'Pular' }, { id: 'wave', icon: '👋', label: 'Oi!' }, { id: 'closet', icon: '👗', label: 'Roupas' }, ...(beach ? beach.bubbleItems() : []));
   const el = document.createElement('div');
   el.className = 'pl-bubble';
   el.innerHTML = items.map((it) => `<button data-pb="${it.id}"><span>${it.icon}</span><small>${it.label}</small></button>`).join('');
@@ -1665,8 +1722,7 @@ function bubbleAction(id) {
   switch (id) {
     case 'use': return useHeld();
     case 'drop': {
-      const h = player.held;
-      if (h) putDown(h.id, player.x + player.dir * 40, player.y + 6);
+      dropHeld();
       play('pop');
       return null;
     }
@@ -1693,11 +1749,27 @@ function bubbleAction(id) {
       return null;
     case 'closet':
       return openCloset('eu').then(() => player && player.doAct('twirl'));
-    default: return null;
+    default:
+      if (beach) beach.bubbleAction(id);
+      return null;
   }
 }
 
+// solta o que estiver na mão (o sorvete não tem lugar: só some)
+function dropHeld() {
+  const h = player && player.held;
+  if (!h) return;
+  if (OBJ[h.id]) putDown(h.id, player.x + player.dir * 40, player.y + 6);
+  else player.hold(null);
+}
+
 function onPlayerTap() {
+  if (player.act === 'swim') {
+    if (document.querySelector('.pl-bubble')) { closeBubble(); return; }
+    play('tap');
+    openBubble();
+    return;
+  }
   if (player.mode === 'act' && STICKY.includes(player.act)) {
     const wasSleeping = player.act === 'sleep';
     player.endAct();
@@ -1793,6 +1865,9 @@ function useHeld() {
   if (!def) return;
   const hc = headClient();
   switch (def.kind) {
+    case 'icecream':
+      if (beach) beach.eatIcecream();
+      break;
     case 'food':
     case 'drink':
       player.doAct('munch', { then: () => { consume(def.id); const h2 = headClient(); burst(h2.x, h2.y, ['😋', '💖', '✨'], 8); } });
@@ -1904,6 +1979,16 @@ function giveToCat(objId, catId) {
 }
 
 // ---- lugares de ação (cama, sofá, mesa...) ----
+function addOverlaySVG(html, z) {
+  const layer = actorsLayer();
+  layer.insertAdjacentHTML('beforeend', `<g class="overlay" pointer-events="none">${html}</g>`);
+  const el = layer.lastElementChild;
+  el.__y = z;
+  G.overlays.push(el);
+  depthSort(layer);
+  return el;
+}
+
 function addOverlay(kind, room, z) {
   const layer = actorsLayer();
   layer.insertAdjacentHTML('beforeend', `<g class="overlay" pointer-events="none">${overlaySVG(kind, room)}</g>`);
@@ -1944,6 +2029,7 @@ function goSpot(spot, el) {
 }
 
 function startSpot(spot, el) {
+  if (beach && beach.spot(spot, el)) return;
   const off = spot.room * RW;
   const room = svg.querySelector(`[data-room="${spot.room}"]`);
   const base = { stand: spot.stand, z: spot.z, s: 0.86 };
@@ -2023,15 +2109,20 @@ function startSpot(spot, el) {
       }
       if (tub) tub.classList.add('open');
       play('splash');
-      const ov = addOverlay('tub', spot.room, spot.z + 1);
-      player.doAct('bath', { ...base, at: spot.seat, onEnd: () => { ov.remove(); if (tub) tub.classList.remove('open'); } });
-      for (let i = 0; i < 6; i++) setTimeout(() => { if (player && player.act === 'bath') { const hc = headClient(); burst(hc.x, hc.y + 40, ['🫧', '🫧', '✨'], 5); play('bubble'); } }, 600 + i * 1500);
+      const ov = addOverlay('shower', spot.room, spot.z + 1);
+      const water = addOverlay('showerWater', spot.room, spot.z + 2);
+      player.doAct('bath', { ...base, s: 0.82, face: -1, at: spot.seat, onEnd: () => { ov.remove(); water.remove(); if (tub) tub.classList.remove('open'); } });
+      const hiss = () => { if (!player || player.act !== 'bath') return; play('shower'); setTimeout(hiss, 1500); };
+      hiss();
+      for (let i = 0; i < 6; i++) setTimeout(() => { if (player && player.act === 'bath') { const hc = headClient(); burst(hc.x, hc.y + 30, ['🫧', '🫧', '✨'], 5); play('bubble'); } }, 1400 + i * 1700);
+      setTimeout(() => { if (player && player.act === 'bath') { const hc = headClient(); floatLabel('🎶 Lá lá lá no chuveiro!', hc.x, hc.y - 10); } }, 2600);
       break;
     }
     case 'brush':
       play('splash');
-      player.doAct('brush', { face: 1 });
-      for (let i = 0; i < 4; i++) setTimeout(() => { if (player && player.act === 'brush') { const hc = headClient(); floatLabel('🫧', hc.x + 10, hc.y + 50); } }, i * 900);
+      player.doAct('brush', { face: 1, tool: 'toothbrush', then: () => { const hc = headClient(); floatLabel('😁 Dentes brilhando!', hc.x, hc.y); play('sparkle'); } });
+      for (let i = 0; i < 9; i++) setTimeout(() => { if (player && player.act === 'brush') play('scrub'); }, 200 + i * 520);
+      for (let i = 0; i < 4; i++) setTimeout(() => { if (player && player.act === 'brush') { const hc = headClient(); floatLabel('🫧', hc.x + 10, hc.y + 50); } }, 400 + i * 1000);
       break;
     case 'hug':
       play('boing');
@@ -2123,7 +2214,7 @@ function dragMove(drag, pt) {
   if (drag.kind === 'player') { player.carryMove(pt.x, pt.y); return; }
   const ob = OBJ[drag.id];
   if (!ob || !ob.el) return;
-  ob.x = Math.max(0, Math.min((maxOpenRoom() + 1) * RW, pt.x + drag.dx));
+  ob.x = Math.max(LOC().first * RW, Math.min((maxOpenRoom() + 1) * RW, pt.x + drag.dx));
   ob.y = pt.y + drag.dy;
   ob.el.setAttribute('transform', `translate(${ob.x.toFixed(1)} ${ob.y.toFixed(1)})`);
   depthSort(actorsLayer());
@@ -2135,7 +2226,7 @@ function dragEnd(drag, cx, cy) {
     const under = document.elementsFromPoint(cx, cy);
     const spotEl = under.map((n) => n.closest && n.closest('[data-toy], [data-ctr]')).find((n) => n && spotFor(n.dataset.toy || n.dataset.ctr, G.room));
     const spot = spotEl && spotFor(spotEl.dataset.toy || spotEl.dataset.ctr, G.room);
-    if (spot && ['sleep', 'sofa', 'draw', 'ride', 'eat', 'bath'].includes(spot.act)) {
+    if (spot && ['sleep', 'sofa', 'draw', 'ride', 'eat', 'bath', 'bsleep', 'sunbathe'].includes(spot.act)) {
       player.teleport(spot.stand[0], spot.stand[1]);
       startSpot(spot, spotEl);
       return;
@@ -2178,6 +2269,62 @@ function dragEnd(drag, cx, cy) {
   };
   requestAnimationFrame(step);
 }
+
+// ---------------- VIAGENS (mapa + viagem de carro) ----------------
+async function openTravel() {
+  if (G.camera) return;
+  closeBubble();
+  clearSpeech();
+  play('tap');
+  const p = openModal(`<div class="travel"><h2>✈️ Para onde vamos?</h2>${travelMapSVG(G.loc)}
+    <p class="small tm-msg">Toque num lugar do mapa para viajar.</p>
+    <button class="big-btn grey" data-answer="no">Ficar aqui</button></div>`, 'wide travel-modal');
+  const card = $('#modal-card');
+  card.querySelectorAll('[data-locked-pin]').forEach((el) => el.addEventListener('click', () => {
+    const d = DESTINOS[el.dataset.lockedPin];
+    play('locked');
+    card.querySelector('.tm-msg').innerHTML = `🔒 <b>${d.name}</b> (${d.sub}): a vovó ainda está preparando tudo para você! Em breve! 💛`;
+  }));
+  card.querySelector('.tm-pin.here') && card.querySelector('.tm-pin.here').addEventListener('click', () => {
+    card.querySelector('.tm-msg').innerHTML = '📍 Você já está aqui! 😉';
+  });
+  const a = await p;
+  if ((a === 'casa' || a === 'praia') && a !== G.loc) travelTo(a);
+}
+
+async function travelTo(loc) {
+  if (loc === G.loc) return;
+  closeBubble();
+  clearSpeech();
+  if (player && player.mode === 'act') player.endAct();
+  dropHeld();
+  if (cats) cats.stop();
+  if (player) player.stop();
+  if (beach) beach.stop();
+  const res = await runTrip({ from: G.loc, to: loc, look: myLook(), play, playSong, stopSong, SONG_BOOK });
+  if (res && res.counts && res.counts.capy) { state.stats.roadCapy = (state.stats.roadCapy || 0) + res.counts.capy; }
+  G.loc = loc;
+  state.loc = loc;
+  save();
+  G.room = LOC().start;
+  G.playerPos = { x: G.room * RW + 220, y: 478 };
+  buildRoombar();
+  buildScene(G.day);
+  if (G.found) {
+    G.ch.classList.add('found');
+    const box = G.ch.closest('.ctr');
+    if (box) box.classList.add('open');
+  }
+  updateRoombar();
+  goRoom(G.room, false);
+  requestAnimationFrame(() => goRoom(G.room, false));
+  cats.start();
+  player.start();
+  if (beach) beach.start();
+  const h = G.h;
+  if (!G.found && locOf(h.room) === loc) setTimeout(() => toast('👀 Hmm... acho que a Charllotte está por aqui!', 3000), 900);
+}
+$('#btn-travel').addEventListener('click', () => openTravel());
 
 // ---------------- PROVADOR (você e a Charllotte) ----------------
 async function openCloset(who = 'eu', { create = false } = {}) {
@@ -2309,6 +2456,7 @@ const MEDALS = [
   { id: 'artista', icon: '🎨', name: 'Artista', desc: 'Desenhar no quadro branco', ok: () => (state.stats.drawings || 0) >= 1 },
   { id: 'viajante', icon: '✈️', name: 'Viajante', desc: 'Ganhar os 7 cartões-postais', ok: () => PLACES.every((pl) => state.postcards[pl.id]) },
   { id: 'soneca', icon: '😴', name: 'Soneca', desc: 'Dormir com uma gatinha na cama', ok: () => (state.stats.naps || 0) >= 1 },
+  { id: 'capivara', icon: '🐾', name: 'Amiga das capivaras', desc: 'Fazer 5 carinhos nas capivaras da praia', ok: () => (state.stats.capy || 0) >= 5 },
 ];
 
 function bumpStat(name) {
@@ -2335,8 +2483,8 @@ function renderKidMedals() {
   if (!g) return;
   const cols = ['#2E5BD6', '#E0213B', '#1FA35A', '#FFD23F', '#A882E8'];
   g.innerHTML = MEDALS.map((m, i) => {
-    const x = 524 + (i % 5) * 17;
-    const y = i < 5 ? 162 : 222;
+    const x = 520 + (i % 6) * 14.5;
+    const y = i < 6 ? 162 : 222;
     const got = state.medals[m.id];
     return `<circle cx="${x}" cy="${y}" r="1.6" fill="#8C5A3C"/>` + (got ? `<g class="kid-medal"><path d="M${x - 4} ${y} L${x} ${y + 16} L${x + 4} ${y} Z" fill="${cols[i % 5]}"/>
       <circle cx="${x}" cy="${y + 22}" r="7.5" fill="#F2C14E" stroke="#C99400" stroke-width="1.2"/><text x="${x}" y="${y + 25.2}" font-size="8" text-anchor="middle">${m.icon}</text></g>` : '');
@@ -2661,6 +2809,13 @@ function showTrail() {
   if (t && !t.innerHTML) t.innerHTML = G.trail;
 }
 
+// ---------------- CASA DE PRAIA ----------------
+beach = initBeach({
+  svg, state, save, get G() { return G; }, player: () => player, cats: () => cats, play, playSong, stopSong, floatLabel, burst, toast, openModal,
+  svgToClient, clientToSvg, speechAt, bumpStat, actorsLayer, depthSort, headClient, keyOf, avatarSVG, look: myLook, setNight, clampGround,
+  addOverlaySVG, releaseCats, perched: (id) => G.perched.push(id), dropHeld,
+});
+
 // ---------------- CÂMERA ----------------
 const ZOOMS = [320, 240, 170]; // unidades do cenário visíveis no visor
 function vfSize() {
@@ -2677,7 +2832,8 @@ function camView(centerX, centerY) {
 function clampCam(v) {
   const half = ZOOMS[G.zoom] / 2;
   const maxX = (maxOpenRoom() + 1) * RW;
-  const cx = Math.max(half - 20, Math.min(maxX - half + 20, v.x + v.w / 2));
+  const minX = LOC().first * RW;
+  const cx = Math.max(minX + half - 20, Math.min(maxX - half + 20, v.x + v.w / 2));
   const cy = Math.max(half - 40, Math.min(RH - half + 30, v.y + v.h / 2));
   return { x: cx - v.w / 2, y: cy - v.h / 2, w: v.w, h: v.h };
 }
@@ -2705,7 +2861,7 @@ function exitCamera() {
   $('#game').classList.remove('camera-mode');
   $('#btn-back').textContent = '🏠';
   const cx = vb.x + vb.w / 2;
-  G.room = Math.max(0, Math.min(maxOpenRoom(), Math.floor(cx / RW)));
+  G.room = Math.max(LOC().first, Math.min(maxOpenRoom(), Math.floor(cx / RW)));
   goRoom(G.room);
   $('#btn-camera').classList.remove('hidden');
 }
@@ -3101,7 +3257,7 @@ heroSVG();
 snow();
 renderHome();
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo };
 
 if (DEBUG && params.has('day')) {
   state.name = state.name || 'Teste';

@@ -82,6 +82,10 @@ export const DRESSES = [
   { id: 'vestidoArcoIris', name: 'Vestido arco-íris', icon: '🌈', nov: 'fofos', c: '#FF7A9A', sh: '#E25F80', sleeve: 'short', kind: 'dress' },
   { id: 'pijamaNatal', name: 'Pijama de Natal', icon: '🎅', nov: 'inverno', c: '#D23A3A', sh: '#AB2B2B', sleeve: 'long', kind: 'suit' },
   { id: 'esqueleto', name: 'Fantasia de esqueleto', icon: '💀', nov: 'halloween', c: '#2A2533', sh: '#1A1620', sleeve: 'long', kind: 'suit' },
+  // praia
+  { id: 'maio', name: 'Maiô de bolinhas', icon: '🩱', free: true, c: '#FF7F6B', sh: '#E5604D', sleeve: 'none', kind: 'swim' },
+  { id: 'biquini', name: 'Biquíni de frutinhas', icon: '👙', free: true, c: '#3FC1C9', sh: '#2A9FA7', sleeve: 'none', kind: 'bikini' },
+  { id: 'saidaPraia', name: 'Saída de praia', icon: '🌺', free: true, c: '#BFE8F2', sh: '#97D3E2', sleeve: 'short', kind: 'dress' },
 ];
 
 export const SHOES = [
@@ -91,6 +95,7 @@ export const SHOES = [
   { id: 'galochas', name: 'Galochas', icon: '🥾', free: true, c: '#FFD23F', sh: '#E0B21C', sole: '#C99A10', boot: true },
   { id: 'pantufas', name: 'Pantufas de coelho', icon: '🐰', free: true, c: '#FFFFFF', sh: '#E8DDF0', sole: '#F7B6CF', bunny: true },
   { id: 'sapatilha', name: 'Sapatilha', icon: '🥿', free: true, c: '#2D2A33', sh: '#1C1A21', sole: '#1C1A21' },
+  { id: 'chinelo', name: 'Chinelo', icon: '🩴', free: true, c: '#FFD23F', sh: '#E0B21C', sole: '#FFD23F', flip: true },
 ];
 
 export const BLUSH = [
@@ -121,6 +126,7 @@ export const PAINT = [
   { id: 'gatinho', name: 'Bigodes de gato', icon: '🐱', free: true },
   { id: 'cobrinha', name: 'Cobrinha', icon: '🐍', free: true },
   { id: 'narizRena', name: 'Nariz de rena', icon: '🔴', free: true },
+  { id: 'protetor', name: 'Protetor solar', icon: '🧴', free: true },
 ];
 
 export const HEADWEAR = [
@@ -134,6 +140,7 @@ export const HEADWEAR = [
   { id: 'rena', name: 'Tiara de rena', icon: '🦌', nov: 'antlers' },
   { id: 'lacoPresente', name: 'Laço de presente', icon: '🎁', nov: 'bow' },
   { id: 'fone', name: 'Fone de ouvido', icon: '🎧', unlock: 'fone' },
+  { id: 'palha', name: 'Chapéu de palha', icon: '👒', unlock: 'palha' },
 ];
 export const EARS = [
   { id: 'normal', name: 'Orelhas normais', icon: '👂', free: true },
@@ -144,6 +151,7 @@ export const GLASSES = [
   { id: 'redondos', name: 'Óculos redondos', icon: '👓', free: true },
   { id: 'coracao', name: 'Óculos de coração', icon: '😍', free: true },
   { id: 'estrela', name: 'Óculos de estrela', icon: '🤩', nov: 'glasses' },
+  { id: 'sol', name: 'Óculos de sol', icon: '🕶️', free: true },
 ];
 export const NECK = [
   { id: 'nenhum', name: 'Nada', icon: '✖️', free: true },
@@ -157,6 +165,7 @@ export const WRIST = [
   { id: 'nenhum', name: 'Nada', icon: '✖️', free: true },
   { id: 'relogio', name: 'Relógio rosa', icon: '⌚', free: true },
   { id: 'pulseira', name: 'Pulseira de miçangas', icon: '📿', free: true },
+  { id: 'boiaBraco', name: 'Boia de braço', icon: '🛟', free: true },
 ];
 
 // visual inicial: inspirado nas fotos (cabelo castanho claro comprido, olhos castanhos,
@@ -369,6 +378,7 @@ function faceSVG(look) {
     case 'gatinho': s += P(heart(0, -158.5, 3.4), '#3B2A2A') + L('M-14 -158 L-34 -162 M-14 -154 L-34 -152 M14 -158 L34 -162 M14 -154 L34 -152', '#3B2A2A', 1.6); break;
     case 'cobrinha': s += L('M-36 -150 Q-31 -158 -26 -152 Q-21 -146 -17 -154', '#4FA85A', 3.2) + C(-16, -155, 2.6, '#4FA85A') + C(-15.4, -156, 0.7, '#fff'); break;
     case 'narizRena': s += C(0, -161, 5.5, '#E0213B') + C(-1.6, -162.8, 1.6, '#fff', 'opacity=".7"'); break;
+    case 'protetor': s += E(0, -162, 6, 4.5, '#FFFFFF', 'opacity=".95"') + L('M-33 -160 L-21 -158 M-32 -153 L-21 -152 M33 -160 L21 -158 M32 -153 L21 -152', '#FFFFFF', 3, 'opacity=".9"'); break;
     default: break;
   }
   s += `<g class="av-ms">${mouthSVG('smile', look, lips.c)}</g><g class="av-mo" display="none">${mouthSVG('open', look, lips.c)}</g><g class="av-mc" display="none">${mouthSVG('chew', look, lips.c)}</g>`;
@@ -398,6 +408,8 @@ function headwear(id) {
       L('M-42 -190 C-38 -222 38 -222 42 -190', '#8C5A3C', 4) + E(-40, -212, 6, 9, '#A0663A', 'transform="rotate(-30 -40 -212)"') + E(40, -212, 6, 9, '#A0663A', 'transform="rotate(30 40 -212)"');
     case 'fone': return L('M-46 -176 C-48 -232 48 -232 46 -176', '#1C1C22', 6) + R(-54, -188, 14, 26, '#1C1C22', 6) + R(40, -188, 14, 26, '#1C1C22', 6) +
       R(-52, -184, 6, 18, '#FF6FA3', 3) + R(46, -184, 6, 18, '#FF6FA3', 3);
+    case 'palha': return E(0, -206, 70, 15, '#E8C77A') + E(0, -209, 62, 11, '#F2D58F') + P('M-34 -208 C-34 -246 34 -246 34 -208 Z', '#F2D58F') +
+      R(-35, -218, 70, 9, '#2B2B33', 3) + L('M-60 -204 Q0 -196 60 -204', '#D9B460', 1.6, 'opacity=".8"') + L('M-22 -236 Q0 -242 22 -236', '#D9B460', 1.4, 'opacity=".7"');
     case 'lacoPresente': return `<g transform="translate(0 -226)">${P('M0 0 C-30 -24 -40 4 -32 12 C-24 18 -8 8 0 0 Z', '#D9263D')}${P('M0 0 C30 -24 40 4 32 12 C24 18 8 8 0 0 Z', '#D9263D')}${P('M-4 2 L-14 22 L-6 20 Z M4 2 L14 22 L6 20 Z', '#B01E31')}${C(0, 1, 7, '#F2C14E')}</g>`;
     default: return '';
   }
@@ -409,6 +421,8 @@ function glassesSVG(id) {
       C(-15, -173, 11, '#BFE3FF', 'opacity=".25"') + C(15, -173, 11, '#BFE3FF', 'opacity=".25"');
     case 'coracao': return P(heart(-15, -168, 14), '#FF4F8B', 'opacity=".75" stroke="#D91E5B" stroke-width="2"') + P(heart(15, -168, 14), '#FF4F8B', 'opacity=".75" stroke="#D91E5B" stroke-width="2"') +
       L('M-3 -175 L3 -175 M-28 -176 L-38 -178 M28 -176 L38 -178', '#D91E5B', 2.4);
+    case 'sol': return E(-15, -172, 13, 10, '#2A2A35') + E(15, -172, 13, 10, '#2A2A35') + L('M-3 -175 Q0 -178 3 -175 M-28 -176 L-38 -179 M28 -176 L38 -179', '#2A2A35', 2.6) +
+      E(-19, -176, 4, 2.4, '#FFFFFF', 'opacity=".45"') + E(11, -176, 4, 2.4, '#FFFFFF', 'opacity=".45"');
     case 'estrela': return P(star(-15, -173, 15, 7), '#FFD23F', 'opacity=".85" stroke="#E0A800" stroke-width="2"') + P(star(15, -173, 15, 7), '#FFD23F', 'opacity=".85" stroke="#E0A800" stroke-width="2"') +
       L('M-3 -175 L3 -175 M-29 -176 L-38 -178 M29 -176 L38 -178', '#E0A800', 2.4) + C(-15, -173, 4, '#2A1A12') + C(15, -173, 4, '#2A1A12');
     default: return '';
@@ -482,6 +496,7 @@ function sleeveSVG(item, skin, side) {
   const long = item.sleeve === 'long';
   const len = long ? 44 : 18;
   let s = R(-7.5, -6, 15, 54, skin.c, 7.5);
+  if (item.sleeve === 'none') return s + R(-1, -4, 7, 48, skin.sh, 3.5, 'opacity=".3"') + C(0, 50, 7.8, skin.c) + C(-2.4, 47, 2.6, skin.sh, 'opacity=".6"');
   s += R(-8, -7, 16, len + 7, item.c, 8);
   s += R(-1, -6, 8, len + 4, item.sh, 4, 'opacity=".5"');
   if (item.id === 'listrada') for (let y = 2; y < len; y += 10) s += R(-8, y, 16, 4, '#FFFFFF', 0, 'opacity=".9"');
@@ -512,6 +527,11 @@ function legSVG(look, b, shoes, skin, sit) {
     if (b.kind === 'shorts') s += R(-10, -5, 20, 22, b.c, 9);
   }
   const fy = sit ? 58 : 72;
+  if (shoes.flip) {
+    s += P(`M-9 ${fy - 6} Q-9 ${fy - 9} -4 ${fy - 9} L5 ${fy - 9} Q11 ${fy - 8} 12 ${fy - 2} Q12 ${fy + 2} 6 ${fy + 2} L-6 ${fy + 2} Q-10 ${fy + 1} -9 ${fy - 6} Z`, skin.c);
+    s += R(-11, fy + 1, 25, 4, shoes.sole, 2) + L(`M-6 ${fy - 7} L3 ${fy - 2} L10 ${fy - 7}`, shoes.sh, 2.6) + C(3, fy - 2, 1.8, '#FF5C7A');
+    return s;
+  }
   if (shoes.boot) s += R(-9.5, fy - 22, 19, 24, shoes.c, 6) + R(-10, fy - 24, 20, 6, shoes.sh, 3);
   s += P(`M-10 ${fy - 6} Q-10 ${fy - 10} -4 ${fy - 10} L5 ${fy - 10} Q12 ${fy - 9} 13 ${fy - 2} Q13 ${fy + 4} 6 ${fy + 4} L-6 ${fy + 4} Q-11 ${fy + 3} -10 ${fy - 6} Z`, shoes.c);
   s += R(-11, fy + 1, 25, 4, shoes.sole, 2);
@@ -553,6 +573,21 @@ function dressSVG(d, skin) {
     }
     return s;
   }
+  if (d.kind === 'swim') {
+    // maiô: alcinhas finas, ombros de fora, pernas de fora
+    s += P('M-20 -128 L-14 -128 L-12 -118 L12 -118 L14 -128 L20 -128 L23 -110 L21 -92 Q24 -84 24 -76 L12 -74 L0 -80 L-12 -74 L-24 -76 Q-24 -84 -21 -92 L-23 -110 Z', d.c);
+    s += P('M12 -118 L14 -128 L20 -128 L23 -110 L21 -92 Q24 -84 24 -76 L12 -74 Q18 -100 12 -118 Z', d.sh, 'opacity=".5"');
+    [[-12, -106], [0, -100], [10, -108], [-6, -90], [8, -88], [-15, -82], [16, -96]].forEach(([x, y]) => { s += C(x, y, 2.6, '#FFFFFF', 'opacity=".9"'); });
+    return s + E(0, -132, 9, 4.5, skin.c);
+  }
+  if (d.kind === 'bikini') {
+    // biquíni: top e calcinha com frutinhas, barriguinha de fora
+    s += P('M-22 -118 Q-12 -124 -2 -116 L-2 -104 Q-12 -100 -22 -104 Z', d.c) + P('M22 -118 Q12 -124 2 -116 L2 -104 Q12 -100 22 -104 Z', d.c);
+    s += L('M-20 -118 L-16 -132 M20 -118 L16 -132', d.sh, 2.2) + L('M-2 -110 L2 -110', d.sh, 2.4);
+    s += P('M-24 -84 L24 -84 L24 -78 L12 -74 L0 -79 L-12 -74 L-24 -78 Z', d.c);
+    s += C(-12, -111, 2.4, '#FF5C7A') + C(12, -111, 2.4, '#FFD23F') + C(-8, -80, 2.2, '#FF5C7A') + C(8, -80, 2.2, '#7BD389') + C(0, -81, 1.8, '#FFD23F');
+    return s;
+  }
   // vestidos: parte de cima + saia rodada
   const skirt = 'M-22 -94 L22 -94 L42 -44 Q0 -34 -42 -44 Z';
   s += P(skirt, d.c) + P('M8 -94 L22 -94 L42 -44 Q32 -40 20 -38 Z', d.sh, 'opacity=".45"') + P(top, d.c) + E(0, -132, 9, 4.5, skin.c);
@@ -566,6 +601,11 @@ function dressSVG(d, skin) {
     s += P('M-10 -133 L10 -133 L11 -94 L-11 -94 Z', '#FFFFFF', 'opacity=".95"') + C(0, -122, 3, '#F2C14E') + C(0, -110, 3, '#F2C14E') + C(0, -100, 3, '#F2C14E');
     for (let x = -42; x <= 42; x += 7) s += C(x, -42 - (Math.abs(x) < 30 ? 2 : 0), 4.5, '#FFFFFF');
     s += R(-23, -97, 46, 6, '#2FA35F', 3);
+  } else if (d.id === 'saidaPraia') {
+    [[-24, -60], [10, -70], [-6, -50], [26, -54], [-14, -118], [12, -108]].forEach(([x, y], i) => {
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; s += C((x + Math.cos(a) * 3.6).toFixed(1), (y + Math.sin(a) * 3.6).toFixed(1), 3, i % 2 ? '#FF7FA8' : '#FFFFFF'); }
+      s += C(x, y, 2, '#FFD23F');
+    });
   } else if (d.id === 'vestidoArcoIris') {
     const cols = ['#FF6B6B', '#FFA94D', '#FFE36B', '#7BD389', '#5DADE2', '#B58CF2'];
     cols.forEach((col, i) => { s += P(`M${-24 - i * 3.3} ${-90 + i * 8} L${24 + i * 3.3} ${-90 + i * 8} L${27 + (i + 1) * 3.3} ${-82 + i * 8} L${-27 - (i + 1) * 3.3} ${-82 + i * 8} Z`, col); });
@@ -593,10 +633,15 @@ export function avatarSVG(lookIn, { cls = '', hit = true, held = '' } = {}) {
 
   const watch = look.wrist === 'relogio' ? R(-8.5, 34, 17, 7, '#FF8FB8', 3) + R(-4, 33, 8, 9, '#FFFFFF', 2, 'stroke="#FF8FB8" stroke-width="1.4"')
     : look.wrist === 'pulseira' ? [-6, -2, 2, 6].map((x, i) => C(x, 38, 2.6, ['#FF6FA3', '#FFD23F', '#5DADE2', '#7BD389'][i])).join('') : '';
-  const armL = `<g transform="translate(${-SH_X} ${SH_Y})"><g class="av-armL">${sleeveSVG(top, skin, -1)}${watch}</g></g>`;
-  const armR = `<g transform="translate(${SH_X} ${SH_Y})"><g class="av-armR">${sleeveSVG(top, skin, 1)}<g class="av-held" transform="translate(0 50)">${held}</g></g></g>`;
+  const floatie = look.wrist === 'boiaBraco' ? R(-13, 10, 26, 20, '#FF8C1A', 9) + R(-13, 14, 26, 4, '#FFD23F', 2) + R(-13, 22, 26, 4, '#FFD23F', 2) + E(-6, 13, 3, 1.6, '#FFFFFF', 'opacity=".6"') : '';
+  const armL = `<g transform="translate(${-SH_X} ${SH_Y})"><g class="av-armL">${sleeveSVG(top, skin, -1)}${watch}${floatie}</g></g>`;
+  const armR = `<g transform="translate(${SH_X} ${SH_Y})"><g class="av-armR">${sleeveSVG(top, skin, 1)}${floatie}<g class="av-held" transform="translate(0 50)">${held}</g></g></g>`;
 
-  const bodyTop = dress ? dressSVG(dress, skin) : topSVG(top, skin);
+  const bare = dress && (dress.kind === 'swim' || dress.kind === 'bikini')
+    ? P('M-25 -121 C-25 -129 -20 -132 -14 -133 L14 -133 C20 -132 25 -129 25 -121 L21 -92 Q24 -84 24 -78 L-24 -78 Q-24 -84 -21 -92 Z', skin.c) +
+      P('M14 -133 C20 -132 25 -129 25 -121 L21 -92 Q24 -84 24 -78 L14 -78 Q18 -100 14 -133 Z', skin.sh, 'opacity=".35"') + C(0, -92, 1.6, skin.sh)
+    : '';
+  const bodyTop = dress ? bare + dressSVG(dress, skin) : topSVG(top, skin);
   const skirt = !dress && bottom.kind === 'skirt' ? skirtSVG(bottom) : '';
   const shorts = !dress && (bottom.kind === 'pants' || bottom.kind === 'shorts') ? P('M-25 -82 L25 -82 L24 -72 L-24 -72 Z', bottom.c) : '';
 

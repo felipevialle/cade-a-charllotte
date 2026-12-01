@@ -9,7 +9,19 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 export const scaleFor = (y) => 0.8 + ((Math.min(GROUND_MAX, Math.max(GROUND_MIN, y)) - GROUND_MIN) / (GROUND_MAX - GROUND_MIN)) * 0.14;
 export const clampGround = (y) => Math.min(GROUND_MAX, Math.max(GROUND_MIN, y));
 
-// pos: stand (em pé), sit (sentada, pernas aparecendo), hidden (sentada atrás de algo), lie (deitada)
+// pos: stand (em pé), sit (sentada, pernas aparecendo), hidden (sentada atrás de algo), lie (deitada),
+//      tub (em pé num lugar fixo, pernas escondidas: banheira, piscina), air (em pé num lugar fixo, no ar: pulando)
+// objetos que aparecem na mão só durante uma ação (origem = mão)
+const TOOLS = {
+  toothbrush: '<g class="tb-scrub">' +
+    '<rect x="-56" y="-2.8" width="62" height="5.6" rx="2.8" fill="#5DADE2"/>' +
+    '<rect x="-18" y="-3.2" width="16" height="6.4" rx="3.2" fill="#FF8FB8"/>' +
+    '<rect x="-72" y="-3.4" width="19" height="6.8" rx="3" fill="#FFFFFF" stroke="#BFD3E2" stroke-width="1"/>' +
+    '<rect x="-71" y="3" width="16" height="5" rx="1.4" fill="#E6F5FF" stroke="#9CC9E6" stroke-width=".8"/>' +
+    '<circle cx="-70" cy="-6" r="3.4" fill="#FFFFFF"/><circle cx="-63" cy="-7.5" r="2.8" fill="#FFFFFF"/><circle cx="-75" cy="1" r="2.6" fill="#FFFFFF"/><circle cx="-57" cy="9" r="2.2" fill="#FFFFFF"/>' +
+    '</g>',
+};
+
 const ACTS = {
   sleep: { pos: 'lie', dur: Infinity },
   draw: { pos: 'sit', dur: 7 },
@@ -17,14 +29,14 @@ const ACTS = {
   ride: { pos: 'sit', dur: Infinity },
   sled: { pos: 'sit', dur: 2.6 },
   eat: { pos: 'hidden', dur: 5 },
-  bath: { pos: 'hidden', dur: Infinity },
+  bath: { pos: 'tub', dur: Infinity },
   warm: { pos: 'stand', dur: 5 },
   dance: { pos: 'stand', dur: 8 },
   jump: { pos: 'stand', dur: 1.3 },
   wave: { pos: 'stand', dur: 2.2 },
   hug: { pos: 'stand', dur: 2.4 },
   pet: { pos: 'stand', dur: 2.6 },
-  brush: { pos: 'stand', dur: 4 },
+  brush: { pos: 'stand', dur: 5 },
   look: { pos: 'stand', dur: 4 },
   piano: { pos: 'stand', dur: 2.2 },
   munch: { pos: 'stand', dur: 2.4 },
@@ -39,6 +51,13 @@ const ACTS = {
   type: { pos: 'sit', dur: 6 },
   futonRead: { pos: 'sit', dur: 6 },
   yoga: { pos: 'stand', dur: 7 },
+  // Casa de Praia
+  swim: { pos: 'tub', dur: Infinity },
+  bounce: { pos: 'air', dur: 6 },
+  cannon: { pos: 'air', dur: 1.05 },
+  dig: { pos: 'stand', dur: 2.2 },
+  sunbathe: { pos: 'lie', dur: Infinity },
+  grill: { pos: 'stand', dur: 3 },
 };
 
 export function createPlayer(layer, opts) {
@@ -46,7 +65,7 @@ export function createPlayer(layer, opts) {
     look: {}, x: 300, y: 480, minX: () => 0, maxX: () => RW, onRoom: () => {}, sort: () => {}, ...opts,
   };
   const P = {
-    x: o.x, y: clampGround(o.y), dir: 1, mode: 'idle', act: null, path: null, held: null, heldSVG: '',
+    x: o.x, y: clampGround(o.y), dir: 1, mode: 'idle', act: null, path: null, held: null, heldSVG: '', toolSVG: '',
     walked: 0, last: performance.now(), carry: null, fall: null, room: Math.floor(o.x / RW), sortT: 0,
   };
   const el = document.createElementNS(SVGNS, 'g');
@@ -58,7 +77,7 @@ export function createPlayer(layer, opts) {
   let running = false;
 
   function render() {
-    el.innerHTML = avatarSVG(o.look, { held: P.heldSVG, hit: false }) +
+    el.innerHTML = avatarSVG(o.look, { held: P.toolSVG || P.heldSVG, hit: false }) +
       `<g class="pl-zz" display="none" fill="#8E86D6" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900"><text x="0" y="0" font-size="22">z</text><text x="14" y="-22" font-size="30">Z</text><text x="32" y="-50" font-size="38">Z</text></g>`;
     const q = (s) => el.querySelector(s);
     parts = {
@@ -155,11 +174,13 @@ export function createPlayer(layer, opts) {
         break;
       }
       case 'bath':
-        q.armL = 110 + Math.sin(at * 5) * 30;
-        q.armR = -110 - Math.sin(at * 5 + 1) * 30;
-        q.eyes = 'h';
-        q.mouth = 'o';
-        q.rr = Math.sin(at * 2) * 3;
+        // chuveiro: esfrega o cabelo com xampu, de olhos fechados, cantando
+        q.armL = 166 + Math.sin(at * 9) * 9;
+        q.armR = -166 - Math.sin(at * 9 + 1.2) * 9;
+        q.eyes = 'c';
+        q.mouth = at % 1.6 < 0.8 ? 'o' : 's';
+        q.rr = Math.sin(at * 2) * 1.5;
+        q.head = Math.sin(at * 3) * 2;
         break;
       case 'warm':
         q.armL = -52 + Math.sin(at * 6) * 5;
@@ -209,9 +230,12 @@ export function createPlayer(layer, opts) {
         q.eyes = 'h';
         break;
       case 'brush':
-        q.armR = 136 + Math.sin(at * 16) * 9;
+        // cotovelo para fora, escova atravessando até a boca
+        q.armR = -124 + Math.sin(at * 16) * 3;
+        q.armL = 6;
         q.mouth = 'o';
-        q.head = Math.sin(at * 3) * 2;
+        q.eyes = at % 2.4 < 1.2 ? 'o' : 'h';
+        q.head = Math.sin(at * 3) * 1.5;
         break;
       case 'look':
         q.armR = 150;
@@ -291,6 +315,55 @@ export function createPlayer(layer, opts) {
         q.mouth = 's';
         q.rr = Math.sin(at * 1.2) * 2.5;
         break;
+      case 'swim': {
+        const k = Math.sin(at * 4.6);
+        q.armL = 42 + k * 48;
+        q.armR = -42 + k * 48;
+        q.head = Math.sin(at * 2.3) * 3;
+        q.rr = Math.sin(at * 2.3) * 2;
+        q.ry = Math.sin(at * 3) * 2;
+        q.eyes = 'h';
+        q.mouth = at % 3 < 1.5 ? 's' : 'o';
+        break;
+      }
+      case 'bounce':
+        q.armL = 150 + Math.sin(at * 9) * 14;
+        q.armR = -150 - Math.sin(at * 9) * 14;
+        q.legL = 16;
+        q.legR = -16;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        break;
+      case 'cannon':
+        q.armL = -44;
+        q.armR = 44;
+        q.legL = 28;
+        q.legR = -28;
+        q.eyes = 'c';
+        q.mouth = 'o';
+        q.rr = Math.min(1, at / 0.9) * 360;
+        break;
+      case 'dig':
+        q.rr = 9;
+        q.ry = 5;
+        q.armR = 28 + Math.sin(at * 11) * 26;
+        q.armL = 16 + Math.sin(at * 11 + 1.4) * 22;
+        q.head = 8;
+        q.mouth = at % 1 < 0.5 ? 's' : 'o';
+        break;
+      case 'sunbathe':
+        q.armL = 158;
+        q.armR = -158;
+        q.eyes = 'c';
+        q.mouth = 's';
+        q.ry = Math.sin(t * 1.2) * 1;
+        break;
+      case 'grill':
+        q.armR = 58 + Math.sin(at * 7) * 22;
+        q.armL = 10;
+        q.head = 7;
+        q.eyes = 'h';
+        break;
       case 'oops':
         q.armL = 40;
         q.armR = -40;
@@ -300,7 +373,7 @@ export function createPlayer(layer, opts) {
       default:
         break;
     }
-    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'dance', 'sled', 'twirl', 'wave', 'jump'].includes(name)) {
+    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'brush', 'dance', 'sled', 'twirl', 'wave', 'jump', 'swim', 'bounce', 'cannon', 'sunbathe', 'dig', 'grill'].includes(name)) {
       // segurando algo: braço um pouco para a frente
       q.armR = Math.max(q.armR, 26);
     }
@@ -334,7 +407,7 @@ export function createPlayer(layer, opts) {
     set(parts.armL, 'transform', `rotate(${f1(q.armL)})`);
     set(parts.armR, 'transform', `rotate(${f1(q.armR)})`);
     set(parts.held, 'transform', `translate(0 50) rotate(${f1(-q.armR)})`);
-    const legs = pos === 'stand' || pos === 'lie' ? 'stand' : pos === 'sit' ? 'sit' : 'none';
+    const legs = pos === 'stand' || pos === 'lie' || pos === 'air' ? 'stand' : pos === 'sit' ? 'sit' : 'none';
     set(parts.stand, 'display', legs === 'stand' ? 'inline' : 'none');
     set(parts.sit, 'display', legs === 'sit' ? 'inline' : 'none');
     set(parts.eo, 'display', q.eyes === 'o' ? 'inline' : 'none');
@@ -386,7 +459,7 @@ export function createPlayer(layer, opts) {
     }
     if (P.mode === 'act') {
       const A = P.act;
-      if (A.update) A.update(now - A.t0, A);
+      if (A.update) { try { A.update(Math.max(0, now - A.t0), A); } catch (err) { console.error(err); } }
       if (now - A.t0 >= A.dur) endAct();
     }
     apply(now);
@@ -401,6 +474,7 @@ export function createPlayer(layer, opts) {
     P.act = null;
     P.mode = 'idle';
     if (A.stand) { P.x = A.stand[0]; P.y = clampGround(A.stand[1]); }
+    if (A.tool) { P.toolSVG = ''; render(); }
     if (!silent && A.then) A.then(A);
     if (A.onEnd) A.onEnd(A);
   }
@@ -417,6 +491,9 @@ export function createPlayer(layer, opts) {
     get act() { return P.act ? P.act.name : null; },
     get held() { return P.held; },
     get dir() { return P.dir; },
+    get running() { return P.mode === 'walk' && !!P.path && !!P.path.run; },
+    get actInfo() { return P.act; },
+    fade(v) { el.style.opacity = v; },
     start() {
       if (running) return;
       running = true;
@@ -444,6 +521,7 @@ export function createPlayer(layer, opts) {
       P.mode = 'act';
       P.act = { name, pos: def.pos, dur: def.dur, t0: performance.now() / 1000, ...opts };
       if (P.act.face) P.dir = P.act.face > 0 ? 1 : -1;
+      if (P.act.tool) { P.toolSVG = TOOLS[P.act.tool] || P.act.tool; render(); }
       apply(performance.now() / 1000);
       o.sort();
     },
@@ -491,6 +569,7 @@ export function createPlayer(layer, opts) {
     headPoint() {
       const A = P.mode === 'act' ? P.act : null;
       if (A && A.pos === 'lie' && A.at) return { x: A.at[0] - 150, y: A.at[1] - 40 };
+      if (A && A.at && (A.pos === 'tub' || A.pos === 'air')) { const s = A.s || 0.9; return { x: A.at[0], y: A.at[1] - 236 * s }; }
       if (A && A.at && A.pos !== 'stand') { const s = A.s || 0.9; return { x: A.at[0], y: A.at[1] - 160 * s }; }
       const s = scaleFor(P.y);
       return { x: P.x, y: (P.fall ? P.fall.y : P.y) - 236 * s };
