@@ -53,7 +53,7 @@ export const OBJECTS = [
   { id: 'cobrinha', room: 3, x: 750, y: 268, art: 'snakePlush', kind: 'plush', name: 'Cobrinha de pelúcia' },
   { id: 'bola', room: 3, x: 330, y: 486, art: 'ball', kind: 'ball', name: 'Bola' },
   { id: 'livro', room: 3, x: 500, y: 296, art: 'book', kind: 'book', name: 'Livro' },
-  { id: 'novelo', room: 3, x: 880, y: 492, art: 'yarn', kind: 'yarn', name: 'Novelo de lã' },
+  { id: 'novelo', room: 3, x: 1040, y: 500, art: 'yarn', kind: 'yarn', name: 'Novelo de lã' },
   { id: 'bengala', room: 0, x: 742, y: 436, art: 'candycane', kind: 'food', name: 'Bengala doce' },
   { id: 'presentinho', room: 0, x: 500, y: 488, art: 'gift', kind: 'gift', name: 'Presentinho' },
   { id: 'biscoito', room: 1, x: 1000, y: 368, art: 'cookie', kind: 'food', name: 'Biscoito' },

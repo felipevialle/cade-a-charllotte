@@ -6,7 +6,7 @@ import {
   SANTA_REPLY_DAY, defaultSantaReply, KEY_RULES, HIDDEN_KEY_FROM, ROOM_OPEN_TEXT,
   noveltyFor, STICKER_PACKS, JACK_LETTER, NOVELTIES, WARDROBE, EXTRA_HIDEOUTS, HARD_HIDEOUTS, isHardDay,
 } from './days.js';
-import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong } from './audio.js';
+import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong, stopSong, songTimeline, songLength, freqOf, SONG_BOOK } from './audio.js';
 import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askPersistence } from './store.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait, depthSort } from './cats.js';
@@ -16,7 +16,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '4.1';
+export const APP_VERSION = '4.2';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -1126,6 +1126,8 @@ function handleTap(target, cx, cy) {
   if (pumpkey) return onPumpkinKey(pumpkey, cx, cy);
   const pk = target.closest('.pkey');
   if (pk) return onPianoKey(pk, cx, cy);
+  const pianoEl = target.closest('.piano');
+  if (pianoEl) return playPianoSong(pianoEl, cx, cy);
   const oss = target.closest('.ossinho');
   if (oss) { onOssinho(oss); const sp = spotFor('ossinho', G.room); if (sp) goSpot(sp); return null; }
   const keyEl = target.closest('.gkey');
@@ -1158,7 +1160,11 @@ function handleTap(target, cx, cy) {
   if (t) {
     boing(t);
     const name = t.dataset.toy;
-    if (t.classList.contains('lights-on') || ['tree', 'lights', 'tent', 'pine'].includes(name)) t.classList.toggle('lights-on');
+    if (name === 'tree') {
+      // 1º toque: luzes acesas + O Pinheirinho; 2º toque: apaga e para a música
+      G.treeSong = !G.treeSong;
+      if (G.treeSong) { t.classList.add('lights-on'); playSong('tannenbaum'); floatLabel(`🎶 ${SONG_BOOK.tannenbaum.name}`, cx, cy - 30); } else { t.classList.remove('lights-on'); stopSong(); }
+    } else if (t.classList.contains('lights-on') || ['lights', 'tent', 'pine'].includes(name)) t.classList.toggle('lights-on');
     if (name === 'lamp' || name === 'attic-lamp' || name === 'abajur' || name === 'yellowlamp') t.classList.toggle('lamp-on');
     if (name === 'ossbust') onOssBust(t);
     if (name === 'kidmedals') openMedals();
@@ -1338,10 +1344,36 @@ function indoorSnow() {
 }
 
 function musicBox(cx, cy) {
-  const secs = playSong();
+  const secs = playSong('joy');
+  floatLabel(`🎶 ${SONG_BOOK.joy.name}`, cx, cy - 30);
   const notes = ['♪', '♫', '♬'];
   for (let i = 0; i < Math.floor(secs / 0.6); i++) {
     setTimeout(() => floatLabel(notes[i % 3], cx + (Math.random() - 0.5) * 60, cy - 10), i * 600);
+  }
+}
+
+// o piano toca sozinho "The First Noel" e as teclas acendem na ordem certa
+let pianoTimers = [];
+function playPianoSong(pianoEl, cx, cy) {
+  pianoTimers.forEach(clearTimeout);
+  pianoTimers = [];
+  const keys = [...pianoEl.querySelectorAll('.pkey')];
+  const tl = songTimeline('noel');
+  const total = playSong('noel');
+  floatLabel(`🎶 ${SONG_BOOK.noel.name}`, cx, cy - 30);
+  tl.forEach((ev) => {
+    if (ev.name === 'R') return;
+    const i = PIANO.findIndex((f) => Math.abs(f - freqOf(ev.name)) < 4);
+    if (i < 0 || !keys[i]) return;
+    pianoTimers.push(setTimeout(() => {
+      keys[i].classList.add('hit');
+      setTimeout(() => keys[i].classList.remove('hit'), Math.max(140, ev.dur * 800));
+    }, ev.t * 1000));
+  });
+  if (player) {
+    const px = 3 * RW + 1000;
+    const go = () => { player.face(-1); player.doAct('piano', { dur: total }); };
+    if (Math.abs(player.x - px) > 30 || Math.abs(player.y - 486) > 30) player.walkTo(px, 486, go); else go();
   }
 }
 
@@ -1622,7 +1654,9 @@ function bubbleAction(id) {
       return null;
     }
     case 'dance': {
-      const secs = playSong();
+      const id = ['jingle', 'wewish', 'deck', 'godrest'][(G.danceN = ((G.danceN || 0) + 1)) % 4];
+      const secs = playSong(id);
+      floatLabel(`🎶 ${SONG_BOOK[id].name}`, hc.x, hc.y - 30);
       player.doAct('dance', { dur: Math.min(secs, 12) });
       const notes = ['♪', '♫', '♬'];
       for (let i = 0; i < Math.floor(Math.min(secs, 12) / 0.7); i++) {
@@ -1901,7 +1935,8 @@ function startSpot(spot, el) {
       play('yawn');
       const ov = addOverlay('blanket', spot.room, spot.z + 1);
       setNight(spot.room, true);
-      player.doAct('sleep', { ...base, at: spot.lie, onEnd: () => { ov.remove(); setNight(spot.room, false); releaseCats(); } });
+      setTimeout(() => { if (player && player.act === 'sleep') playSong('silent', { gain: 0.06 }); }, 900);
+      player.doAct('sleep', { ...base, at: spot.lie, onEnd: () => { ov.remove(); setNight(spot.room, false); releaseCats(); stopSong(); } });
       // o Jack vem dormir juntinho (o lugar preferido dele é a cama dela)
       setTimeout(() => {
         if (!player || player.act !== 'sleep' || !cats) return;
@@ -1944,7 +1979,7 @@ function startSpot(spot, el) {
       setTimeout(() => { const hc = headClient(); floatLabel('🔥 Quentinho!', hc.x, hc.y); }, 300);
       break;
     case 'dance': {
-      const secs = spot.key === 'musicbox@0' ? 7 : playSong();
+      const secs = spot.key === 'musicbox@0' ? songLength('joy') : playSong(spot.key.startsWith('ossinho') ? 'carol' : null);
       player.doAct('dance', { dur: Math.min(secs, 12), face: spot.face });
       if (spot.key === 'ossinho@7') {
         const oss = svg.querySelector('.ossinho');
@@ -2485,6 +2520,7 @@ function videoCall() {
   if (mini) mini.innerHTML = charllotte({ arms: 'wave', legs: 'none', eyes: 'happy', mouth: 'open', acc: G.acc });
   mon.classList.add('calling');
   play('jingle');
+  setTimeout(() => { if (mon.classList.contains('calling')) playSong('hark', { gain: 0.06 }); }, 400);
   let msg = CALL_LINES[Math.floor(Math.random() * CALL_LINES.length)].replace('{nome}', nome());
   const waiting = !G.found && (performance.now() - (G.t0 || 0) > 90000 || G.hint >= 1);
   if (waiting) msg += ` Psiu... hoje eu estou ${ROOMS[G.h.room].prep}! 🤫`;
@@ -2497,7 +2533,7 @@ function videoCall() {
     <p>${esc(msg)}</p>`;
   stage.appendChild(win);
   setTimeout(() => { if (mon.classList.contains('calling')) speak(msg); }, 900);
-  return () => { mon.classList.remove('calling'); win.classList.add('bye'); setTimeout(() => win.remove(), 400); };
+  return () => { mon.classList.remove('calling'); win.classList.add('bye'); setTimeout(() => win.remove(), 400); stopSong(); };
 }
 
 function chairActs(spot, name) {
@@ -2558,9 +2594,10 @@ function chairActs(spot, name) {
 function yoga() {
   const mat = addOverlay('yogaMat', OFFICE, player.y - 4);
   mat.setAttribute('transform', `translate(${player.x.toFixed(1)} ${(player.y - 10).toFixed(1)})`);
-  [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => setTimeout(() => { if (player && player.act === 'yoga') playNote(PIANO[[0, 2, 4, 7, 4, 2, 0, 4][i]], 0, 1.2); }, 300 + i * 800));
+  playSong('silent', { gain: 0.08 });
   player.doAct('yoga', {
-    onEnd: () => mat.remove(),
+    dur: 12,
+    onEnd: () => { mat.remove(); stopSong(); },
     then: () => { const hc = headClient(); floatLabel('Namastê! 🧘‍♀️', hc.x, hc.y); },
   });
 }
@@ -2581,8 +2618,8 @@ function phones() {
   play('pop');
   const hc = headClient();
   floatLabel(first ? '🎧 Fone novo no provador!' : '🎧 Música!', hc.x, hc.y);
-  const secs = playSong();
-  player.doAct('dance', { dur: Math.min(secs, 12) });
+  const secs = playSong('godrest');
+  player.doAct('dance', { dur: Math.min(secs, 14) });
 }
 
 const OSS_TEASE = [

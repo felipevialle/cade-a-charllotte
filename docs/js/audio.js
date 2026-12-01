@@ -17,7 +17,7 @@ export function unlockAudio() {
   return ctx;
 }
 
-function tone(freq, start, dur, { type = 'sine', gain = 0.18, slideTo = null } = {}) {
+function tone(freq, start, dur, { type = 'sine', gain = 0.18, slideTo = null, dest = null } = {}) {
   const a = unlockAudio();
   if (!a || muted) return;
   const t0 = a.currentTime + start;
@@ -29,15 +29,15 @@ function tone(freq, start, dur, { type = 'sine', gain = 0.18, slideTo = null } =
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(gain, t0 + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g).connect(a.destination);
+  o.connect(g).connect(dest || a.destination);
   o.start(t0);
   o.stop(t0 + dur + 0.05);
 }
 
-function bell(freq, start, dur = 0.9, gain = 0.14) {
-  tone(freq, start, dur, { gain });
-  tone(freq * 2.76, start, dur * 0.5, { gain: gain * 0.25 });
-  tone(freq * 5.4, start, dur * 0.25, { gain: gain * 0.1 });
+function bell(freq, start, dur = 0.9, gain = 0.14, dest = null) {
+  tone(freq, start, dur, { gain, dest });
+  tone(freq * 2.76, start, dur * 0.5, { gain: gain * 0.25, dest });
+  tone(freq * 5.4, start, dur * 0.25, { gain: gain * 0.1, dest });
 }
 
 function noise(start, dur, gain = 0.25, freq = 2000) {
@@ -157,27 +157,100 @@ export function play(name) {
 }
 
 // ---------- música ----------
-const NOTE = { C5: 523, D5: 587, E5: 659, F5: 698, Fs5: 740, G5: 784, A5: 880, B5: 988, C6: 1047 };
 export const PIANO = [262, 294, 330, 349, 392, 440, 494, 523];
 export function playNote(freq, start = 0, dur = 0.5) {
   try { bell(freq, start, dur, 0.13); } catch { /* sem som */ }
 }
-// músicas de Natal tradicionais (domínio público)
-const SONGS = [
-  // Jingle Bells
-  'E5 E5 E5- E5 E5 E5- E5 G5 C5 D5 E5-- F5 F5 F5 F5 F5 E5 E5 E5 E5 D5 D5 E5 D5- G5-',
-  // We Wish You a Merry Christmas
-  'D5 G5 G5 A5 G5 Fs5 E5 E5 E5 A5 A5 B5 A5 G5 Fs5 D5 D5 B5 B5 C6 B5 A5 G5 E5 D5 D5 E5 A5 Fs5 G5-',
-];
-let songIdx = 0;
-export function playSong() {
-  const song = SONGS[songIdx++ % SONGS.length].split(' ');
+
+// nome da nota (C4, Fs4, Bb4...) → frequência
+export function freqOf(name) {
+  const m = /^([A-G])(s|b)?(\d)$/.exec(name);
+  if (!m) return 523;
+  const n = (+m[3] + 1) * 12 + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === 's' ? 1 : m[2] === 'b' ? -1 : 0);
+  return 440 * Math.pow(2, (n - 69) / 12);
+}
+
+// formato antigo: cada "-" alonga a nota (colcheia = 2 semicolcheias)
+const old = (str) => str.split(' ').map((tok) => `${tok.replace(/-/g, '')}:${(1 + (tok.match(/-/g) || []).length) * 2}`).join(' ');
+const rep = (str, n) => Array(n).fill(str).join(' ');
+
+// Músicas de Natal tradicionais, de domínio público (só a melodia, tocada nota por nota).
+// Formato: NOTA:duração em semicolcheias (R = pausa). unit = segundos por semicolcheia.
+const CAROL_OST = 'Bb4:4 A4:2 Bb4:2 G4:4';
+export const SONG_BOOK = {
+  jingle: { name: 'Jingle Bells', unit: 0.13, notes: old('E5 E5 E5- E5 E5 E5- E5 G5 C5 D5 E5-- F5 F5 F5 F5 F5 E5 E5 E5 E5 D5 D5 E5 D5- G5-') },
+  wewish: { name: 'We Wish You a Merry Christmas', unit: 0.13, notes: old('D5 G5 G5 A5 G5 Fs5 E5 E5 E5 A5 A5 B5 A5 G5 Fs5 D5 D5 B5 B5 C6 B5 A5 G5 E5 D5 D5 E5 A5 Fs5 G5-') },
+  // Noite Feliz (Gruber, 1818)
+  silent: { name: 'Noite Feliz', unit: 0.15, notes: 'G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6 A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6 ' +
+    'A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 F5:3 D5:1 B4:2 C5:6 E5:4 R:2 C5:3 G4:1 E4:2 G4:3 F4:1 D4:2 C4:10 R:2' },
+  // O Pinheirinho (O Tannenbaum, tradicional alemã)
+  tannenbaum: { name: 'O Pinheirinho', unit: 0.11, notes: 'G4:2 C5:3 C5:1 C5:4 D5:4 E5:3 E5:1 E5:6 E5:2 D5:2 E5:2 F5:4 B4:4 D5:4 C5:4 R:2 ' +
+    'G5:2 G5:2 E5:2 A5:6 G5:2 G5:2 F5:2 F5:6 F5:2 F5:2 D5:2 G5:6 F5:2 F5:2 E5:2 E5:4 R:2 ' +
+    'G4:2 C5:3 C5:1 C5:4 D5:4 E5:3 E5:1 E5:6 E5:2 D5:2 E5:2 F5:4 B4:4 D5:4 C5:8' },
+  // Deck the Halls (tradicional galesa)
+  deck: { name: 'Deck the Halls', unit: 0.1, notes: `${rep('G5:6 F5:2 E5:4 D5:4 C5:4 D5:4 E5:4 C5:4 D5:2 E5:2 F5:2 D5:2 E5:6 D5:2 C5:4 B4:4 C5:8', 2)} ` +
+    'D5:6 E5:2 F5:4 D5:4 E5:6 F5:2 G5:4 D5:4 E5:2 F5:2 G5:4 A5:2 B5:2 C6:4 B5:4 A5:4 G5:8 ' +
+    'G5:6 F5:2 E5:4 D5:4 C5:4 D5:4 E5:4 C5:4 A5:2 A5:2 A5:2 A5:2 G5:6 F5:2 E5:4 D5:4 C5:8' },
+  // Joy to the World (Lowell Mason, 1839)
+  joy: { name: 'Joy to the World', unit: 0.12, notes: 'C5:4 B4:3 A4:1 G4:6 F4:2 E4:4 D4:4 C4:6 G4:2 A4:6 A4:2 B4:6 B4:2 C5:14 ' +
+    `${rep('C5:2 C5:2 B4:2 A4:2 G4:2 G4:3 F4:1 E4:2', 2)} E4:2 E4:2 E4:2 E4:2 E4:1 F4:1 G4:6 F4:1 E4:1 D4:2 D4:2 D4:2 D4:1 E4:1 F4:6 E4:1 D4:1 ` +
+    'E4:2 C5:4 A4:2 G4:3 F4:1 E4:2 F4:2 E4:4 D4:4 C4:8' },
+  // Carol of the Bells (Shchedryk, Leontovych, 1914)
+  carol: { name: 'Carol of the Bells', unit: 0.1, notes: `${rep(CAROL_OST, 4)} ${rep('D5:4 C5:2 D5:2 Bb4:4', 2)} ` +
+    'G5:4 G5:2 G5:2 F5:2 Eb5:2 D5:4 D5:2 D5:2 C5:2 Bb4:2 C5:4 C5:2 C5:2 D5:2 C5:2 G4:4 G4:2 G4:2 G4:4 ' +
+    `${rep('D4:2 E4:2 Fs4:2 G4:2 A4:2 Bb4:2 C5:2 D5:2 C5:4 Bb4:4', 2)} ${rep(CAROL_OST, 2)} G4:12` },
+  // The First Noel (tradicional inglesa) — cabe nas 8 teclas do piano de brinquedo
+  noel: { name: 'The First Noel', unit: 0.12, notes: 'E4:2 D4:2 C4:6 D4:2 E4:2 F4:2 G4:8 A4:2 B4:2 C5:4 B4:4 A4:4 G4:8 A4:2 B4:2 C5:4 B4:4 A4:4 G4:4 A4:4 B4:4 C5:4 G4:4 F4:4 E4:8 ' +
+    'E4:2 D4:2 C4:6 D4:2 E4:2 F4:2 G4:8 C5:2 B4:2 A4:8 A4:4 G4:8 C5:4 B4:4 A4:4 G4:4 A4:4 B4:4 C5:4 G4:4 F4:4 E4:8' },
+  // Hark! The Herald Angels Sing (Mendelssohn, 1840)
+  hark: { name: 'Hark! The Herald Angels Sing', unit: 0.11, notes: 'C4:4 F4:4 F4:6 E4:2 F4:4 A4:4 A4:4 G4:4 C5:4 C5:4 C5:6 Bb4:2 A4:4 G4:4 A4:8 ' +
+    'C4:4 F4:4 F4:6 E4:2 F4:4 A4:4 A4:4 G4:4 C5:4 G4:4 G4:6 E4:2 E4:4 D4:4 C4:8' },
+  // God Rest Ye Merry, Gentlemen (tradicional inglesa)
+  godrest: { name: 'God Rest Ye Merry, Gentlemen', unit: 0.09, notes: `${rep('E4:4 E4:4 B4:4 B4:4 A4:4 G4:4 Fs4:4 E4:4 D4:4 E4:4 Fs4:4 G4:4 A4:4 B4:12', 2)} ` +
+    'B4:4 C5:4 A4:4 B4:4 C5:4 D5:4 E5:4 B4:4 A4:4 G4:4 E4:4 Fs4:4 G4:4 A4:8 G4:4 A4:4 B4:8 C5:4 B4:4 B4:4 A4:4 G4:4 Fs4:4 E4:8 G4:2 Fs4:2 E4:4 ' +
+    'A4:8 G4:4 A4:4 B4:4 C5:4 D5:4 E5:4 B4:4 A4:4 G4:4 Fs4:4 E4:12' },
+};
+
+// linha do tempo: [{ t, name, dur }] em segundos
+export function songTimeline(id) {
+  const song = SONG_BOOK[id];
+  if (!song) return [];
   let t = 0;
-  for (const tok of song) {
-    const len = 1 + (tok.match(/-/g) || []).length;
-    const name = tok.replace(/-/g, '');
-    playNote(NOTE[name] || 523, t, 0.35 * len + 0.2);
-    t += 0.26 * len;
-  }
-  return t;
+  return song.notes.split(/\s+/).filter(Boolean).map((tok) => {
+    const [name, len] = tok.split(':');
+    const dur = (+len || 2) * song.unit;
+    const ev = { t, name, dur };
+    t += dur;
+    return ev;
+  });
+}
+export const songLength = (id) => songTimeline(id).reduce((s, e) => s + e.dur, 0);
+
+let bus = null;
+export function stopSong() {
+  const a = ctx;
+  if (!bus || !a) return;
+  try {
+    bus.gain.setTargetAtTime(0, a.currentTime, 0.08);
+    const b = bus;
+    setTimeout(() => { try { b.disconnect(); } catch { /* */ } }, 600);
+  } catch { /* */ }
+  bus = null;
+}
+
+// toca uma música (para a que estiver tocando). Sem id: alterna entre as mais animadas.
+const DANCE = ['jingle', 'wewish', 'deck', 'godrest'];
+let danceIdx = 0;
+export function playSong(id = null, { gain = 0.13 } = {}) {
+  const key = id && SONG_BOOK[id] ? id : DANCE[danceIdx++ % DANCE.length];
+  stopSong();
+  const a = unlockAudio();
+  const tl = songTimeline(key);
+  const total = tl.reduce((s, e) => s + e.dur, 0);
+  if (!a || muted) return total;
+  bus = a.createGain();
+  bus.gain.value = 1;
+  bus.connect(a.destination);
+  for (const ev of tl) if (ev.name !== 'R') bell(freqOf(ev.name), ev.t, Math.max(0.35, ev.dur * 1.4) + 0.15, gain, bus);
+  return total;
 }

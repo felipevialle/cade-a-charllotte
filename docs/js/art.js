@@ -1172,6 +1172,7 @@ export const SCENE_CSS = `
 .gkey.got{pointer-events:none}
 @keyframes kgot{40%{transform:translateY(-30px) scale(1.8)}100%{transform:translateY(-60px) scale(.4);opacity:0}}
 .pkey{cursor:pointer}
+.piano{cursor:pointer}
 .pkey.hit{opacity:.6}
 .aurora{animation:aurora 6s ease-in-out infinite alternate}
 @keyframes aurora{from{opacity:.6;transform:translateX(-20px)}to{opacity:1;transform:translateX(20px)}}
