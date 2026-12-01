@@ -590,6 +590,14 @@ function quarto(F) {
     e(884, 264, 15, 4.5, '#6F889E') + r(882, 226, 4, 38, '#6F889E', 2) +
     p('M874 204 L894 204 L904 230 L864 230 Z', '#7E98AE') + p('M886 204 L894 204 L904 230 L894 230 Z', '#6A8399') + r(862, 228, 44, 4, '#6A8399', 2) +
     c(884, 234, 5, '#FFF7C2', 'class="lamp-light"'), 'click');
+  // caixinha de som (ruído branco) igual à do quarto dela: toca canção de ninar
+  const soundbox = toy('soundbox',
+    `<circle class="box-glow" cx="931" cy="248" r="30" fill="#BFE3FF"/>` +
+    p('M912 240 L946 240 L952 234 L918 234 Z', '#FFFFFF', 'stroke="#E3E0DA" stroke-width="1"') +
+    r(910, 240, 38, 24, '#F6F6F4', 4, 'stroke="#E3E0DA" stroke-width="1"') + r(913, 245, 32, 16, '#A9AFB6', 2) +
+    [0, 1, 2, 3, 4].map((i) => [0, 1, 2].map((j) => c(916 + i * 6.5, 248 + j * 5, 1, '#8E949B')).join('')).join('') +
+    c(921, 236.5, 1.8, '#E9E9E6') + c(931, 236.5, 1.8, '#E9E9E6') + c(941, 236.5, 1.8, '#E9E9E6') + c(926, 239, 1.6, '#E9E9E6') + c(936, 239, 1.6, '#E9E9E6') +
+    `<circle class="box-led" cx="944" cy="238.5" r="1.6" fill="#5DADE2"/>`, 'click');
   const deskFan = toy('deskfan',
     r(972, 244, 10, 20, '#9AA7B4', 3) + e(977, 264, 16, 4, '#9AA7B4') +
     c(977, 228, 22, '#F4F6F8', 'stroke="#C9D1DA" stroke-width="2"') +
@@ -628,7 +636,7 @@ function quarto(F) {
   return base('#F7F2EB', stars, tileFloor('#EFE6D6', '#E7DCC9')) + leopardRug(600, 466) +
     wardrobe + wardrobeL + closet + slot('rocket') + rocket + doorway + desk + chair +
     sign + slot('poster') + catsPic + redFrame + bed +
-    bookcase + win + sill + slot('window') + lamp + deskFan + chest + ceilingFan + lights + slot('lights') +
+    bookcase + win + sill + slot('window') + lamp + soundbox + deskFan + chest + ceilingFan + lights + slot('lights') +
     (F.has('piano') ? toyPiano(812, 428) : '') +
     (F.has('prints') ? starPrints([[40, 492], [110, 476], [190, 492], [270, 476], [350, 492], [430, 476], [510, 490], [590, 474], [650, 452], [690, 428], [712, 406]]) : '');
 }
@@ -1135,6 +1143,9 @@ export const SCENE_CSS = `
 .spin .fanrot{animation:fanrot .45s linear infinite}
 @keyframes fanrot{to{transform:rotate(360deg)}}
 .night-veil{pointer-events:none;transition:opacity .8s}
+.box-glow{opacity:0;transition:opacity .5s;pointer-events:none}
+.soundbox.on .box-glow{opacity:.5;animation:kglow 1.6s ease-in-out infinite alternate}
+.box-led{opacity:.25}.soundbox.on .box-led{opacity:1}
 .player{cursor:grab}
 .obj{cursor:pointer}
 .obj-in{transform-box:fill-box;transform-origin:50% 100%}

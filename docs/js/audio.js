@@ -205,6 +205,9 @@ export const SONG_BOOK = {
   // Hark! The Herald Angels Sing (Mendelssohn, 1840)
   hark: { name: 'Hark! The Herald Angels Sing', unit: 0.11, notes: 'C4:4 F4:4 F4:6 E4:2 F4:4 A4:4 A4:4 G4:4 C5:4 C5:4 C5:6 Bb4:2 A4:4 G4:4 A4:8 ' +
     'C4:4 F4:4 F4:6 E4:2 F4:4 A4:4 A4:4 G4:4 C5:4 G4:4 G4:6 E4:2 E4:4 D4:4 C4:8' },
+  // Rock-a-bye Baby (canção de ninar americana, c. 1886) — tocada duas vezes, bem devagar
+  rockabye: { name: 'Rock-a-bye Baby', unit: 0.16, notes: rep('A3:2 C4:2 A4:2 G4:4 F4:2 A3:2 C4:2 F4:2 E4:6 Bb3:2 C4:2 Bb4:2 A4:4 G4:2 G4:2 F4:2 D4:2 C4:6 ' +
+    'A3:2 C4:2 A4:2 G4:4 F4:2 A3:2 C4:2 F4:2 E4:4 G3:2 G3:2 D4:2 Bb4:2 A4:4 F4:2 G4:2 D4:2 E4:2 F4:6', 2) },
   // God Rest Ye Merry, Gentlemen (tradicional inglesa)
   godrest: { name: 'God Rest Ye Merry, Gentlemen', unit: 0.09, notes: `${rep('E4:4 E4:4 B4:4 B4:4 A4:4 G4:4 Fs4:4 E4:4 D4:4 E4:4 Fs4:4 G4:4 A4:4 B4:12', 2)} ` +
     'B4:4 C5:4 A4:4 B4:4 C5:4 D5:4 E5:4 B4:4 A4:4 G4:4 E4:4 Fs4:4 G4:4 A4:8 G4:4 A4:4 B4:8 C5:4 B4:4 B4:4 A4:4 G4:4 Fs4:4 E4:8 G4:2 Fs4:2 E4:4 ' +
@@ -227,7 +230,13 @@ export function songTimeline(id) {
 export const songLength = (id) => songTimeline(id).reduce((s, e) => s + e.dur, 0);
 
 let bus = null;
+let songListener = null;
+let songTimer = 0;
+export function onSongChange(fn) { songListener = fn; }
+const tellSong = (id) => { try { if (songListener) songListener(id); } catch { /* */ } };
 export function stopSong() {
+  clearTimeout(songTimer);
+  tellSong(null);
   const a = ctx;
   if (!bus || !a) return;
   try {
@@ -252,5 +261,7 @@ export function playSong(id = null, { gain = 0.13 } = {}) {
   bus.gain.value = 1;
   bus.connect(a.destination);
   for (const ev of tl) if (ev.name !== 'R') bell(freqOf(ev.name), ev.t, Math.max(0.35, ev.dur * 1.4) + 0.15, gain, bus);
+  tellSong(key);
+  songTimer = setTimeout(() => tellSong(null), total * 1000 + 600);
   return total;
 }

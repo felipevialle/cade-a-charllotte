@@ -440,6 +440,16 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
       running = false;
       cancelAnimationFrame(raf);
     },
+    // canção de ninar: as gatas desse pedaço da casa tiram um cochilo
+    doze(minX, maxX, ms) {
+      const now = performance.now();
+      cats.forEach((c) => {
+        if (c.hop || c.perch || c.chase || c.onBed || c.x < minX || c.x > maxX) return;
+        setState(c, 'sleep');
+        c.until = now + ms;
+        place(c);
+      });
+    },
     pet(id) {
       const c = cats.find((x) => x.id === id);
       if (!c) return null;

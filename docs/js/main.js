@@ -6,7 +6,7 @@ import {
   SANTA_REPLY_DAY, defaultSantaReply, KEY_RULES, HIDDEN_KEY_FROM, ROOM_OPEN_TEXT,
   noveltyFor, STICKER_PACKS, JACK_LETTER, NOVELTIES, WARDROBE, EXTRA_HIDEOUTS, HARD_HIDEOUTS, isHardDay,
 } from './days.js';
-import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong, stopSong, songTimeline, songLength, freqOf, SONG_BOOK } from './audio.js';
+import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong, stopSong, songTimeline, songLength, freqOf, SONG_BOOK, onSongChange } from './audio.js';
 import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askPersistence } from './store.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait, depthSort } from './cats.js';
@@ -16,7 +16,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '4.2';
+export const APP_VERSION = '4.3';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -1170,6 +1170,7 @@ function handleTap(target, cx, cy) {
     if (name === 'kidmedals') openMedals();
     if (name === 'fan') { t.classList.toggle('spin'); t.classList.toggle('lamp-on'); }
     if (name === 'deskfan') t.classList.toggle('spin');
+    if (name === 'soundbox') toggleSoundbox(t, cx, cy);
     const sp = spotFor(name, G.room);
     if (sp) goSpot(sp, t);
     else if (player && player.mode !== 'act') player.face(clientToSvg(cx, cy).x - player.x);
@@ -1351,6 +1352,22 @@ function musicBox(cx, cy) {
     setTimeout(() => floatLabel(notes[i % 3], cx + (Math.random() - 0.5) * 60, cy - 10), i * 600);
   }
 }
+
+// caixinha de som do quarto: Rock-a-bye Baby para nanar
+function toggleSoundbox(el, cx, cy) {
+  if (el.classList.contains('on')) { stopSong(); return; }
+  playSong('rockabye', { gain: 0.09 });
+  el.classList.add('on');
+  floatLabel(`🎶 ${SONG_BOOK.rockabye.name} — hora de nanar 😴`, cx, cy - 34);
+  if (cats) cats.doze(3 * RW, 4 * RW, 20000);
+  if (player && Math.floor(player.x / RW) === 3 && player.mode !== 'act') {
+    setTimeout(() => { if (player && player.mode !== 'act') { play('yawn'); const hc = headClient(); floatLabel('🥱', hc.x, hc.y); } }, 1500);
+  }
+}
+onSongChange((id) => {
+  const box = svg.querySelector('[data-toy="soundbox"]');
+  if (box) box.classList.toggle('on', id === 'rockabye');
+});
 
 // o piano toca sozinho "The First Noel" e as teclas acendem na ordem certa
 let pianoTimers = [];
@@ -1935,8 +1952,9 @@ function startSpot(spot, el) {
       play('yawn');
       const ov = addOverlay('blanket', spot.room, spot.z + 1);
       setNight(spot.room, true);
-      setTimeout(() => { if (player && player.act === 'sleep') playSong('silent', { gain: 0.06 }); }, 900);
-      player.doAct('sleep', { ...base, at: spot.lie, onEnd: () => { ov.remove(); setNight(spot.room, false); releaseCats(); stopSong(); } });
+      const boxOn = () => { const b = svg.querySelector('[data-toy="soundbox"]'); return b && b.classList.contains('on'); };
+      setTimeout(() => { if (player && player.act === 'sleep' && !boxOn()) playSong('silent', { gain: 0.06 }); }, 900);
+      player.doAct('sleep', { ...base, at: spot.lie, onEnd: () => { ov.remove(); setNight(spot.room, false); releaseCats(); if (!boxOn()) stopSong(); } });
       // o Jack vem dormir juntinho (o lugar preferido dele é a cama dela)
       setTimeout(() => {
         if (!player || player.act !== 'sleep' || !cats) return;
