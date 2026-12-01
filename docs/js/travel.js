@@ -19,7 +19,9 @@ export const DESTINOS = {
   rosanne: { id: 'rosanne', name: 'Casa da vó Rosanne', sub: 'Brasília', icon: '🏡', x: 250, y: 92, hours: 2, how: 'avião', open: false },
   vila: { id: 'vila', name: 'Vila das Abóboras', sub: 'um lugar mágico', icon: '🎃', x: 700, y: 74, hours: 0, how: 'magia', open: false },
 };
-export const tripSeconds = (hours) => Math.max(4, Math.min(10, hours * 2.5));
+// 8 segundos de jogo para cada hora de viagem de verdade (Casa de Praia: 4h = 32 s)
+export const SECONDS_PER_HOUR = 8;
+export const tripSeconds = (hours) => Math.max(4, hours * SECONDS_PER_HOUR);
 const howIcon = (d) => (d.how === 'avião' ? '✈️' : '🚗');
 
 // ---------- mapa ----------
@@ -111,8 +113,7 @@ function thing(kind, svg, x, y) {
 }
 
 // faixa de paisagem: u = 0 (saída) → 1 (chegada)
-function stripSVG(toBeach, R) {
-  const MID = 3000; // quanto a camada do meio anda
+function stripSVG(toBeach, R, MID) {
   const at = (u) => 550 + u * MID; // posição na camada do meio que fica no centro da tela em u
   const section = (u) => {
     const uu = toBeach ? u : 1 - u;
@@ -153,8 +154,7 @@ function stripSVG(toBeach, R) {
   return { back, mid };
 }
 
-function nearSVG(toBeach, R) {
-  const NEAR = 5000;
+function nearSVG(toBeach, R, NEAR) {
   let s = '';
   for (let x = 0; x < NEAR + 1200; x += 140 + R() * 60) {
     const u = Math.max(0, Math.min(1, (x - 550) / NEAR));
@@ -167,7 +167,23 @@ function nearSVG(toBeach, R) {
   s += sign(550 + 0.3 * NEAR, toBeach ? 'Rio-Santos →' : 'Rio →');
   s += sign(550 + 0.62 * NEAR, toBeach ? 'Angra dos Reis 🌴' : 'Mangaratiba');
   s += sign(550 + 0.985 * NEAR, toBeach ? 'Bem-vindos ao Frade!' : 'Chegamos em casa! 🏠', '#D9263D');
+  s += sign(550 + 0.15 * NEAR, toBeach ? 'Praias →' : 'Rio →', '#2E8CB8');
+  s += sign(550 + 0.8 * NEAR, toBeach ? 'Frade · 15 km' : 'Rio · 60 km');
   return s;
+}
+
+// túnel na serra, no meio da viagem: escurece tudo (até o carro) enquanto ela passa por dentro
+function tunnelSVG(NEAR) {
+  const x0 = Math.round(550 + 0.5 * NEAR);
+  const len = 1100;
+  const x1 = x0 + len;
+  let lamps = '';
+  for (let x = x0 + 60; x < x1 - 30; x += 110) lamps += e(x, 312, 14, 5, '#FFE066') + e(x, 318, 34, 10, '#FFE066', 'opacity=".25"');
+  const arch = (x) => `${p(`M${x - 70} 560 L${x - 70} 330 Q${x - 70} 250 ${x} 250 Q${x + 70} 250 ${x + 70} 330 L${x + 70} 560 L${x + 46} 560 L${x + 46} 334 Q${x + 46} 274 ${x} 274 Q${x - 46} 274 ${x - 46} 334 L${x - 46} 560 Z`, '#9AA1AA')}`;
+  return `${p(`M${x0 - 260} 300 Q${x0 - 160} 70 ${x0 + 120} 90 Q${x0 + 420} 20 ${x0 + 700} 80 Q${x1 + 100} 60 ${x1 + 260} 300 Z`, '#5E8A5A')}
+    ${p(`M${x0 - 160} 300 Q${x0 + 200} 150 ${x0 + 520} 170 Q${x1 - 100} 150 ${x1 + 160} 300 Z`, '#6E9C68')}
+    ${r(x0, 274, len, 300, '#24232B', 0, 'opacity=".95"')}${lamps}${arch(x0)}${arch(x1)}
+    ${r(x0 - 70, 236, 140, 22, '#7E858F', 4)}`;
 }
 
 function carSVG(look) {
@@ -230,7 +246,10 @@ export function runPortal({ look, play }) {
   });
 }
 
-const ASK = ['Ainda não! 😄', 'Falta pouquinho!', 'Só mais três músicas!', 'Quase lá!', 'Olha que paisagem bonita!', 'Conta as vaquinhas pela janela!', 'Já, já!', 'Paciência, filhota! 😉'];
+// respostas do pai: começo, meio e fim da viagem
+const ASK_START = ['Acabamos de sair! 😄', 'Ainda falta bastante!', 'Vamos contar as vaquinhas?', 'Põe uma música no rádio!'];
+const ASK_MID = ['Ainda não! 😄', 'Só mais três músicas!', 'Olha que paisagem bonita!', 'Conta as capivaras pela janela!', 'Já, já!', 'Paciência, filhota! 😉', 'Falta menos do que antes!', 'Quem achar um barco primeiro ganha!'];
+const ASK_END = ['Falta pouquinho!', 'Quase lá!', 'Já dá para ver o mar!', 'Estamos chegando! 🎉'];
 const RADIO = ['jingle', 'deck', 'wewish', 'joy', 'godrest', 'hark', 'noel'];
 
 /**
@@ -244,13 +263,19 @@ export function runTrip(opts) {
   const hours = toBeach ? DESTINOS.praia.hours : DESTINOS[opts.from].hours || 4;
   const D = tripSeconds(hours);
   const R = rng(toBeach ? 41 : 43);
-  const { back, mid } = stripSVG(toBeach, R);
-  const near = nearSVG(toBeach, R);
+  // as camadas andam mais quanto mais longa for a viagem (a velocidade fica parecida)
+  const MID = Math.round(300 * D);
+  const NEAR = Math.round(500 * D);
+  const FAR = Math.round(90 * D);
+  const CLOUD = Math.round(26 * D);
+  const { back, mid } = stripSVG(toBeach, R, MID);
+  const near = nearSVG(toBeach, R, NEAR);
+  const tunnel = tunnelSVG(NEAR);
   let far = '';
-  for (let x = -100; x < 2300; x += 220) far += p(`M${x} 330 Q${x + 110} ${190 + (x % 3) * 30} ${x + 230} 330 Z`, '#9DBBD0');
-  for (let x = -40; x < 2300; x += 170) far += p(`M${x} 330 Q${x + 85} ${240 + (x % 4) * 14} ${x + 180} 330 Z`, '#86A9C2');
+  for (let x = -100; x < FAR + 1400; x += 220) far += p(`M${x} 330 Q${x + 110} ${190 + (x % 3) * 30} ${x + 230} 330 Z`, '#9DBBD0');
+  for (let x = -40; x < FAR + 1400; x += 170) far += p(`M${x} 330 Q${x + 85} ${240 + (x % 4) * 14} ${x + 180} 330 Z`, '#86A9C2');
   let clouds = '';
-  for (let x = 0; x < 1800; x += 260) clouds += `<g opacity=".95">${e(x + 60, 70 + (x % 3) * 26, 46, 18, '#FFFFFF')}${e(x + 90, 58 + (x % 3) * 26, 30, 18, '#FFFFFF')}</g>`;
+  for (let x = 0; x < CLOUD + 1500; x += 260) clouds += `<g opacity=".95">${e(x + 60, 70 + (x % 3) * 26, 46, 18, '#FFFFFF')}${e(x + 90, 58 + (x % 3) * 26, 30, 18, '#FFFFFF')}</g>`;
 
   const el = document.createElement('div');
   el.className = 'trip';
@@ -262,6 +287,7 @@ export function runTrip(opts) {
       <path class="tr-dash" d="M-200 478 L1300 478" stroke="#FFE066" stroke-width="6" stroke-dasharray="46 40" fill="none"/>
       <g class="tr-near">${near}</g>
       ${carSVG(look)}
+      <g class="tr-tunnel">${tunnel}</g>
       ${r(0, 528, 1100, 220, toBeach ? '#8ED36F' : '#9FD08F')}${line('M0 560 L1100 560', '#7BC06A', 4, 'opacity=".5"')}</g>
     </svg>
     <div class="trip-top"><span class="trip-clock"></span><span class="trip-count"></span></div>
@@ -277,7 +303,7 @@ export function runTrip(opts) {
       <button class="big-btn red" data-t="out">🚪 Descer do carro</button></div></div>`;
   document.getElementById('app').appendChild(el);
   const $ = (s) => el.querySelector(s);
-  const layers = { clouds: $('.tr-clouds'), far: $('.tr-far'), mid: $('.tr-mid'), near: $('.tr-near'), dash: $('.tr-dash'), bob: $('.tr-bob') };
+  const layers = { clouds: $('.tr-clouds'), far: $('.tr-far'), mid: $('.tr-mid'), near: $('.tr-near'), dash: $('.tr-dash'), bob: $('.tr-bob'), tunnel: $('.tr-tunnel') };
   const wheels = [...el.querySelectorAll('.tr-wheel')];
   const counts = { cow: 0, capy: 0, boat: 0 };
   const clock = $('.trip-clock');
@@ -314,13 +340,14 @@ export function runTrip(opts) {
   function render(now) {
     const dt = (now - t0) / 1000;
     k = Math.min(1, dt / D);
-    layers.clouds.setAttribute('transform', `translate(${(-k * 260).toFixed(1)} 0)`);
-    layers.far.setAttribute('transform', `translate(${(-k * 900).toFixed(1)} 0)`);
-    layers.mid.setAttribute('transform', `translate(${(-k * 3000).toFixed(1)} 0)`);
-    layers.near.setAttribute('transform', `translate(${(-k * 5000).toFixed(1)} 0)`);
-    layers.dash.setAttribute('stroke-dashoffset', (k * 5000).toFixed(1));
+    layers.clouds.setAttribute('transform', `translate(${(-k * CLOUD).toFixed(1)} 0)`);
+    layers.far.setAttribute('transform', `translate(${(-k * FAR).toFixed(1)} 0)`);
+    layers.mid.setAttribute('transform', `translate(${(-k * MID).toFixed(1)} 0)`);
+    layers.near.setAttribute('transform', `translate(${(-k * NEAR).toFixed(1)} 0)`);
+    layers.tunnel.setAttribute('transform', `translate(${(-k * NEAR).toFixed(1)} 0)`);
+    layers.dash.setAttribute('stroke-dashoffset', (k * NEAR).toFixed(1));
     layers.bob.setAttribute('transform', `translate(0 ${(Math.sin(now / 70) * 1.4).toFixed(2)})`);
-    const ang = ((k * 5000) / (2 * Math.PI * 24)) * 360;
+    const ang = ((k * NEAR) / (2 * Math.PI * 24)) * 360;
     wheels.forEach((w) => w.setAttribute('transform', `rotate(${ang.toFixed(0)} ${w.dataset.x} 496)`));
     clock.textContent = k >= 1 ? `${dest.icon} Chegamos!` : `🚗 ${toBeach ? 'Casa de Praia' : 'Nossa casa'} · faltam ${fmt(hours * (1 - k))}`;
     return k >= 1;
@@ -368,7 +395,8 @@ export function runTrip(opts) {
     const what = b.dataset.t;
     if (what === 'ask') {
       play('tap');
-      speak(`Papai: ${k > 0.8 ? 'Estamos chegando! 🎉' : ASK[Math.floor(Math.random() * ASK.length)]}`);
+      const list = k < 0.25 ? ASK_START : k < 0.82 ? ASK_MID : ASK_END;
+      speak(`Papai: ${list[Math.floor(Math.random() * list.length)]}`);
     } else if (what === 'radio') {
       radioN = (radioN + 1) % RADIO.length;
       const id = RADIO[radioN];
