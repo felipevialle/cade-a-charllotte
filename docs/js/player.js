@@ -1,0 +1,463 @@
+// A criança dentro da casa: anda, é carregada pelo dedo, senta, deita, dança, come...
+// Coordenadas da casa inteira (x de 0 até 7 x 1100). Os pés ficam em (x, y).
+import { avatarSVG } from './avatar.js';
+import { RW } from './art.js';
+
+export const GROUND_MIN = 430;
+export const GROUND_MAX = 524;
+const SVGNS = 'http://www.w3.org/2000/svg';
+export const scaleFor = (y) => 0.8 + ((Math.min(GROUND_MAX, Math.max(GROUND_MIN, y)) - GROUND_MIN) / (GROUND_MAX - GROUND_MIN)) * 0.14;
+export const clampGround = (y) => Math.min(GROUND_MAX, Math.max(GROUND_MIN, y));
+
+// pos: stand (em pé), sit (sentada, pernas aparecendo), hidden (sentada atrás de algo), lie (deitada)
+const ACTS = {
+  sleep: { pos: 'lie', dur: Infinity },
+  draw: { pos: 'sit', dur: 7 },
+  sofa: { pos: 'sit', dur: Infinity },
+  ride: { pos: 'sit', dur: Infinity },
+  sled: { pos: 'sit', dur: 2.6 },
+  eat: { pos: 'hidden', dur: 5 },
+  bath: { pos: 'hidden', dur: Infinity },
+  warm: { pos: 'stand', dur: 5 },
+  dance: { pos: 'stand', dur: 8 },
+  jump: { pos: 'stand', dur: 1.3 },
+  wave: { pos: 'stand', dur: 2.2 },
+  hug: { pos: 'stand', dur: 2.4 },
+  pet: { pos: 'stand', dur: 2.6 },
+  brush: { pos: 'stand', dur: 4 },
+  look: { pos: 'stand', dur: 4 },
+  piano: { pos: 'stand', dur: 2.2 },
+  munch: { pos: 'stand', dur: 2.4 },
+  read: { pos: 'stand', dur: 4.5 },
+  throw: { pos: 'stand', dur: 0.55 },
+  shake: { pos: 'stand', dur: 1.3 },
+  twirl: { pos: 'stand', dur: 1.3 },
+  reach: { pos: 'stand', dur: 0.5 },
+  oops: { pos: 'stand', dur: 1.2 },
+};
+
+export function createPlayer(layer, opts) {
+  const o = {
+    look: {}, x: 300, y: 480, minX: () => 0, maxX: () => RW, onRoom: () => {}, sort: () => {}, ...opts,
+  };
+  const P = {
+    x: o.x, y: clampGround(o.y), dir: 1, mode: 'idle', act: null, path: null, held: null, heldSVG: '',
+    walked: 0, last: performance.now(), carry: null, fall: null, room: Math.floor(o.x / RW), sortT: 0,
+  };
+  const el = document.createElementNS(SVGNS, 'g');
+  el.setAttribute('class', 'player');
+  layer.appendChild(el);
+  let parts = {};
+  let cache = new Map();
+  let raf = 0;
+  let running = false;
+
+  function render() {
+    el.innerHTML = avatarSVG(o.look, { held: P.heldSVG, hit: false }) +
+      `<g class="pl-zz" display="none" fill="#8E86D6" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900"><text x="0" y="0" font-size="22">z</text><text x="14" y="-22" font-size="30">Z</text><text x="32" y="-50" font-size="38">Z</text></g>`;
+    const q = (s) => el.querySelector(s);
+    parts = {
+      rig: q('.av-rig'), head: q('.av-head'), hairb: q('.av-hairb'), legL: q('.av-legL'), legR: q('.av-legR'),
+      armL: q('.av-armL'), armR: q('.av-armR'), held: q('.av-held'), stand: q('.av-stand'), sit: q('.av-sit'),
+      eo: q('.av-eo'), ec: q('.av-ec'), eh: q('.av-eh'), ms: q('.av-ms'), mo: q('.av-mo'), mc: q('.av-mc'), shadow: q('.av-shadow'), zz: q('.pl-zz'),
+    };
+    cache = new Map();
+  }
+
+  function set(node, attr, val) {
+    if (!node) return;
+    const k = node;
+    let m = cache.get(k);
+    if (!m) { m = {}; cache.set(k, m); }
+    if (m[attr] === val) return;
+    m[attr] = val;
+    node.setAttribute(attr, val);
+  }
+
+  const f1 = (v) => v.toFixed(1);
+
+  // ---------- pose a cada quadro ----------
+  function pose(t) {
+    const q = { legL: 0, legR: 0, armL: 5, armR: -5, head: 0, rx: 0, ry: 0, rr: 0, legs: 'stand', eyes: 'o', mouth: 's', sx: 1 };
+    if (t % 4.1 < 0.13) q.eyes = 'c';
+    const name = P.mode === 'act' ? P.act.name : P.mode;
+    const at = P.mode === 'act' ? t - P.act.t0 : t;
+    switch (name) {
+      case 'idle':
+        q.armL = 5 + Math.sin(t * 1.6) * 2;
+        q.armR = -5 - Math.sin(t * 1.6) * 2;
+        q.head = Math.sin(t * 0.7) * 2.5;
+        q.ry = Math.sin(t * 1.6) * 0.8;
+        break;
+      case 'walk': {
+        const ph = P.walked / 22;
+        q.legL = Math.sin(ph) * 20;
+        q.legR = -q.legL;
+        q.armL = 6 - Math.sin(ph) * 14;
+        q.armR = -6 - Math.sin(ph) * 14;
+        q.ry = -Math.abs(Math.cos(ph)) * 4;
+        q.head = Math.sin(ph) * 2;
+        if (P.path && P.path.run) { q.mouth = 'o'; q.eyes = 'h'; }
+        break;
+      }
+      case 'carried':
+        q.armL = 150 + Math.sin(t * 5) * 10;
+        q.armR = -150 - Math.sin(t * 5) * 10;
+        q.legL = Math.sin(t * 6) * 14;
+        q.legR = -Math.sin(t * 6) * 14;
+        q.rr = Math.sin(t * 4) * 6;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        break;
+      case 'fall':
+        q.armL = 140;
+        q.armR = -140;
+        q.mouth = 'o';
+        break;
+      case 'sleep':
+        q.eyes = 'c';
+        q.armL = 8;
+        q.armR = -8;
+        q.ry = Math.sin(t * 1.4) * 1.2;
+        break;
+      case 'sofa':
+      case 'ride':
+        q.armL = 14;
+        q.armR = -14;
+        q.head = Math.sin(t * 0.8) * 3;
+        if (name === 'ride') { q.rr = Math.sin(at * 2.42) * 5; q.armL = -30; q.armR = 30; q.eyes = 'h'; q.mouth = 'o'; }
+        break;
+      case 'draw':
+        q.armL = -24;
+        q.armR = 42 + Math.sin(at * 9) * 10;
+        q.head = 6;
+        q.mouth = at % 2 < 1 ? 's' : 'o';
+        break;
+      case 'sled':
+        q.armL = 150;
+        q.armR = -150;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        break;
+      case 'eat':
+      case 'munch': {
+        const k = (1 - Math.cos(at * 3.6)) / 2;
+        q.armR = 20 + k * 118;
+        q.armL = name === 'eat' ? -20 : 6;
+        q.mouth = k > 0.75 ? 'o' : 'c';
+        q.eyes = 'h';
+        q.head = Math.sin(at * 7) * 2;
+        break;
+      }
+      case 'bath':
+        q.armL = 110 + Math.sin(at * 5) * 30;
+        q.armR = -110 - Math.sin(at * 5 + 1) * 30;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        q.rr = Math.sin(at * 2) * 3;
+        break;
+      case 'warm':
+        q.armL = -52 + Math.sin(at * 6) * 5;
+        q.armR = 52 - Math.sin(at * 6) * 5;
+        q.eyes = 'h';
+        break;
+      case 'dance': {
+        const k = Math.sin(at * 5);
+        q.armL = 90 + 70 * k;
+        q.armR = -(90 - 70 * k);
+        q.rr = k * 8;
+        q.ry = -Math.abs(Math.sin(at * 10)) * 7;
+        q.legL = k * 10;
+        q.legR = k * 10;
+        q.head = k * 7;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        break;
+      }
+      case 'jump':
+        q.ry = -Math.abs(Math.sin(at * Math.PI * 1.55)) * 46;
+        q.armL = 160;
+        q.armR = -160;
+        q.legL = 12;
+        q.legR = -12;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        break;
+      case 'wave':
+        q.armR = -150 + Math.sin(at * 11) * 16;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        q.head = 5;
+        break;
+      case 'hug':
+        q.armL = -44;
+        q.armR = 44;
+        q.head = 9;
+        q.eyes = 'c';
+        q.mouth = 's';
+        q.rr = Math.sin(at * 3) * 4;
+        break;
+      case 'pet':
+        q.armR = -38 + Math.sin(at * 8) * 10;
+        q.rr = 5;
+        q.head = 6;
+        q.eyes = 'h';
+        break;
+      case 'brush':
+        q.armR = 136 + Math.sin(at * 16) * 9;
+        q.mouth = 'o';
+        q.head = Math.sin(at * 3) * 2;
+        break;
+      case 'look':
+        q.armR = 150;
+        q.armL = -30;
+        q.head = -6;
+        q.ry = -2;
+        break;
+      case 'piano':
+        q.armL = -26 + Math.sin(at * 13) * 7;
+        q.armR = 26 - Math.sin(at * 13 + 1.3) * 7;
+        q.eyes = 'h';
+        q.head = Math.sin(at * 4) * 4;
+        break;
+      case 'read':
+        q.armL = -46;
+        q.armR = 46;
+        q.head = 8;
+        q.mouth = at % 1.4 < 0.7 ? 's' : 'o';
+        break;
+      case 'throw': {
+        const k = Math.min(1, at / 0.55);
+        q.armR = k < 0.45 ? -100 - k * 160 : -170 + (k - 0.45) * 220;
+        q.mouth = 'o';
+        q.rr = k < 0.45 ? -4 : 5;
+        break;
+      }
+      case 'shake':
+        q.armR = 30 + Math.sin(at * 22) * 18;
+        q.head = Math.sin(at * 9) * 5;
+        q.eyes = 'h';
+        break;
+      case 'twirl':
+        q.sx = Math.cos(at * Math.PI * 3.1);
+        q.armL = 70;
+        q.armR = -70;
+        q.eyes = 'h';
+        q.mouth = 'o';
+        break;
+      case 'reach':
+        q.armR = -165;
+        q.ry = -6;
+        q.mouth = 'o';
+        break;
+      case 'oops':
+        q.armL = 40;
+        q.armR = -40;
+        q.mouth = 'o';
+        q.head = -6;
+        break;
+      default:
+        break;
+    }
+    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'dance', 'sled', 'twirl', 'wave', 'jump'].includes(name)) {
+      // segurando algo: braço um pouco para a frente
+      q.armR = Math.max(q.armR, 26);
+    }
+    return q;
+  }
+
+  function apply(t) {
+    const q = pose(t);
+    const A = P.mode === 'act' ? P.act : null;
+    const pos = A ? A.pos : 'stand';
+    let x = P.x;
+    let y = P.y;
+    let s = scaleFor(P.y);
+    let rig = '';
+    let dir = P.dir;
+    if (A && pos !== 'stand' && A.at) {
+      [x, y] = A.at;
+      s = A.s || 0.9;
+    }
+    if (P.mode === 'carried') s = scaleFor(GROUND_MAX - 30);
+    if (pos === 'lie') { rig = `rotate(-90) translate(0 ${f1(q.ry)})`; dir = 1; } else if (pos === 'sit' || pos === 'hidden') {
+      rig = `translate(${f1(q.rx)} ${f1(80 + q.ry)}) rotate(${f1(q.rr)} 0 -80)`;
+    } else rig = `translate(${f1(q.rx)} ${f1(q.ry)}) rotate(${f1(q.rr)} 0 -40)`;
+    if (P.fall) y = P.fall.y;
+    set(el, 'transform', `translate(${f1(x)} ${f1(y)}) scale(${(dir * s * q.sx).toFixed(3)} ${s.toFixed(3)})`);
+    set(parts.rig, 'transform', rig);
+    set(parts.head, 'transform', `rotate(${f1(q.head)} 0 -134)`);
+    set(parts.hairb, 'transform', `rotate(${f1(q.head)} 0 -134)`);
+    set(parts.legL, 'transform', `rotate(${f1(q.legL)})`);
+    set(parts.legR, 'transform', `rotate(${f1(q.legR)})`);
+    set(parts.armL, 'transform', `rotate(${f1(q.armL)})`);
+    set(parts.armR, 'transform', `rotate(${f1(q.armR)})`);
+    set(parts.held, 'transform', `translate(0 50) rotate(${f1(-q.armR)})`);
+    const legs = pos === 'stand' || pos === 'lie' ? 'stand' : pos === 'sit' ? 'sit' : 'none';
+    set(parts.stand, 'display', legs === 'stand' ? 'inline' : 'none');
+    set(parts.sit, 'display', legs === 'sit' ? 'inline' : 'none');
+    set(parts.eo, 'display', q.eyes === 'o' ? 'inline' : 'none');
+    set(parts.ec, 'display', q.eyes === 'c' ? 'inline' : 'none');
+    set(parts.eh, 'display', q.eyes === 'h' ? 'inline' : 'none');
+    set(parts.ms, 'display', q.mouth === 's' ? 'inline' : 'none');
+    set(parts.mo, 'display', q.mouth === 'o' ? 'inline' : 'none');
+    set(parts.mc, 'display', q.mouth === 'c' ? 'inline' : 'none');
+    set(parts.shadow, 'display', pos === 'stand' && P.mode !== 'carried' ? 'inline' : 'none');
+    const sleeping = A && A.name === 'sleep';
+    set(parts.zz, 'display', sleeping ? 'inline' : 'none');
+    if (sleeping) set(parts.zz, 'transform', `translate(-96 ${f1(-34 - (t % 2) * 8)}) scale(.8)`);
+    el.__y = A && A.z != null ? A.z : P.mode === 'carried' ? 2000 : y;
+  }
+
+  // ---------- movimento ----------
+  function tick(t) {
+    if (!running) return;
+    const now = t / 1000;
+    const dt = Math.min(0.05, Math.max(0, (t - P.last) / 1000));
+    P.last = t;
+    if (P.mode === 'walk' && P.path) {
+      const { x: tx, y: ty, speed } = P.path;
+      const dx = tx - P.x;
+      const dy = ty - P.y;
+      const dist = Math.hypot(dx, dy);
+      const step = speed * dt;
+      if (dist <= step) {
+        P.x = tx;
+        P.y = ty;
+        const then = P.path.then;
+        P.path = null;
+        P.mode = 'idle';
+        if (then) then();
+      } else {
+        P.x += (dx / dist) * step;
+        P.y += (dy / dist) * step;
+        P.walked += step;
+        if (Math.abs(dx) > 2) P.dir = dx > 0 ? 1 : -1;
+      }
+      const room = Math.floor(P.x / RW);
+      if (room !== P.room) { P.room = room; o.onRoom(room); }
+    }
+    if (P.fall) {
+      const k = Math.min(1, (t - P.fall.t0) / P.fall.dur);
+      const bounce = k < 0.8 ? 0 : Math.sin(((k - 0.8) / 0.2) * Math.PI) * 10;
+      P.fall.y = P.fall.y0 + (P.fall.y1 - P.fall.y0) * (k * k) - bounce;
+      if (k >= 1) { P.y = P.fall.y1; P.fall = null; P.mode = 'idle'; if (o.onLand) o.onLand(); }
+    }
+    if (P.mode === 'act') {
+      const A = P.act;
+      if (A.update) A.update(now - A.t0, A);
+      if (now - A.t0 >= A.dur) endAct();
+    }
+    apply(now);
+    P.sortT += dt;
+    if (P.sortT > 0.15) { P.sortT = 0; o.sort(); }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function endAct(silent = false) {
+    const A = P.act;
+    if (!A) return;
+    P.act = null;
+    P.mode = 'idle';
+    if (A.stand) { P.x = A.stand[0]; P.y = clampGround(A.stand[1]); }
+    if (!silent && A.then) A.then(A);
+    if (A.onEnd) A.onEnd(A);
+  }
+
+  render();
+  apply(performance.now() / 1000);
+
+  const api = {
+    el,
+    get x() { return P.x; },
+    get y() { return P.y; },
+    get room() { return P.room; },
+    get mode() { return P.mode; },
+    get act() { return P.act ? P.act.name : null; },
+    get held() { return P.held; },
+    get dir() { return P.dir; },
+    start() {
+      if (running) return;
+      running = true;
+      P.last = performance.now();
+      raf = requestAnimationFrame(tick);
+    },
+    stop() { running = false; cancelAnimationFrame(raf); },
+    destroy() { api.stop(); el.remove(); },
+    setLook(look) { o.look = look; render(); },
+    face(d) { if (d) P.dir = d > 0 ? 1 : -1; },
+    // anda até (x,y) no chão; run = correndo
+    walkTo(x, y, then, { run = false } = {}) {
+      if (P.mode === 'act') endAct(true);
+      if (P.mode === 'carried') return;
+      const tx = Math.max(o.minX() + 40, Math.min(o.maxX() - 40, x));
+      P.path = { x: tx, y: clampGround(y), speed: run ? 430 : 250, run, then };
+      P.mode = 'walk';
+    },
+    // faz uma ação (veja ACTS). opts: at (onde o corpo fica), s, z, stand (onde volta a ficar em pé), dur, then, onEnd, update
+    doAct(name, opts = {}) {
+      if (P.mode === 'act') endAct(true);
+      const def = ACTS[name] || { pos: 'stand', dur: 2 };
+      P.path = null;
+      P.fall = null;
+      P.mode = 'act';
+      P.act = { name, pos: def.pos, dur: def.dur, t0: performance.now() / 1000, ...opts };
+      if (P.act.face) P.dir = P.act.face > 0 ? 1 : -1;
+      apply(performance.now() / 1000);
+      o.sort();
+    },
+    endAct,
+    // arrastar com o dedo
+    carryStart(px, py) {
+      if (P.mode === 'act') endAct(true);
+      P.path = null;
+      P.fall = null;
+      P.mode = 'carried';
+      P.carry = { dx: P.x - px, dy: Math.max(60, P.y - py) };
+    },
+    carryMove(px, py) {
+      if (P.mode !== 'carried') return;
+      P.x = Math.max(o.minX() + 30, Math.min(o.maxX() - 30, px + P.carry.dx));
+      P.y = py + P.carry.dy;
+      const room = Math.floor(P.x / RW);
+      if (room !== P.room) { P.room = room; o.onRoom(room); }
+    },
+    // solta: cai até o chão
+    drop() {
+      if (P.mode !== 'carried') return;
+      P.mode = 'fall';
+      const y1 = clampGround(P.y < GROUND_MIN ? GROUND_MIN + 24 : P.y);
+      P.fall = { y0: P.y, y1, y: P.y, t0: performance.now(), dur: Math.max(160, Math.min(520, (y1 - P.y) * 2.2)) };
+      if (P.fall.y1 <= P.fall.y0) { P.y = y1; P.fall = null; P.mode = 'idle'; }
+    },
+    teleport(x, y) {
+      if (P.mode === 'act') endAct(true);
+      P.path = null;
+      P.fall = null;
+      P.mode = 'idle';
+      P.x = x;
+      P.y = clampGround(y);
+      P.room = Math.floor(x / RW);
+      apply(performance.now() / 1000);
+    },
+    hold(def, svg) {
+      P.held = def;
+      P.heldSVG = def ? `<g transform="scale(1.05)">${svg}</g>` : '';
+      render();
+      apply(performance.now() / 1000);
+    },
+    // topo da cabeça (para balões de fala)
+    headPoint() {
+      const A = P.mode === 'act' ? P.act : null;
+      if (A && A.pos === 'lie' && A.at) return { x: A.at[0] - 150, y: A.at[1] - 40 };
+      if (A && A.at && A.pos !== 'stand') { const s = A.s || 0.9; return { x: A.at[0], y: A.at[1] - 160 * s }; }
+      const s = scaleFor(P.y);
+      return { x: P.x, y: (P.fall ? P.fall.y : P.y) - 236 * s };
+    },
+    handPoint() {
+      const s = scaleFor(P.y);
+      return { x: P.x + P.dir * 40 * s, y: P.y - 80 * s };
+    },
+  };
+  return api;
+}

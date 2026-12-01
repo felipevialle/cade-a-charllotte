@@ -146,6 +146,13 @@ export const CAT_CSS = `
 @keyframes catpurr{from{transform:translate(9px,-66px) rotate(-5deg)}to{transform:translate(9px,-66px) rotate(5deg)}}
 `;
 
+// ---------- profundidade: quem está mais embaixo na tela fica na frente ----------
+export function depthSort(layer) {
+  const kids = [...layer.children];
+  const sorted = kids.slice().sort((a, b) => (a.__y ?? -1) - (b.__y ?? -1));
+  if (sorted.some((el, i) => kids[i] !== el)) sorted.forEach((el) => layer.appendChild(el));
+}
+
 // ---------- passeio pela casa ----------
 export function createCats(layer, { bounds, starts, jack = false, bed = null, groundMin = 448, groundMax = 518 }) {
   const cats = CATS.map((c, i) => ({
@@ -175,15 +182,16 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
       <circle r="26" fill="#fff" fill-opacity="0"/></g>`;
   }
 
-  // joga a bolinha e o Jack corre atrás
-  function toss() {
+  // joga a bolinha e o Jack corre atrás (from/dir: quando é a criança que joga)
+  function toss(from = null, dir = 0) {
     const J = cats.find((c) => c.special);
     if (!J) return null;
     const [minX, maxX] = bounds();
     const now = performance.now();
-    const fromX = ball ? ball.x : J.x + J.dir * 30;
-    const fromY = ball ? ball.y : J.y - 40;
-    let tx = fromX + (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 260);
+    if (J.perch) J.perch = null;
+    const fromX = from ? from.x : ball ? ball.x : J.x + J.dir * 30;
+    const fromY = from ? from.y : ball ? ball.y : J.y - 40;
+    let tx = fromX + (dir || (Math.random() < 0.5 ? -1 : 1)) * (180 + Math.random() * 260);
     if (tx < minX + 60 || tx > maxX - 60) tx = fromX - (tx - fromX);
     tx = Math.max(minX + 60, Math.min(maxX - 60, tx));
     const ty = groundMin + 10 + Math.random() * (groundMax - groundMin - 10);
@@ -213,6 +221,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
       if (k >= 1) ball.landed = true;
     }
     ball.el.setAttribute('transform', `translate(${ball.x.toFixed(1)} ${(ball.y - 10).toFixed(1)}) scale(.8)`);
+    ball.el.__y = ball.y;
     ball.el.querySelector('.yb-in').setAttribute('transform', `rotate(${((t / 3) % 360).toFixed(0)})`);
   }
 
@@ -226,6 +235,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
 
   function place(c) {
     c.s = scaleFor(c.y);
+    c.el.__y = c.perch ? c.perch.z : c.y;
     c.el.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) scale(${c.s.toFixed(3)})`);
     c.flip.setAttribute('transform', `scale(${c.dir} 1)`);
   }
@@ -292,9 +302,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
   }
 
   function reorder() {
-    const sorted = [...cats].sort((a, b) => a.y - b.y);
-    const current = [...layer.children].filter((el) => el.classList.contains('cat'));
-    if (sorted.some((c, i) => current[i] !== c.el)) sorted.forEach((c) => layer.appendChild(c.el));
+    depthSort(layer);
   }
 
   function tick(t) {
@@ -330,7 +338,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
           if (c.chaseAfterHop) { c.chaseAfterHop = false; c.chase = true; place(c); continue; }
           c.tx = c.x;
           c.ty = c.y;
-          if (c.onBed) { setState(c, 'sleep'); c.until = t + 6000 + Math.random() * 6000; } else decide(c, t);
+          if (c.onBed) { setState(c, 'sleep'); c.until = c.perch ? Infinity : t + 6000 + Math.random() * 6000; } else decide(c, t);
         }
         place(c);
         continue;
@@ -346,6 +354,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
         if (Math.abs(dx) <= step && !c.chase) {
           c.x = c.tx;
           if (c.goBed && bed) { c.goBed = false; hopTo(c, bed.x, bed.y, true, t); place(c); continue; }
+          if (c.goPerch && c.perch) { c.goPerch = false; hopTo(c, c.perch.x, c.perch.y, true, t); place(c); continue; }
           decide(c, t);
         } else if (Math.abs(dx) > step) {
           c.x += Math.sign(dx) * step;
@@ -374,6 +383,36 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
       raf = requestAnimationFrame(tick);
     },
     toss,
+    // a gata vem deitar no colo / na cama perto da criança e fica até unperch
+    perch(id, x, y, z) {
+      const c = cats.find((k) => k.id === id);
+      if (!c || c.hop) return null;
+      c.goBed = false;
+      c.chase = false;
+      const side = c.x < x ? 1 : -1;
+      if (Math.abs(c.x - x) > 460) { c.x = x - side * 460; c.y = groundMin + 20; }
+      c.perch = { x, y, z };
+      c.goPerch = true;
+      c.tx = x - side * 80;
+      c.ty = groundMin + 16;
+      c.speed = 130;
+      if (c.onBed) { c.onBed = false; c.y = groundMin + 16; }
+      setState(c, 'walk');
+      place(c);
+      return c;
+    },
+    unperch(id) {
+      const c = cats.find((k) => k.id === id);
+      if (!c || !c.perch) return;
+      const wasOn = c.onBed;
+      c.perch = null;
+      c.goPerch = false;
+      if (wasOn && !c.hop) hopTo(c, c.x + 90 * (Math.random() < 0.5 ? -1 : 1), groundMin + 24, false, performance.now());
+      else decide(c, performance.now());
+    },
+    list() {
+      return cats;
+    },
     find(id) {
       return cats.find((x) => x.id === id) || null;
     },
@@ -386,7 +425,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
       if (!c) return null;
       if (c.hop) return c;
       setState(c, c.special && !c.onBed ? 'play' : 'sit');
-      c.until = performance.now() + 4000;
+      c.until = c.perch ? Infinity : performance.now() + 4000;
       c.el.classList.remove('petted');
       void c.el.getBoundingClientRect();
       c.el.classList.add('petted');

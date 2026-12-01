@@ -366,3 +366,52 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 @media (prefers-reduced-motion: reduce) {
   #home-hero svg, #snow i, .pulse, #btn-camera.pop, .rot-phone { animation: none !important; }
 }
+
+/* ---------- a criança na casa: balão de ações ---------- */
+.pl-bubble { position: absolute; z-index: 4; display: flex; gap: 6px; padding: 6px; background: #fff; border-radius: 22px; box-shadow: 0 6px 16px rgba(0,0,0,.25); translate: -50% -100%; animation: popin .18s ease-out; }
+.pl-bubble::after { content: ''; position: absolute; left: 50%; bottom: -16px; margin-left: -9px; border: 9px solid transparent; border-top-color: #fff; }
+.pl-bubble button { border: 0; background: #FFF4E6; border-radius: 16px; width: 60px; padding: 6px 2px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); }
+.pl-bubble button span { font-size: 24px; line-height: 1; }
+.pl-bubble button small { font-size: 11px; font-weight: 600; line-height: 1.05; }
+.pl-bubble button:active { transform: scale(.94); }
+@keyframes popin { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- provador ---------- */
+.modal-card.closet-modal { width: min(880px, 96vw); max-width: none; height: min(400px, 94vh); max-height: none; padding: 10px 12px; overflow: hidden; }
+.closet { display: flex; gap: 10px; height: 100%; }
+.cl-left { width: 30%; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.cl-preview { flex: 1; min-height: 0; width: 100%; background: radial-gradient(circle at 50% 62%, #FFF6EA 0%, #FFE3EC 100%); border-radius: 18px; }
+.cl-name { font-size: 13px; font-weight: 600; width: 100%; margin-top: 6px; display: flex; flex-direction: column; gap: 2px; color: #8A6A5A; }
+.cl-name input { font-size: 16px; padding: 6px 10px; border-radius: 12px; border: 2px solid #E6D9C8; color: var(--ink); width: 100%; }
+.cl-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.cl-title { margin: 0; text-align: center; font-size: 20px; color: var(--red); }
+.cl-who { display: flex; gap: 6px; flex: none; }
+.cl-who button { flex: 1; border: 0; border-radius: 14px; padding: 6px; font: 600 15px 'Fredoka', sans-serif; background: #F3ECE2; color: var(--ink); }
+.cl-who button.on { background: var(--red); color: #fff; }
+.cl-cats { display: flex; gap: 6px; overflow-x: auto; flex: none; padding-bottom: 2px; }
+.cl-cats:empty { display: none; }
+.cl-cats button { flex: none; border: 0; border-radius: 14px; padding: 4px 8px; background: #F3ECE2; display: flex; flex-direction: column; align-items: center; min-width: 62px; color: var(--ink); }
+.cl-cats button span { font-size: 20px; line-height: 1.1; }
+.cl-cats button small { font-size: 11px; font-weight: 600; }
+.cl-cats button.on { background: #FFE7EC; box-shadow: inset 0 0 0 2px var(--red); }
+.cl-opts { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.cl-group h4 { margin: 4px 0; font-size: 13px; color: #8A6A5A; text-align: left; }
+.cl-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.cl-sw { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #D9CFC2; padding: 0; }
+.cl-sw.on { box-shadow: 0 0 0 3px var(--red); }
+.cl-hair { width: 60px; height: 60px; border-radius: 14px; border: 0; background: #F3ECE2; padding: 2px; }
+.cl-hair svg { width: 100%; height: 100%; display: block; }
+.cl-hair.on, .cl-it.on { box-shadow: inset 0 0 0 3px var(--red); background: #FFE7EC; }
+.cl-it { position: relative; width: 78px; min-height: 62px; border: 0; border-radius: 14px; background: #F3ECE2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 2px; color: var(--ink); }
+.cl-it span { font-size: 22px; line-height: 1.1; }
+.cl-it small { font-size: 10.5px; font-weight: 600; line-height: 1.1; text-align: center; }
+.cl-it.locked { opacity: .5; }
+.cl-it em { font-style: normal; font-size: 9.5px; color: #B0485A; font-weight: 600; }
+.cl-dot { display: inline-block; width: 22px; height: 22px; border-radius: 50%; vertical-align: middle; }
+#cl-done { margin: 0; flex: none; padding: 9px; }
+.gift-av { background: #FFF4E6; border-radius: 12px; padding: 6px 10px; font-size: 14px; }
+
+/* ---------- tela inicial: você + a Charllotte ---------- */
+#home-hero.duo { gap: 0; }
+#home-hero.duo .hero-av { height: 88%; max-height: 320px; margin-right: -4%; cursor: pointer; animation-delay: -1.3s; }
+#home-hero.duo .hero-ch { height: 78%; max-height: 290px; }

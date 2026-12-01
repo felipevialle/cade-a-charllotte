@@ -1,4 +1,4 @@
-import { houseSVG, trailSVG, ROOMS, RW, RH, MESS, messSVG, lockedOverlay, KEY_SPOTS, keySVG, rng } from './art.js';
+import { houseSVG, trailSVG, ROOMS, RW, RH, MESS, messSVG, lockedOverlay, KEY_SPOTS, keySVG, rng, starPath } from './art.js';
 import { charllotte, VARIANTS } from './charllotte.js';
 import {
   HIDEOUTS, BACKUPS, TOTAL_DAYS, REMIX_POOL, effDay, isoOf, adventureIndex, dateOfDay, dateLabel, dayTitle, GREETINGS,
@@ -9,11 +9,14 @@ import {
 import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong } from './audio.js';
 import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askPersistence } from './store.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
-import { createCats, CATS, catPortrait } from './cats.js';
+import { createCats, CATS, catPortrait, depthSort } from './cats.js';
+import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty } from './avatar.js';
+import { createPlayer, GROUND_MIN, clampGround } from './player.js';
+import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '3.1';
+export const APP_VERSION = '4.0';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -138,6 +141,8 @@ let cats = null;
 function show(id) {
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('hidden', el.id !== id));
   if (cats) { if (id === 'game') cats.start(); else cats.stop(); }
+  if (player) { if (id === 'game') player.start(); else player.stop(); }
+  if (id !== 'game') closeBubble();
 }
 
 let toastTimer = 0;
@@ -445,7 +450,8 @@ $('#btn-sound').addEventListener('click', () => {
 });
 
 const HERO_LINES = ['Oi! Vamos brincar?', 'Hihihi!', 'Eu adoro o Natal!', 'Será que você me acha hoje?', 'Psiu! É segredo!', 'Plim plim!'];
-$('#home-hero').addEventListener('click', () => {
+$('#home-hero').addEventListener('click', (ev) => {
+  if (ev.target.closest('.hero-av')) { play('tap'); openCloset('eu'); return; }
   play('boing');
   const hero = $('#home-hero');
   hero.classList.remove('jump');
@@ -597,13 +603,15 @@ function animateVB(to, ms = 420) {
   anim = requestAnimationFrame(step);
 }
 
-function goRoom(i, animate = true) {
+function goRoom(i, animate = true, fromPlayer = false) {
   const n = Math.max(0, Math.min(maxNavRoom(), i));
-  if (n !== G.room) clearSpeech();
+  if (n !== G.room) { clearSpeech(); closeBubble(); }
   G.room = n;
   const v = roomView(n);
   if (animate) animateVB(v); else setVB(v);
   updateRoombar();
+  if (!fromPlayer) playerFollow(n);
+  renderExits();
 }
 
 // centro do rosto em coordenadas da casa (funciona mesmo quando está escondida)
@@ -689,10 +697,12 @@ function buildScene(d) {
   roomEl(6).querySelector('[data-slot="ossinho"]').innerHTML = `<g class="ossinho" transform="translate(866 452) scale(.5)">${ossinhoSVG()}</g>`;
   cats = createCats(svg.querySelector('#cats'), {
     jack: F.has('jack'),
-    bed: { x: 3 * RW + 300, y: 296 },
+    bed: { x: 3 * RW + 806, y: 268 },
     bounds: () => [0, (maxOpenRoom() + 1) * RW],
     starts: [[250, 474], [790, 508], [RW + 330, 490]],
   });
+
+  setupPlayer();
 
   if (DEBUG && params.has('open')) svg.querySelectorAll('.ctr').forEach((el) => el.classList.add('open'));
   if (DEBUG && params.has('extra')) {
@@ -780,10 +790,16 @@ async function openRoom(i) {
     button: 'Vamos explorar!',
     face: r.id === 'vila' ? `<div class="mini-face">${ossinhoPortrait()}</div>` : miniFace(),
   }), 'paper');
+  // os objetos do cômodo novo aparecem
+  rebuildScene();
 }
 
 function rebuildScene() {
   const keep = { ...vb };
+  if (player) {
+    if (player.held) putDown(player.held.id, player.x + player.dir * 40, player.y + 6);
+    G.playerPos = { x: player.x, y: player.y };
+  }
   buildScene(G.day);
   setVB(keep);
   if (G.found) {
@@ -793,6 +809,7 @@ function rebuildScene() {
   }
   updateRoombar();
   cats.start();
+  player.start();
 }
 
 // ---------- abrir a novidade do dia ----------
@@ -840,7 +857,9 @@ async function showGift(d) {
     G.accOverride = [n.id];
     visual = `<svg class="gift-acc" viewBox="-70 -200 140 150">${charllotte({ arms: 'none', legs: 'none', body: false, eyes: 'happy', mouth: 'open', acc: n.id })}</svg>`;
   }
-  await openModal(`<div class="gift-card">${visual}<h2>${n.title}</h2><p>${n.text}</p><button class="big-btn red" data-answer="ok">Oba!</button></div>`, 'gift-modal');
+  const av = avItemsForNovelty(n.id);
+  const avLine = av.length ? `<p class="gift-av">E para você também: <b>${av.map((it) => `${it.icon} ${it.name}`).join(', ')}</b>! Está no provador 👗</p>` : '';
+  await openModal(`<div class="gift-card">${visual}<h2>${n.title}</h2><p>${n.text}</p>${avLine}<button class="big-btn red" data-answer="ok">Oba!</button></div>`, 'gift-modal');
   return true;
 }
 
@@ -884,6 +903,7 @@ async function startDay(d) {
     state.introSeen = true;
     save();
   }
+  if (!state.avatarMade) await openCloset('eu', { create: true });
   beginAdventure();
   ensurePick(d);
   const already = isFound(d);
@@ -918,14 +938,16 @@ function enterGame(d, already) {
   $('#btn-camera').textContent = already ? '📸 Tirar outra foto' : '📸 Tirar a foto!';
   $('#roombar').querySelectorAll('.room-btn').forEach((b) => b.classList.remove('hinted'));
   clearSpeech();
+  G.room = DEBUG && params.has('room') ? +params.get('room') : 0;
+  G.playerPos = { x: G.room * RW + 220, y: 478 };
   show('game');
   buildScene(d);
   updateRoombar();
-  G.room = DEBUG && params.has('room') ? +params.get('room') : 0;
   goRoom(G.room, false);
   requestAnimationFrame(() => goRoom(G.room, false));
   if (already) G.ch.classList.add('found');
   cats.start();
+  player.start();
   clearTimeout(G.hintTimer);
   if (!already) G.hintTimer = setTimeout(() => { if (!G.found) $('#btn-hint').classList.add('pulse'); }, 50000);
   if (!state.catsIntro) {
@@ -995,14 +1017,27 @@ $('#btn-hint').addEventListener('click', async () => {
 let ptr = null;
 stage.addEventListener('pointerdown', (ev) => {
   if (ev.target.closest('button')) return;
-  ptr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, target: ev.target, vb: { ...vb }, moved: false };
-  if (G.camera) { try { stage.setPointerCapture(ev.pointerId); } catch { /* */ } }
+  ptr = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, target: ev.target, vb: { ...vb }, moved: false, drag: null };
+  if (!G.camera && player) {
+    if (ev.target.closest('.player')) ptr.drag = { kind: 'player' };
+    else {
+      const o = ev.target.closest('.obj');
+      if (o) ptr.drag = { kind: 'obj', id: o.dataset.obj };
+    }
+  }
+  if (G.camera || ptr.drag) { try { stage.setPointerCapture(ev.pointerId); } catch { /* */ } }
 });
 stage.addEventListener('pointermove', (ev) => {
   if (!ptr || ev.pointerId !== ptr.id) return;
   const dx = ev.clientX - ptr.x;
   const dy = ev.clientY - ptr.y;
   if (Math.hypot(dx, dy) > 10) ptr.moved = true;
+  if (ptr.drag && ptr.moved) {
+    const pt = clientToSvg(ev.clientX, ev.clientY);
+    if (!ptr.drag.started) ptr.drag.started = dragStart(ptr.drag, pt) !== false;
+    if (ptr.drag.started) dragMove(ptr.drag, pt);
+    return;
+  }
   if (G.camera) {
     const ppu = stageSize().W / vb.w;
     setVB(clampCam({ ...ptr.vb, x: ptr.vb.x - dx / ppu, y: ptr.vb.y - dy / ppu }));
@@ -1013,9 +1048,10 @@ stage.addEventListener('pointerup', (ev) => {
   const p = ptr;
   ptr = null;
   if (G.camera) return;
+  if (p.drag && p.drag.started) { dragEnd(p.drag, ev.clientX, ev.clientY); return; }
   const dx = ev.clientX - p.x;
   const dy = ev.clientY - p.y;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+  if (!p.drag && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
     const next = G.room + (dx < 0 ? 1 : -1);
     if (next > maxNavRoom() && next < ROOMS.length) toast(`🔒 Primeiro abra ${roomName(next - 1)}!`);
     goRoom(next);
@@ -1023,7 +1059,10 @@ stage.addEventListener('pointerup', (ev) => {
   }
   if (!p.moved) handleTap(p.target, ev.clientX, ev.clientY);
 });
-stage.addEventListener('pointercancel', () => { ptr = null; });
+stage.addEventListener('pointercancel', () => {
+  if (ptr && ptr.drag && ptr.drag.started) dragEnd(ptr.drag, ptr.x, ptr.y);
+  ptr = null;
+});
 
 function boing(el) {
   el.classList.remove('boing');
@@ -1034,6 +1073,16 @@ function boing(el) {
 
 function handleTap(target, cx, cy) {
   if (!target || !target.closest) return;
+  closeBubble();
+  // a Charllotte, as falsas e a chave têm prioridade mesmo se alguém estiver na frente
+  const under = document.elementsFromPoint(cx, cy);
+  const pri = under.find((n) => n.closest && n.closest('.charllotte, .decoy, .gkey, .mess'));
+  if (pri && !target.closest('.charllotte, .decoy, .gkey, .mess')) target = pri;
+  const exitEl = target.closest('.exit');
+  if (exitEl) return onExit(+exitEl.dataset.go);
+  if (target.closest('.player')) return onPlayerTap();
+  const objEl = target.closest('.obj');
+  if (objEl) return onObjTap(objEl.dataset.obj);
   const lockEl = target.closest('.locked');
   if (lockEl) {
     const i = +lockEl.dataset.locked;
@@ -1055,16 +1104,22 @@ function handleTap(target, cx, cy) {
   const pk = target.closest('.pkey');
   if (pk) return onPianoKey(pk, cx, cy);
   const oss = target.closest('.ossinho');
-  if (oss) return onOssinho(oss);
+  if (oss) { onOssinho(oss); const sp = spotFor('ossinho', G.room); if (sp) goSpot(sp); return null; }
   const keyEl = target.closest('.gkey');
-  if (keyEl) return onKey(keyEl, cx, cy);
+  if (keyEl) { const pt = clientToSvg(cx, cy); playerNear(pt.x, pt.y); return onKey(keyEl, cx, cy); }
   if (target.closest('.charllotte')) return onFound(cx, cy);
   const decoy = target.closest('.decoy');
-  if (decoy) return onDecoy(decoy);
+  if (decoy) { const pt = clientToSvg(cx, cy); playerNear(pt.x, pt.y); return onDecoy(decoy); }
   const mess = target.closest('.mess');
-  if (mess) return onMess(mess, cx, cy);
+  if (mess) { const pt = clientToSvg(cx, cy); playerNear(pt.x, pt.y); return onMess(mess, cx, cy); }
   const box = target.closest('.ctr');
+  if (box && box.dataset.ctr === 'closet') {
+    const sp = spotFor('closet', G.room);
+    if (sp) { goSpot(sp, box); return null; }
+  }
   if (box) {
+    const bp = clientToSvg(cx, cy);
+    playerNear(bp.x, bp.y);
     if (G.found && box.classList.contains('open') && box.querySelector('.charllotte')) {
       boing(box);
       play('boing');
@@ -1081,7 +1136,12 @@ function handleTap(target, cx, cy) {
     boing(t);
     const name = t.dataset.toy;
     if (t.classList.contains('lights-on') || ['tree', 'lights', 'tent', 'pine'].includes(name)) t.classList.toggle('lights-on');
-    if (name === 'lamp' || name === 'attic-lamp') t.classList.toggle('lamp-on');
+    if (name === 'lamp' || name === 'attic-lamp' || name === 'abajur') t.classList.toggle('lamp-on');
+    if (name === 'fan') { t.classList.toggle('spin'); t.classList.toggle('lamp-on'); }
+    if (name === 'deskfan') t.classList.toggle('spin');
+    const sp = spotFor(name, G.room);
+    if (sp) goSpot(sp, t);
+    else if (player && player.mode !== 'act') player.face(clientToSvg(cx, cy).x - player.x);
     play(t.dataset.sfx);
     if (name === 'mailbox' && !G.camera) setTimeout(() => santaFlow(), 300);
     if (name === 'globe') indoorSnow();
@@ -1092,6 +1152,11 @@ function handleTap(target, cx, cy) {
           : `Psiu... junte 25 chaves douradas e eu te dou uma chave mágica! (você tem ${totalKeys()})`;
       toast(`🎃 ${msg}`, 3600);
     }
+  }
+  // tocou no chão (ou na parede): ela anda até lá
+  if (!t && player && !G.camera) {
+    const pt = clientToSvg(cx, cy);
+    if (pt.x > roomMinX() && pt.x < roomMaxX()) player.walkTo(pt.x, pt.y < GROUND_MIN - 40 ? Math.max(player.y, GROUND_MIN + 20) : pt.y);
   }
   thermo(cx, cy);
 }
@@ -1185,6 +1250,16 @@ function speechAt(text, fx, fy, rad) {
   speechTimer = setTimeout(() => el.remove(), 4200);
 }
 
+// ela corre para ficar do ladinho da Charllotte (e as duas saem juntas na foto)
+function playerJoin() {
+  if (!player) return;
+  const f = faceCenter(G.h);
+  if (Math.floor(f.x / RW) !== G.room) return;
+  const side = f.x - G.room * RW > RW / 2 ? -1 : 1;
+  const tx = f.x + side * 96;
+  player.walkTo(tx, clampGround(Math.max(GROUND_MIN + 24, f.y + 70)), () => { player.face(-side); player.doAct('jump'); }, { run: true });
+}
+
 function onFound(cx, cy) {
   const ch = G.ch;
   ch.classList.remove('found');
@@ -1193,10 +1268,15 @@ function onFound(cx, cy) {
   burst(cx, cy);
   play('found');
   if (G.found) {
-    speech(HERO_LINES[Math.floor(Math.random() * HERO_LINES.length)]);
+    const rule = 'Psiu! Não pode me tocar, senão eu perco a minha magia! ✨';
+    const line = !G.ruleSaid || Math.random() < 0.3 ? rule : HERO_LINES[Math.floor(Math.random() * HERO_LINES.length)];
+    G.ruleSaid = true;
+    speech(line);
+    if (line === rule) speak(line);
     return;
   }
   G.found = true;
+  playerJoin();
   clearTimeout(G.hintTimer);
   vibrate([40, 60, 40]);
   speech(G.h.found);
@@ -1242,6 +1322,11 @@ function musicBox(cx, cy) {
 
 function onPianoKey(el, cx, cy) {
   const i = +el.dataset.note;
+  if (player) {
+    const px = 3 * RW + 1000;
+    if (Math.abs(player.x - px) > 30 || Math.abs(player.y - 486) > 30) player.walkTo(px, 486, () => { player.face(-1); player.doAct('piano'); });
+    else player.doAct('piano', { face: -1 });
+  }
   playNote(PIANO[i], 0, 0.6);
   el.classList.add('hit');
   setTimeout(() => el.classList.remove('hit'), 160);
@@ -1274,6 +1359,10 @@ function onOssinho(el) {
 function onCat(id) {
   const c = cats && cats.pet(id);
   if (!c) return;
+  if (player && !(G.perched || []).includes(id) && Math.floor(c.x / RW) === G.room) {
+    const side = player.x < c.x ? -1 : 1;
+    player.walkTo(c.x + side * 70, clampGround(c.y + 6), () => { player.face(c.x - player.x); player.doAct('pet'); });
+  }
   if (c.special) setTimeout(() => { if (cats.toss()) play('whoosh'); }, 700);
   play('meow');
   setTimeout(() => play('purr'), 550);
@@ -1349,6 +1438,757 @@ function onMess(el, cx, cy) {
   }
 }
 
+// ---------------- A CRIANÇA NA CASA (avatar) ----------------
+let player = null;
+const OBJ = {}; // id → { def, x, y, el, home, inHand }
+const myLook = () => normalizeLook(state.avatar);
+const actorsLayer = () => svg.querySelector('#cats');
+const roomMinX = () => G.room * RW;
+const roomMaxX = () => (G.room + 1) * RW;
+const STICKY = ['sleep', 'sofa', 'bath', 'ride'];
+
+function ownsAv(item) {
+  if (item.free) return true;
+  return openedNovelties().some((n) => n.id === item.nov);
+}
+
+function setupPlayer() {
+  const layer = actorsLayer();
+  // objetos (a posição do dia fica salva; no dia seguinte a Charllotte arruma tudo)
+  const k = keyOf(G.day);
+  const saved = (state.objPos && state.objPos[k]) || {};
+  Object.keys(OBJ).forEach((id) => delete OBJ[id]);
+  OBJECTS.forEach((def) => {
+    if (!roomOpen(def.room)) return;
+    const home = [def.room * RW + def.x, def.y];
+    const pos = saved[def.id] || home;
+    layer.insertAdjacentHTML('beforeend', objSVG(def, pos[0], pos[1]));
+    const el = layer.lastElementChild;
+    el.__y = pos[1];
+    OBJ[def.id] = { def, x: pos[0], y: pos[1], el, home, inHand: false };
+  });
+  const start = G.playerPos || { x: G.room * RW + 220, y: 478 };
+  if (player) player.destroy();
+  player = createPlayer(layer, {
+    look: myLook(), x: start.x, y: start.y,
+    minX: () => 0,
+    maxX: () => (maxOpenRoom() + 1) * RW,
+    onRoom: (i) => { if (i !== G.room && !G.camera) goRoom(i, true, true); },
+    sort: () => depthSort(layer),
+  });
+  G.perched = [];
+  G.overlays = [];
+  depthSort(layer);
+  // o nome dela na plaquinha do quarto (só no celular, nunca no código)
+  const sign = svg.querySelector('.name-text');
+  if (sign && state.name) {
+    sign.textContent = state.name.toUpperCase();
+    if (state.name.length > 7) { sign.setAttribute('textLength', '140'); sign.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  }
+  if (!svg.querySelector('#veil')) layer.insertAdjacentHTML('afterend', '<g id="veil"></g><g id="exits"></g>');
+  renderExits();
+}
+
+// setinhas no chão para ir andando até o cômodo do lado
+function renderExits() {
+  const g = svg.querySelector('#exits');
+  if (!g) return;
+  const i = G.room;
+  let s = '';
+  [-1, 1].forEach((d) => {
+    const j = i + d;
+    if (j < 0 || j >= ROOMS.length || j > maxNavRoom()) return;
+    const x = d < 0 ? i * RW + 36 : (i + 1) * RW - 36;
+    const locked = !roomOpen(j);
+    s += `<g class="exit" data-go="${j}" transform="translate(${x} 506)">
+      <circle r="26" fill="#FFFFFF" fill-opacity=".88" stroke="#E3D3BF" stroke-width="2.5"/>
+      ${locked ? '<rect x="-9" y="-3" width="18" height="14" rx="3" fill="#F2C14E"/><path d="M-5 -3 L-5 -8 Q0 -15 5 -8 L5 -3" fill="none" stroke="#F2C14E" stroke-width="3"/>'
+    : `<path d="${d < 0 ? 'M6 -12 L-6 0 L6 12' : 'M-6 -12 L6 0 L-6 12'}" fill="none" stroke="#D9263D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}
+      <circle r="34" fill="#fff" fill-opacity="0"/></g>`;
+  });
+  g.innerHTML = s;
+}
+
+function onExit(j) {
+  play('tap');
+  if (!roomOpen(j)) {
+    play('locked');
+    goRoom(j);
+    return;
+  }
+  const out = j < G.room ? G.room * RW - 170 : (G.room + 1) * RW + 170;
+  player.walkTo(out, player.y);
+}
+
+// quando a câmera muda de cômodo, ela vem junto (entrando pela porta do lado)
+function playerFollow(n) {
+  if (!player || !roomOpen(n)) return;
+  if (Math.floor(player.x / RW) === n) return;
+  closeBubble();
+  const fromLeft = player.x < n * RW;
+  player.teleport(fromLeft ? n * RW + 20 : (n + 1) * RW - 20, Math.max(player.y, 470));
+  player.walkTo(fromLeft ? n * RW + 200 : (n + 1) * RW - 200, player.y);
+}
+
+// corre até perto de um lugar (sem ficar na frente dele)
+function playerNear(x, y, { run = false, then = null } = {}) {
+  if (!player || player.mode === 'carried') return;
+  if (Math.floor(x / RW) !== G.room) return;
+  const side = player.x < x ? -1 : 1;
+  let tx = x + side * 84;
+  if (tx < roomMinX() + 50 || tx > roomMaxX() - 50) tx = x - side * 84;
+  player.walkTo(tx, clampGround(Math.max(y + 40, 452)), () => { player.face(x - player.x); if (then) then(); }, { run });
+}
+
+// ---- balão de ações em cima da cabeça ----
+let bubbleTimer = 0;
+function closeBubble() {
+  clearTimeout(bubbleTimer);
+  document.querySelectorAll('.pl-bubble').forEach((b) => b.remove());
+}
+function openBubble() {
+  closeBubble();
+  const items = [];
+  const held = player.held;
+  if (held) {
+    const u = USES[held.kind] || USES.glow;
+    const jackHere = held.kind === 'yarn' && cats && cats.find('jack');
+    items.push({ id: 'use', icon: u.icon, label: jackHere ? 'Jogar pro Jack' : u.label }, { id: 'drop', icon: '👇', label: 'Soltar' });
+  }
+  items.push({ id: 'dance', icon: '💃', label: 'Dançar' }, { id: 'jump', icon: '🤸', label: 'Pular' }, { id: 'wave', icon: '👋', label: 'Oi!' }, { id: 'closet', icon: '👗', label: 'Roupas' });
+  const el = document.createElement('div');
+  el.className = 'pl-bubble';
+  el.innerHTML = items.map((it) => `<button data-pb="${it.id}"><span>${it.icon}</span><small>${it.label}</small></button>`).join('');
+  stage.appendChild(el);
+  const hp = player.headPoint();
+  const c = svgToClient(hp.x, hp.y);
+  const sr = stage.getBoundingClientRect();
+  const w = el.offsetWidth;
+  const x = Math.min(Math.max(c.x - sr.left, w / 2 + 6), sr.width - w / 2 - 6);
+  const y = Math.max(el.offsetHeight + 6, c.y - sr.top - 6);
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+  el.querySelectorAll('button').forEach((b) => b.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    closeBubble();
+    bubbleAction(b.dataset.pb);
+  }));
+  bubbleTimer = setTimeout(closeBubble, 6000);
+}
+
+function headClient() {
+  const hp = player.headPoint();
+  return svgToClient(hp.x, hp.y);
+}
+
+function bubbleAction(id) {
+  const hc = headClient();
+  switch (id) {
+    case 'use': return useHeld();
+    case 'drop': {
+      const h = player.held;
+      if (h) putDown(h.id, player.x + player.dir * 40, player.y + 6);
+      play('pop');
+      return null;
+    }
+    case 'dance': {
+      const secs = playSong();
+      player.doAct('dance', { dur: Math.min(secs, 12) });
+      const notes = ['♪', '♫', '♬'];
+      for (let i = 0; i < Math.floor(Math.min(secs, 12) / 0.7); i++) {
+        setTimeout(() => { if (player && player.act === 'dance') { const p2 = headClient(); floatLabel(notes[i % 3], p2.x + (Math.random() - 0.5) * 80, p2.y); } }, i * 700);
+      }
+      return null;
+    }
+    case 'jump':
+      play('boing');
+      player.doAct('jump');
+      setTimeout(() => burst(hc.x, hc.y, ['⭐', '✨', '💖'], 10), 300);
+      return null;
+    case 'wave':
+      play('tweet');
+      player.doAct('wave');
+      floatLabel(`👋 Oi! Eu sou a ${nome()}!`, hc.x, hc.y);
+      return null;
+    case 'closet':
+      return openCloset('eu').then(() => player && player.doAct('twirl'));
+    default: return null;
+  }
+}
+
+function onPlayerTap() {
+  if (player.mode === 'act' && STICKY.includes(player.act)) {
+    const wasSleeping = player.act === 'sleep';
+    player.endAct();
+    if (wasSleeping) {
+      play('tweet');
+      const hc = headClient();
+      floatLabel('☀️ Bom dia!', hc.x, hc.y);
+    }
+    return;
+  }
+  if (document.querySelector('.pl-bubble')) { closeBubble(); return; }
+  play('tap');
+  openBubble();
+}
+
+// ---- objetos ----
+function saveObjPos(id, x, y) {
+  const k = keyOf(G.day);
+  state.objPos = { [k]: { ...((state.objPos || {})[k] || {}), [id]: [Math.round(x), Math.round(y)] } };
+  save();
+}
+
+function placeObj(id, x, y) {
+  const ob = OBJ[id];
+  if (!ob) return;
+  if (ob.el) ob.el.remove();
+  ob.x = x;
+  ob.y = y;
+  ob.inHand = false;
+  actorsLayer().insertAdjacentHTML('beforeend', objSVG(ob.def, x, y));
+  ob.el = actorsLayer().lastElementChild;
+  ob.el.__y = y;
+  depthSort(actorsLayer());
+}
+
+function putDown(id, x, y) {
+  const ob = OBJ[id];
+  if (!ob) return;
+  const tx = Math.max(roomMinX() + 30, Math.min(roomMaxX() - 30, x));
+  const ty = clampGround(y);
+  placeObj(id, tx, ty);
+  if (player.held && player.held.id === id) player.hold(null);
+  saveObjPos(id, tx, ty);
+}
+
+function pickUp(id) {
+  const ob = OBJ[id];
+  if (!ob || ob.inHand) return;
+  if (player.held) putDown(player.held.id, player.x + player.dir * 40, player.y + 6);
+  if (ob.el) ob.el.remove();
+  ob.el = null;
+  ob.inHand = true;
+  player.hold(ob.def, objArt(ob.def));
+  play('pop');
+  const hc = headClient();
+  floatLabel(`${(USES[ob.def.kind] || USES.glow).icon} ${ob.def.name}`, hc.x, hc.y);
+  setTimeout(() => { if (player && player.held && player.held.id === id && !document.querySelector('.pl-bubble')) openBubble(); }, 450);
+}
+
+// comida comida e bola de neve voltam para o lugar delas depois de um tempinho
+function consume(id, delay = 2500) {
+  const ob = OBJ[id];
+  if (!ob) return;
+  if (player.held && player.held.id === id) player.hold(null);
+  if (ob.el) { ob.el.remove(); ob.el = null; }
+  ob.inHand = true;
+  if (state.objPos && state.objPos[keyOf(G.day)]) { delete state.objPos[keyOf(G.day)][id]; save(); }
+  setTimeout(() => {
+    if (!OBJ[id] || OBJ[id] !== ob || !actorsLayer()) return;
+    placeObj(id, ob.home[0], ob.home[1]);
+    if (ob.el) ob.el.classList.add('obj-pop');
+  }, delay);
+}
+
+function onObjTap(id) {
+  const ob = OBJ[id];
+  if (!ob || ob.inHand) return;
+  closeBubble();
+  play('tap');
+  const high = ob.y < GROUND_MIN - 50;
+  const side = player.x < ob.x ? -1 : 1;
+  const sx = ob.x + side * 30;
+  const sy = high ? clampGround(470) : clampGround(ob.y + 6);
+  player.walkTo(sx, sy, () => {
+    player.face(ob.x - player.x);
+    if (high) player.doAct('reach', { then: () => pickUp(id) });
+    else pickUp(id);
+  });
+}
+
+function useHeld() {
+  const def = player.held;
+  if (!def) return;
+  const hc = headClient();
+  switch (def.kind) {
+    case 'food':
+    case 'drink':
+      player.doAct('munch', { then: () => { consume(def.id); const h2 = headClient(); burst(h2.x, h2.y, ['😋', '💖', '✨'], 8); } });
+      [300, 1000, 1700].forEach((ms) => setTimeout(() => play(def.kind === 'drink' ? 'bubble' : 'nham'), ms));
+      break;
+    case 'plush':
+      play('squeak');
+      player.doAct('hug');
+      setTimeout(() => burst(hc.x, hc.y + 60, ['💖', '💕', '🤗'], 10), 400);
+      break;
+    case 'book':
+      play('page');
+      player.doAct('read');
+      setTimeout(() => floatLabel('📖 Era uma vez...', hc.x, hc.y), 300);
+      break;
+    case 'gift':
+      play('jingle');
+      player.doAct('shake');
+      speechAt('Só pode abrir no Natal! 🎁', player.headPoint().x, player.headPoint().y + 30, 30);
+      break;
+    case 'duck':
+      play('quack');
+      player.doAct('shake', { dur: 0.7 });
+      floatLabel('Quack! 🦆', hc.x, hc.y);
+      break;
+    case 'glow':
+      play('magic');
+      burst(hc.x, hc.y + 80, ['✨', '🎃', '⭐'], 12);
+      break;
+    case 'yarn':
+      if (cats && cats.find('jack')) {
+        player.doAct('throw');
+        setTimeout(() => {
+          const hp = player.handPoint();
+          consume(def.id, 7000);
+          if (cats.toss({ x: hp.x, y: hp.y }, player.dir)) play('whoosh');
+        }, 260);
+        break;
+      }
+      throwHeld(def);
+      break;
+    default:
+      throwHeld(def);
+  }
+}
+
+function throwHeld(def) {
+  player.doAct('throw');
+  setTimeout(() => {
+    if (!player || !player.held || player.held.id !== def.id) return;
+    const ob = OBJ[def.id];
+    const from = player.handPoint();
+    let tx = player.x + player.dir * (230 + Math.random() * 120);
+    tx = Math.max(roomMinX() + 50, Math.min(roomMaxX() - 50, tx));
+    const ty = clampGround(player.y + (Math.random() * 40 - 20));
+    player.hold(null);
+    play('whoosh');
+    placeObj(def.id, from.x, from.y);
+    const el = ob.el;
+    const t0 = performance.now();
+    const dur = 700;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const x = from.x + (tx - from.x) * k;
+      const y = from.y + (ty - from.y) * k - Math.sin(Math.PI * k) * 120;
+      el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(k * 540).toFixed(0)})`);
+      el.__y = y;
+      if (k < 1) { requestAnimationFrame(step); return; }
+      ob.x = tx;
+      ob.y = ty;
+      el.setAttribute('transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)})`);
+      if (def.kind === 'snow') {
+        play('puff');
+        const p2 = svgToClient(tx, ty - 10);
+        burst(p2.x, p2.y, ['❄️', '⚪', '✨'], 8);
+        consume(def.id, 1800);
+      } else {
+        play('boing');
+        saveObjPos(def.id, tx, ty);
+      }
+    };
+    requestAnimationFrame(step);
+  }, 260);
+}
+
+function giveToCat(objId, catId) {
+  const ob = OBJ[objId];
+  const c = cats && cats.pet(catId);
+  if (!ob || !c) return false;
+  const hx = c.x + c.dir * 9 * c.s;
+  const hy = c.y - 66 * c.s;
+  const pt = svgToClient(hx, hy);
+  if (ob.def.kind === 'food' || ob.def.kind === 'drink') {
+    play('meow');
+    setTimeout(() => play('nham'), 400);
+    burst(pt.x, pt.y, ['💖', '😺', '✨'], 8);
+    speechAt(`${c.name}: Nham nham! Obrigada! 😻`, hx, hy, 24 * c.s);
+    consume(objId);
+    return true;
+  }
+  if (ob.def.kind === 'yarn' && c.special) {
+    consume(objId, 7000);
+    if (cats.toss({ x: c.x, y: c.y - 30 }, 1)) play('whoosh');
+    return true;
+  }
+  play('meow');
+  speechAt(`${c.name}: Miau? 🐾`, hx, hy, 24 * c.s);
+  return false;
+}
+
+// ---- lugares de ação (cama, sofá, mesa...) ----
+function addOverlay(kind, room, z) {
+  const layer = actorsLayer();
+  layer.insertAdjacentHTML('beforeend', `<g class="overlay" pointer-events="none">${overlaySVG(kind, room)}</g>`);
+  const el = layer.lastElementChild;
+  el.__y = z;
+  G.overlays.push(el);
+  depthSort(layer);
+  return el;
+}
+
+function releaseCats() {
+  (G.perched || []).forEach((id) => cats && cats.unperch(id));
+  G.perched = [];
+}
+
+function setNight(room, on) {
+  const v = svg.querySelector('#veil');
+  if (!v) return;
+  if (!on) { v.innerHTML = ''; return; }
+  const x0 = room * RW;
+  let stars = '';
+  const rnd = rng(9);
+  for (let i = 0; i < 18; i++) stars += `<path d="${starPath(x0 + 20 + rnd() * 1060, 8 + rnd() * 30, 5, 2.2)}" fill="#FFF6B0" class="glowstar" style="animation-delay:${(rnd() * 2).toFixed(2)}s"/>`;
+  v.innerHTML = `<rect class="night-veil" x="${x0}" y="-900" width="${RW}" height="2000" fill="#1B1838" opacity=".48"/>${stars}`;
+}
+
+function playerTo(spot, fn) {
+  closeBubble();
+  const [sx, sy] = spot.stand;
+  if (Math.abs(player.x - sx) < 12 && Math.abs(player.y - sy) < 12 && player.mode !== 'act') fn();
+  else player.walkTo(sx, sy, fn);
+}
+
+function goSpot(spot, el) {
+  if (!player || !roomOpen(spot.room) || G.camera) return;
+  if (player.mode === 'act' && player.act === spot.act && STICKY.includes(spot.act)) { player.endAct(); return; }
+  playerTo(spot, () => startSpot(spot, el));
+}
+
+function startSpot(spot, el) {
+  const off = spot.room * RW;
+  const room = svg.querySelector(`[data-room="${spot.room}"]`);
+  const base = { stand: spot.stand, z: spot.z, s: 0.86 };
+  switch (spot.act) {
+    case 'sleep': {
+      play('yawn');
+      const ov = addOverlay('blanket', spot.room, spot.z + 1);
+      setNight(spot.room, true);
+      player.doAct('sleep', { ...base, at: spot.lie, onEnd: () => { ov.remove(); setNight(spot.room, false); releaseCats(); } });
+      // o Jack vem dormir juntinho (o lugar preferido dele é a cama dela)
+      setTimeout(() => {
+        if (!player || player.act !== 'sleep' || !cats) return;
+        const id = cats.find('jack') ? 'jack' : 'amora';
+        if (cats.perch(id, off + 828, 270, spot.z + 2)) G.perched.push(id);
+      }, 1200);
+      break;
+    }
+    case 'draw':
+      play('page');
+      player.doAct('draw', { ...base, at: spot.seat, then: () => { const hc = headClient(); burst(hc.x, hc.y, ['🎨', '🖍️', '⭐', '🌈'], 10); floatLabel('Olha o meu desenho! 🎨', hc.x, hc.y); } });
+      break;
+    case 'closet': {
+      const box = room.querySelector('[data-ctr="closet"]');
+      if (box) box.classList.add('open');
+      play('open');
+      player.face(1);
+      setTimeout(() => openCloset('eu').then(() => {
+        if (box) box.classList.remove('open');
+        play('close');
+        if (player) player.doAct('twirl');
+        const hc = headClient();
+        burst(hc.x, hc.y + 80, ['✨', '💖', '⭐'], 12);
+      }), 350);
+      break;
+    }
+    case 'sofa':
+      play('boing');
+      player.doAct('sofa', { ...base, s: 0.88, at: spot.seat, onEnd: releaseCats });
+      setTimeout(() => {
+        if (!player || player.act !== 'sofa' || !cats) return;
+        const opts = cats.list().filter((c) => !c.special);
+        const pickC = (Math.random() < 0.35 && cats.find('jack')) || opts[Math.floor(Math.random() * opts.length)];
+        if (pickC && cats.perch(pickC.id, spot.seat[0] + 4, spot.seat[1] - 8, spot.z + 2)) G.perched.push(pickC.id);
+      }, 1600);
+      break;
+    case 'warm':
+      play('crackle');
+      player.doAct('warm', { face: 1 });
+      setTimeout(() => { const hc = headClient(); floatLabel('🔥 Quentinho!', hc.x, hc.y); }, 300);
+      break;
+    case 'dance': {
+      const secs = spot.key === 'musicbox@0' ? 7 : playSong();
+      player.doAct('dance', { dur: Math.min(secs, 12), face: spot.face });
+      if (spot.key === 'ossinho@6') {
+        const oss = svg.querySelector('.ossinho');
+        for (let i = 0; i < 8; i++) setTimeout(() => oss && boing(oss), i * 700);
+      }
+      break;
+    }
+    case 'eat': {
+      const ov = addOverlay('kitchenTable', spot.room, spot.z + 1);
+      player.doAct('eat', { ...base, at: spot.seat, then: () => { const hc = headClient(); burst(hc.x, hc.y, ['😋', '🍪', '💖'], 10); floatLabel('Hmmm, que delícia!', hc.x, hc.y); }, onEnd: () => ov.remove() });
+      [400, 1200, 2000, 2800, 3600].forEach((ms) => setTimeout(() => player && player.act === 'eat' && play('nham'), ms));
+      break;
+    }
+    case 'bath': {
+      const tub = room.querySelector('[data-ctr="tub"]');
+      if (!G.found && G.h.room === spot.room && (G.h.slot === 'tub' || (G.h.front && G.h.front.slot === 'tubFront'))) {
+        if (tub) tub.classList.add('open');
+        play('open');
+        const hc = headClient();
+        floatLabel('Opa! Tem alguém aí! 👀', hc.x, hc.y);
+        player.doAct('oops');
+        return;
+      }
+      if (tub) tub.classList.add('open');
+      play('splash');
+      const ov = addOverlay('tub', spot.room, spot.z + 1);
+      player.doAct('bath', { ...base, at: spot.seat, onEnd: () => { ov.remove(); if (tub) tub.classList.remove('open'); } });
+      for (let i = 0; i < 6; i++) setTimeout(() => { if (player && player.act === 'bath') { const hc = headClient(); burst(hc.x, hc.y + 40, ['🫧', '🫧', '✨'], 5); play('bubble'); } }, 600 + i * 1500);
+      break;
+    }
+    case 'brush':
+      play('splash');
+      player.doAct('brush', { face: 1 });
+      for (let i = 0; i < 4; i++) setTimeout(() => { if (player && player.act === 'brush') { const hc = headClient(); floatLabel('🫧', hc.x + 10, hc.y + 50); } }, i * 900);
+      break;
+    case 'hug':
+      play('boing');
+      player.doAct('hug', { face: spot.face });
+      setTimeout(() => { const hc = headClient(); burst(hc.x, hc.y + 40, ['💖', '❄️', '⛄'], 10); }, 300);
+      break;
+    case 'pet':
+      play(spot.key.startsWith('dog') ? 'woof' : 'jingle');
+      player.doAct('pet', { face: spot.face });
+      setTimeout(() => { const hc = headClient(); burst(hc.x + 40, hc.y + 80, ['💖', '🐾', '💕'], 8); }, 400);
+      break;
+    case 'ride':
+      play('neigh');
+      player.doAct('ride', { ...base, at: spot.seat, z: spot.z });
+      break;
+    case 'look':
+      play('sparkle');
+      player.doAct('look', { face: spot.face });
+      setTimeout(() => { const top = svgToClient(off + 640, 120); burst(top.x, top.y, ['⭐', '🌟', '✨', '🪐', '🌙'], 14); }, 600);
+      break;
+    case 'sled': {
+      // desce o morro de trenó!
+      const statics = room.querySelectorAll('[data-toy="sled"], [data-toy="sledFront"]');
+      statics.forEach((s) => s.setAttribute('visibility', 'hidden'));
+      const ov = addOverlay('sled', spot.room, 470);
+      const A = [off + 752, 300];
+      const B = [off + 1000, 482];
+      play('whoosh');
+      player.doAct('sled', {
+        ...base, s: 0.8, at: [...A], z: 470, stand: [B[0], 482],
+        update: (at, act) => {
+          const k = Math.max(0, Math.min(1, (at - 0.4) / 1.9));
+          const q = k * k * (3 - 2 * k);
+          act.at = [A[0] + (B[0] - A[0]) * q, A[1] + (B[1] - A[1]) * q - Math.sin(Math.PI * q) * 18];
+          ov.setAttribute('transform', `translate(${act.at[0].toFixed(1)} ${(act.at[1] + 16).toFixed(1)}) rotate(${(q < 0.8 ? 18 * Math.sin(Math.PI * q) : 0).toFixed(1)})`);
+        },
+        onEnd: () => { ov.remove(); statics.forEach((s) => s.removeAttribute('visibility')); },
+        then: () => { const hc = headClient(); burst(hc.x, hc.y, ['❄️', '⭐', '🎉'], 12); floatLabel('Iuhuuu!', hc.x, hc.y); },
+      });
+      ov.setAttribute('transform', `translate(${A[0]} ${A[1] + 16})`);
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+// ---- arrastar com o dedo ----
+function dragStart(drag, pt) {
+  closeBubble();
+  if (drag.kind === 'player') {
+    play('boing');
+    releaseCats();
+    player.carryStart(pt.x, pt.y);
+  } else {
+    const ob = OBJ[drag.id];
+    if (!ob || !ob.el) return false;
+    ob.el.style.pointerEvents = 'none';
+    ob.el.__y = 3000;
+    drag.dx = ob.x - pt.x;
+    drag.dy = ob.y - pt.y;
+    play('pop');
+  }
+  return true;
+}
+
+function dragMove(drag, pt) {
+  if (drag.kind === 'player') { player.carryMove(pt.x, pt.y); return; }
+  const ob = OBJ[drag.id];
+  if (!ob || !ob.el) return;
+  ob.x = Math.max(0, Math.min((maxOpenRoom() + 1) * RW, pt.x + drag.dx));
+  ob.y = pt.y + drag.dy;
+  ob.el.setAttribute('transform', `translate(${ob.x.toFixed(1)} ${ob.y.toFixed(1)})`);
+  depthSort(actorsLayer());
+}
+
+function dragEnd(drag, cx, cy) {
+  if (drag.kind === 'player') {
+    // soltou em cima de um lugar de ação? (cama, sofá...)
+    const under = document.elementsFromPoint(cx, cy);
+    const spotEl = under.map((n) => n.closest && n.closest('[data-toy], [data-ctr]')).find((n) => n && spotFor(n.dataset.toy || n.dataset.ctr, G.room));
+    const spot = spotEl && spotFor(spotEl.dataset.toy || spotEl.dataset.ctr, G.room);
+    if (spot && ['sleep', 'sofa', 'draw', 'ride', 'eat', 'bath'].includes(spot.act)) {
+      player.teleport(spot.stand[0], spot.stand[1]);
+      startSpot(spot, spotEl);
+      return;
+    }
+    player.drop();
+    // a regra dos elfos: não pode encostar na Charllotte!
+    const f = faceCenter(G.h);
+    const hp = player.headPoint();
+    if (Math.abs(hp.x - f.x) < 110 && Math.abs(player.y - 120 - f.y) < 220 && G.h.room === G.room && (G.found || G.ch.getBoundingClientRect().width)) {
+      setTimeout(() => {
+        speech('Psiu! Não pode me tocar, senão eu perco a minha magia! ✨');
+        speak('Psiu! Não pode me tocar, senão eu perco a minha magia!');
+        playerNear(f.x, f.y);
+      }, 450);
+    }
+    return;
+  }
+  const ob = OBJ[drag.id];
+  if (!ob || !ob.el) return;
+  ob.el.style.pointerEvents = '';
+  const under = document.elementsFromPoint(cx, cy);
+  if (under.some((n) => n.closest && n.closest('.player'))) { pickUp(drag.id); return; }
+  const catEl = under.map((n) => n.closest && n.closest('.cat')).find(Boolean);
+  if (catEl && giveToCat(drag.id, catEl.dataset.cat)) return;
+  // cai até o chão
+  const y0 = ob.y;
+  const y1 = clampGround(ob.y < GROUND_MIN ? GROUND_MIN + 20 : ob.y);
+  const x = Math.max(roomMinX() + 30, Math.min(roomMaxX() - 30, ob.x));
+  const t0 = performance.now();
+  const dur = Math.max(120, Math.min(500, (y1 - y0) * 2));
+  const el = ob.el;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur);
+    const y = y0 + (y1 - y0) * k * k;
+    el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    if (k < 1) { requestAnimationFrame(step); return; }
+    play('boing');
+    placeObj(drag.id, x, y1);
+    saveObjPos(drag.id, x, y1);
+  };
+  requestAnimationFrame(step);
+}
+
+// ---------------- PROVADOR (você e a Charllotte) ----------------
+async function openCloset(who = 'eu', { create = false } = {}) {
+  closeBubble();
+  let look = myLook();
+  let tab = who;
+  let cat = CLOSET[0].id;
+  let name = state.name || '';
+  // Charllotte
+  const owned = ownedItems();
+  const manual = state.wear && state.wear.mode === 'manual';
+  const sel = manual ? { ...(state.wear.items || {}) } : {};
+  let chAuto = !manual;
+  const novDay = (id) => {
+    const k = Object.keys(NOVELTIES).find((n) => NOVELTIES[n].id === id);
+    return k ? +k + 1 : null;
+  };
+  const p = openModal(`<div class="closet ${create ? 'create' : ''}">
+    <div class="cl-left">
+      <svg class="cl-preview" id="cl-preview" viewBox="-92 -266 184 276"></svg>
+      <label class="cl-name ${tab === 'eu' ? '' : 'hidden'}">Seu nome<input id="cl-name" maxlength="16" autocomplete="off" value="${esc(name)}" placeholder="Seu nome"/></label>
+    </div>
+    <div class="cl-right">
+      ${create ? '<h2 class="cl-title">✨ Crie você! ✨</h2>' : `<div class="cl-who"><button data-who="eu" class="${tab === 'eu' ? 'on' : ''}">🙋 Eu</button><button data-who="ch" class="${tab === 'ch' ? 'on' : ''}">🧝‍♀️ Charllotte</button></div>`}
+      <div class="cl-cats" id="cl-cats"></div>
+      <div class="cl-opts" id="cl-opts"></div>
+      <button class="big-btn red" id="cl-done">${create ? 'Pronto, sou eu!' : 'Pronto!'}</button>
+    </div>
+  </div>`, 'wide closet-modal');
+  const card = $('#modal-card');
+  const preview = () => {
+    $('#cl-preview').innerHTML = tab === 'eu'
+      ? avatarPortrait(look)
+      : `<g transform="translate(0 -40) scale(.9)">${charllotte({ arms: 'wave', legs: 'dangle', mouth: 'open', eyes: 'happy', acc: chAuto ? accFor(S.today) : Object.values(sel).filter(Boolean) })}</g>`;
+    $('#cl-preview').setAttribute('viewBox', tab === 'eu' ? '-92 -266 184 276' : '-92 -226 184 276');
+  };
+  const optHTML = (g, it) => {
+    const has = ownsAv(it);
+    const on = look[g.key] === it.id;
+    if (g.type === 'color') return `<button class="cl-sw ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" style="background:${it.c}" aria-label="${it.name}"></button>`;
+    if (g.type === 'hair') return `<button class="cl-hair ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" aria-label="${it.name}">${headThumb(look, it.id)}</button>`;
+    const icon = !has ? '🔒' : it.icon || (it.c ? `<i class="cl-dot" style="background:${it.c}"></i>` : '✨');
+    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : '<em>🎁 Novidade</em>'}</button>`;
+  };
+  const renderOpts = () => {
+    if (tab === 'ch') {
+      $('#cl-cats').innerHTML = '';
+      $('#cl-opts').innerHTML = `<div class="wr-grid">${WARDROBE.map((w) => {
+        const has = owned.includes(w.id);
+        const on = !chAuto && sel[w.slot] === w.id;
+        return `<button class="wr-item ${has ? '' : 'locked'} ${on ? 'on' : ''}" data-id="${w.id}" data-slot="${w.slot}" ${has ? '' : 'disabled'}>
+          <span class="wr-icon">${has ? w.icon : '🔒'}</span><span class="wr-name">${w.name}</span>
+          ${has ? '' : `<span class="wr-when">🎁 Novidade do Dia ${novDay(w.id)}</span>`}</button>`;
+      }).join('')}</div>
+      <label class="check"><input type="checkbox" id="wr-auto" ${chAuto ? 'checked' : ''}/> Deixar a Charllotte escolher (muda a cada dia)</label>`;
+      card.querySelectorAll('.wr-item:not(.locked)').forEach((b) => b.addEventListener('click', () => {
+        play('tap');
+        chAuto = false;
+        const slot = b.dataset.slot;
+        sel[slot] = sel[slot] === b.dataset.id ? null : b.dataset.id;
+        renderOpts();
+        preview();
+      }));
+      $('#wr-auto').addEventListener('change', (ev) => { chAuto = ev.target.checked; renderOpts(); preview(); });
+      return;
+    }
+    $('#cl-cats').innerHTML = CLOSET.map((c) => `<button data-cat="${c.id}" class="${c.id === cat ? 'on' : ''}"><span>${c.icon}</span><small>${c.name}</small></button>`).join('');
+    const C = CLOSET.find((c) => c.id === cat);
+    $('#cl-opts').innerHTML = C.groups.map((g) => `<div class="cl-group"><h4>${g.name}</h4><div class="cl-row ${g.type}">${g.list.map((it) => optHTML(g, it)).join('')}</div></div>`).join('');
+    card.querySelectorAll('#cl-cats button').forEach((b) => b.addEventListener('click', () => { play('tap'); cat = b.dataset.cat; renderOpts(); $('#cl-opts').scrollTop = 0; }));
+    card.querySelectorAll('#cl-opts [data-k]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.k;
+      const v = b.dataset.v;
+      play('pop');
+      look = { ...look, [k]: v };
+      if (k === 'top' || k === 'bottom') look.dress = 'nenhum';
+      const keepScroll = $('#cl-opts').scrollTop;
+      renderOpts();
+      $('#cl-opts').scrollTop = keepScroll;
+      preview();
+    }));
+  };
+  if (!create) {
+    card.querySelectorAll('.cl-who button').forEach((b) => b.addEventListener('click', () => {
+      play('tap');
+      tab = b.dataset.who;
+      card.querySelectorAll('.cl-who button').forEach((x) => x.classList.toggle('on', x === b));
+      card.querySelector('.cl-name').classList.toggle('hidden', tab !== 'eu');
+      renderOpts();
+      preview();
+    }));
+  }
+  $('#cl-name').addEventListener('input', (ev) => { name = ev.target.value; });
+  $('#cl-done').addEventListener('click', () => { play('tap'); closeModal('ok'); });
+  renderOpts();
+  preview();
+  await p;
+  state.avatar = look;
+  state.avatarMade = true;
+  const nm = name.trim();
+  if (nm) state.name = nm.charAt(0).toUpperCase() + nm.slice(1);
+  state.wear = chAuto ? { mode: 'auto' } : { mode: 'manual', items: sel };
+  save();
+  heroSVG();
+  if (player) player.setLook(look);
+  const sign = svg.querySelector('.name-text');
+  if (sign && state.name) sign.textContent = state.name.toUpperCase();
+  if (create) {
+    play('reward');
+    speak(`Oi, ${nome()}! Você ficou demais! Agora vamos brincar na casa?`);
+    toast(`✨ Oi, ${esc(nome())}! Toque no chão para andar, toque em você para brincar e arraste com o dedo para te carregar!`, 5200);
+  }
+  return look;
+}
+
 // ---------------- CÂMERA ----------------
 const ZOOMS = [320, 240, 170]; // unidades do cenário visíveis no visor
 function vfSize() {
@@ -1373,6 +2213,7 @@ function clampCam(v) {
 function enterCamera() {
   play('click');
   clearSpeech();
+  closeBubble();
   const fa = freeArea();
   const sr = stage.getBoundingClientRect();
   const mid = clientToSvg(sr.left + (fa.x0 + fa.x1) / 2, sr.top + fa.H / 2);
@@ -1746,55 +2587,13 @@ async function onAlbumCard(d) {
 
 $('#btn-album-back').addEventListener('click', () => { play('tap'); renderHome(); });
 
-// ---------------- guarda-roupa ----------------
-async function openWardrobe() {
-  const owned = ownedItems();
-  const manual = state.wear && state.wear.mode === 'manual';
-  const sel = manual ? { ...(state.wear.items || {}) } : {};
-  const novDay = (id) => {
-    const k = Object.keys(NOVELTIES).find((n) => NOVELTIES[n].id === id);
-    return k ? +k + 1 : null;
-  };
-  const p = openModal(`<div class="wardrobe">
-    <svg class="wr-preview" id="wr-preview" viewBox="-80 -200 160 296"></svg>
-    <div class="wr-side">
-      <h2>👗 Guarda-roupa da Charllotte</h2>
-      <div class="wr-grid">${WARDROBE.map((w) => {
-        const has = owned.includes(w.id);
-        return `<button class="wr-item ${has ? '' : 'locked'}" data-id="${w.id}" data-slot="${w.slot}" ${has ? '' : 'disabled'}>
-          <span class="wr-icon">${has ? w.icon : '🔒'}</span><span class="wr-name">${w.name}</span>
-          ${has ? '' : `<span class="wr-when">🎁 Novidade do Dia ${novDay(w.id)}</span>`}</button>`;
-      }).join('')}</div>
-      <label class="check"><input type="checkbox" id="wr-auto" ${manual ? '' : 'checked'}/> Deixar a Charllotte escolher (muda a cada dia)</label>
-      <button class="big-btn red" data-answer="ok">Pronto!</button>
-    </div>
-  </div>`, 'wide');
-  const auto = $('#wr-auto');
-  const render = () => {
-    const wearing = auto.checked ? accFor(S.today) : Object.values(sel);
-    $('#wr-preview').innerHTML = charllotte({ arms: 'wave', legs: 'dangle', mouth: 'open', eyes: 'happy', acc: wearing });
-    $('#modal-card').querySelectorAll('.wr-item').forEach((b) => b.classList.toggle('on', !auto.checked && sel[b.dataset.slot] === b.dataset.id));
-  };
-  $('#modal-card').querySelectorAll('.wr-item:not(.locked)').forEach((b) => b.addEventListener('click', () => {
-    play('tap');
-    auto.checked = false;
-    const slot = b.dataset.slot;
-    sel[slot] = sel[slot] === b.dataset.id ? null : b.dataset.id;
-    render();
-  }));
-  auto.addEventListener('change', render);
-  render();
-  await p;
-  state.wear = auto.checked ? { mode: 'auto' } : { mode: 'manual', items: sel };
-  save();
-  heroSVG();
-}
-
 // ---------------- início ----------------
 function heroSVG() {
-  $('#home-hero').innerHTML = `<svg viewBox="-80 -190 160 284" aria-label="Charllotte">${charllotte({ arms: 'wave', legs: 'dangle', mouth: 'open', acc: accFor(S.today) })}</svg>`;
+  const av = state.avatarMade ? `<svg class="hero-av" viewBox="-80 -262 160 272" aria-label="Você">${avatarPortrait(myLook())}</svg>` : '';
+  $('#home-hero').innerHTML = `${av}<svg class="hero-ch" viewBox="-80 -190 160 284" aria-label="Charllotte">${charllotte({ arms: 'wave', legs: 'dangle', mouth: 'open', acc: accFor(S.today) })}</svg>`;
+  $('#home-hero').classList.toggle('duo', !!av);
 }
-$('#btn-wardrobe').addEventListener('click', () => { play('tap'); openWardrobe(); });
+$('#btn-wardrobe').addEventListener('click', () => { play('tap'); openCloset('eu'); });
 
 function snow() {
   const box = $('#snow');
@@ -1829,6 +2628,8 @@ buildRoombar();
 heroSVG();
 snow();
 renderHome();
+
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset };
 
 if (DEBUG && params.has('day')) {
   state.name = state.name || 'Teste';

@@ -147,6 +147,9 @@ export const sfx = {
   magic() { [0, 0.08, 0.16, 0.24, 0.32, 0.4].forEach((t, i) => bell(784 * Math.pow(1.12, i), t, 0.5, 0.07)); },
   gift() { noise(0, 0.25, 0.15, 3000); [523, 784, 1047].forEach((f, i) => bell(f, 0.15 + i * 0.1, 0.6, 0.1)); },
   reward() { [784, 988, 1175, 1568, 1976].forEach((f, i) => bell(f, i * 0.08, 0.5, 0.09)); },
+  nham() { noise(0, 0.07, 0.22, 1800); noise(0.11, 0.06, 0.18, 1500); },
+  pop() { tone(500, 0, 0.09, { type: 'sine', gain: 0.14, slideTo: 1100 }); },
+  yawn() { tone(520, 0, 0.7, { type: 'triangle', gain: 0.08, slideTo: 260 }); },
 };
 
 export function play(name) {

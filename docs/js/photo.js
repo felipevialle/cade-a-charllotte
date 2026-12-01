@@ -24,6 +24,7 @@ export async function renderRegion(svg, region, size = PHOTO) {
   clone.removeAttribute('class');
   clone.querySelectorAll('.found').forEach((n) => n.classList.remove('found'));
   clone.querySelectorAll('.boing').forEach((n) => n.classList.remove('boing'));
+  clone.querySelectorAll('#exits').forEach((n) => n.remove());
   const str = new XMLSerializer().serializeToString(clone);
   const url = URL.createObjectURL(new Blob([str], { type: 'image/svg+xml;charset=utf-8' }));
   try {
