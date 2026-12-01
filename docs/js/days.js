@@ -1,5 +1,5 @@
 // Os 26 esconderijos: 30/11 (chegada) até 25/12 (despedida).
-// room: 0 Sala, 1 Cozinha, 2 Banheiro, 3 Quarto, 4 Quintal (abre 8/12), 5 Sótão (abre 15/12)
+// room: 0 Sala, 1 Cozinha, 2 Banheiro, 3 Quarto, 4 Escritório, 5 Quintal, 6 Sótão, 7 Vila das Abóboras
 // slot: lugar na casa (ver art.js). x,y = quadril da Charllotte (coordenadas do cômodo). s = escala. r = rotação.
 // pose: opções do desenho (ver charllotte.js). open: móveis que já começam abertos.
 // back/after: enfeites desenhados atrás/na frente dela no mesmo slot. front: enfeites em outro slot.
@@ -59,7 +59,7 @@ export const HIDEOUTS = [
     caption: 'Banho com os patinhos', found: 'Quack! Achou! Os patinhos me entregaram!',
   },
   { // 8 — o QUINTAL abre hoje
-    room: 4, slot: 'snowman', x: 394, y: 360, s: 0.44, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
+    room: 5, slot: 'snowman', x: 394, y: 360, s: 0.44, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
     letter: 'Fui brincar na neve lá no QUINTAL e fiz um amigo bem geladinho... procure pertinho dele!',
     caption: 'Escondida atrás do boneco de neve', found: 'Achou! Gostou do meu amigo de neve?',
   },
@@ -85,7 +85,7 @@ export const HIDEOUTS = [
     caption: 'Atrás do espelho', found: 'Dentes limpinhos! E você me achou!',
   },
   { // 13
-    room: 4, slot: 'birdhouse', x: 511, y: 118, s: 0.36, pose: { arms: 'wave', legs: 'dangle', eyes: 'happy' },
+    room: 5, slot: 'birdhouse', x: 511, y: 118, s: 0.36, pose: { arms: 'wave', legs: 'dangle', eyes: 'happy' },
     letter: 'Piu, piu! Hoje eu fui visitar os passarinhos lá fora e subi no telhadinho da casa deles!',
     caption: 'No telhado da casa dos passarinhos', found: 'Piu! Achou! Os passarinhos são meus amigos!',
   },
@@ -95,7 +95,7 @@ export const HIDEOUTS = [
     caption: 'Dentro da meia de Natal', found: 'Achou! Será que cabe um presente aqui comigo?',
   },
   { // 15 — o SÓTÃO abre hoje
-    room: 5, slot: 'rockingHorse', x: 385, y: 280, s: 0.4, pose: { arms: 'up', legs: 'dangle', mouth: 'open' },
+    room: 6, slot: 'rockingHorse', x: 385, y: 280, s: 0.4, pose: { arms: 'up', legs: 'dangle', mouth: 'open' },
     letter: 'Hoje eu subi até o SÓTÃO! Lá em cima tem um cavalinho que balança... upa, upa!',
     caption: 'Upa, upa no cavalinho', found: 'Iiiirrá! Achou! Quer dar uma volta?',
   },
@@ -116,12 +116,12 @@ export const HIDEOUTS = [
     caption: 'Conferindo as cartinhas', found: 'Achou! E aí, já mandou a sua cartinha?',
   },
   { // 19
-    room: 4, slot: 'sled', x: 748, y: 304, s: 0.42, pose: { arms: 'up', legs: 'front', mouth: 'open' },
+    room: 5, slot: 'sled', x: 748, y: 304, s: 0.42, pose: { arms: 'up', legs: 'front', mouth: 'open' },
     letter: 'Uhuuu! Hoje eu fui andar de trenó lá fora, em cima do morrinho de neve!',
     caption: 'Andando de trenó', found: 'Wiii! Achou! Segura que lá vou eu!',
   },
   { // 20
-    room: 5, slot: 'trunk', x: 160, y: 346, s: 0.42, pose: { arms: 'up', legs: 'none', mouth: 'open' },
+    room: 6, slot: 'trunk', x: 160, y: 346, s: 0.42, pose: { arms: 'up', legs: 'none', mouth: 'open' },
     letter: 'Achei um baú antigo cheio de tesouros lá no sótão... e entrei nele!',
     caption: 'Tesouro no baú antigo', found: 'Achou! Eu sou o tesouro mais valioso!',
   },
@@ -136,12 +136,12 @@ export const HIDEOUTS = [
     caption: 'Dentro da geladeira', found: 'Brrr! Ainda bem que você abriu a porta!',
   },
   { // 23
-    room: 5, slot: 'ornamentBox', x: 775, y: 318, s: 0.36, pose: { arms: 'up', legs: 'none', eyes: 'happy' }, back: tinsel,
+    room: 6, slot: 'ornamentBox', x: 775, y: 318, s: 0.36, pose: { arms: 'up', legs: 'none', eyes: 'happy' }, back: tinsel,
     letter: 'Fui buscar os enfeites de Natal guardados no sótão e acabei caindo dentro da caixa!',
     caption: 'Na caixa de enfeites', found: 'Achou! Eu sou o enfeite que faltava!',
   },
   { // 24
-    room: 5, slot: 'telescope', x: 584, y: 170, s: 0.36, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
+    room: 6, slot: 'telescope', x: 584, y: 170, s: 0.36, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
     letter: 'Amanhã é Natal! Subi no lugar mais alto da casa para procurar o trenó do Papai Noel pela janelinha redonda.',
     caption: 'Procurando o trenó do Papai Noel', found: 'Achou! Acho que vi uma rena voando!',
   },
@@ -206,12 +206,12 @@ export const ROOM_OPEN_TEXT = {
 // esconderijos da Vila das Abóboras (aparecem na aventura sem fim, depois do dia 26)
 export const VILA_HIDEOUTS = [
   {
-    room: 6, slot: 'crookedTree', x: 452, y: 196, s: 0.34, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
+    room: 7, slot: 'crookedTree', x: 452, y: 196, s: 0.34, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
     letter: 'Fui visitar a Vila das Abóboras e subi numa árvore toda torta e enfeitada!',
     caption: 'Na árvore torta da Vila', found: 'Achou! Que árvore mais doida, né?',
   },
   {
-    room: 6, slot: 'pumpkinIn', x: 535, y: 346, s: 0.34, pose: { arms: 'up', legs: 'none', mouth: 'open' },
+    room: 7, slot: 'pumpkinIn', x: 535, y: 346, s: 0.34, pose: { arms: 'up', legs: 'none', mouth: 'open' },
     letter: 'Me escondi dentro de uma abóbora gigante... de gorro de Papai Noel!',
     caption: 'Dentro da abóbora gigante', found: 'Buuu! Achou! Abóbora com recheio de elfa!',
   },
@@ -272,15 +272,44 @@ export const EXTRA_HIDEOUTS = [
     letter: 'Estou espiando atrás do quadro dos gatinhos, lá na parede do quarto!', caption: 'Atrás do quadro dos gatinhos', found: 'Achou! Eu queria ser o sétimo gatinho!' },
   { room: 3, slot: 'rocket', x: 230, y: 34, s: 0.24, pose: { arms: 'up', legs: 'dangle', mouth: 'open' },
     letter: '3, 2, 1... decolar! Hoje eu montei num foguete lá no alto do guarda-roupa!', caption: 'Montada no foguete', found: 'Achou! Missão espacial cumprida!' },
-  { room: 4, slot: 'doghouse', x: 985, y: 240, s: 0.32, pose: { arms: 'wave', legs: 'dangle' },
+  { room: 5, slot: 'doghouse', x: 985, y: 240, s: 0.32, pose: { arms: 'wave', legs: 'dangle' },
     letter: 'Fui visitar o Tobi e sentei no telhado da casinha dele!', caption: 'No telhado do Tobi', found: 'Au au! Quer dizer... achou!' },
-  { room: 4, slot: 'pineTop', x: 168, y: 74, s: 0.24, pose: { arms: 'wave', legs: 'dangle', eyes: 'happy' },
+  { room: 5, slot: 'pineTop', x: 168, y: 74, s: 0.24, pose: { arms: 'wave', legs: 'dangle', eyes: 'happy' },
     letter: 'Subi no pinheiro enfeitado lá do quintal, bem pertinho da estrela!', caption: 'No topo do pinheiro', found: 'Achou! Que vista linda daqui!' },
-  { room: 5, slot: 'mirrorAttic', x: 996, y: 330, s: 0.34, pose: { arms: 'edge', legs: 'none', mouth: 'o' },
+  { room: 6, slot: 'mirrorAttic', x: 996, y: 330, s: 0.34, pose: { arms: 'edge', legs: 'none', mouth: 'o' },
     letter: 'Estou escondida atrás de um espelho antigo lá no sótão!', caption: 'Atrás do espelho antigo', found: 'Achou! Espelho meu, existe elfa mais esperta do que eu?' },
 ];
 
-export const REMIX_POOL = [...HIDEOUTS.slice(0, TOTAL_DAYS - 1), ...Object.values(BACKUPS), ...VILA_HIDEOUTS, ...EXTRA_HIDEOUTS];
+// ---------- esconderijos difíceis (pedido da família: mais desafio) ----------
+// Charllotte menor, camuflada ou atrás de coisas; o bilhete vira uma charada. doodle = pista do quadro branco.
+const spines = (pts) => pts.map(([x, h, col]) => `<rect x="${x}" y="${112 - h}" width="9" height="${h}" rx="1" fill="${col}"/>`).join('');
+export const HARD_HIDEOUTS = [
+  { room: 4, slot: 'monitorBack', x: 856, y: 252, s: 0.24, pose: { arms: 'edge', legs: 'none', mouth: 'o' }, doodle: '🖥️',
+    letter: 'Charada: onde se trabalha, tem uma "janela" que acende mas não abre. Estou espiando atrás dela! 🤫', caption: 'Atrás do computador', found: 'Achou! Eu estava numa reunião secreta!' },
+  { room: 4, slot: 'yellowLamp', x: 912, y: 218, s: 0.22, pose: { arms: 'up', legs: 'swing', mouth: 'open' }, doodle: '💡',
+    letter: 'Charada: tenho um pescoço bem comprido e uma cabeça amarela que ilumina. Estou pendurada nela!', caption: 'Pendurada na luminária amarela', found: 'Achou! Que calorzinho bom aqui em cima!' },
+  { room: 4, slot: 'medals', x: 120, y: 252, s: 0.24, pose: { arms: 'down', legs: 'dangle', eyes: 'happy' }, doodle: '🏅',
+    letter: 'Charada: fiquei no meio das coisas que o papai ganhou jogando bola... atrás de um vidro!', caption: 'No meio das medalhas', found: 'Achou! Eu também quero uma medalha!' },
+  { room: 4, slot: 'backpack', x: 400, y: 330, s: 0.26, pose: { arms: 'up', legs: 'none', mouth: 'open' }, doodle: '🎒',
+    letter: 'Charada: tem alças, tem zíper e vai para a escola e para o trabalho... estou dentro de uma!', caption: 'Dentro da mochila', found: 'Achou! Eu ia junto para o trabalho!' },
+  { room: 4, slot: 'box', x: 220, y: 372, s: 0.3, pose: { arms: 'up', legs: 'none', mouth: 'open' }, doodle: '📦',
+    letter: 'Charada: as gatas adoram esse lugar de papelão... e eu também!', caption: 'Na caixa de papelão', found: 'Miau! Quer dizer... achou!' },
+  { room: 4, slot: 'futon', x: 590, y: 322, s: 0.24, pose: { arms: 'edge', legs: 'none', mouth: 'o' }, doodle: '🛋️',
+    letter: 'Charada: é vermelho, é fofinho e fica no chão para a gente ler. Estou escondidinha atrás dele!', caption: 'Atrás do futon', found: 'Achou! Eu estava lendo escondida!' },
+  { room: 4, slot: 'ossShelf', x: 702, y: 96, s: 0.2, pose: { arms: 'down', legs: 'dangle', eyes: 'happy' }, doodle: '📚',
+    after: spines([[690, 40, '#2E5BD6'], [708, 38, '#C0392B']]),
+    letter: 'Charada: me escondi bem no alto, no meio dos livros de viagem, pertinho de uma caveirinha sorridente!', caption: 'Entre os livros de viagem', found: 'Achou! Eu estava planejando a próxima viagem!' },
+  { room: 4, slot: 'paintingTop', x: 470, y: 50, s: 0.22, pose: { arms: 'wave', legs: 'dangle' }, doodle: '🖼️',
+    letter: 'Charada: subi num quadro cheio de cores e cidades do mundo. Será que você me acha no meio de tanta cor?', caption: 'Em cima do quadro de viagens', found: 'Achou! Eu fui de Paris até o Japão!' },
+  { room: 4, slot: 'wbTray', x: 694, y: 240, s: 0.16, r: -90, pose: { arms: 'down', legs: 'dangle', eyes: 'closed' }, doodle: '🖍️',
+    letter: 'Charada: estou deitadinha onde as canetinhas descansam. Bem pequenininha!', caption: 'Junto das canetinhas', found: 'Achou! Eu ia desenhar com você!' },
+  { room: 3, slot: 'bookcase', x: 930, y: 314, s: 0.2, pose: { arms: 'down', legs: 'none', eyes: 'happy' }, doodle: '📚',
+    letter: 'Charada: no seu quarto, me escondi numa fileira colorida de livros. Olhe beeem!', caption: 'Entre os livros do quarto', found: 'Achou! Eu estava lendo um livro de elfos!' },
+];
+
+export const REMIX_POOL = [...HIDEOUTS.slice(0, TOTAL_DAYS - 1), ...Object.values(BACKUPS), ...VILA_HIDEOUTS, ...EXTRA_HIDEOUTS, ...HARD_HIDEOUTS];
+// dias da aventura que usam um esconderijo difícil (Dia 4, 6, 8... até o Dia 22)
+export const isHardDay = (d) => d >= 3 && d <= 21 && d % 2 === 1;
 
 // ---------- guarda-roupa da Charllotte ----------
 // slot: um item por parte do corpo. free = já vem liberado; os outros chegam na novidade do dia.

@@ -34,6 +34,11 @@ const ACTS = {
   twirl: { pos: 'stand', dur: 1.3 },
   reach: { pos: 'stand', dur: 0.5 },
   oops: { pos: 'stand', dur: 1.2 },
+  chairRide: { pos: 'sit', dur: Infinity },
+  call: { pos: 'sit', dur: 8 },
+  type: { pos: 'sit', dur: 6 },
+  futonRead: { pos: 'sit', dur: 6 },
+  yoga: { pos: 'stand', dur: 7 },
 };
 
 export function createPlayer(layer, opts) {
@@ -250,6 +255,42 @@ export function createPlayer(layer, opts) {
         q.ry = -6;
         q.mouth = 'o';
         break;
+      case 'chairRide': {
+        const moving = at < 1.7;
+        q.sx = moving ? Math.cos(at * 11) : 1;
+        q.armL = moving ? 140 : 14;
+        q.armR = moving ? -140 : -14;
+        q.eyes = moving ? 'h' : q.eyes;
+        q.mouth = moving ? 'o' : 's';
+        q.head = moving ? 0 : Math.sin(t * 0.8) * 3;
+        break;
+      }
+      case 'call':
+        if (at < 2.2) { q.armR = -150 + Math.sin(at * 11) * 14; q.eyes = 'h'; q.mouth = 'o'; } else { q.armR = -14; q.mouth = at % 0.5 < 0.25 ? 'o' : 's'; }
+        q.armL = 14;
+        q.head = Math.sin(at * 2) * 4;
+        break;
+      case 'type':
+        q.armL = -32 + Math.sin(at * 22) * 6;
+        q.armR = 32 - Math.sin(at * 22 + 1.4) * 6;
+        q.head = 5;
+        q.mouth = 's';
+        break;
+      case 'futonRead':
+        q.armL = -46;
+        q.armR = 46;
+        q.head = 8;
+        q.mouth = at % 1.4 < 0.7 ? 's' : 'o';
+        break;
+      case 'yoga':
+        q.armL = 172 + Math.sin(at * 1.5) * 3;
+        q.armR = -172 - Math.sin(at * 1.5) * 3;
+        q.legR = -40;
+        q.legL = 2;
+        q.eyes = 'c';
+        q.mouth = 's';
+        q.rr = Math.sin(at * 1.2) * 2.5;
+        break;
       case 'oops':
         q.armL = 40;
         q.armR = -40;
@@ -259,7 +300,7 @@ export function createPlayer(layer, opts) {
       default:
         break;
     }
-    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'dance', 'sled', 'twirl', 'wave', 'jump'].includes(name)) {
+    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'dance', 'sled', 'twirl', 'wave', 'jump'].includes(name)) {
       // segurando algo: braço um pouco para a frente
       q.armR = Math.max(q.armR, 26);
     }

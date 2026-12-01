@@ -73,3 +73,19 @@ ${[92, 108, 124, 140, 156, 172, 188, 206].map((x, i) => `<circle cx="${x}" cy="$
 export function ossinhoPortrait() {
   return `<svg viewBox="-130 -410 260 430" aria-hidden="true">${ossinhoSVG()}</svg>`;
 }
+
+// só a carinha (o enfeite da prateleira do escritório), centro do crânio em (0,0)
+export function ossinhoHead() {
+  return `<g transform="translate(-150 -158)">
+<path d="M86 150 C86 108 116 92 150 92 C184 92 214 108 214 150 C214 176 200 190 186 196 L184 212 C184 220 176 224 168 224 L132 224 C124 224 116 220 116 212 L114 196 C100 190 86 176 86 150 Z" fill="#F7F4EE"/>
+<path d="M180 98 C204 108 214 126 214 150 C214 176 200 190 186 196 L184 212 C184 218 178 222 172 224 C190 200 200 160 180 98 Z" fill="#E4DDD1"/>
+<circle cx="124" cy="148" r="17" fill="#3A3150"/><circle cx="176" cy="148" r="17" fill="#3A3150"/>
+<circle cx="130" cy="141" r="6" fill="#fff"/><circle cx="182" cy="141" r="6" fill="#fff"/>
+<circle cx="118" cy="155" r="2.6" fill="#fff"/><circle cx="170" cy="155" r="2.6" fill="#fff"/>
+<path d="M150 178 C146 174 141 170 144 166 C146 163 150 165 150 168 C150 165 154 163 156 166 C159 170 154 174 150 178 Z" fill="#3A3150"/>
+<path d="M126 200 Q150 216 174 200" fill="none" stroke="#3A3150" stroke-width="4" stroke-linecap="round"/>
+<path d="M136 202 v8 M150 206 v8 M164 202 v8" stroke="#3A3150" stroke-width="3" stroke-linecap="round"/>
+<path d="M150 236 L118 222 L118 250 Z" fill="#FF8C1A"/><path d="M150 236 L182 222 L182 250 Z" fill="#FF8C1A"/>
+<path d="M124 226 L124 246 M176 226 L176 246" stroke="#2B2340" stroke-width="6"/><circle cx="150" cy="236" r="8" fill="#2B2340"/>
+</g>`;
+}

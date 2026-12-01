@@ -27,6 +27,10 @@ const ART = {
     e(18, -14, 9, 7, '#69B85C') + c(21, -17, 1.8, '#222') + line('M26 -13 L31 -13 M31 -13 L33 -15 M31 -13 L33 -11', '#E0213B', 1.3),
   teddy: e(0, -12, 12, 11, '#B07443') + c(0, -29, 10, '#B07443') + c(-8, -37, 4, '#B07443') + c(8, -37, 4, '#B07443') + e(0, -26, 4.5, 3.4, '#E8C9A0') +
     c(-3.5, -31, 1.5, '#333') + c(3.5, -31, 1.5, '#333') + c(0, -27, 1.4, '#333') + r(-4, -20, 8, 4, '#D9263D', 2),
+  owl: e(0, -16, 13, 16, '#C9A27A') + e(0, -12, 8, 9, '#EBD7BE') + c(-5, -24, 5, '#FFFFFF') + c(5, -24, 5, '#FFFFFF') + c(-5, -24, 2.2, '#3B2A2A') + c(5, -24, 2.2, '#3B2A2A') +
+    p('M-2 -19 L2 -19 L0 -15 Z', '#F2A33A') + p('M-12 -30 L-8 -36 L-4 -31 Z M12 -30 L8 -36 L4 -31 Z', '#C9A27A') + line('M-6 -8 l2 2 l2 -2 l2 2 l2 -2', '#C9A27A', 1.2) + e(-11, -12, 4, 8, '#B78F66') + e(11, -12, 4, 8, '#B78F66'),
+  soccer: c(0, -12, 12, '#FFFFFF', 'stroke="#C9D1DA" stroke-width="1"') + p('M0 -17 L4.5 -14 L3 -9 L-3 -9 L-4.5 -14 Z', '#22222A') +
+    p('M-12 -13 L-8 -15 L-7 -10 L-11 -7 Z M12 -13 L8 -15 L7 -10 L11 -7 Z M-4 -1 L-2 -4 L2 -4 L4 -1 L0 0 Z', '#22222A'),
   pumpkin: e(-6, -10, 8, 10, '#FF8C1A') + e(6, -10, 8, 10, '#FF8C1A') + e(0, -11, 9, 11, '#FF9F2E') + r(-1.5, -26, 3, 6, '#5B8C4A', 1.5) +
     p('M-6 -13 L-3 -17 L-1 -12 Z M6 -13 L3 -17 L1 -12 Z', '#FFE066') + p('M-5 -6 Q0 -2 5 -6 Q0 -4 -5 -6 Z', '#FFE066'),
 };
@@ -56,12 +60,14 @@ export const OBJECTS = [
   { id: 'maca', room: 1, x: 742, y: 238, art: 'apple', kind: 'food', name: 'Maçã' },
   { id: 'leite', room: 1, x: 530, y: 250, art: 'milk', kind: 'drink', name: 'Copo de leite' },
   { id: 'bonequinho', room: 1, x: 300, y: 250, art: 'gingerman', kind: 'food', name: 'Biscoito de gengibre' },
+  { id: 'coruja', room: 4, x: 164, y: 498, art: 'owl', kind: 'plush', name: 'Corujinha de crochê' },
+  { id: 'bolaFutebol', room: 4, x: 730, y: 494, art: 'soccer', kind: 'ball', name: 'Bola de futebol' },
   { id: 'patinho', room: 2, x: 236, y: 452, art: 'duck', kind: 'duck', name: 'Patinho' },
-  { id: 'bolaNeve', room: 4, x: 452, y: 482, art: 'snowball', kind: 'snow', name: 'Bola de neve' },
-  { id: 'cenoura', room: 4, x: 560, y: 496, art: 'carrot', kind: 'food', name: 'Cenoura' },
-  { id: 'ursoVelho', room: 5, x: 880, y: 484, art: 'teddy', kind: 'plush', name: 'Ursinho antigo' },
-  { id: 'doce', room: 6, x: 620, y: 490, art: 'candy', kind: 'food', name: 'Docinho' },
-  { id: 'aboborinha', room: 6, x: 200, y: 494, art: 'pumpkin', kind: 'glow', name: 'Aboborinha' },
+  { id: 'bolaNeve', room: 5, x: 452, y: 482, art: 'snowball', kind: 'snow', name: 'Bola de neve' },
+  { id: 'cenoura', room: 5, x: 560, y: 496, art: 'carrot', kind: 'food', name: 'Cenoura' },
+  { id: 'ursoVelho', room: 6, x: 880, y: 484, art: 'teddy', kind: 'plush', name: 'Ursinho antigo' },
+  { id: 'doce', room: 7, x: 620, y: 490, art: 'candy', kind: 'food', name: 'Docinho' },
+  { id: 'aboborinha', room: 7, x: 200, y: 494, art: 'pumpkin', kind: 'glow', name: 'Aboborinha' },
 ];
 
 export const objArt = (o) => ART[o.art] || '';
@@ -85,16 +91,25 @@ export const SPOTS = {
   'gingerbread@1': { act: 'eat', stand: [940, 456], seat: [940, 358], z: 360, overlay: 'kitchenTable' },
   'duck@2': { act: 'bath', stand: [210, 456], seat: [210, 322], z: 300, overlay: 'tub' },
   'sink@2': { act: 'brush', stand: [486, 446] },
-  'snowman@4': { act: 'hug', stand: [436, 472], face: -1 },
-  'sled@4': { act: 'sled', stand: [740, 466] },
-  'sledFront@4': { act: 'sled', stand: [740, 466] },
-  'reindeer@4': { act: 'pet', stand: [560, 474], face: 1 },
-  'dog@4': { act: 'pet', stand: [900, 476], face: 1 },
-  'doghouse@4': { act: 'pet', stand: [900, 476], face: 1 },
-  'horse@5': { act: 'ride', stand: [385, 462], seat: [392, 292], z: 420 },
-  'telescope@5': { act: 'look', stand: [700, 456], face: -1 },
-  'mirror@5': { act: 'closet', stand: [948, 462] },
-  'ossinho@6': { act: 'dance', stand: [770, 476], face: 1 },
+  'chairA@4': { act: 'chairRide', stand: [842, 454], seat: [842, 370], z: 430 },
+  'chairB@4': { act: 'chairRide', stand: [1012, 454], seat: [1012, 370], z: 430 },
+  'monitorA@4': { act: 'call', stand: [842, 454], seat: [842, 370], z: 430, chair: 'chairA' },
+  'monitorB@4': { act: 'type', stand: [1012, 454], seat: [1012, 370], z: 430, chair: 'chairB' },
+  'futon@4': { act: 'futonRead', stand: [556, 454], seat: [556, 384], z: 420 },
+  'guides@4': { act: 'guides', stand: [556, 454], seat: [556, 384], z: 420 },
+  'whiteboard@4': { act: 'board', stand: [672, 458] },
+  'yoga@4': { act: 'yoga', stand: [690, 474] },
+  'headphones@4': { act: 'phones', stand: [792, 458] },
+  'snowman@5': { act: 'hug', stand: [436, 472], face: -1 },
+  'sled@5': { act: 'sled', stand: [740, 466] },
+  'sledFront@5': { act: 'sled', stand: [740, 466] },
+  'reindeer@5': { act: 'pet', stand: [560, 474], face: 1 },
+  'dog@5': { act: 'pet', stand: [900, 476], face: 1 },
+  'doghouse@5': { act: 'pet', stand: [900, 476], face: 1 },
+  'horse@6': { act: 'ride', stand: [385, 462], seat: [392, 292], z: 420 },
+  'telescope@6': { act: 'look', stand: [700, 456], face: -1 },
+  'mirror@6': { act: 'closet', stand: [948, 462] },
+  'ossinho@7': { act: 'dance', stand: [770, 476], face: 1 },
 };
 
 export function spotFor(name, room) {
@@ -130,6 +145,16 @@ export function overlaySVG(kind, room) {
         .forEach(([x, y, rad]) => (s += c(x, y, rad, '#FFFFFF', 'stroke="#D6ECF7" stroke-width="1.2"')));
       s += `<g transform="translate(300 270)">${e(0, 0, 12, 8, '#FFD43B')}${c(7, -11, 7, '#FFD43B')}${p('M13 -11 L20 -9 L13 -7 Z', '#FF8C42')}${c(9, -13, 1.5, '#333')}</g>`;
       break;
+    case 'chairBack':
+      // cadeira de escritório de frente (encosto atrás dela); origem = assento
+      s += `<g class="ov-chair">${r(-36, -78, 72, 74, '#1F1F26', 22)}${r(-30, -72, 60, 62, '#34343E', 18)}${r(-48, -10, 96, 16, '#25252C', 8)}${r(-54, -40, 12, 30, '#2A2A30', 5)}${r(42, -40, 12, 30, '#2A2A30', 5)}${r(-6, 6, 12, 26, '#2A2A30', 3)}</g>`;
+      return s;
+    case 'chairFront':
+      s += `<g class="ov-chair">${line('M0 38 L-40 48 M0 38 L40 48 M0 38 L-20 52 M0 38 L22 52', '#22222A', 6)}${c(-40, 50, 5, '#111')}${c(40, 50, 5, '#111')}${c(-20, 54, 5, '#111')}${c(22, 54, 5, '#111')}${r(-58, -44, 18, 8, '#1C1C22', 4)}${r(40, -44, 18, 8, '#1C1C22', 4)}</g>`;
+      return s;
+    case 'yogaMat':
+      s += `<g>${p('M-70 0 L70 0 L84 22 L-84 22 Z', '#F48FB1')}${line('M-60 11 L60 11', '#F8B4CB', 2)}</g>`;
+      return s;
     case 'sled':
       s += `<g class="ov-sled">${r(-54, -16, 108, 24, '#D9263D', 9)}${r(-48, -12, 96, 6, '#F05A6E', 3)}${line('M-58 18 L58 18 Q82 18 78 -4', '#8C5A3C', 6)}${line('M-36 8 L-36 18 M38 8 L38 18', '#8C5A3C', 5)}</g>`;
       return s;

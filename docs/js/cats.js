@@ -154,7 +154,7 @@ export function depthSort(layer) {
 }
 
 // ---------- passeio pela casa ----------
-export function createCats(layer, { bounds, starts, jack = false, bed = null, groundMin = 448, groundMax = 518 }) {
+export function createCats(layer, { bounds, starts, jack = false, bed = null, groundMin = 448, groundMax = 518, nooks = [] }) {
   const cats = CATS.map((c, i) => ({
     ...c, x: starts[i][0], y: starts[i][1], dir: i % 2 ? -1 : 1, state: 'walk',
     tx: starts[i][0], ty: starts[i][1], until: 0, speed: 50, s: 0.7, el: null, hop: null, onBed: false,
@@ -282,7 +282,27 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
   }
 
   function decide(c, now) {
+    // saindo da caixinha de papelão
+    if (c.onBed && c.perch && c.perch.nook) {
+      c.perch = null;
+      hopTo(c, c.x + 80 * (Math.random() < 0.5 ? -1 : 1), groundMin + 22, false, now);
+      return;
+    }
     if (c.special) return decideJack(c, now);
+    // de vez em quando vai cochilar na caixa de papelão
+    if (nooks.length && !c.onBed && Math.random() < 0.16) {
+      const n = nooks.find((nk) => !cats.some((k) => k.perch && k.perch.x === nk.x));
+      if (n) {
+        const side = c.x < n.x ? 1 : -1;
+        c.perch = { ...n, nook: true, until: now + 14000 + Math.random() * 12000 };
+        c.goPerch = true;
+        c.tx = n.x - side * 80;
+        c.ty = groundMin + 16;
+        c.speed = 70;
+        setState(c, 'walk');
+        return;
+      }
+    }
     const roll = Math.random();
     if (roll < 0.58) {
       const [minX, maxX] = bounds();
@@ -338,7 +358,7 @@ export function createCats(layer, { bounds, starts, jack = false, bed = null, gr
           if (c.chaseAfterHop) { c.chaseAfterHop = false; c.chase = true; place(c); continue; }
           c.tx = c.x;
           c.ty = c.y;
-          if (c.onBed) { setState(c, 'sleep'); c.until = c.perch ? Infinity : t + 6000 + Math.random() * 6000; } else decide(c, t);
+          if (c.onBed) { setState(c, 'sleep'); c.until = c.perch ? (c.perch.until || Infinity) : t + 6000 + Math.random() * 6000; } else decide(c, t);
         }
         place(c);
         continue;

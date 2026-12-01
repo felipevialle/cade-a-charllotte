@@ -133,6 +133,7 @@ export const HEADWEAR = [
   { id: 'gorro', name: 'Gorro de Noel', icon: '🎅', free: true },
   { id: 'rena', name: 'Tiara de rena', icon: '🦌', nov: 'antlers' },
   { id: 'lacoPresente', name: 'Laço de presente', icon: '🎁', nov: 'bow' },
+  { id: 'fone', name: 'Fone de ouvido', icon: '🎧', unlock: 'fone' },
 ];
 export const EARS = [
   { id: 'normal', name: 'Orelhas normais', icon: '👂', free: true },
@@ -150,6 +151,7 @@ export const NECK = [
   { id: 'colar', name: 'Colar de pérolas', icon: '📿', free: true },
   { id: 'estrela', name: 'Colar de estrela', icon: '⭐', free: true },
   { id: 'cachecol', name: 'Cachecol listrado', icon: '🧣', nov: 'scarf' },
+  { id: 'medalha', name: 'Medalha de ouro', icon: '🏅', unlock: 'medal' },
 ];
 export const WRIST = [
   { id: 'nenhum', name: 'Nada', icon: '✖️', free: true },
@@ -394,6 +396,8 @@ function headwear(id) {
       P('M-48 -200 C-30 -214 30 -214 48 -200 L48 -188 C30 -200 -30 -200 -48 -188 Z', '#FFFFFF') + C(74, -174, 9, '#FFFFFF');
     case 'rena': return L('M-34 -210 Q-44 -236 -56 -246 M-44 -232 Q-56 -232 -62 -240 M34 -210 Q44 -236 56 -246 M44 -232 Q56 -232 62 -240', '#8C5A3C', 5) +
       L('M-42 -190 C-38 -222 38 -222 42 -190', '#8C5A3C', 4) + E(-40, -212, 6, 9, '#A0663A', 'transform="rotate(-30 -40 -212)"') + E(40, -212, 6, 9, '#A0663A', 'transform="rotate(30 40 -212)"');
+    case 'fone': return L('M-46 -176 C-48 -232 48 -232 46 -176', '#1C1C22', 6) + R(-54, -188, 14, 26, '#1C1C22', 6) + R(40, -188, 14, 26, '#1C1C22', 6) +
+      R(-52, -184, 6, 18, '#FF6FA3', 3) + R(46, -184, 6, 18, '#FF6FA3', 3);
     case 'lacoPresente': return `<g transform="translate(0 -226)">${P('M0 0 C-30 -24 -40 4 -32 12 C-24 18 -8 8 0 0 Z', '#D9263D')}${P('M0 0 C30 -24 40 4 32 12 C24 18 8 8 0 0 Z', '#D9263D')}${P('M-4 2 L-14 22 L-6 20 Z M4 2 L14 22 L6 20 Z', '#B01E31')}${C(0, 1, 7, '#F2C14E')}</g>`;
     default: return '';
   }
@@ -426,6 +430,8 @@ function neckSVG(id) {
       return s;
     }
     case 'estrela': return L('M-14 -128 Q0 -114 14 -128', '#F2C14E', 1.6) + P(star(0, -115, 6.5, 2.8), '#FFD23F', 'stroke="#E0A800" stroke-width="1"');
+    case 'medalha': return P('M-14 -132 L-4 -108 L4 -108 L14 -132 L7 -132 L0 -116 L-7 -132 Z', '#2E5BD6') + C(0, -100, 10, '#F2C14E', 'stroke="#C99400" stroke-width="2"') +
+      P(star(0, -100, 6, 2.6), '#FFF4B0');
     case 'cachecol': return P('M-22 -132 Q0 -122 22 -132 L24 -122 Q0 -110 -24 -122 Z', '#3E7CE0') + P('M8 -122 L20 -122 L22 -94 L10 -94 Z', '#3E7CE0') +
       L('M-16 -126 L-12 -120 M-4 -124 L0 -118 M8 -124 L12 -118 M10 -110 L22 -110 M10 -102 L22 -102', '#FFFFFF', 3) + L('M12 -94 v5 M16 -94 v5 M20 -94 v5', '#3E7CE0', 2);
     default: return '';

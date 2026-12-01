@@ -1,7 +1,8 @@
-// A casa da Charllotte — 6 cômodos lado a lado, cada um com 1100 x 540 unidades (tela deitada).
+// A casa da Charllotte — 8 cômodos lado a lado, cada um com 1100 x 540 unidades (tela deitada).
 // "slots" (data-slot): lugares onde a Charllotte, as falsas e os enfeites do dia entram.
 // "ctr": móveis que abrem/fecham. "toy": reagem ao toque. "mess": bagunça do dia.
 import { CAT_CSS } from './cats.js';
+import { ossinhoHead } from './ossinho.js';
 
 export const RW = 1100;
 export const RH = 540;
@@ -13,6 +14,7 @@ export const ROOMS = [
   { id: 'cozinha', name: 'Cozinha', art: 'a', prep: 'na cozinha', icon: '🍪', cost: 0 },
   { id: 'banheiro', name: 'Banheiro', art: 'o', prep: 'no banheiro', icon: '🛁', cost: 0 },
   { id: 'quarto', name: 'Quarto', art: 'o', prep: 'no quarto', icon: '🛏️', cost: 0 },
+  { id: 'escritorio', name: 'Escritório', art: 'o', prep: 'no escritório', icon: '💻', cost: 0, short: 'Escritório' },
   { id: 'quintal', name: 'Quintal', art: 'o', prep: 'no quintal', icon: '☃️', cost: 6 },
   { id: 'sotao', name: 'Sótão', art: 'o', prep: 'no sótão', icon: '🏚️', cost: 15 },
   { id: 'vila', name: 'Vila das Abóboras', art: 'a', prep: 'na Vila das Abóboras', icon: '🎃', cost: 25, pumpkinKey: true, short: 'Vila' },
@@ -582,7 +584,7 @@ function quarto(F) {
   const bookcase = r(856, 266, 150, 140, '#E3B87F', 4) + r(862, 272, 138, 128, '#C9935A', 2) + books +
     r(858, 316, 146, 7, '#E3B87F') + r(858, 358, 146, 7, '#E3B87F') +
     r(862, 366, 66, 34, '#D9A666', 3) + r(934, 366, 66, 34, '#D9A666', 3) + r(886, 378, 18, 5, '#A8703F', 2.5) + r(958, 378, 18, 5, '#A8703F', 2.5) +
-    r(852, 262, 158, 8, '#D6A86C', 3);
+    r(852, 262, 158, 8, '#D6A86C', 3) + slot('bookcase');
   const lamp = toy('abajur',
     p('M870 228 L898 228 L944 404 L824 404 Z', '#FFF3B0', 'class="lamp-light"') +
     e(884, 264, 15, 4.5, '#6F889E') + r(882, 226, 4, 38, '#6F889E', 2) +
@@ -629,6 +631,215 @@ function quarto(F) {
     bookcase + win + sill + slot('window') + lamp + deskFan + chest + ceilingFan + lights + slot('lights') +
     (F.has('piano') ? toyPiano(812, 428) : '') +
     (F.has('prints') ? starPrints([[40, 492], [110, 476], [190, 492], [270, 476], [350, 492], [430, 476], [510, 490], [590, 474], [650, 452], [690, 428], [712, 406]]) : '');
+}
+
+// ---------- ESCRITÓRIO (inspirado no escritório de verdade da família) ----------
+// armário de vidro com as medalhas de futebol do pai | caixa de papelão | quadro de viagens da mãe sobre
+// o carrinho de metal | futon vermelho | prateleira "Alegrias" com a carinha do Ossinho, quadro branco |
+// janela com tela | duas escrivaninhas, monitores, luminária amarela e cadeiras de escritório.
+export const PLACES = [
+  { id: 'ny', de: 'de Nova York', name: 'Nova York', icon: '🗽', sfx: 'beep', fact: 'A Estátua da Liberdade foi um presente da França. Ela é verdinha porque o cobre muda de cor com o tempo!' },
+  { id: 'londres', de: 'de Londres', name: 'Londres', icon: '💂', sfx: 'dong', fact: 'Big Ben é o nome do sino gigante dentro da torre do relógio. E os ônibus de Londres são vermelhos e de dois andares!' },
+  { id: 'paris', de: 'de Paris', name: 'Paris', icon: '🗼', sfx: 'sparkle', fact: 'A Torre Eiffel tem mais de 1.600 degraus! E no frio do inverno ela encolhe um pouquinho.' },
+  { id: 'praga', de: 'de Praga', name: 'Praga', icon: '🏰', sfx: 'cuckoo', fact: 'Praga tem um relógio de mais de 600 anos, com bonequinhos que aparecem a cada hora!' },
+  { id: 'chile', de: 'do Chile', name: 'Chile', icon: '🗿', sfx: 'boing', fact: 'Na Ilha de Páscoa, que é do Chile, tem estátuas gigantes de pedra chamadas moais!' },
+  { id: 'argentina', de: 'da Argentina', name: 'Argentina', icon: '💃', sfx: 'magic', fact: 'Em Buenos Aires fica o Obelisco. Foi na Argentina que nasceu o tango, uma dança bem elegante!' },
+  { id: 'japao', de: 'do Japão', name: 'Japão', icon: '🗻', sfx: 'tweet', fact: 'O Monte Fuji é a montanha mais alta do Japão e tem o topo branquinho de neve!' },
+];
+
+function travelPainting() {
+  const X0 = 262; const Y0 = 48; const W = 248; const H = 184;
+  const cx = X0 + 124; const cy = Y0 + 58;
+  const cols = ['#FF5C5C', '#FFB833', '#FFE14D', '#5CCB6B', '#4DA8F0', '#B06BF0', '#FF7FB8', '#FF8C42'];
+  let rays = '';
+  for (let i = 0; i < 16; i++) {
+    const a1 = (i / 16) * Math.PI * 2;
+    const a2 = ((i + 1) / 16) * Math.PI * 2;
+    rays += p(`M${cx} ${cy} L${(cx + Math.cos(a1) * 400).toFixed(1)} ${(cy + Math.sin(a1) * 400).toFixed(1)} L${(cx + Math.cos(a2) * 400).toFixed(1)} ${(cy + Math.sin(a2) * 400).toFixed(1)} Z`, cols[i % 8]);
+  }
+  let dots = '';
+  for (let y = Y0 + 8; y < Y0 + 80; y += 14) for (let x = X0 + 6 + ((y / 14) % 2) * 7; x < X0 + 70; x += 14) dots += c(x, y, 4, '#FFFFFF', 'opacity=".55"');
+  for (let y = Y0 + 8; y < Y0 + 70; y += 14) for (let x = X0 + 184 + ((y / 14) % 2) * 7; x < X0 + W; x += 14) dots += c(x, y, 4, '#2E7D32', 'opacity=".55"');
+  const lm = (id, inner) => `<g class="landmark" data-place="${id}">${inner}</g>`;
+  const base = Y0 + H - 14; // chão das cidades
+  const japao = lm('japao', p(`M${X0 + 4} ${base} L${X0 + 30} ${base - 58} L${X0 + 56} ${base} Z`, '#5B6FD6') + p(`M${X0 + 22} ${base - 42} L${X0 + 30} ${base - 58} L${X0 + 38} ${base - 42} L${X0 + 34} ${base - 38} L${X0 + 30} ${base - 42} L${X0 + 26} ${base - 38} Z`, '#FFFFFF') +
+    r(X0 + 8, base - 30, 30, 4, '#E0213B', 1) + r(X0 + 12, base - 26, 3, 26, '#E0213B') + r(X0 + 31, base - 26, 3, 26, '#E0213B') + r(X0 + 10, base - 22, 26, 3, '#E0213B') + r(X0 + 2, base - 62, 56, 64, '#fff', 0, 'fill-opacity="0"'));
+  const ny = lm('ny', p(`M${X0 + 64} ${base} L${X0 + 64} ${base - 40} L${X0 + 74} ${base - 40} L${X0 + 74} ${base} Z`, '#4FB79A') + c(X0 + 69, base - 47, 6, '#4FB79A') +
+    p(`M${X0 + 63} ${base - 52} L${X0 + 66} ${base - 60} L${X0 + 69} ${base - 54} L${X0 + 72} ${base - 60} L${X0 + 75} ${base - 52} Z`, '#4FB79A') + r(X0 + 73, base - 70, 3, 20, '#4FB79A') + p(`M${X0 + 71} ${base - 74} Q${X0 + 74.5} ${base - 82} ${X0 + 78} ${base - 74} Z`, '#FFD23F') +
+    r(X0 + 82, base - 78, 20, 78, '#8E7CC3') + r(X0 + 86, base - 92, 12, 14, '#8E7CC3') + r(X0 + 90, base - 108, 4, 16, '#8E7CC3') + [0, 1, 2, 3, 4, 5].map((k) => r(X0 + 85, base - 72 + k * 11, 14, 4, '#FFE14D', 1)).join('') +
+    r(X0 + 60, base - 2, 30, 12, '#FFD23F', 4) + r(X0 + 66, base - 8, 16, 7, '#FFD23F', 3) + c(X0 + 66, base + 10, 3.5, '#222') + c(X0 + 84, base + 10, 3.5, '#222') + r(X0 + 70, base - 6, 8, 4, '#222', 1) +
+    r(X0 + 58, base - 112, 48, 124, '#fff', 0, 'fill-opacity="0"'));
+  const londres = lm('londres', r(X0 + 108, base - 74, 14, 74, '#D9A35B') + p(`M${X0 + 106} ${base - 74} L${X0 + 115} ${base - 96} L${X0 + 124} ${base - 74} Z`, '#6B4A2A') + c(X0 + 115, base - 62, 5, '#FFFFFF') + line(`M${X0 + 115} ${base - 62} L${X0 + 115} ${base - 65} M${X0 + 115} ${base - 62} L${X0 + 117} ${base - 61}`, '#333', 1) +
+    r(X0 + 104, base - 22, 40, 26, '#E0213B', 4) + r(X0 + 107, base - 19, 34, 7, '#BFE3FF', 1) + r(X0 + 107, base - 9, 34, 6, '#BFE3FF', 1) + c(X0 + 112, base + 6, 3.5, '#222') + c(X0 + 136, base + 6, 3.5, '#222') +
+    r(X0 + 102, base - 98, 44, 110, '#fff', 0, 'fill-opacity="0"'));
+  const paris = lm('paris', p(`M${X0 + 150} ${base} L${X0 + 160} ${base - 60} L${X0 + 163} ${base - 92} L${X0 + 166} ${base - 60} L${X0 + 176} ${base} L${X0 + 170} ${base} Q${X0 + 163} ${base - 16} ${X0 + 156} ${base} Z`, '#4A3A6E') +
+    r(X0 + 156, base - 34, 14, 3, '#4A3A6E') + r(X0 + 159, base - 62, 8, 3, '#4A3A6E') + r(X0 + 146, base - 96, 34, 98, '#fff', 0, 'fill-opacity="0"'));
+  const praga = lm('praga', r(X0 + 182, base - 40, 26, 40, '#F2C14E') + p(`M${X0 + 182} ${base - 40} L${X0 + 187} ${base - 66} L${X0 + 192} ${base - 40} Z M${X0 + 198} ${base - 40} L${X0 + 203} ${base - 66} L${X0 + 208} ${base - 40} Z`, '#2E3A59') +
+    c(X0 + 187, base - 68, 2, '#FFD23F') + c(X0 + 203, base - 68, 2, '#FFD23F') + r(X0 + 191, base - 22, 8, 22, '#8C5A3C', 3) + r(X0 + 180, base - 72, 30, 74, '#fff', 0, 'fill-opacity="0"'));
+  const chile = lm('chile', p(`M${X0 + 206} ${base - 6} L${X0 + 224} ${base - 52} L${X0 + 242} ${base - 6} Z`, '#8D99AE') + p(`M${X0 + 218} ${base - 38} L${X0 + 224} ${base - 52} L${X0 + 230} ${base - 38} Z`, '#FFFFFF') +
+    p(`M${X0 + 214} ${base} L${X0 + 214} ${base - 26} Q${X0 + 214} ${base - 34} ${X0 + 222} ${base - 34} Q${X0 + 230} ${base - 34} ${X0 + 230} ${base - 26} L${X0 + 228} ${base} Z`, '#7D7468') + r(X0 + 216, base - 22, 10, 3, '#4A4038') + r(X0 + 217, base - 14, 9, 2, '#4A4038') +
+    r(X0 + 204, base - 54, 40, 56, '#fff', 0, 'fill-opacity="0"'));
+  const argentina = lm('argentina', p(`M${X0 + 236} ${base} L${X0 + 239} ${base - 70} L${X0 + 242} ${base - 76} L${X0 + 245} ${base - 70} L${X0 + 248} ${base} Z`, '#FFFFFF') + r(X0 + 230, base - 8, 18, 3, '#74ACDF') + r(X0 + 230, base - 4, 18, 3, '#74ACDF') +
+    r(X0 + 230, base - 80, 18, 82, '#fff', 0, 'fill-opacity="0"'));
+  return toy('painting', `<g clip-path="url(#clipArt4)">
+      ${rays}${dots}
+      ${c(cx, cy, 22, '#FFD23F')}${c(cx, cy, 16, '#FF9F1C')}
+      ${p(`M${X0} ${base - 30} Q${X0 + 60} ${base - 46} ${X0 + 124} ${base - 34} Q${X0 + 190} ${base - 22} ${X0 + W} ${base - 40} L${X0 + W} ${Y0 + H} L${X0} ${Y0 + H} Z`, '#2E7D32', 'opacity=".9"')}
+      ${r(X0, base + 2, W, 20, '#3B3B4A')}${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => r(X0 + 6 + k * 31, base + 10, 16, 3, '#FFFFFF')).join('')}
+      ${japao}${ny}${londres}${paris}${praga}${chile}${argentina}
+    </g>
+    ${r(X0, Y0, W, H, 'none', 3, 'stroke="#22202A" stroke-width="4"')}`, 'sparkle');
+}
+
+function officeChair(cx) {
+  // de costas para a gente (virada para a mesa), com encosto de tela
+  let mesh = '';
+  for (let x = cx - 30; x <= cx + 30; x += 6) mesh += line(`M${x} 304 L${x} 366`, '#3E3E48', 1, 'opacity=".9"');
+  for (let y = 310; y <= 364; y += 6) mesh += line(`M${cx - 32} ${y} L${cx + 32} ${y}`, '#3E3E48', 1, 'opacity=".7"');
+  return r(cx - 6, 384, 12, 22, '#2A2A30', 3) +
+    line(`M${cx} 408 L${cx - 40} 418 M${cx} 408 L${cx + 40} 418 M${cx} 408 L${cx - 20} 422 M${cx} 408 L${cx + 22} 422`, '#22222A', 6) +
+    c(cx - 40, 420, 5, '#111') + c(cx + 40, 420, 5, '#111') + c(cx - 20, 424, 5, '#111') + c(cx + 22, 424, 5, '#111') +
+    r(cx - 44, 370, 88, 16, '#25252C', 8) +
+    r(cx - 52, 342, 10, 30, '#2A2A30', 4) + r(cx + 42, 342, 10, 30, '#2A2A30', 4) + r(cx - 56, 336, 18, 8, '#1C1C22', 4) + r(cx + 38, 336, 18, 8, '#1C1C22', 4) +
+    r(cx - 38, 298, 76, 74, '#1F1F26', 22) + `<g clip-path="url(#clipChair${cx})">${mesh}</g>` + r(cx - 38, 298, 76, 74, 'none', 22, 'stroke="#15151A" stroke-width="5"');
+}
+
+function escritorio(F) {
+  // ---- armário de vidro com livros e medalhas do pai; tapetes de ioga em cima ----
+  const yoga = toy('yoga', r(28, 26, 32, 84, '#F48FB1', 15) + e(44, 28, 16, 6, '#F8B4CB') + c(44, 28, 4, '#E07A9C') +
+    r(64, 40, 28, 70, '#8E6BD6', 13) + e(78, 42, 14, 5, '#A78BE6') + c(78, 42, 3.5, '#7552C2') + r(100, 66, 50, 44, '#2B2B33', 3) + r(104, 72, 42, 6, '#44444E', 2), 'boing');
+  let dadMedals = '';
+  [[34, '#F2C14E'], [52, '#C0C6CF'], [70, '#F2C14E'], [88, '#CD7F32'], [106, '#F2C14E'], [124, '#C0C6CF'], [142, '#F2C14E'], [160, '#CD7F32']].forEach(([x, col], i) => {
+    const y = 196 + (i % 2) * 8;
+    dadMedals += p(`M${x - 5} 188 L${x} ${y + 12} L${x + 5} 188 Z`, ['#2E5BD6', '#E0213B', '#2FA35F', '#FFD23F'][i % 4]) + c(x, y + 18, 7, col) + c(x - 2, y + 16, 2, '#fff', 'opacity=".7"');
+  });
+  let books = '';
+  let bx = 22;
+  const bcol = ['#5DADE2', '#E74C3C', '#F2C14E', '#2E3A59', '#69D184', '#A882E8', '#FFFFFF', '#FF8C42'];
+  for (let i = 0; bx < 168; i++) { const w = 7 + ((i * 3) % 5); const h = 46 + ((i * 7) % 16); books += r(bx, 184 - h, w, h, bcol[i % 8], 1); bx += w + 1; }
+  const trophies = [[40, '#F2C14E'], [76, '#C0C6CF'], [112, '#F2C14E']].map(([x, col]) => p(`M${x - 9} 280 Q${x - 9} 296 ${x} 298 Q${x + 9} 296 ${x + 9} 280 Z`, col) + r(x - 2, 298, 4, 10, col) + r(x - 7, 308, 14, 6, '#6B4A2A', 2) + line(`M${x - 9} 284 Q${x - 16} 284 ${x - 9} 292 M${x + 9} 284 Q${x + 16} 284 ${x + 9} 292`, col, 2)).join('') +
+    c(150, 304, 12, '#FFFFFF') + p('M150 296 L156 300 L154 307 L146 307 L144 300 Z', '#222');
+  const binders = [24, 46, 68, 90, 112, 134].map((x, i) => r(x, 336, 20, 62, ['#3E7CE0', '#2B2B33', '#E74C3C', '#69D184', '#2B2B33', '#F2C14E'][i], 2) + r(x + 5, 380, 10, 10, '#FFFFFF', 5, 'opacity=".8"')).join('');
+  const cabinet = r(10, 106, 170, 302, '#E9E6E0', 6) + r(14, 110, 162, 296, '#FAF9F6', 4) +
+    ctr('cabinet',
+      r(20, 116, 150, 284, '#E6ECF0') + books + r(20, 184, 150, 6, '#FFFFFF') + dadMedals + r(20, 256, 150, 6, '#FFFFFF') + trophies + r(20, 326, 150, 6, '#FFFFFF') + binders +
+      inside(slot('medals')) +
+      door('hl', r(20, 116, 75, 284, '#CFE6F2', 2, 'opacity=".38"') + r(20, 116, 75, 284, 'none', 2, 'stroke="#FFFFFF" stroke-width="5"') + p('M30 130 L50 122 L34 220 Z', '#FFFFFF', 'opacity=".45"') + r(86, 250, 4, 16, '#B9BEC6', 2)) +
+      door('hr', r(95, 116, 75, 284, '#CFE6F2', 2, 'opacity=".38"') + r(95, 116, 75, 284, 'none', 2, 'stroke="#FFFFFF" stroke-width="5"') + p('M108 140 L120 134 L104 260 Z', '#FFFFFF', 'opacity=".35"') + r(100, 250, 4, 16, '#B9BEC6', 2)));
+
+  // ---- caixa de papelão (as gatas adoram) ----
+  const box = ctr('box',
+    `<g class="so">${p('M186 340 L170 304 L196 300 L206 336 Z', '#D9AE73')}${p('M254 340 L270 304 L244 300 L234 336 Z', '#D9AE73')}</g>` +
+    r(190, 334, 60, 10, '#7A5530', 2) +
+    inside(slot('box')) +
+    p('M186 338 L254 338 L250 406 L190 406 Z', '#C99A62') + p('M232 338 L254 338 L250 406 L236 406 Z', '#B48550') + r(214, 350, 14, 30, '#E8D3B0', 2, 'opacity=".55"') +
+    `<g class="sc">${p('M184 340 L220 328 L222 346 L186 348 Z', '#D9AE73')}${p('M256 340 L220 328 L218 346 L254 348 Z', '#CFA36A')}</g>`);
+
+  // ---- quadro de viagens da mãe + carrinho de metal ----
+  const chrome = '#B8C0C8';
+  const backpack = (x, name) => ctr(name,
+    `<g class="so">${p(`M${x + 4} ${300} Q${x + 26} ${276} ${x + 48} ${300} Z`, '#2B2B33')}</g>` +
+    r(x + 6, 300, 40, 12, '#101014', 4) + inside(slot(name)) +
+    r(x, 302, 52, 56, '#26262E', 12) + r(x + 8, 322, 36, 26, '#30303A', 8) + line(`M${x + 8} 322 L${x + 44} 322`, '#888', 1.5) + r(x + 22, 316, 8, 4, '#888', 2) +
+    `<g class="sc">${p(`M${x} 312 Q${x + 26} 286 ${x + 52} 312 Z`, '#26262E')}${line(`M${x + 6} 304 Q${x + 26} 292 ${x + 46} 304`, '#888', 1.5)}</g>`);
+  const cart = r(278, 258, 5, 148, chrome, 2) + r(487, 258, 5, 148, chrome, 2) +
+    r(274, 256, 222, 6, chrome, 2) + line('M280 262 L490 262', '#9AA3AC', 1) +
+    toy('magazines', r(286, 244, 70, 12, '#FFFFFF', 2, 'stroke="#DDD" stroke-width="1"') + r(292, 239, 58, 6, '#5DADE2', 1) + r(362, 240, 50, 16, '#E74C3C', 2) + r(366, 236, 42, 6, '#FFE14D', 1) + r(420, 246, 66, 10, '#69D184', 2) + r(428, 242, 52, 5, '#FFFFFF', 1), 'page') +
+    r(274, 356, 222, 5, chrome, 2) + r(274, 398, 222, 5, chrome, 2) +
+    r(288, 316, 70, 40, '#E8DCC4', 5) + line('M292 326 L354 326 M292 336 L354 336 M292 346 L354 346', '#D1C2A4', 1.5) +
+    backpack(374, 'backpack') + r(432, 304, 50, 54, '#26262E', 12) + r(438, 322, 38, 24, '#30303A', 8) +
+    r(290, 364, 82, 34, '#E8DCC4', 5) + r(386, 364, 92, 34, '#E8DCC4', 5) + line('M294 374 L368 374 M294 386 L368 386 M390 374 L474 374 M390 386 L474 386', '#D1C2A4', 1.5) +
+    c(282, 410, 5, '#555') + c(488, 410, 5, '#555');
+
+  // ---- futon vermelho ----
+  const futon = toy('futon',
+    `<g transform="rotate(-6 560 340)">${r(514, 298, 92, 84, '#D63B35', 16)}${r(514, 298, 92, 14, '#E85A52', 7)}</g>` +
+    r(500, 370, 116, 44, '#C9302C', 14) + r(500, 370, 116, 10, '#E04A43', 6) + r(588, 344, 34, 36, '#9AA3AC', 10) + c(605, 362, 3, '#C9302C'), 'boing');
+
+  // ---- medalhas da criança (preenchidas pelo jogo) ----
+  const kidMedals = toy('kidmedals', r(516, 150, 84, 10, '#B9814E', 4) + c(520, 155, 4, '#8C5A3C') + c(596, 155, 4, '#8C5A3C') +
+    txt(558, 146, 'MINHAS MEDALHAS', 8, '#8C5A3C') + `<g class="kid-medals"></g>` + r(512, 140, 92, 150, '#fff', 0, 'fill-opacity="0"'), 'jingle');
+
+  // ---- prateleira "Alegrias" ----
+  let guides = '';
+  const gcol = [['#1F4E9C', 'USA'], ['#2E5BD6', 'CHILE'], ['#3E7CE0', 'ARG'], ['#C0392B', 'PARIS'], ['#2E3A59', 'LONDRES'], ['#8E44AD', 'PRAGA'], ['#E74C3C', 'JAPÃO'], ['#16A085', 'NY']];
+  let gx = 662;
+  gcol.forEach(([col, label], i) => {
+    const h = 44 + ((i * 5) % 10);
+    guides += r(gx, 112 - h, 9, h, col, 1) + (label ? `<text x="${gx + 6.4}" y="${112 - 4}" font-size="5.5" fill="#FFFFFF" transform="rotate(-90 ${gx + 6.4} ${112 - 4})" font-family="Arial, sans-serif" font-weight="700">${label}</text>` : '');
+    gx += 10;
+  });
+  const alegrias = toy('alegrias', `<text x="612" y="111" text-anchor="middle" font-size="23" font-family="Georgia, 'Times New Roman', serif" font-weight="700" fill="#F7A6C8" stroke="#E57AA6" stroke-width="1" letter-spacing="-1">Alegrias</text>` +
+    [570, 580, 590, 600, 610, 620, 630, 640, 650].map((x, i) => c(x, 114, 1.8, ['#FF6B6B', '#FFE066', '#5DADE2', '#69D184', '#A882E8'][i % 5])).join(''), 'sparkle');
+  const shelf = r(556, 112, 298, 10, '#FFFFFF', 2, 'stroke="#E6E2DA" stroke-width="1"') + r(556, 121, 298, 3, '#000', 0, 'opacity=".06"') +
+    alegrias + toy('guides', guides + r(660, 56, 82, 58, '#fff', 0, 'fill-opacity="0"'), 'page') +
+    p('M752 112 L748 92 Q746 74 754 66 L758 60 L764 66 Q772 74 770 92 L766 112 Z', '#F39C12') + p('M758 60 L764 66 Q768 72 768 80 Q762 68 758 60 Z', '#FFFFFF', 'opacity=".35"') +
+    r(774, 92, 12, 20, '#5B2A1E', 3) + line('M777 92 L773 66 M780 92 L780 64 M783 92 L788 66', '#C9A06A', 1.5) +
+    slot('ossShelf') +
+    toy('ossbust', `<g transform="translate(808 88) scale(.28)">${ossinhoHead()}</g>`, 'bones') +
+    p('M850 112 L828 112 L826 98 Q828 86 839 86 Q850 86 852 98 Z', '#E0B33A') + r(833, 98, 12, 9, '#C9962A', 3);
+  // porta-retratos sem rostos (só desenhos simples)
+  const frames = '';
+
+  // ---- quadro branco (a Charllotte deixa recados e a criança desenha) ----
+  const board = toy('whiteboard', r(638, 136, 68, 18, '#22252B', 3) + txt(672, 149, 'ESCRITÓRIO', 9, '#FFFFFF') +
+    r(608, 160, 128, 88, '#9AA3AC', 4) + r(612, 164, 120, 80, '#FFFFFF', 2) + `<g class="wb-content"></g>` +
+    r(606, 246, 132, 6, '#B8C0C8', 2) + r(640, 241, 14, 5, '#2E5BD6', 2) + r(658, 241, 14, 5, '#E0213B', 2) + r(676, 241, 14, 5, '#1FA35A', 2) + r(700, 240, 18, 7, '#3B3B4A', 2), 'click') +
+    slot('wbTray');
+  const kidDrawing = r(744, 170, 24, 40, '#FFFFFF', 1, 'stroke="#DDD" stroke-width="1"') + p('M748 196 A8 8 0 0 1 764 196', 'none', 'stroke="#FF6B6B" stroke-width="2.5"') +
+    p('M750 196 A6 6 0 0 1 762 196', 'none', 'stroke="#FFE066" stroke-width="2.5"') + p('M752 196 A4 4 0 0 1 760 196', 'none', 'stroke="#5DADE2" stroke-width="2.5"') + r(752, 174, 16, 4, '#BDE3FF', 1, 'opacity=".8"');
+  const phones = toy('headphones', c(792, 190, 2.5, '#9AA3AC') + p('M778 214 Q778 192 792 192 Q806 192 806 214', 'none', 'stroke="#1C1C22" stroke-width="4"') +
+    r(772, 208, 10, 16, '#1C1C22', 4) + r(802, 208, 10, 16, '#1C1C22', 4) + c(792, 210, 26, '#fff', 'fill-opacity="0"'), 'click', 'phones-hook');
+  const sw = r(816, 228, 14, 20, '#FFFFFF', 2, 'stroke="#DDD" stroke-width="1"') + r(820, 232, 6, 12, '#EEE', 1);
+
+  // ---- janela com tela ----
+  let grate = '';
+  for (let x = 870; x < 1092; x += 10) grate += r(x, 66, 1.2, 162, '#FFFFFF', 0, 'opacity=".55"');
+  for (let y = 70; y < 228; y += 10) grate += r(866, y, 224, 1.2, '#FFFFFF', 0, 'opacity=".55"');
+  const win = toy('window', r(858, 56, 236, 180, '#FFFFFF', 4) +
+    windowGlass('clipWin4', 866, 64, 220, 164, 49, r(866, 120, 220, 110, '#E3E6EA') + r(900, 140, 40, 30, '#CFD5DC') + r(980, 136, 50, 36, '#CFD5DC') + c(975, 96, 8, '#FFF6C9', 'opacity=".8"')) +
+    grate + r(974, 64, 6, 164, '#FFFFFF') + r(852, 44, 248, 12, '#8C949E', 4) + r(852, 232, 248, 8, '#FFFFFF', 3) +
+    `<g transform="translate(1056 232)">${p('M-8 0 L8 0 L6 -12 L-6 -12 Z', '#D9A066')}${e(-4, -18, 5, 8, '#4CB87A')}${e(4, -20, 5, 9, '#3FA66B')}</g>`, 'wind');
+
+  // ---- escrivaninhas, monitores, luminária amarela ----
+  const desk = (x0, x1) => r(x0, 296, x1 - x0, 12, '#A8693F', 3) + r(x0 + 4, 308, x1 - x0 - 8, 26, '#8E552F', 2) +
+    r(x0 + 10, 314, (x1 - x0) / 2 - 16, 14, '#9B5E35', 2) + r(x0 + (x1 - x0) / 2 + 6, 314, (x1 - x0) / 2 - 16, 14, '#9B5E35', 2) +
+    c(x0 + (x1 - x0) / 4, 321, 2, '#D9A066') + c(x0 + ((x1 - x0) * 3) / 4, 321, 2, '#D9A066') + r(x0 + 4, 334, 8, 72, '#8E552F', 2) + r(x1 - 12, 334, 8, 72, '#8E552F', 2);
+  const screenA = `<g class="screen screen-a" clip-path="url(#clipScreenA)">
+      <g class="call-off">${r(794, 236, 76, 50, '#2E3A59')}${r(798, 240, 34, 22, '#4A5A80', 2)}${r(834, 240, 32, 22, '#5A6A90', 2)}${r(798, 264, 68, 18, '#3E4A70', 2)}${c(815, 251, 6, '#C9D1DA')}${c(850, 251, 6, '#C9D1DA')}</g>
+      <g class="call-on">${r(794, 236, 76, 50, '#BDE3FF')}${r(794, 270, 76, 16, '#FFFFFF')}${p('M800 276 Q808 266 816 276 Q824 266 832 276', 'none', 'stroke="#DDE9F0" stroke-width="3"')}
+        <g transform="translate(832 300) scale(.3)"><g class="mini-ch"></g></g>${r(856, 240, 12, 6, '#E0213B', 3)}${txt(862, 245, 'AO VIVO', 3.6, '#FFFFFF')}</g>
+    </g>`;
+  const screensB = `<g class="screen screen-b">
+      ${r(946, 234, 62, 52, '#FFFFFF')}${r(1018, 234, 62, 52, '#FFFFFF')}
+      ${[0, 1, 2, 3, 4].map((k) => r(950, 240 + k * 9, 30 + ((k * 13) % 22), 4, '#C9D1DA', 2, `class="tline" style="animation-delay:${k * 0.4}s"`)).join('')}
+      ${r(1022, 238, 54, 20, '#E8F4FB')}${r(1024, 262, 16, 20, '#69D184')}${r(1042, 268, 16, 14, '#5DADE2')}${r(1060, 256, 16, 26, '#F2C14E')}
+    </g>`;
+  const monA = toy('monitorA', r(790, 232, 84, 58, '#1C1C22', 4) + screenA + r(826, 290, 12, 8, '#2A2A30') + r(814, 294, 36, 4, '#2A2A30', 2) +
+    r(878, 284, 42, 12, '#C9D1DA', 2) + p('M882 284 L886 262 L918 262 L916 284 Z', '#9AA3AC') + r(798, 298, 62, 6, '#2A2A30', 2), 'beep');
+  const monB = toy('monitorB', r(942, 230, 70, 60, '#1C1C22', 4) + r(1014, 230, 70, 60, '#1C1C22', 4) + screensB +
+    r(972, 290, 10, 8, '#2A2A30') + r(1044, 290, 10, 8, '#2A2A30') + r(980, 298, 72, 6, '#2A2A30', 2) + r(1062, 290, 12, 8, '#69D184', 3), 'beep');
+  const yellowLamp = toy('yellowlamp',
+    p('M874 208 L902 208 L934 296 L838 296 Z', '#FFF3B0', 'class="lamp-light"') +
+    e(929, 404, 14, 4, '#E0B820') + line('M929 402 L936 228', '#F2C81E', 4) + line('M936 228 L900 196', '#F2C81E', 4) + c(936, 228, 4, '#E0B820') +
+    p('M906 198 L886 182 L872 204 Z', '#F7CE1E') + p('M906 198 L896 190 L882 210 L872 204 Z', '#E5B714') + c(880, 206, 5, '#FFF7C2', 'class="lamp-light"') + c(902, 196, 3.5, '#E0B820'), 'click', 'lamp-on');
+  const deskStuff = r(808, 304, 60, 8, '#2A2A30', 2) + r(780, 288, 14, 12, '#FFFFFF', 3) + c(787, 288, 6, '#F4EDE2') +
+    r(960, 304, 70, 8, '#2A2A30', 2) + r(1066, 288, 12, 14, '#5BA87A', 3) + `<g transform="translate(1046 296) scale(.55)">${c(0, -10, 10, '#E0B48C')}${c(-7, -20, 4, '#E0B48C')}${c(7, -20, 4, '#E0B48C')}${c(-3, -11, 1.4, '#333')}${c(3, -11, 1.4, '#333')}</g>`;
+
+  // ---- ventilador de teto com luz ----
+  const fanX = 560;
+  const ceilingFan = toy('fan',
+    p(`M${fanX - 12} 46 L${fanX + 12} 46 L${fanX + 80} 330 L${fanX - 80} 330 Z`, '#FFF6C9', 'class="lamp-light"') +
+    r(fanX - 2, 0, 4, 16, '#E3E0DA') + e(fanX, 18, 17, 7, '#FFFFFF', 'stroke="#E3E0DA" stroke-width="1.5"') +
+    `<g transform="translate(${fanX} 24) scale(1 .22)"><g class="fanrot">${[0, 120, 240].map((a) => r(14, -13, 106, 26, '#FFFFFF', 13, `transform="rotate(${a})" stroke="#E3E0DA" stroke-width="4"`)).join('')}</g></g>` +
+    c(fanX, 38, 13, '#FFFDF2', 'stroke="#E9E4D8" stroke-width="1.5"'), 'whoosh');
+
+  const chairs = toy('chairA', officeChair(842)) + toy('chairB', officeChair(1012));
+
+  return base('#F6F3EE', '', tileFloor('#EFE6D6', '#E7DCC9')) +
+    cabinet + yoga + box + travelPainting() + slot('paintingTop') + cart + kidMedals + slot('futon') + futon +
+    shelf + frames + board + kidDrawing + phones + sw + win +
+    desk(762, 926) + desk(932, 1096) + slot('monitorBack') + monA + monB + deskStuff + yellowLamp + slot('yellowLamp') + chairs + ceilingFan;
 }
 
 // ---------- QUINTAL ----------
@@ -897,10 +1108,12 @@ export const KEY_SPOTS = [
   { room: 2, x: 1030, y: 318 }, { room: 2, x: 702, y: 396, rot: 0 }, { room: 2, x: 230, y: 440 },
   { room: 3, x: 1054, y: 338, ctr: 'chest' }, { room: 3, x: 486, y: 398, rot: 0 }, { room: 3, x: 140, y: 46 },
   { room: 3, x: 932, y: 398, rot: 0 }, { room: 3, x: 1000, y: 186 }, { room: 3, x: 84, y: 372, ctr: 'wardrobe' },
-  { room: 4, x: 985, y: 226 }, { room: 4, x: 250, y: 352 }, { room: 4, x: 752, y: 282 }, { room: 4, x: 640, y: 338 }, { room: 4, x: 340, y: 204 },
-  { room: 5, x: 200, y: 330, ctr: 'trunk' }, { room: 5, x: 800, y: 296, ctr: 'ornbox' }, { room: 5, x: 540, y: 160 },
-  { room: 5, x: 1070, y: 398, rot: 0 }, { room: 5, x: 950, y: 394, rot: 0 },
-  { room: 6, x: 270, y: 432 }, { room: 6, x: 720, y: 352 }, { room: 6, x: 990, y: 436 }, { room: 6, x: 175, y: 196 },
+  { room: 5, x: 985, y: 226 }, { room: 5, x: 250, y: 352 }, { room: 5, x: 752, y: 282 }, { room: 5, x: 640, y: 338 }, { room: 5, x: 340, y: 204 },
+  { room: 6, x: 200, y: 330, ctr: 'trunk' }, { room: 6, x: 800, y: 296, ctr: 'ornbox' }, { room: 6, x: 540, y: 160 },
+  { room: 6, x: 1070, y: 398, rot: 0 }, { room: 6, x: 950, y: 394, rot: 0 },
+  { room: 7, x: 270, y: 432 }, { room: 7, x: 720, y: 352 }, { room: 7, x: 990, y: 436 }, { room: 7, x: 175, y: 196 },
+  { room: 4, x: 120, y: 330, ctr: 'cabinet' }, { room: 4, x: 400, y: 340, ctr: 'backpack' }, { room: 4, x: 220, y: 384, ctr: 'box' },
+  { room: 4, x: 846, y: 104, rot: -10 }, { room: 4, x: 520, y: 404, rot: 0 }, { room: 4, x: 1010, y: 402, rot: 0 },
 ];
 
 export const SCENE_CSS = `
@@ -929,6 +1142,14 @@ export const SCENE_CSS = `
 @keyframes objpop{from{transform:scale(.1)}to{transform:scale(1)}}
 .glowstar{animation:tw 1.2s ease-in-out infinite alternate;pointer-events:none}
 .exit{cursor:pointer}
+.landmark{cursor:pointer}
+.landmark.pop{animation:boing .55s ease;transform-box:fill-box;transform-origin:50% 100%}
+.screen-a .call-on{display:none}.calling .screen-a .call-on{display:inline}.calling .screen-a .call-off{display:none}
+.tline{transform-box:fill-box;transform-origin:0 50%}
+.typing .tline{animation:tline 1.6s steps(6) infinite}
+@keyframes tline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.kid-medal{transform-box:fill-box;transform-origin:50% 0;animation:medsw 2.4s ease-in-out infinite alternate}
+@keyframes medsw{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 .flake{animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite}
 @keyframes fall{from{transform:translateY(0)}to{transform:translateY(var(--fall,190px))}}
 .flames{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
@@ -982,8 +1203,13 @@ export function houseSVG(F = new Set()) {
     <clipPath id="clipWin2"><path d="M620 118 L620 74 Q620 40 655 40 Q690 40 690 74 L690 118 Z"/></clipPath>
     <clipPath id="clipWin3"><rect x="882" y="62" width="110" height="124" rx="4"/></clipPath>
     <clipPath id="clipWin5"><circle cx="550" cy="108" r="54"/></clipPath>
+    <clipPath id="clipWin4"><rect x="866" y="64" width="220" height="164"/></clipPath>
+    <clipPath id="clipArt4"><rect x="262" y="48" width="248" height="184"/></clipPath>
+    <clipPath id="clipScreenA"><rect x="794" y="236" width="76" height="50"/></clipPath>
+    <clipPath id="clipChair842"><rect x="804" y="298" width="76" height="74" rx="22"/></clipPath>
+    <clipPath id="clipChair1012"><rect x="974" y="298" width="76" height="74" rx="22"/></clipPath>
   </defs>`;
-  const rooms = [sala(F), cozinha(), banheiro(), quarto(F), quintal(F), sotao(F), vila()]
+  const rooms = [sala(F), cozinha(), banheiro(), quarto(F), escritorio(F), quintal(F), sotao(F), vila()]
     .map((s, i) => `<g data-room="${i}" transform="translate(${i * RW} 0)">${s}<g class="keys" data-keys="${i}"></g><g class="messes" data-mess="${i}"></g><g class="trail" data-trail="${i}"></g><g class="lockslot" data-lockslot="${i}"></g></g>`).join('');
   return `<style>${SCENE_CSS}${CAT_CSS}</style>${defs}${outside()}${rooms}<g id="cats"></g>${frame()}`;
 }
@@ -1041,12 +1267,15 @@ export const MESS = [
   { id: 'pillowFloor', room: 3, x: 360, y: 446, svg: `<g transform="rotate(12 360 446)">${r(318, 426, 84, 40, '#FFFFFF', 16)}${r(318, 452, 84, 14, '#E6E1F5', 7)}</g>` },
   { id: 'blocksFloor', room: 3, x: 740, y: 456, svg: `<g transform="rotate(-14 712 452)">${r(698, 438, 28, 28, '#E74C3C', 4)}</g>${r(732, 448, 28, 28, '#3E7CE0', 4)}<g transform="rotate(22 782 458)">${r(768, 444, 28, 28, '#F2C14E', 4)}</g>` },
   { id: 'sockLights', room: 3, x: 400, y: 104, svg: '<g transform="translate(150 22)">' + p('M244 66 L258 66 L258 98 Q258 108 268 108 L272 108 Q278 108 278 114 Q278 120 270 120 L254 120 Q244 120 244 108 Z', '#2FA35F') + r(242, 62, 18, 8, '#FFFFFF', 3) + '</g>' },
-  { id: 'snowballs', room: 4, x: 606, y: 472, svg: c(590, 478, 14, '#FFFFFF', 'stroke="#D6E8F5" stroke-width="2"') + c(618, 480, 13, '#FFFFFF', 'stroke="#D6E8F5" stroke-width="2"') + c(604, 458, 12, '#FFFFFF', 'stroke="#D6E8F5" stroke-width="2"') },
-  { id: 'scarf', room: 4, x: 790, y: 270, svg: p('M770 246 L812 246 L812 260 L800 260 L800 300 L786 300 L786 260 L770 260 Z', '#3E7CE0') + line('M788 300 v8 M794 300 v8 M798 300 v8', '#3E7CE0', 2) + r(770, 250, 42, 4, '#FFFFFF') },
-  { id: 'mittens', room: 4, x: 210, y: 478, svg: `<g transform="rotate(-20 196 478)">${r(184, 462, 24, 32, '#D9263D', 10)}${e(184, 474, 6, 9, '#D9263D')}${r(184, 488, 24, 7, '#FFFFFF', 3)}</g><g transform="rotate(25 232 482)">${r(220, 466, 24, 32, '#D9263D', 10)}${e(246, 478, 6, 9, '#D9263D')}${r(220, 492, 24, 7, '#FFFFFF', 3)}</g>` },
-  { id: 'baubles', room: 5, x: 606, y: 462, svg: [[580, 462, '#D9263D'], [606, 476, '#F2C14E'], [632, 458, '#3E7CE0'], [656, 474, '#FF6FA3']].map(([x, y, col]) => c(x, y, 10, col) + c(x - 3, y - 3, 3, '#fff', 'opacity=".7"')).join('') },
-  { id: 'tinsel', room: 5, x: 330, y: 456, svg: line('M290 456 Q302 440 316 456 Q330 472 344 454 Q356 440 370 458', '#FFD23F', 8) + line('M290 456 Q302 440 316 456 Q330 472 344 454 Q356 440 370 458', '#FFF4B0', 2, 'stroke-dasharray="3 5"') },
-  { id: 'lightsBox', room: 5, x: 960, y: 452, svg: r(930, 440, 60, 36, '#C9A06A', 4) + line('M900 470 Q920 440 944 460 Q966 480 988 452 Q1004 432 1020 462', '#3F3A5A', 2.5) + [[920, 452, '#FF5C7A'], [948, 462, '#FFE66D'], [976, 466, '#5DADE2'], [1004, 446, '#7CF29C']].map(([x, y, col]) => e(x, y, 4, 6, col)).join('') },
+  { id: 'snowballs', room: 5, x: 606, y: 472, svg: c(590, 478, 14, '#FFFFFF', 'stroke="#D6E8F5" stroke-width="2"') + c(618, 480, 13, '#FFFFFF', 'stroke="#D6E8F5" stroke-width="2"') + c(604, 458, 12, '#FFFFFF', 'stroke="#D6E8F5" stroke-width="2"') },
+  { id: 'scarf', room: 5, x: 790, y: 270, svg: p('M770 246 L812 246 L812 260 L800 260 L800 300 L786 300 L786 260 L770 260 Z', '#3E7CE0') + line('M788 300 v8 M794 300 v8 M798 300 v8', '#3E7CE0', 2) + r(770, 250, 42, 4, '#FFFFFF') },
+  { id: 'mittens', room: 5, x: 210, y: 478, svg: `<g transform="rotate(-20 196 478)">${r(184, 462, 24, 32, '#D9263D', 10)}${e(184, 474, 6, 9, '#D9263D')}${r(184, 488, 24, 7, '#FFFFFF', 3)}</g><g transform="rotate(25 232 482)">${r(220, 466, 24, 32, '#D9263D', 10)}${e(246, 478, 6, 9, '#D9263D')}${r(220, 492, 24, 7, '#FFFFFF', 3)}</g>` },
+  { id: 'baubles', room: 6, x: 606, y: 462, svg: [[580, 462, '#D9263D'], [606, 476, '#F2C14E'], [632, 458, '#3E7CE0'], [656, 474, '#FF6FA3']].map(([x, y, col]) => c(x, y, 10, col) + c(x - 3, y - 3, 3, '#fff', 'opacity=".7"')).join('') },
+  { id: 'tinsel', room: 6, x: 330, y: 456, svg: line('M290 456 Q302 440 316 456 Q330 472 344 454 Q356 440 370 458', '#FFD23F', 8) + line('M290 456 Q302 440 316 456 Q330 472 344 454 Q356 440 370 458', '#FFF4B0', 2, 'stroke-dasharray="3 5"') },
+  { id: 'papers', room: 4, x: 690, y: 474, svg: `<g transform="rotate(-14 668 470)">${r(650, 458, 38, 26, '#FFFFFF', 1, 'stroke="#DDD" stroke-width="1"')}${line('M656 466 L682 466 M656 472 L678 472', '#9AA7B4', 1.5)}</g>` +
+    `<g transform="rotate(18 712 480)">${r(694, 468, 36, 24, '#FFFFFF', 1, 'stroke="#DDD" stroke-width="1"')}${line('M700 476 L724 476 M700 482 L718 482', '#9AA7B4', 1.5)}</g>` },
+  { id: 'markers', room: 4, x: 420, y: 486, svg: [[396, 480, -20, '#2E5BD6'], [420, 492, 15, '#E0213B'], [446, 482, 50, '#1FA35A']].map(([x, y, a, col]) => `<g transform="rotate(${a} ${x} ${y})">${r(x - 14, y - 3, 22, 7, col, 3)}${r(x + 8, y - 2, 6, 5, '#FFFFFF', 2)}</g>`).join('') },
+  { id: 'lightsBox', room: 6, x: 960, y: 452, svg: r(930, 440, 60, 36, '#C9A06A', 4) + line('M900 470 Q920 440 944 460 Q966 480 988 452 Q1004 432 1020 462', '#3F3A5A', 2.5) + [[920, 452, '#FF5C7A'], [948, 462, '#FFE66D'], [976, 466, '#5DADE2'], [1004, 446, '#7CF29C']].map(([x, y, col]) => e(x, y, 4, 6, col)).join('') },
 ];
 
 export function messSVG(item) {
