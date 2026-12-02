@@ -8,7 +8,7 @@ Um jogo de Natal feito em família: toda manhã de dezembro a elfa **Charllotte*
   <img src="imagens/tela-inicial.png" alt="Tela inicial do jogo: a elfa Charllotte acenando ao lado do título 'Cadê a Charllotte?' e dos botões Procurar a Charllotte, Álbum e Carta pro Papai Noel" width="820">
 </p>
 
-Ele é pensado para uma criança de 8 anos jogando no celular Android dos pais, **com a tela deitada**. Funciona sem internet depois da primeira visita e não tem anúncios, contas nem servidor.
+Ele é pensado para uma criança jogando no celular Android dos pais, **com a tela deitada**. Funciona sem internet depois da primeira visita e não tem anúncios, contas nem servidor.
 
 ---
 
