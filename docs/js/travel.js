@@ -14,6 +14,8 @@ const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 10
 // ---------- destinos ----------
 export const DESTINOS = {
   casa: { id: 'casa', name: 'Nossa casa', icon: '🏠', x: 560, y: 236, hours: 0, open: true },
+  // pertinho de casa, em Botafogo: vai de bike, com ela na garupa (minijogo em bike.js)
+  lucia: { id: 'lucia', name: 'Casa da Lúcia', sub: 'Botafogo · Rio', icon: '🏢', x: 452, y: 258, hours: 0.33, mins: 20, how: 'bike', open: true },
   praia: { id: 'praia', name: 'Casa de Praia', sub: 'Frade · Angra dos Reis', icon: '🏖️', x: 318, y: 312, hours: 4, how: 'carro', open: true },
   silvana: { id: 'silvana', name: 'Casa da vó Silvana', sub: 'Piratininga · Niterói', icon: '🏡', x: 742, y: 226, hours: 1, how: 'carro', open: false },
   rosanne: { id: 'rosanne', name: 'Casa da vó Rosanne', sub: 'Brasília', icon: '🏡', x: 250, y: 92, hours: 2, how: 'avião', open: false },
@@ -22,7 +24,7 @@ export const DESTINOS = {
 // 8 segundos de jogo para cada hora de viagem de verdade (Casa de Praia: 4h = 32 s)
 export const SECONDS_PER_HOUR = 8;
 export const tripSeconds = (hours) => Math.max(4, hours * SECONDS_PER_HOUR);
-const howIcon = (d) => (d.how === 'avião' ? '✈️' : '🚗');
+const howIcon = (d) => (d.how === 'avião' ? '✈️' : d.how === 'bike' ? '🚲' : '🚗');
 
 // ---------- mapa ----------
 // opts: { vila: { open, ready, sub } } (a Vila depende do progresso da criança)
@@ -43,6 +45,7 @@ export function travelMapSVG(current, opts = {}) {
   const roadPraia = line('M560 252 Q520 300 450 316 Q380 326 330 318', '#FFFFFF', 5, 'stroke-dasharray="2 9" opacity=".95"');
   const roadSilvana = line('M584 246 Q636 292 688 262 Q712 246 736 232', '#FFFFFF', 5, 'stroke-dasharray="2 9" opacity=".95"');
   const bridge = line('M604 266 L664 276', '#B8C6D3', 7, 'opacity=".9"');
+  const roadLucia = line('M536 244 Q500 262 476 260', '#FFFFFF', 4, 'stroke-dasharray="2 7" opacity=".95"');
   const planePath = line('M548 222 Q420 40 262 86', '#FFFFFF', 3.4, 'stroke-dasharray="1 10" opacity=".95"');
   const plane = `<g transform="translate(404 96) rotate(-12)">${T(0, 10, '✈️', 26, '#fff')}</g>`;
   const island = p('M268 400 Q290 384 318 390 Q336 396 326 408 Q300 418 272 412 Z', '#5DB866') + p('M690 330 Q700 322 712 328 Q716 336 704 338 Q692 338 690 330 Z', '#5DB866');
@@ -59,7 +62,7 @@ export function travelMapSVG(current, opts = {}) {
     const attrs = here ? 'class="tm-pin here"' : open ? `class="tm-pin${o.ready ? ' ready' : ''}" data-answer="${d.id}"` : `class="tm-pin locked" data-locked-pin="${d.id}"`;
     const below = d.id !== 'vila' && (d.y < 150 || d.id === 'casa');
     const ly = below ? d.y + 46 : d.y - 66;
-    const sub = o.sub || (d.how === 'magia' ? `🪄 mágica${open ? '' : ' · 🔒'}` : d.hours ? `${howIcon(d)} ${d.hours}h${open ? '' : ' · 🔒'}` : '');
+    const sub = o.sub || (d.how === 'magia' ? `🪄 mágica${open ? '' : ' · 🔒'}` : d.hours ? `${howIcon(d)} ${d.mins ? `${d.mins} min` : `${d.hours}h`}${open ? '' : ' · 🔒'}` : '');
     const w = Math.max(116, d.name.length * 9.2 + 24);
     const lx = Math.max(w / 2 + 6, Math.min(800 - w / 2 - 6, d.x));
     return `<g ${attrs}>
@@ -69,13 +72,14 @@ export function travelMapSVG(current, opts = {}) {
       ${r(lx - w / 2, ly, w, sub || here ? 40 : 26, '#FFFFFF', 12, 'stroke="#E9DED0" stroke-width="2" opacity=".96"')}
       ${T(lx, ly + 18, d.name, 15, '#3B2A2A')}
       ${here ? T(lx, ly + 34, '📍 você está aqui', 11.5, '#D9263D') : sub ? T(lx, ly + 34, sub, 11.5, '#6B5A50') : ''}
+      ${o.novo && !here ? `<g transform="translate(${d.x - 34} ${d.y + 26}) rotate(-10)">${r(-22, -10, 44, 19, '#D9263D', 7, 'stroke="#fff" stroke-width="2"')}${T(0, 5, 'NOVO', 12, '#FFFFFF')}</g>` : ''}
       ${c(d.x, d.y, 44, '#fff', 'fill-opacity="0"')}
     </g>`;
   }).join('');
   return `<svg class="travel-map" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid meet">
     ${r(0, 0, 800, 420, '#7CC8F0')}${waves}${p(land, '#7BC96F')}${hills}${trees}${island}
     ${line(coast, '#F2E3B3', 6, 'opacity=".8"')}
-    ${roadPraia}${bridge}${roadSilvana}${planePath}${plane}${magic}
+    ${roadPraia}${bridge}${roadSilvana}${roadLucia}${planePath}${plane}${magic}
     ${T(700, 404, 'Oceano Atlântico', 15, '#FFFFFF', 'opacity=".85"')}
     ${pins}
   </svg>`;
@@ -298,8 +302,8 @@ export function runTrip(opts) {
       <button class="big-btn blue" data-t="radio">📻 Rádio</button>
       <button class="big-btn grey" data-t="nap">😴 Cochilar</button>
     </div>
-    <div class="trip-arrive hidden"><div class="trip-arrive-card"><div class="ta-icon">${dest.icon}</div><h2>Chegamos${toBeach ? ' na Casa de Praia' : ' em casa'}!</h2>
-      <p>${toBeach ? 'Sol, mar, capivaras e sorvete! A Cereja e a Amora vieram junto. 🐾' : 'Que viagem boa! A Cereja e a Amora já estão correndo pela casa. 🐾'}</p>
+    <div class="trip-arrive hidden"><div class="trip-arrive-card"><div class="ta-icon">${dest.icon}</div><h2>Chegamos${toBeach ? ' na Casa de Praia' : to === 'lucia' ? ' na casa da Lúcia' : ' em casa'}!</h2>
+      <p>${toBeach ? 'Sol, mar, capivaras e sorvete! A Cereja e a Amora vieram junto. 🐾' : to === 'lucia' ? 'A Cereja e a Amora ficaram em casa: o Tomás ainda é muito pequenininho para gatinhos. 🐾' : 'Que viagem boa! A Cereja e a Amora já estão correndo pela casa. 🐾'}</p>
       <button class="big-btn red" data-t="out">🚪 Descer do carro</button></div></div>`;
   document.getElementById('app').appendChild(el);
   const $ = (s) => el.querySelector(s);
@@ -349,7 +353,7 @@ export function runTrip(opts) {
     layers.bob.setAttribute('transform', `translate(0 ${(Math.sin(now / 70) * 1.4).toFixed(2)})`);
     const ang = ((k * NEAR) / (2 * Math.PI * 24)) * 360;
     wheels.forEach((w) => w.setAttribute('transform', `rotate(${ang.toFixed(0)} ${w.dataset.x} 496)`));
-    clock.textContent = k >= 1 ? `${dest.icon} Chegamos!` : `🚗 ${toBeach ? 'Casa de Praia' : 'Nossa casa'} · faltam ${fmt(hours * (1 - k))}`;
+    clock.textContent = k >= 1 ? `${dest.icon} Chegamos!` : `🚗 ${dest.name} · faltam ${fmt(hours * (1 - k))}`;
     return k >= 1;
   }
 

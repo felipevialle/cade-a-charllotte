@@ -34,6 +34,9 @@ const TOOLS = {
     '<path d="M-22 -8 L0 -2 L22 -8 L22 18 L0 24 L-22 18 Z" fill="none" stroke="#E5533D" stroke-width="2.4"/>' +
     '<path d="M-16 2 L-4 5 M-16 8 L-4 11 M4 5 L16 2 M4 11 L16 8" stroke="#B8AA98" stroke-width="1.4"/></g>',
   spool: '<g><rect x="-7" y="-9" width="14" height="18" rx="4" fill="#E9C79A"/><rect x="-9" y="-3" width="18" height="6" rx="2" fill="#E5533D"/></g>',
+  // hashi (jantar japonês na casa da Lúcia)
+  hashi: '<g transform="rotate(-18)"><rect x="-50" y="-5" width="54" height="3.2" rx="1.6" fill="#D9B07A"/><rect x="-48" y="0.5" width="52" height="3.2" rx="1.6" fill="#C99A5C"/>' +
+    '<rect x="-8" y="-5.5" width="12" height="9.5" rx="2" fill="#B5844A" opacity=".55"/></g>',
   // microfone rosa de brinquedo (cantar)
   mic: '<g transform="rotate(-10)">' +
     '<rect x="-42" y="-4" width="44" height="8" rx="4" fill="#FF6FA3"/><rect x="-14" y="-4.5" width="5" height="9" rx="2" fill="#FFD23F"/>' +
@@ -95,6 +98,8 @@ const ACTS = {
   yawn: { pos: 'stand', dur: 3 },
   sneeze: { pos: 'stand', dur: 2.4 },
   scare: { pos: 'stand', dur: 2.1 },
+  // casa da Lúcia (v5.6): deitada na cama vendo desenho
+  watch: { pos: 'lie', dur: Infinity },
 };
 const smooth = (k) => { const u = Math.min(1, Math.max(0, k)); return u * u * (3 - 2 * u); };
 
@@ -615,6 +620,13 @@ export function createPlayer(layer, opts) {
           q.mouth = 's';
         }
         break;
+      case 'watch':
+        // mãos atrás da cabeça, olhando a TV e rindo de vez em quando
+        q.armL = 150;
+        q.armR = -150;
+        q.ry = Math.sin(t * 1.2) * 0.8;
+        if (at % 6 < 1.3) { q.eyes = 'h'; q.mouth = 'o'; } else q.mouth = 's';
+        break;
       case 'oops':
         q.armL = 40;
         q.armR = -40;
@@ -624,7 +636,7 @@ export function createPlayer(layer, opts) {
       default:
         break;
     }
-    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'brush', 'dance', 'sled', 'twirl', 'wave', 'jump', 'swim', 'bounce', 'cannon', 'sunbathe', 'dig', 'grill', 'angel', 'kite', 'sea', 'bury', 'lotion', 'blow', 'stir', 'snake', 'cartwheel', 'flip', 'sing', 'laugh', 'yawn', 'sneeze', 'scare'].includes(name)) {
+    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'brush', 'dance', 'sled', 'twirl', 'wave', 'jump', 'swim', 'bounce', 'cannon', 'sunbathe', 'dig', 'grill', 'angel', 'kite', 'sea', 'bury', 'lotion', 'blow', 'stir', 'snake', 'cartwheel', 'flip', 'sing', 'laugh', 'yawn', 'sneeze', 'scare', 'watch'].includes(name)) {
       // segurando algo: braço um pouco para a frente
       q.armR = Math.max(q.armR, 26);
     }

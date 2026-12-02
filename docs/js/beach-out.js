@@ -455,44 +455,52 @@ export const BEACH_OUT_HIDEOUTS = [
   {
     room: 11, slot: 'maLancha', x: 990, y: 262, s: 0.22, pose: { arms: 'edge', legs: 'none', mouth: 'open' },
     letter: 'Vrummm! Hoje eu quis ser capitã de um barquinho bem rápido. Procure onde a água balança e tem um motor!',
+    riddle: 'Vrummm! Hoje eu sou capitã de uma coisa branca de listra vermelha, que fica amarrada no píer e corre na água. 🚤',
     caption: 'Capitã da lancha', found: 'Achou! Me leva para dar uma volta na baía?',
   },
   {
     room: 11, slot: 'maBbqCab', x: 112, y: 374, s: 0.24, pose: { arms: 'up', legs: 'none', mouth: 'open', eyes: 'happy' },
     letter: 'Senti um cheirinho de pão de alho e fui me esconder pertinho do fogo... num cantinho escuro e fresquinho, atrás de duas portinhas!',
+    riddle: 'Senti cheirinho de churrasco e me escondi embaixo de onde a fumaça sai, atrás de duas portinhas cinzentas. 🍖',
     caption: 'No armário da churrasqueira', found: 'Achou! Eu estava esperando o queijo coalho!',
   },
   {
     room: 11, slot: 'maBooth', x: 515, y: 238, s: 0.26, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
     letter: 'Hoje eu virei vigia! Subi num lugar alto de onde dá para ver quem chega pelo caminho de pedrinhas.',
+    riddle: 'Virei vigia! Subi no telhado de uma casinha de madeira com janela, do ladinho do portãozinho da cerca verde. 👀',
     caption: 'Vigia em cima da guarita', found: 'Achou! Daqui de cima eu vi as capivaras!',
   },
   {
     room: 12, slot: 'piTub', x: 1002, y: 314, s: 0.2, pose: { arms: 'up', legs: 'none', mouth: 'open', item: 'popsicle' },
     front: { slot: 'piTubFront', svg: R(986, 302, 32, 18, '#FFFFFF', 3, 'stroke="#E6D9E0" stroke-width="1"') + R(986, 308, 32, 3, '#B58CF2', 0, 'opacity=".7"') + C(990, 301, 4, '#B58CF2') + C(1015, 302, 4, '#B58CF2') },
     letter: 'Hoje eu quis virar sorvete! Estou bem geladinha, no meio de muitas cores e sabores. Que delícia!',
+    riddle: 'Virei sabor novo! Estou geladinha numa vitrine cheia de bolas coloridas, debaixo de um toldo listrado de verde e branco. 🍦',
     caption: 'Sabor Charllotte', found: 'Achou! Sou sabor morango com magia!',
   },
   {
     room: 12, slot: 'piLadder', x: 702, y: 376, s: 0.26, pose: { arms: 'edge', legs: 'none', mouth: 'open', eyes: 'happy' },
     front: { slot: 'piLadderFront', svg: waterPatch(702, 366, 30) },
     letter: 'Que calor! Fui dar um mergulho e fiquei agarradinha numa coisa de metal brilhante para não afundar.',
+    riddle: 'Que calor! Fui nadar e fiquei agarradinha em dois corrimãos prateados que levam para dentro da água azul. 🏊',
     caption: 'Mergulho na piscina', found: 'Achou! A água está uma delícia, vem!',
   },
   {
     room: 12, slot: 'piCooler', x: 160, y: 424, s: 0.22, pose: { arms: 'up', legs: 'none', mouth: 'o' },
     letter: 'Brrr! Achei um cantinho cheio de gelo e picolés para me refrescar. É só abrir a tampa!',
+    riddle: 'Brrr! Achei um cantinho azul de tampa branca, cheio de gelo e picolés, do ladinho de onde a gente deita para pegar sol. 🧊',
     caption: 'Na caixa térmica', found: 'Achou! Eu ia comer só um picolezinho...',
   },
   {
     room: 13, slot: 'prBucket', x: 561, y: 446, s: 0.2, pose: { arms: 'down', legs: 'front', eyes: 'happy' },
     letter: 'Brinquei de esconde-esconde com o meu amigo caranguejo e me escondi debaixo de um brinquedo de praia!',
+    riddle: 'Brinquei de esconde-esconde com o caranguejo e fiquei debaixo de um chapéu azul de plástico, que serve para carregar água e areia. 🦀',
     caption: 'Debaixo do baldinho', found: 'Achou! O caranguejo me dedurou!',
   },
   {
     room: 13, slot: 'prSand', x: 862, y: 386, s: 0.27, pose: { arms: 'up', legs: 'none', mouth: 'open', eyes: 'happy' },
     front: { slot: 'prSandFront', svg: P('M820 402 Q824 372 862 368 Q900 372 904 402 Z', '#EBD29A') + P('M876 372 Q900 380 904 402 L888 402 Q888 384 876 372 Z', '#DDBE80') + C(842, 392, 2, '#D9B370') + C(880, 396, 2, '#D9B370') + L('M900 400 L914 364', '#F2B705', 3) + P('M910 366 L920 352 L924 370 Z', '#FFD23F') },
     letter: 'Fiz uma brincadeira de praia: me enterrei na areia! Só deixei de fora a cabeça e os bracinhos.',
+    riddle: 'Brinquei de virar montinho: só a cabeça e os bracinhos ficaram de fora! Procure do ladinho de uma pazinha amarela, onde as ondas não chegam. ⛱️',
     caption: 'Enterrada na areia', found: 'Achou! Me ajuda a sair? Tem areia até na orelha!',
   },
 ];

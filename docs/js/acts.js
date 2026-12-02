@@ -628,6 +628,12 @@ export function initActs(api) {
   // ======================= 10. chamar as gatas =======================
   function callCats() {
     const pl = P();
+    if (G().loc === 'lucia') {
+      // o Tomás ainda não pode ter contato com bichinhos: as gatas ficaram em casa
+      pl.doAct('wave');
+      sayHead('🏠 A Cereja e a Amora ficaram em casa!');
+      return;
+    }
     const cats = api.cats();
     if (!cats) return;
     pl.doAct('wave');

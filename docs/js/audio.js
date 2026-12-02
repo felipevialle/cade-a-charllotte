@@ -157,6 +157,14 @@ export const sfx = {
   scrub() { noise(0, 0.07, 0.1, 3800); noise(0.14, 0.07, 0.1, 3400); },
   // ações 11 a 14 do balão (v5.5)
   hiss() { noise(0, 0.55, 0.07, 6500); },
+  // bike (v5.6): campainha "trim-trim" e estrelinha
+  ring() { [0, 0.17].forEach((t) => { bell(1760, t, 0.4, 0.09); bell(2350, t + 0.02, 0.3, 0.05); }); },
+  coin() { tone(1320, 0, 0.07, { type: 'triangle', gain: 0.08 }); tone(1760, 0.06, 0.12, { type: 'triangle', gain: 0.08 }); },
+  // choro do Tomás (de perto e de outro cômodo)
+  cry() { tone(560, 0, 0.45, { type: 'triangle', gain: 0.07, slideTo: 760 }); tone(740, 0.45, 0.7, { type: 'triangle', gain: 0.07, slideTo: 470 }); tone(600, 1.25, 0.5, { type: 'triangle', gain: 0.05, slideTo: 420 }); },
+  // zumbido de mosquito (bem baixinho)
+  buzz() { tone(640, 0, 0.9, { type: 'sawtooth', gain: 0.012, slideTo: 700 }); tone(660, 0.9, 0.5, { type: 'sawtooth', gain: 0.008, slideTo: 610 }); },
+  cryFar() { tone(560, 0, 0.45, { type: 'triangle', gain: 0.025, slideTo: 760 }); tone(740, 0.45, 0.7, { type: 'triangle', gain: 0.025, slideTo: 470 }); },
   laugh() { [0, 0.15, 0.3, 0.45, 0.6].forEach((t, i) => tone(660 - i * 30, t, 0.1, { type: 'triangle', gain: 0.1, slideTo: 540 - i * 30 })); },
   achoo() {
     tone(480, 0, 0.5, { type: 'triangle', gain: 0.06, slideTo: 680 });

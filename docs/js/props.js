@@ -127,6 +127,11 @@ export const SPOTS = {
   'bedS@9': { act: 'bsleep', stand: [760, 452], lie: [820, 312], z: 360, s: 0.84, cover: [650, 288, 190, 50], catAt: [560, 302], blanket: 'S' },
   'sofaP@10': { act: 'sofa', stand: [225, 452], seat: [225, 330], z: 400 },
   'lounger1@12': { act: 'sunbathe', stand: [150, 452], lie: [206, 366], z: 400, s: 0.72 },
+  // casa da Lúcia (v5.6)
+  'sofaL@15': { act: 'sofa', stand: [940, 452], seat: [940, 356], z: 400 },
+  'camaL@16': { act: 'sleep', stand: [470, 452], lie: [505, 352], z: 380, label: 'Deitar' },
+  'poltrona@17': { act: 'sofa', stand: [250, 452], seat: [250, 346], z: 420 },
+  'pufe@17': { act: 'sofa', stand: [1044, 452], seat: [1044, 362], z: 420 },
   'umbrella@13': { act: 'sunbathe', stand: [780, 512], lie: [852, 474], z: 500, s: 0.76 },
 };
 

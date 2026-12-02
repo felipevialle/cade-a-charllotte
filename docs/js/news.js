@@ -1,0 +1,57 @@
+// "✨ Chegou coisa nova!": as grandes novidades de cada versão, contadas pela Charllotte numa cartinha.
+// Aparece uma vez depois de cada atualização (antes do bilhete do dia) e fica no botão "Novidades" da tela inicial.
+// go = para onde o botão "Experimentar" leva (o main.js sabe fazer cada um).
+
+export const CHANGES = [
+  {
+    v: '5.6',
+    items: [
+      { id: 'lucia', icon: '🚲', title: 'Casa da Lúcia', text: 'Agora a gente vai de bike até a casa da Lúcia! Lá moram o Márcio, a Jéssica e o bebê Tomás... que chora muito! 😅', go: 'lucia', goLabel: '🚲 Ir agora' },
+      { id: 'japa', icon: '🍣', title: 'Jantar japonês', text: 'Na casa da Lúcia dá para montar oniguiri, sushi, temaki ou ramen. E tem o desafio do hashi! 🥢', go: 'japa', goLabel: '🍣 Quero jantar' },
+      { id: 'dificil', icon: '🔎', title: 'Esconderijos mais difíceis', text: 'Agora eu me escondo melhor: às vezes até dentro dos móveis! E os meus bilhetes viraram charadas. 😉' },
+      { id: 'viajar', icon: '✈️', title: 'Botão Viajar', text: 'Lá em cima tem o botão azul ✈️ Viajar: é por ele que a gente vai para a praia, para a casa da Lúcia e para lugares mágicos!', go: 'map', goLabel: '🗺️ Ver o mapa' },
+    ],
+    parents: [
+      '🎯 <b>Dificuldade da caça</b>: Fácil (como era antes), Médio (padrão) ou Difícil. No Médio e no Difícil a Charllotte fica menor, o bilhete vira charada, a dica demora um pouco para liberar, aparecem mais Charllottes falsas e, alguns dias, ela se esconde dentro dos móveis.',
+      '📍 Em <b>Onde a família está?</b> agora também dá para escolher a <b>Casa da Lúcia</b>.',
+      '🔐 A Área dos pais abre tocando 5 vezes no título “Cadê a Charllotte?” na tela inicial.',
+    ],
+  },
+  {
+    v: '5.5',
+    items: [
+      { id: 'balao', icon: '🤸', title: 'Brincadeiras novas', text: 'Toque em você mesma e depois em ➕ Mais: estrela, cambalhota, cantar no microfone, caretas e carinho na cobrinha! 🐍', go: 'bubble', goLabel: '🤸 Experimentar' },
+    ],
+  },
+];
+
+// compara versões "5.10" > "5.9"
+export function cmpVersion(a, b) {
+  const pa = String(a || '0').split('.').map(Number);
+  const pb = String(b || '0').split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+// o que ela ainda não viu (sem registro: as duas últimas versões)
+export function pendingChanges(seen) {
+  if (!seen) return CHANGES.slice(0, 2);
+  return CHANGES.filter((c) => cmpVersion(c.v, seen) > 0);
+}
+
+// corpo da cartinha: os itens (com o botão de experimentar) e o quadrinho para os pais
+export function newsBody(list) {
+  const items = list.flatMap((c) => c.items);
+  return `<p>Enquanto você dormia, o Papai Noel mandou umas coisas novas para a gente brincar:</p>
+    <div class="news-list">${items.map((it) => `<div class="news-item"><div class="news-icon">${it.icon}</div>
+      <div class="news-txt"><b>${it.title}</b><span>${it.text}</span></div>
+      ${it.go ? `<button class="news-go" data-answer="go:${it.go}">${it.goLabel}</button>` : ''}</div>`).join('')}</div>`;
+}
+export function newsParents(list) {
+  const lines = list.flatMap((c) => c.parents || []);
+  if (!lines.length) return '';
+  return `<div class="news-parents"><b>👨‍👩‍👧 Para os pais</b><ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
+}

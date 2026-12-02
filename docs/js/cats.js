@@ -154,11 +154,11 @@ export function depthSort(layer) {
 }
 
 // ---------- passeio pela casa ----------
-export function createCats(layer, { bounds, starts, jack = false, bed = null, groundMin = 448, groundMax = 518, nooks = [] }) {
+export function createCats(layer, { bounds, starts, jack = false, bed = null, groundMin = 448, groundMax = 518, nooks = [], away = false }) {
   const cats = CATS.map((c, i) => ({
     ...c, x: starts[i][0], y: starts[i][1], dir: i % 2 ? -1 : 1, state: 'walk',
     tx: starts[i][0], ty: starts[i][1], until: 0, speed: 50, s: 0.7, el: null, hop: null, onBed: false,
-  })).filter((c) => !c.special || jack);
+  })).filter((c) => !away && (!c.special || jack));
   // o Jack começa cochilando na cama
   const J = cats.find((c) => c.special);
   if (J && bed) {
