@@ -450,12 +450,26 @@ function quartoLucia(K) {
     e(456, 372, 6, 3.5, '#F4A6C3') + e(484, 372, 6, 3.5, '#F4A6C3') +
     e(470, 331, 24, 5, '#3BB3B0') + p('M455 331 Q456 312 470 311 Q484 312 485 331 Z', '#3BB3B0') + r(455, 326, 30, 4, '#2A9A97', 2) +
     p(K.starPath(462, 320, 3, 1.3), '#FFD84D') + p(K.starPath(476, 318, 3, 1.3), '#FFD84D') + p(K.starPath(448, 331, 2.6, 1.1), '#FFD84D') + p(K.starPath(490, 331, 2.6, 1.1), '#FFD84D'), 'squeak');
+  // ursinho creme deitado de barriga para cima: orelhas redondas, focinho curtinho e lacinho azul (v5.7)
+  const bearC = '#F6E3A0';
+  const bearL = '#FBF1CC';
   const pelucia2 = toy('pelucia2',
-    e(578, 382, 44, 6, '#000', 'opacity=".07"') +
-    e(592, 368, 32, 15, '#F7E9A6') + e(622, 376, 10, 7, '#F7E9A6') + e(626, 376, 4, 3.5, '#8EC5E8') + e(604, 380, 9, 6, '#F7E9A6') +
-    c(552, 360, 17, '#F7E9A6') + c(542, 346, 6.5, '#F7E9A6') + c(560, 344, 6.5, '#F7E9A6') + c(542, 346, 3.4, '#8EC5E8') + c(560, 344, 3.4, '#8EC5E8') +
-    e(542, 364, 8, 5.5, '#FBF3CF') + c(537, 362, 2.2, '#5A4636') + line('M546 356 Q549 358 552 356 M556 355 Q559 357 562 355', '#5A4636', 1.3) +
-    e(572, 370, 7, 5, '#F7E9A6') + e(568, 371, 3, 2.6, '#8EC5E8') + e(612, 361, 5, 4, '#F1DD8E', 'opacity=".7"'), 'squeak');
+    e(590, 386, 52, 6, '#000', 'opacity=".08"') +
+    // pernas e patinhas
+    e(630, 362, 9, 11, bearC) + e(634, 357, 4.6, 5.6, bearL) + e(632, 381, 10, 8, bearC) + e(638, 381, 4.4, 5, bearL) +
+    // corpo e barriguinha
+    e(602, 370, 30, 18, bearC) + e(604, 369, 17, 11, bearL) +
+    // bracinhos
+    e(586, 352, 6.5, 10, bearC) + e(590, 386, 9, 6, bearC) +
+    // cabeça e orelhas redondas
+    c(546, 347, 8.5, bearC) + c(574, 345, 8.5, bearC) + c(546, 347, 4.4, bearL) + c(574, 345, 4.4, bearL) +
+    c(560, 364, 20, bearC) +
+    // lacinho azul entre as orelhas
+    e(553, 344, 5.5, 3.6, '#8EC5E8') + e(566, 344, 5.5, 3.6, '#8EC5E8') + c(559.5, 344, 2.6, '#5DA4D6') +
+    // rostinho: olhos, focinho, nariz e sorriso
+    e(560, 371, 9.5, 7, bearL) + e(560, 368, 3.4, 2.5, '#5A4636') + line('M555.5 373 Q560 377 564.5 373', '#5A4636', 1.4) +
+    c(552.5, 360, 2.3, '#3B2A2A') + c(567.5, 360, 2.3, '#3B2A2A') + c(553.3, 359.2, 0.8, '#FFFFFF') + c(568.3, 359.2, 0.8, '#FFFFFF') +
+    e(547, 368, 3.2, 2, '#F2B2A0', 'opacity=".6"') + e(573, 368, 3.2, 2, '#F2B2A0', 'opacity=".6"'), 'squeak');
 
   // ---- painel branco na parede + rack baixo com nichos abertos (sem gavetas) ----
   let painel = r(852, 96, 240, 236, '#FBFAF8', 4) + r(852, 96, 240, 236, 'none', 4, 'stroke="#E6E2DC" stroke-width="2"');

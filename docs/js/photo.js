@@ -106,7 +106,8 @@ export async function composePolaroid(img, { title, caption, stars, stickers = [
   if (text !== caption) text = text.trim() + '…';
   ctx.fillText(text, pad + 4, baseY + 138);
 
-  for (let i = 0; i < 3; i++) drawStar(ctx, W - pad - 150 + i * 60, baseY + 58, 26, i < stars);
+  // foto de verdade (stars = null): sem estrelinhas
+  if (stars != null) for (let i = 0; i < 3; i++) drawStar(ctx, W - pad - 150 + i * 60, baseY + 58, 26, i < stars);
   ctx.fillStyle = '#9A8F84';
   ctx.font = '32px "Patrick Hand", cursive';
   ctx.textAlign = 'right';

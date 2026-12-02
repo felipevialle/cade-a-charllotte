@@ -443,7 +443,8 @@ export const NOVELTIES = {
   6: { id: 'scarf', kind: 'acc', icon: '🧣', title: 'Cachecol listrado para a Charllotte!', text: 'Bem quentinho para os dias de neve.' },
   7: { id: 'reindeer', kind: 'house', icon: '🦌', title: 'Uma rena veio visitar o quintal!', text: 'Ela adora cenoura e carinho. Vá até o quintal para conhecer!' },
   8: { id: 'aurora', kind: 'house', icon: '🌌', title: 'Aurora boreal!', text: 'O céu do quintal ficou todo colorido. Que lindo!' },
-  9: { id: 'piano', kind: 'house', icon: '🎹', title: 'Piano de brinquedo!', text: 'Está no quarto. Toque nas teclas coloridas para fazer música!' },
+  // v5.7: o piano passou a ficar no quarto desde o começo; no lugar dele, adesivos de música
+  9: { id: 'musica', kind: 'stickers', icon: '🎵', title: 'Pacote de adesivos de música!', text: 'Notinhas, piano, violão e tambor para enfeitar as suas fotos. E não esqueça: o piano do quarto ensina músicas! 🎹', stickers: ['🎵', '🎶', '🎹', '🎸', '🥁', '🎺', '🎻', '🪇'] },
   10: { id: 'bichos', kind: 'stickers', icon: '🐶', title: 'Pacote de adesivos de bichinhos!', text: 'Oito bichinhos fofos para as suas fotos.' },
   11: { id: 'pumpkin', kind: 'house', icon: '🎃', title: 'Uma abóbora misteriosa...', text: 'Apareceu uma abóbora diferente lá no sótão. Dizem que ela guarda uma chave mágica para quem juntar 25 chaves douradas!' },
   12: { id: 'glasses', kind: 'acc', icon: '🤩', title: 'Óculos de estrela para a Charllotte!', text: 'Ela ficou toda estilosa!' },

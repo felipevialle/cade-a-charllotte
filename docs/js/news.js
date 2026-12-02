@@ -4,6 +4,20 @@
 
 export const CHANGES = [
   {
+    v: '5.7',
+    items: [
+      { id: 'piano', icon: '🎹', title: 'Aprender piano', text: 'No piano do seu quarto, a tecla certa acende e espera você tocar. Tem Brilha, brilha, estrelinha, Jingle Bells e The First Noel!', go: 'piano', goLabel: '🎹 Tocar agora' },
+      { id: 'missao', icon: '🎯', title: 'Missão secreta', text: 'Depois que você me achar, eu deixo uma missão para fazer no mundo de verdade. Cumpriu? Ganha um adesivo novo! 🎁' },
+      { id: 'verdade', icon: '📷', title: 'Charllotte de verdade', text: 'Achou a Charllotte de verdade aí na sua casa? Tire uma foto e guarde no álbum, ao lado da foto do jogo!', go: 'album', goLabel: '📔 Ver o álbum' },
+      { id: 'ursinho', icon: '🧸', title: 'Ursinho da Lúcia', text: 'O ursinho amarelo da cama da Lúcia ficou com cara de ursinho mesmo, com lacinho azul!' },
+    ],
+    parents: [
+      '💾 <b>Cópia do progresso</b>: na Área dos pais, “Salvar uma cópia” baixa um arquivo com tudo (inclusive as fotos). Com “Restaurar cópia” dá para levar o jogo para outro celular ou recuperar depois de limpar o navegador.',
+      '🎯 As <b>missões do mundo real</b> são sempre gentis (desenhar, abraçar, ajudar a pôr a mesa...) e a própria criança confirma. Dá para desligar na Área dos pais.',
+      '📷 As <b>fotos de verdade</b> ficam só neste celular; não vão para a internet.',
+    ],
+  },
+  {
     v: '5.6',
     items: [
       { id: 'lucia', icon: '🚲', title: 'Casa da Lúcia', text: 'Agora a gente vai de bike até a casa da Lúcia! Lá moram o Márcio, a Jéssica e o bebê Tomás... que chora muito! 😅', go: 'lucia', goLabel: '🚲 Ir agora' },

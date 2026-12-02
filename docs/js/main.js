@@ -7,7 +7,10 @@ import {
   noveltyFor, STICKER_PACKS, JACK_LETTER, NOVELTIES, WARDROBE, EXTRA_HIDEOUTS, HARD_HIDEOUTS, isHardDay, BEACH_HIDEOUTS,
 } from './days.js';
 import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong, stopSong, songTimeline, songLength, freqOf, SONG_BOOK, onSongChange } from './audio.js';
-import { loadState, saveState, clearState, putPhoto, getPhoto, clearPhotos, askPersistence } from './store.js';
+import { loadState, saveState, clearState, putPhoto, getPhoto, delPhoto, clearPhotos, askPersistence } from './store.js';
+import { exportBackup, readBackup, applyBackup } from './backup.js';
+import { openPianoLesson, LESSONS } from './piano.js';
+import { missionFor, MISSIONS } from './missions.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait, depthSort } from './cats.js';
 import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty, avatarSVG } from './avatar.js';
@@ -24,7 +27,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.6';
+export const APP_VERSION = '5.7';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -344,6 +347,14 @@ function updateNewsDot() {
 async function runGo(go) {
   if (!player) return;
   if (go === 'map') { openTravel(); return; }
+  if (go === 'piano') {
+    if (G.loc !== 'casa') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
+    if (G.room !== 3) goRoom(3);
+    await wait(700);
+    pianoLesson();
+    return;
+  }
+  if (go === 'album') { renderAlbum(); return; }
   if (go === 'bubble') { setTimeout(() => { if (player) { play('tap'); openBubble(1); } }, 300); return; }
   if (go === 'lucia') { if (G.loc !== 'lucia') travelTo('lucia'); else toast('🏢 Você já está na casa da Lúcia!', 2200); return; }
   if (go === 'japa') {
@@ -364,7 +375,7 @@ function markNew(key) {
   save();
 }
 const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake'];
-const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : id === 'ctx:jantar' ? 'jantar' : null);
+const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : id === 'ctx:jantar' ? 'jantar' : id === 'ctx:piano' ? 'piano' : null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');
 
 function showIntro() {
@@ -425,6 +436,8 @@ function unlockedStickers() {
   list.push(...BONUS_STICKERS.slice(0, nb));
   openedNovelties().filter((n) => n.kind === 'stickers').forEach((n) => list.push(...(n.stickers || STICKER_PACKS[n.id] || [])));
   PLACES.filter((pl) => state.postcards[pl.id]).forEach((pl) => list.push(pl.icon));
+  // missões cumpridas dão o adesivo da missão
+  Object.values(state.missions || {}).forEach((m) => { const ms = MISSIONS.find((x) => x.id === m.id); if (ms) list.push(ms.sticker); });
   return [...new Set(list)];
 }
 
@@ -525,8 +538,11 @@ function renderHome() {
   $('#btn-sound').textContent = state.sound ? '🔊' : '🔇';
   updateGiftButtons();
   updateNewsDot();
+  updateMissionBtn();
   show('home');
 }
+$('#btn-home-mission').addEventListener('click', async () => { play('tap'); await showMission(S.today); renderHome(); });
+$('#btn-mission').addEventListener('click', () => { play('tap'); showMission(G.day); });
 
 $('#btn-play').addEventListener('click', () => {
   play('tap');
@@ -594,11 +610,16 @@ async function parentPanel() {
         <label class="field">Nome da criança<input id="pp-name" maxlength="16" value="${esc(state.name)}"/></label>
         <label class="check"><input type="checkbox" id="pp-read" ${state.readAloud !== false ? 'checked' : ''}/> A Charllotte lê os bilhetes em voz alta</label>
         <label class="check"><input type="checkbox" id="pp-unlock" ${state.unlockAll ? 'checked' : ''}/> Liberar todos os dias e cômodos (para testar)</label>
+        <label class="check"><input type="checkbox" id="pp-missions" ${state.missionsOff ? '' : 'checked'}/> 🎯 Missões do mundo real (depois de achar a Charllotte)</label>
         <div class="field">📍 Onde a família está? <span class="small">(a Charllotte se esconde lá)</span></div>
+        <div class="where-row">${['casa', 'praia', 'lucia'].map((w) => `<label class="where-opt"><input type="radio" name="pp-where" value="${w}" ${(state.where || 'casa') === w ? 'checked' : ''}/> ${DESTINOS[w].icon} ${DESTINOS[w].name}</label>`).join('')}</div>
         <div class="field">🎯 Dificuldade da caça</div>
         <div class="where-row">${Object.entries(LEVELS).map(([id, L]) => `<label class="where-opt"><input type="radio" name="pp-level" value="${id}" ${(state.level || 'medio') === id ? 'checked' : ''}/> ${L.name} <span class="small">(${L.desc})</span></label>`).join('')}</div>
-        <div class="where-row">${['casa', 'praia', 'lucia'].map((w) => `<label class="where-opt"><input type="radio" name="pp-where" value="${w}" ${(state.where || 'casa') === w ? 'checked' : ''}/> ${DESTINOS[w].icon} ${DESTINOS[w].name}</label>`).join('')}</div>
-        <p class="small">${state.startDate ? `A aventura começou em ${dayDate(0)} (hoje é o ${dayTitle(S.today)}).` : 'A aventura ainda não começou: o Dia 1 começa na primeira caça.'} Fotos guardadas: ${foundCount()}. Elas ficam só neste celular — use “Salvar no celular” no álbum para guardar uma cópia.</p>
+        <p class="small">${state.startDate ? `A aventura começou em ${dayDate(0)} (hoje é o ${dayTitle(S.today)}).` : 'A aventura ainda não começou: o Dia 1 começa na primeira caça.'} Fotos guardadas: ${foundCount()}. Tudo fica só neste celular.</p>
+        <div class="field">💾 Cópia do progresso <span class="small">(dias, chaves, medalhas, avatar, desenhos e fotos)</span></div>
+        <div class="row backup-row"><button class="big-btn green" id="pp-export">💾 Salvar uma cópia</button><button class="big-btn blue" id="pp-import">📂 Restaurar cópia</button></div>
+        <input type="file" id="pp-file" class="hidden"/>
+        <p class="small" id="pp-backup-msg">${state.lastBackup ? `Última cópia: ${new Date(state.lastBackup).toLocaleDateString('pt-BR')}.` : 'Ainda não tem cópia.'} O arquivo vai para os Downloads; guarde no Drive ou no WhatsApp.</p>
         <button class="big-btn grey" id="pp-reset">Apagar fotos e progresso</button>
       </div>
       <div>
@@ -616,14 +637,49 @@ async function parentPanel() {
     clearState();
     location.reload();
   });
+  $('#pp-export').addEventListener('click', async (ev) => {
+    const b = ev.currentTarget;
+    const msg = $('#pp-backup-msg');
+    b.disabled = true;
+    msg.textContent = 'Montando a cópia... só um instante.';
+    try {
+      state.lastBackup = Date.now();
+      save();
+      const r = await exportBackup(state, APP_VERSION);
+      msg.innerHTML = `✅ Cópia salva nos Downloads: <b>${esc(r.name)}</b> (${r.photos} ${r.photos === 1 ? 'foto' : 'fotos'}, ${(r.bytes / 1048576).toFixed(1)} MB).`;
+      play('sparkle');
+    } catch {
+      msg.textContent = '😢 Não deu para salvar a cópia neste celular.';
+    }
+    b.disabled = false;
+  });
+  const fileEl = $('#pp-file');
+  $('#pp-import').addEventListener('click', () => { fileEl.value = ''; fileEl.click(); });
+  fileEl.addEventListener('change', async () => {
+    const f = fileEl.files && fileEl.files[0];
+    if (!f) return;
+    const msg = $('#pp-backup-msg');
+    try {
+      const info = await readBackup(f);
+      const when = info.savedAt ? info.savedAt.toLocaleDateString('pt-BR') : 'data desconhecida';
+      if (!confirm(`Restaurar a cópia de ${when}${info.name ? ` (${info.name})` : ''}?\n\n${info.found} ${info.found === 1 ? 'dia achado' : 'dias achados'} e ${info.photos} ${info.photos === 1 ? 'foto' : 'fotos'}.\n\nTudo o que está neste celular agora será trocado por essa cópia.`)) return;
+      msg.textContent = 'Restaurando... não feche o jogo.';
+      await applyBackup(info.data);
+      location.reload();
+    } catch (err) {
+      msg.textContent = `😢 ${err && err.message ? err.message : 'Não deu para ler esse arquivo.'}`;
+    }
+  });
   const nameEl = $('#pp-name');
   const unlockEl = $('#pp-unlock');
   const readEl = $('#pp-read');
+  const missionsEl = $('#pp-missions');
   const replyEl = $('#pp-reply');
   await p;
   state.name = nameEl.value.trim() || state.name;
   state.unlockAll = unlockEl.checked;
   state.readAloud = readEl.checked;
+  state.missionsOff = !missionsEl.checked;
   state.santaReply = replyEl.value;
   const whereEl = document.querySelector('input[name="pp-where"]:checked');
   if (whereEl) state.where = whereEl.value;
@@ -1148,6 +1204,7 @@ function enterGame(d, already) {
   $('#btn-back').textContent = '🏠';
   $('#btn-hint').classList.toggle('hidden', already);
   $('#btn-hint').classList.remove('pulse');
+  updateMissionBtn();
   $('#btn-camera').classList.toggle('hidden', !already);
   $('#btn-camera').classList.remove('pop');
   $('#btn-camera').textContent = already ? '📸 Tirar outra foto' : '📸 Tirar a foto!';
@@ -1352,7 +1409,13 @@ function handleTap(target, cx, cy) {
   const pk = target.closest('.pkey');
   if (pk) return onPianoKey(pk, cx, cy);
   const pianoEl = target.closest('.piano');
-  if (pianoEl) return playPianoSong(pianoEl, cx, cy);
+  if (pianoEl) {
+    const pt = clientToSvg(cx, cy);
+    bubbleAt([{ id: 'learn', icon: '🎹', label: 'Aprender', nv: isNew('piano') }, { id: 'listen', icon: '🎶', label: 'Ouvir' }], pt.x, pt.y - 20, (id) => {
+      if (id === 'learn') pianoLesson(); else playPianoSong(pianoEl, cx, cy);
+    });
+    return null;
+  }
   const oss = target.closest('.ossinho');
   if (oss) { onOssinho(oss); const sp = spotFor('ossinho', G.room); if (sp) goSpot(sp); return null; }
   const keyEl = target.closest('.gkey');
@@ -1567,6 +1630,7 @@ function onFound(cx, cy) {
     $('#btn-camera').classList.add('pop');
     if (newSticker) toast(`🎁 Você ganhou um adesivo novo: <span class="emoji-big">${DAY_STICKERS[G.day % DAY_STICKERS.length]}</span>`, 3000);
     updateGiftButtons();
+    updateMissionBtn();
     if (pendingGifts().length) setTimeout(() => toast('🎁 A <b>novidade do dia</b> está pronta! Toque no presente ao lado.', 3400), newSticker ? 3300 : 0);
   }, 1500);
 }
@@ -1630,6 +1694,28 @@ function playPianoSong(pianoEl, cx, cy) {
     const px = 3 * RW + 1000;
     const go = () => { player.face(-1); player.doAct('piano', { dur: total }); };
     if (Math.abs(player.x - px) > 30 || Math.abs(player.y - 486) > 30) player.walkTo(px, 486, go); else go();
+  }
+}
+
+// piano "toque junto": abre o teclado grande e ela aprende a música (v5.7)
+async function pianoLesson() {
+  markNew('piano');
+  if (!player) return;
+  const px = 3 * RW + 1000;
+  await new Promise((res) => {
+    if (Math.abs(player.x - px) > 30 || Math.abs(player.y - 486) > 30) player.walkTo(px, 486, res); else res();
+  });
+  player.face(-1);
+  player.doAct('piano', { dur: 3600 });
+  const fin = await openPianoLesson({ done: state.pianoDone || {}, sfx: (n) => play(n) });
+  if (player && player.mode === 'act') player.endAct();
+  if (fin.length) {
+    state.pianoDone = { ...(state.pianoDone || {}) };
+    fin.forEach((id) => { state.pianoDone[id] = Date.now(); });
+    save();
+    checkMedals();
+    const hc = headClient();
+    burst(hc.x, hc.y, ['🎹', '🎶', '⭐', '✨'], 14);
   }
 }
 
@@ -1887,7 +1973,7 @@ function roomActions(room) {
     case 0: return [A('lareira', '🔥', 'Lareira', sp('fire')), A('caixinha', '🎶', 'Caixinha', toyA('musicbox')), A('carta', '📮', 'Carta', () => playerNear(568, 380, { then: () => santaFlow() }))];
     case 1: return [A('biscoitos', '🍪', 'Biscoitos', ac('cookies')), A('lanche', '🍽️', 'Lanchar', sp('table'))];
     case 2: return [A('banho', '🚿', 'Banho', sp('duck')), A('dentes', '🪥', 'Dentes', sp('sink')), A('bolhas', '🫧', 'Bolhas', ac('soapBubbles'))];
-    case 3: return [A('dormir', '😴', 'Dormir', sp('bed')), A('historia', '📖', 'Historinha', ac('story', { stand: [3 * RW + 700, 452], at: [3 * RW + 700, 294], z: 320 })),
+    case 3: return [A('dormir', '😴', 'Dormir', sp('bed')), A('piano', '🎹', 'Piano', () => pianoLesson()), A('historia', '📖', 'Historinha', ac('story', { stand: [3 * RW + 700, 452], at: [3 * RW + 700, 294], z: 320 })),
       A('desenhar', '🖍️', 'Desenhar', sp('desk')), A('ninar', '🎵', 'Ninar', toyA('soundbox'))];
     case 4: return [A('polo', '📞', 'Polo Norte', sp('monitorA')), A('ioga', '🧘', 'Ioga', sp('yoga')), A('musica', '🎧', 'Música', sp('headphones')),
       A('quadro', '✏️', 'Quadro', sp('whiteboard')), A('cadeira', '🪑', 'Cadeira', sp('chairA')), A('guias', '📚', 'Guias', sp('guides'))];
@@ -2869,6 +2955,8 @@ const MEDALS = [
   { id: 'ciclista', icon: '🚲', name: 'Ciclista', desc: `Pegar ${BIKE_MEDAL_STARS} estrelinhas numa viagem de bike`, ok: () => (state.stats.bikeBest || 0) >= BIKE_MEDAL_STARS },
   { id: 'baba', icon: '👶', name: 'Babá do Tomás', desc: 'Acalmar o Tomás 5 vezes', ok: () => (state.stats.calmTomas || 0) >= 5 },
   { id: 'hashi', icon: '🥢', name: 'Mestre do hashi', desc: 'Pegar todas as peças no desafio do hashi', ok: () => (state.stats.hashiMaster || 0) >= 1 },
+  { id: 'pianista', icon: '🎹', name: 'Pianista', desc: 'Tocar uma música inteira no piano do quarto', ok: () => Object.keys(state.pianoDone || {}).length >= 1 },
+  { id: 'missoes', icon: '🎯', name: 'Elfa ajudante', desc: 'Cumprir 5 missões secretas', ok: () => Object.keys(state.missions || {}).length >= 5 },
 ];
 
 function bumpStat(name) {
@@ -2896,7 +2984,7 @@ function renderKidMedals() {
   const cols = ['#2E5BD6', '#E0213B', '#1FA35A', '#FFD23F', '#A882E8'];
   g.innerHTML = MEDALS.map((m, i) => {
     const x = 520 + (i % 6) * 14.5;
-    const y = i < 6 ? 162 : 222;
+    const y = 160 + Math.floor(i / 6) * 42;
     const got = state.medals[m.id];
     return `<circle cx="${x}" cy="${y}" r="1.6" fill="#8C5A3C"/>` + (got ? `<g class="kid-medal"><path d="M${x - 4} ${y} L${x} ${y + 16} L${x + 4} ${y} Z" fill="${cols[i % 5]}"/>
       <circle cx="${x}" cy="${y + 22}" r="7.5" fill="#F2C14E" stroke="#C99400" stroke-width="1.2"/><text x="${x}" y="${y + 25.2}" font-size="8" text-anchor="middle">${m.icon}</text></g>` : '');
@@ -3424,8 +3512,165 @@ async function saveFlow(blob, stars) {
       <button class="big-btn green" data-answer="album">Ver meu álbum</button>
       <div class="row"><button class="big-btn grey" data-answer="phone">💾 Salvar no celular</button><button class="big-btn red" data-answer="play">Brincar na casa</button></div>
     </div></div></div>`);
+  if (next === 'phone') { downloadPhoto(blob, G.day); toast('Foto salva nos Downloads do celular! 📲'); }
+  // a missão secreta do dia aparece uma vez, logo depois da primeira foto guardada
+  if (missionOpen(G.day) && !(state.missionSeen || {})[k]) await showMission(G.day, true);
   if (next === 'album') renderAlbum();
-  else if (next === 'phone') { downloadPhoto(blob, G.day); toast('Foto salva nos Downloads do celular! 📲'); }
+}
+
+// ---------------- missões do mundo real (v5.7) ----------------
+const missionsOn = () => !state.missionsOff;
+const missionDone = (d) => !!(state.missions && state.missions[keyOf(d)]);
+// só a missão de hoje, e só depois de achar a Charllotte
+const missionOpen = (d) => missionsOn() && d === S.today && !!state.stk[keyOf(d)] && !missionDone(d);
+function updateMissionBtn() {
+  const b = $('#btn-mission');
+  if (b) b.classList.toggle('hidden', !(G.day === S.today && missionsOn() && state.stk[keyOf(G.day)] && (!missionDone(G.day) || !(state.misPhotos || {})[keyOf(G.day)])));
+  if (b) b.classList.toggle('done', missionDone(G.day));
+  const hb = $('#btn-home-mission');
+  if (hb) hb.classList.toggle('hidden', !missionOpen(S.today));
+}
+async function showMission(d, fresh = false) {
+  const m = missionFor(d);
+  const k = keyOf(d);
+  if (!(state.missionSeen || {})[k]) { state.missionSeen = { ...(state.missionSeen || {}), [k]: true }; save(); }
+  play('page');
+  const done = missionDone(d);
+  const hasPhoto = !!(state.misPhotos || {})[k];
+  const a = await openLetter(letterHTML({
+    title: `🎯 Missão secreta · ${dayTitle(d)}`,
+    greet: fresh ? `Psiu, ${nome()}! Antes de eu ir...` : `Oi, ${nome()}!`,
+    body: `<div class="mission-box"><span class="mission-icon">${m.icon}</span><p><b>${esc(m.text)}</b></p></div>
+      <p class="small">${done ? `Você já cumpriu essa missão! ${m.sticker} Obrigada, elfa ajudante!` : `É uma missão do mundo de verdade, fora da tela. Quando terminar, toque em <b>Missão cumprida!</b> e ganhe o adesivo ${m.sticker} para as fotos.`}</p>`,
+    button: done ? 'Fechar' : '✅ Missão cumprida!',
+    extra: done ? `<div class="row mission-btns"><button class="big-btn blue" data-answer="photo">📷 ${hasPhoto ? 'Trocar a foto da missão' : 'Foto da missão'}</button></div>`
+      : '<div class="row mission-btns"><button class="big-btn grey" data-answer="later">⏰ Vou fazer depois</button></div>',
+  }));
+  if (a === 'ok' && !done) await completeMission(d);
+  else if (a === 'photo') await realPhotoFlow(d, 'mis');
+  else if (a === 'later') toast('🎯 Quando terminar, toque no 🎯 para contar!', 2600);
+  updateMissionBtn();
+}
+async function completeMission(d) {
+  const m = missionFor(d);
+  state.missions = { ...(state.missions || {}), [keyOf(d)]: { id: m.id, t: Date.now() } };
+  save();
+  play('reward');
+  vibrate([30, 50, 30]);
+  if (player && $('#game').offsetParent) { const hc = headClient(); burst(hc.x, hc.y, [m.sticker, '⭐', '🎉', '💖'], 16); }
+  checkMedals();
+  const a = await openModal(`<div class="hint-card"><div class="hint-icon">${m.sticker}</div><div><h2>Missão cumprida!</h2>
+    <p>Você é uma elfa ajudante de verdade! Ganhou o adesivo <span class="emoji-big">${m.sticker}</span> para decorar as fotos.</p>
+    <p class="small">Quer guardar uma foto da missão no álbum?</p>
+    <div class="row"><button class="big-btn grey" data-answer="no">Agora não</button><button class="big-btn blue" data-answer="photo">📷 Tirar foto</button></div></div></div>`);
+  if (a === 'photo') await realPhotoFlow(d, 'mis');
+}
+
+// ---------------- fotos de verdade (v5.7): câmera ou galeria do celular, guardadas só aqui ----------------
+// kind: 'real' = a Charllotte de verdade do dia; 'mis' = a foto da missão
+const REAL_KIND = {
+  real: { field: 'realPhotos', icon: '📷', label: 'Charllotte de verdade', caption: () => 'A Charllotte de verdade! 💖' },
+  mis: { field: 'misPhotos', icon: '🎯', label: 'Foto da missão', caption: (d) => `Missão cumprida! ${missionFor(d).sticker}` },
+};
+const realKey = (kind, d) => `${kind}-${keyOf(d)}`;
+const hasReal = (kind, d) => !!(state[REAL_KIND[kind].field] || {})[keyOf(d)];
+
+function pickImageFile() {
+  return new Promise((resolve) => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.addEventListener('change', () => { resolve((inp.files && inp.files[0]) || null); inp.remove(); });
+    inp.addEventListener('cancel', () => { resolve(null); inp.remove(); });
+    inp.click();
+  });
+}
+
+// recorta o meio da foto num quadrado (o tamanho da foto da polaroid)
+async function fileToSquare(file, size = 880) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const s = Math.min(img.naturalWidth, img.naturalHeight);
+    const cv = document.createElement('canvas');
+    cv.width = size;
+    cv.height = size;
+    cv.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
+    return cv;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function realPhotoFlow(d, kind = 'real') {
+  const K = REAL_KIND[kind];
+  const file = await pickImageFile();
+  if (!file) return false;
+  let cv;
+  try { cv = await fileToSquare(file); } catch { toast('😢 Não deu para abrir essa foto.'); return false; }
+  const prevURL = G.photoURL;
+  G.photoURL = cv.toDataURL('image/jpeg', 0.85);
+  let stickers = [];
+  let first = true;
+  try {
+    for (;;) {
+      const blob = await composePolaroid(cv, { title: `${K.icon} ${dayTitle(d)} · ${dayDate(d)}`, caption: K.caption(d), stars: null, stickers });
+      const url = URL.createObjectURL(blob);
+      const a = await openModal(`<div class="result">
+        <img class="polaroid ${first ? 'develop' : ''}" src="${url}" alt="${K.label}"/>
+        <div class="result-side">
+          <p class="result-msg">${K.icon} ${K.label}!</p>
+          <div class="col">
+            <button class="big-btn blue" data-answer="decorate">🎨 Decorar com adesivos</button>
+            <div class="row"><button class="big-btn grey" data-answer="cancel">Cancelar</button><button class="big-btn red" data-answer="save">Guardar no álbum</button></div>
+          </div>
+        </div></div>`, 'result-card');
+      first = false;
+      URL.revokeObjectURL(url);
+      if (a === 'decorate') { const res = await stickerEditor(stickers); if (res) stickers = res; continue; }
+      if (a !== 'save') return false;
+      await putPhoto(realKey(kind, d), blob);
+      state[K.field] = { ...(state[K.field] || {}), [keyOf(d)]: Date.now() };
+      save();
+      play('sparkle');
+      toast(`${K.icon} ${K.label} guardada no álbum!`, 2600);
+      updateMissionBtn();
+      return true;
+    }
+  } finally {
+    G.photoURL = prevURL;
+  }
+}
+
+// ver uma foto de verdade guardada (salvar, enviar, trocar ou apagar)
+async function viewReal(kind, d) {
+  const K = REAL_KIND[kind];
+  const blob = await getPhoto(realKey(kind, d));
+  if (!blob) { toast('Essa foto sumiu deste celular 😢'); return; }
+  const url = URL.createObjectURL(blob);
+  const share = canShareFiles();
+  const a = await openModal(`<div class="result">
+    <img class="polaroid" src="${url}" alt="${K.label}"/>
+    <div class="result-side"><div class="col">
+      <button class="big-btn green" data-answer="phone">💾 Salvar no celular</button>
+      ${share ? '<button class="big-btn blue" data-answer="share">📤 Enviar para a família</button>' : ''}
+      <div class="row"><button class="big-btn grey" data-answer="swap">📷 Trocar</button><button class="big-btn grey" data-answer="del">🗑️ Apagar</button></div>
+      <button class="big-btn red" data-answer="close">Fechar</button>
+    </div></div></div>`, 'result-card');
+  URL.revokeObjectURL(url);
+  if (a === 'phone') { downloadPhoto(blob, d); toast('Foto salva nos Downloads do celular! 📲'); }
+  if (a === 'share') sharePhoto(blob, d);
+  if (a === 'swap' && await realPhotoFlow(d, kind)) renderAlbum();
+  if (a === 'del' && confirm('Apagar esta foto do álbum?')) {
+    await delPhoto(realKey(kind, d));
+    const f = { ...(state[K.field] || {}) };
+    delete f[keyOf(d)];
+    state[K.field] = f;
+    save();
+    renderAlbum();
+  }
 }
 
 // ---- editor de adesivos ----
@@ -3519,10 +3764,13 @@ async function renderAlbum() {
     const av = available(d);
     const cls = f ? 'found' : av ? 'open' : 'locked';
     const isToday = d === S.today;
+    // foto de verdade do dia: uma polaroid pequenininha no cantinho (toque nela para ver)
+    const real = ['real', 'mis'].find((kind) => hasReal(kind, d));
     return `<button class="album-card ${cls} ${isToday ? 'today' : ''}" data-day="${d}">
       <span class="ac-date">${dayTitle(d)}</span>
       <span class="ac-body">${f ? '<img alt=""/>' : av ? '<span class="ac-q">?</span>' : '<span class="ac-lock">🔒</span>'}</span>
       ${f ? `<span class="ac-stars">${'★'.repeat(state.found[keyOf(d)].stars)}</span>` : av ? '<span class="ac-tag">Procurar</span>' : ''}
+      ${real ? `<span class="ac-real" data-real="${real}" data-rday="${d}"><img alt=""/>${hasReal('real', d) && hasReal('mis', d) ? '<em>🎯</em>' : ''}</span>` : ''}
     </button>`;
   }).join('');
   const jackKeys = state.jackPhotos.filter((k) => state.found[k]);
@@ -3533,29 +3781,50 @@ async function renderAlbum() {
     }).join('')}<div class="album-section">📔 Todos os dias</div>`);
   }
   $('#album-progress').textContent = `📷 ${foundCount()} · ⭐ ${unlockedStickers().length} · 🗝️ ${totalKeys()}`;
-  $('#album-footer').innerHTML = (foundCount() ? '<button class="big-btn green" id="btn-album-all">💾 Baixar o álbum completo</button>' : '') +
+  $('#album-footer').innerHTML = `<button class="big-btn blue" id="btn-album-real">📷 ${hasReal('real', S.today) ? 'Trocar a de verdade' : 'Charllotte de verdade'}</button>` +
+    (foundCount() ? '<button class="big-btn green" id="btn-album-all">💾 Baixar o álbum completo</button>' : '') +
     (isFound(TOTAL_DAYS - 1) ? '<button class="big-btn red" id="btn-goodbye">💌 Ler a carta de Natal</button>' : '');
+  $('#btn-album-real').addEventListener('click', async () => { play('tap'); if (await realPhotoFlow(S.today, 'real')) renderAlbum(); });
   const all = $('#btn-album-all');
   if (all) all.addEventListener('click', () => { play('tap'); downloadAlbum(); });
   const gb = $('#btn-goodbye');
   if (gb) gb.addEventListener('click', () => showGoodbye());
-  grid.querySelectorAll('.album-card').forEach((b) => b.addEventListener('click', () => onAlbumCard(+b.dataset.day)));
+  grid.querySelectorAll('.album-card').forEach((b) => b.addEventListener('click', (ev) => {
+    const rl = ev.target.closest('.ac-real');
+    if (rl) { play('tap'); viewReal(rl.dataset.real, +rl.dataset.rday); return; }
+    onAlbumCard(+b.dataset.day);
+  }));
   show('album');
   for (let d = 0; d < daysSoFar(); d++) {
-    if (!isFound(d)) continue;
-    const blob = await getPhoto(keyOf(d));
-    const imgs = grid.querySelectorAll(`[data-day="${d}"] img`);
-    if (blob && imgs.length) {
-      const u = URL.createObjectURL(blob);
-      albumUrls.push(u);
-      imgs.forEach((img) => { img.src = u; });
+    if (isFound(d)) {
+      const blob = await getPhoto(keyOf(d));
+      const imgs = grid.querySelectorAll(`[data-day="${d}"] .ac-body img`);
+      if (blob && imgs.length) {
+        const u = URL.createObjectURL(blob);
+        albumUrls.push(u);
+        imgs.forEach((img) => { img.src = u; });
+      }
+    }
+    const rl = grid.querySelector(`.ac-real[data-rday="${d}"]`);
+    if (rl) {
+      const blob = await getPhoto(realKey(rl.dataset.real, d));
+      if (blob) {
+        const u = URL.createObjectURL(blob);
+        albumUrls.push(u);
+        rl.querySelector('img').src = u;
+      }
     }
   }
 }
 
 // junta todas as polaroids numa imagem só (uma por 30 fotos) e baixa no celular
 async function downloadAlbum() {
-  const days = range(daysSoFar()).filter(isFound);
+  // as fotos do jogo e, logo depois de cada uma, as fotos de verdade daquele dia
+  const days = [];
+  range(daysSoFar()).forEach((d) => {
+    if (isFound(d)) days.push(keyOf(d));
+    ['real', 'mis'].forEach((kind) => { if (hasReal(kind, d)) days.push(realKey(kind, d)); });
+  });
   if (!days.length) { toast('Ainda não tem fotos no álbum!'); return; }
   toast('📔 Montando o álbum... só um instante!', 2400);
   try {
@@ -3587,7 +3856,7 @@ async function downloadAlbum() {
     const pages = Math.ceil(days.length / PER);
     ctx.fillText(`Cadê a Charllotte? · ${days.length} ${days.length === 1 ? 'foto' : 'fotos'}${pages > 1 ? ` · parte ${page + 1} de ${pages}` : ''}`, cv.width / 2, 140);
     for (let i = 0; i < chunk.length; i++) {
-      const blob = await getPhoto(keyOf(chunk[i]));
+      const blob = await getPhoto(chunk[i]);
       if (!blob) continue;
       const bmp = await createImageBitmap(blob);
       const x = GAP + (i % COLS) * (CW + GAP);
@@ -3625,18 +3894,30 @@ async function onAlbumCard(d) {
   }
   const url = URL.createObjectURL(blob);
   const share = canShareFiles();
-  const a = await openModal(`<div class="result">
+  const reals = ['real', 'mis'].filter((kind) => hasReal(kind, d));
+  const p = openModal(`<div class="result">
     <img class="polaroid" src="${url}" alt="Foto"/>
-    <div class="result-side"><div class="col">
-      <button class="big-btn green" data-answer="phone">💾 Salvar no celular</button>
-      ${share ? '<button class="big-btn blue" data-answer="share">📤 Enviar para a família</button>' : ''}
-      <button class="big-btn grey" data-answer="again">🔍 Procurar de novo</button>
-      <button class="big-btn red" data-answer="close">Fechar</button>
+    <div class="result-side">
+      ${reals.length ? `<div class="real-row">${reals.map((kind) => `<button class="real-th" data-answer="view:${kind}"><img data-rk="${kind}" alt=""/><small>${REAL_KIND[kind].icon} ${kind === 'real' ? 'De verdade' : 'Missão'}</small></button>`).join('')}</div>` : ''}
+      <div class="col">
+      <div class="row"><button class="big-btn green" data-answer="phone">💾 Salvar</button>${share ? '<button class="big-btn blue" data-answer="share">📤 Enviar</button>' : ''}</div>
+      <button class="big-btn blue" data-answer="addreal">📷 ${hasReal('real', d) ? 'Trocar a foto de verdade' : 'Foto da Charllotte de verdade'}</button>
+      <div class="row"><button class="big-btn grey" data-answer="again">🔍 Procurar de novo</button><button class="big-btn red" data-answer="close">Fechar</button></div>
     </div></div></div>`, 'result-card');
+  const thumbs = [];
+  for (const kind of reals) {
+    const b = await getPhoto(realKey(kind, d));
+    const img = document.querySelector(`#modal-card img[data-rk="${kind}"]`);
+    if (b && img) { const u = URL.createObjectURL(b); thumbs.push(u); img.src = u; }
+  }
+  const a = await p;
   URL.revokeObjectURL(url);
+  thumbs.forEach((u) => URL.revokeObjectURL(u));
   if (a === 'phone') { downloadPhoto(blob, d); toast('Foto salva nos Downloads do celular! 📲'); }
   if (a === 'share') sharePhoto(blob, d);
   if (a === 'again') startDay(d);
+  if (a === 'addreal' && await realPhotoFlow(d, 'real')) renderAlbum();
+  if (a && a.startsWith('view:')) viewReal(a.slice(5), d);
 }
 
 $('#btn-album-back').addEventListener('click', () => { play('tap'); renderHome(); });

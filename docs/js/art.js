@@ -666,7 +666,8 @@ function quarto(F) {
     wardrobe + wardrobeL + closet + slot('rocket') + rocket + doorway + desk + chair +
     sign + slot('poster') + catsPic + redFrame + bed +
     bookcase + win + sill + slot('window') + lamp + soundbox + deskFan + chest + ceilingFan + lights + slot('lights') +
-    (F.has('piano') ? toyPiano(812, 428) : '') +
+    // v5.7: o piano fica no quarto desde o começo (para o "Aprender música")
+    toyPiano(812, 428) +
     (F.has('prints') ? starPrints([[40, 492], [110, 476], [190, 492], [270, 476], [350, 492], [430, 476], [510, 490], [590, 474], [650, 452], [690, 428], [712, 406]]) : '');
 }
 

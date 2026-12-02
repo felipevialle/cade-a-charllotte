@@ -66,6 +66,23 @@ export async function getPhoto(key) {
   return v || memory.get(key) || null;
 }
 
+export async function delPhoto(key) {
+  memory.delete(key);
+  await tx('readwrite', (s) => s && s.delete(key));
+}
+
+// todas as fotos guardadas: [[chave, blob], ...] (para a cópia do progresso)
+export async function allPhotos() {
+  const keys = (await tx('readonly', (s) => s && s.getAllKeys())) || [];
+  const all = new Set([...keys, ...memory.keys()]);
+  const out = [];
+  for (const k of all) {
+    const b = await getPhoto(k);
+    if (b) out.push([k, b]);
+  }
+  return out;
+}
+
 export async function clearPhotos() {
   memory.clear();
   await tx('readwrite', (s) => s && s.clear());
