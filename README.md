@@ -271,4 +271,4 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 - Músicas de Natal de domínio público.
 - Fontes [Fredoka](https://fonts.google.com/specimen/Fredoka) e [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) (Google Fonts, licença SIL Open Font).
 
-Projeto pessoal e familiar. O código está aberto para consulta, mas ainda não tem uma licença de uso definida.
+Projeto pessoal e familiar. O código está aberto para consulta e ampliação.
