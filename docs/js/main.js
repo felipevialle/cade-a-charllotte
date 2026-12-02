@@ -11,6 +11,8 @@ import { loadState, saveState, clearState, putPhoto, getPhoto, delPhoto, clearPh
 import { exportBackup, readBackup, applyBackup } from './backup.js';
 import { openPianoLesson, LESSONS } from './piano.js';
 import { missionFor, MISSIONS } from './missions.js';
+import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS } from './xmas.js';
+import { openDecorMode, decorLayerInner, DECOR_SPECIALS } from './decor.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait, depthSort } from './cats.js';
 import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty, avatarSVG } from './avatar.js';
@@ -27,7 +29,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.7';
+export const APP_VERSION = '5.8';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -123,6 +125,9 @@ function features() {
   const F = new Set(openedNovelties().map((n) => n.id));
   if (!F.has('jack') && S.today >= 2) F.add('prints');
   if (F.has('pumpkin') && !state.pumpkinKey && totalKeys() >= 25) F.add('pumpkinKey');
+  // a árvore que ela enfeitou e os presentes embrulhados (v5.8)
+  F.tree = state.tree || null;
+  F.gifts = state.gifts || [];
   return F;
 }
 function pendingGifts() {
@@ -355,6 +360,14 @@ async function runGo(go) {
     return;
   }
   if (go === 'album') { renderAlbum(); return; }
+  if (go === 'arvore' || go === 'presente') {
+    if (G.loc !== 'casa') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
+    if (G.room !== 0) goRoom(0);
+    await wait(700);
+    if (go === 'arvore') treeFlow(); else wrapFlow();
+    return;
+  }
+  if (go === 'decor') { await wait(300); decorFlow(); return; }
   if (go === 'bubble') { setTimeout(() => { if (player) { play('tap'); openBubble(1); } }, 300); return; }
   if (go === 'lucia') { if (G.loc !== 'lucia') travelTo('lucia'); else toast('🏢 Você já está na casa da Lúcia!', 2200); return; }
   if (go === 'japa') {
@@ -374,8 +387,9 @@ function markNew(key) {
   state.newSeen = { ...(state.newSeen || {}), [key]: true };
   save();
 }
-const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake'];
-const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : id === 'ctx:jantar' ? 'jantar' : id === 'ctx:piano' ? 'piano' : null);
+const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake', 'decor'];
+const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente' };
+const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : CTX_NEW[id] || null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');
 
 function showIntro() {
@@ -795,6 +809,7 @@ function buildScene(d) {
   svg.innerHTML = houseSVG(F);
   // só o lugar onde a criança está aparece
   svg.querySelectorAll('[data-loc]').forEach((g) => g.setAttribute('display', g.dataset.loc === G.loc ? 'inline' : 'none'));
+  renderAllDecor();
   const roomEl = (i) => svg.querySelector(`[data-room="${i}"]`);
   const hLoc = locOf(h.room);
   const sameLoc = (i) => (hLoc === 'vila' ? ['casa', 'vila'].includes(locOf(i)) : locOf(i) === hLoc);
@@ -1408,6 +1423,8 @@ function handleTap(target, cx, cy) {
   if (pumpkey) return onPumpkinKey(pumpkey, cx, cy);
   const pk = target.closest('.pkey');
   if (pk) return onPianoKey(pk, cx, cy);
+  const wg = target.closest('.wgift');
+  if (wg && !G.camera) { onWrappedGift(wg, cx, cy); return null; }
   const pianoEl = target.closest('.piano');
   if (pianoEl) {
     const pt = clientToSvg(cx, cy);
@@ -1454,9 +1471,15 @@ function handleTap(target, cx, cy) {
     boing(t);
     const name = t.dataset.toy;
     if (name === 'tree') {
-      // 1º toque: luzes acesas + O Pinheirinho; 2º toque: apaga e para a música
-      G.treeSong = !G.treeSong;
-      if (G.treeSong) { t.classList.add('lights-on'); playSong('tannenbaum'); floatLabel(`🎶 ${SONG_BOOK.tannenbaum.name}`, cx, cy - 30); } else { t.classList.remove('lights-on'); stopSong(); }
+      // v5.8: enfeitar, embrulhar presente ou a música de sempre (luzes + O Pinheirinho)
+      if (G.camera || G.loc !== 'casa') toggleTreeSong(t, cx, cy);
+      else {
+        const pt = clientToSvg(cx, cy);
+        bubbleAt([{ id: 'decorate', icon: '🎄', label: 'Enfeitar', nv: isNew('arvore') }, { id: 'wrap', icon: '🎁', label: 'Presente', nv: isNew('presente') },
+          { id: 'song', icon: G.treeSong ? '🔇' : '🎶', label: G.treeSong ? 'Parar' : 'Música' }], pt.x, pt.y - 20, (id) => {
+          if (id === 'decorate') treeFlow(); else if (id === 'wrap') wrapFlow(); else toggleTreeSong(t, cx, cy);
+        });
+      }
     } else if (t.classList.contains('lights-on') || ['lights', 'tent', 'pine'].includes(name)) t.classList.toggle('lights-on');
     if (['lamp', 'attic-lamp', 'abajur', 'yellowlamp', 'sconceA', 'sconceB', 'lampS', 'pendant'].includes(name)) t.classList.toggle('lamp-on');
     if (beach && G.loc === 'praia' && beach.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
@@ -1609,6 +1632,7 @@ function onFound(cx, cy) {
     return;
   }
   G.found = true;
+  renderDecor(G.h.room);
   updateTravelBadge();
   playerJoin();
   clearTimeout(G.hintTimer);
@@ -1719,6 +1743,177 @@ async function pianoLesson() {
   }
 }
 
+// ---- v5.8: árvore enfeitada e presentes embrulhados ----
+// as gatas e o Ossinho aparecem com o desenho do jogo (cores e patinhas de cada uma)
+const catIcon = (id) => `<span class="gw-cat">${catPortrait(CATS.find((c) => c.id === id))}</span>`;
+const GIFT_TO = [
+  { id: 'papai', icon: '👨', name: 'Papai', how: 'hand', handoff: '📱 Entregue o celular para o papai abrir o presente!', line: 'Agora é a hora do abraço de obrigado! 🤗' },
+  { id: 'mamae', icon: '👩', name: 'Mamãe', how: 'hand', handoff: '📱 Entregue o celular para a mamãe abrir o presente!', line: 'Agora é a hora do abraço de obrigado! 🤗' },
+  { id: 'silvana', icon: '👵', name: 'Vó Silvana', how: 'hand', handoff: '📞 Abra junto com a vó Silvana numa chamada de vídeo!', line: 'Mande um beijo bem grande para a vovó! 😘' },
+  { id: 'rosanne', icon: '👵', name: 'Vó Rosanne', how: 'hand', handoff: '📞 Abra junto com a vó Rosanne numa chamada de vídeo!', line: 'Mande um beijo bem grande para a vovó! 😘' },
+  { id: 'lucia', icon: '👩', name: 'Lúcia', how: 'npc', where: 'Viaje até a casa da Lúcia e toque nela', line: 'Lúcia: Para mim? Que coisa mais linda! Obrigada, querida! 💛' },
+  { id: 'marcio', icon: '🧔', name: 'Márcio', how: 'npc', where: 'Viaje até a casa da Lúcia e toque no Márcio', line: 'Márcio: Um presente? E eu nem precisei pagar! 😜 Valeu!' },
+  { id: 'jessica', icon: '👱‍♀️', name: 'Jéssica', how: 'npc', where: 'Viaje até a casa da Lúcia e toque na Jéssica', line: 'Jéssica: Ai, que fofura! Amei! Obrigada! 😍' },
+  { id: 'tomas', icon: '👶', name: 'Tomás', how: 'npc', where: 'Viaje até a casa da Lúcia e toque no Tomás', line: 'Tomás: Gugu dadá! 😆 (ele amou o barulhinho do papel!)' },
+  { id: 'cereja', icon: catIcon('cereja'), name: 'Cereja', how: 'cat', where: 'Toque na Cereja aqui em casa', line: 'Cereja: Miau! Prrr... 💕 (ela adorou a caixa!)' },
+  { id: 'amora', icon: catIcon('amora'), name: 'Amora', how: 'cat', where: 'Toque na Amora aqui em casa', line: 'Amora: Miaaau! 😻 (ela já entrou na caixa!)' },
+  // o Jack mora no céu estrelado: o presente dele sobe direto da árvore (ou ela entrega tocando nele, quando ele vem visitar)
+  { id: 'jack', icon: catIcon('jack'), name: 'Jack', how: 'sky', handoff: '⭐ Este presente vai subir até o céu estrelado, onde o Jack mora!',
+    line: 'Jack: Miau! ⭐ Prrr... Obrigado! Vou brincar com ele lá no céu estrelado! 💫' },
+  { id: 'ossinho', icon: `<span class="gw-cat"><svg viewBox="-125 -415 250 290" aria-hidden="true">${ossinhoSVG()}</svg></span>`, name: 'Ossinho', how: 'oss', where: 'Vá até a Vila das Abóboras e toque no Ossinho', line: 'Ossinho: Que surpresa assustadoramente linda! 🎃 Obrigado!', need: () => roomOpen(7) },
+];
+const giftTo = (id) => GIFT_TO.find((r) => r.id === id) || { id, icon: '🎁', name: id, how: 'hand', line: '' };
+const giftIndexFor = (who) => (state.gifts || []).findIndex((g) => g.to === who);
+
+// troca só os enfeites, a ponteira e os pacotes da sala (sem refazer a cena)
+function refreshXmas() {
+  const room0 = svg.querySelector('[data-room="0"]');
+  if (!room0) return;
+  const parts = treeParts(state.tree);
+  const deco = room0.querySelector('.tree-deco');
+  if (deco) deco.innerHTML = parts.deco;
+  const top = room0.querySelector('.tree-top');
+  if (top) top.innerHTML = parts.top;
+  const pile = room0.querySelector('.wgifts');
+  if (pile) pile.innerHTML = giftPileInner(state.gifts || []);
+}
+function toggleTreeSong(t, cx, cy) {
+  // luzes acesas + O Pinheirinho; de novo: apaga e para a música
+  G.treeSong = !G.treeSong;
+  if (G.treeSong) { t.classList.add('lights-on'); playSong('tannenbaum'); floatLabel(`🎶 ${SONG_BOOK.tannenbaum.name}`, cx, cy - 30); } else { t.classList.remove('lights-on'); stopSong(); }
+}
+// ela vai até a árvore da sala
+function walkToTree() {
+  return new Promise((res) => {
+    if (!player || G.loc !== 'casa' || Math.floor(player.x / RW) !== 0) { res(); return; }
+    const go = () => { player.face(-1); res(); };
+    if (Math.abs(player.x - 540) > 40 || Math.abs(player.y - 470) > 30) player.walkTo(540, 470, go); else go();
+  });
+}
+async function treeFlow() {
+  markNew('arvore');
+  if (G.loc !== 'casa') { toast('🎄 A árvore de Natal fica na sala da nossa casa!'); return; }
+  await walkToTree();
+  const res = await openTreeEditor({ tree: state.tree, sfx: (n) => play(n) });
+  if (!res) return;
+  if (res === 'reset') delete state.tree; else state.tree = res;
+  state.stats.tree = (state.stats.tree || 0) + 1;
+  save();
+  refreshXmas();
+  checkMedals();
+  const t = svg.querySelector('[data-room="0"] [data-toy="tree"]');
+  if (t) {
+    t.classList.add('lights-on');
+    const b = t.getBoundingClientRect();
+    burst(b.x + b.width / 2, b.y + b.height / 3, ['✨', '⭐', '🎄', '💖'], 16);
+  }
+  play('sparkle');
+  if (player) { const hc = headClient(); floatLabel('Ficou linda! 🎄', hc.x, hc.y - 20); }
+}
+async function wrapFlow() {
+  markNew('presente');
+  if (G.loc !== 'casa') { toast('🎁 Os presentes ficam debaixo da árvore, na sala da nossa casa!'); return; }
+  state.gifts = state.gifts || [];
+  if (state.gifts.length >= MAX_GIFTS) { toast(`🎁 Já tem ${MAX_GIFTS} presentes debaixo da árvore! Entregue algum antes de embrulhar outro.`, 3600); return; }
+  await walkToTree();
+  const g = await openGiftWrap({ recipients: GIFT_TO.filter((r) => !r.need || r.need()), from: nome(), sfx: (n) => play(n) });
+  if (!g) return;
+  state.gifts.push(g);
+  state.stats.wrapped = (state.stats.wrapped || 0) + 1;
+  save();
+  refreshXmas();
+  play('reward');
+  const R = giftTo(g.to);
+  setTimeout(() => toast(`🎁 O presente para ${R.name} está debaixo da árvore!<br>${R.how === 'hand' ? 'Toque nele para entregar.' : R.how === 'sky' ? 'Toque nele para mandar para o céu estrelado! ⭐' : `${R.where} para entregar.`}`, 4200), 400);
+}
+function onWrappedGift(el, cx, cy) {
+  const g = (state.gifts || [])[+el.dataset.g];
+  if (!g) return;
+  boing(el);
+  play('jingle');
+  const R = giftTo(g.to);
+  const pt = clientToSvg(cx, cy);
+  floatLabel(`Para: ${R.name}`, cx, cy - 40);
+  const give = R.how === 'hand' ? { id: 'give', icon: '🎁', label: 'Entregar' } : R.how === 'sky' ? { id: 'give', icon: '⭐', label: 'Mandar pro céu' } : { id: 'where', icon: '📍', label: 'Como entregar' };
+  bubbleAt([give, { id: 'unwrap', icon: '↩️', label: 'Desembrulhar' }], pt.x, pt.y - 50, (id) => {
+    if (id === 'give') deliverGift(g.to, g);
+    if (id === 'where') toast(`🎁 Este presente é para ${R.name}!<br>${R.where} para entregar.`, 4200);
+    if (id === 'unwrap') {
+      const j = state.gifts.indexOf(g);
+      if (j >= 0) state.gifts.splice(j, 1);
+      save();
+      refreshXmas();
+      toast('↩️ Presente desembrulhado. Dá para embrulhar outro!');
+    }
+  });
+}
+// entrega: abre o pacote (a pessoa, o bicho ou o Ossinho "abre" com a ajuda dela)
+let giving = false;
+async function deliverGift(who, gift = null) {
+  const list = state.gifts || [];
+  const g = gift || list[giftIndexFor(who)];
+  if (!g || giving) return false;
+  giving = true;
+  closeBubble();
+  const R = giftTo(who);
+  await openGiftReveal({ gift: g, face: R.icon, name: R.name, line: R.line, handoff: R.handoff || '', sky: R.how === 'sky', sfx: (n) => play(n) });
+  giving = false;
+  const j = list.indexOf(g);
+  if (j >= 0) list.splice(j, 1);
+  state.giftsGiven = [...(state.giftsGiven || []), { to: who, item: g.item, t: Date.now() }];
+  save();
+  refreshXmas();
+  checkMedals();
+  if (player) { const hc = headClient(); burst(hc.x, hc.y, ['💖', '🎁', '✨'], 12); }
+  return true;
+}
+
+// ---- v5.8: modo decorar (só enfeites; os móveis nunca mudam de lugar) ----
+// perto do esconderijo de hoje os enfeites ficam clarinhos, para não tampar a Charllotte
+function renderDecor(i) {
+  const g = svg.querySelector(`[data-decor="${i}"]`);
+  if (!g) return;
+  const list = (state.decor || {})[i] || [];
+  let ghost = null;
+  if (!G.found && G.h && G.h.room === i) { const f = faceCenter(G.h); ghost = { x: f.x - i * RW, y: f.y }; }
+  g.innerHTML = list.length ? decorLayerInner(list, { ghost }) : '';
+}
+function renderAllDecor() { Object.keys(state.decor || {}).forEach((i) => renderDecor(+i)); }
+// um enfeite especial por missão cumprida (sem missões: um a cada vez que ela acha a Charllotte)
+const specialsUnlocked = () => Math.min(DECOR_SPECIALS.length, missionsOn() ? Object.keys(state.missions || {}).length : foundCount());
+async function decorFlow() {
+  markNew('decor');
+  if (!player || G.camera || G.decorating) return;
+  closeBubble();
+  clearSpeech();
+  G.decorating = true;
+  const res = await openDecorMode({
+    stage, game: $('#game'), svg, RW, RH,
+    room: () => G.room,
+    goRoom: (i) => goRoom(i),
+    canGo: (i) => i >= LOC().first && i <= Math.min(LOC().last, maxOpenRoom()),
+    roomLabel: (i) => `${ROOMS[i].icon} ${ROOMS[i].name}`,
+    list: (i) => (state.decor || {})[i] || [],
+    setList: (i, arr) => {
+      state.decor = { ...(state.decor || {}) };
+      if (arr.length) state.decor[i] = arr; else delete state.decor[i];
+      save();
+    },
+    specials: () => specialsUnlocked(),
+    specialHint: () => (missionsOn()
+      ? `🎯 Cada missão secreta cumprida dá um enfeite especial! Você já cumpriu ${Object.keys(state.missions || {}).length}.`
+      : '⭐ Cada vez que você acha a Charllotte, ganha um enfeite especial!'),
+    clientToSvg, play, toast, render: (i) => renderDecor(i),
+  });
+  G.decorating = false;
+  if (res && res.added) {
+    state.stats.decorPlaced = (state.stats.decorPlaced || 0) + res.added;
+    save();
+    checkMedals();
+  }
+  if (player) { const hc = headClient(); floatLabel('Ficou lindo! 🎨', hc.x, hc.y - 20); }
+}
+
 function onPianoKey(el, cx, cy) {
   const i = +el.dataset.note;
   if (player) {
@@ -1748,6 +1943,7 @@ function onOssinho(el) {
   boing(el);
   play('bones');
   vibrate(15);
+  if (giftIndexFor('ossinho') >= 0 && !G.camera) { setTimeout(() => deliverGift('ossinho'), 600); return; }
   const h = G.h;
   let text = OSSINHO_LINES[Math.floor(Math.random() * OSSINHO_LINES.length)];
   if (!G.found && Math.random() < 0.3) text = `Psiu! Acho que vi a Charllotte ${ROOMS[h.room].prep}!`;
@@ -1763,6 +1959,7 @@ function onCat(id) {
     const side = player.x < c.x ? -1 : 1;
     player.walkTo(c.x + side * 70, clampGround(c.y + 6), () => { player.face(c.x - player.x); player.doAct('pet'); });
   }
+  if (giftIndexFor(id) >= 0 && !G.camera) { play('meow'); setTimeout(() => deliverGift(id), 900); return; }
   if (c.special) setTimeout(() => { if (cats.toss()) play('whoosh'); }, 700);
   play('meow');
   setTimeout(() => play('purr'), 550);
@@ -1970,7 +2167,7 @@ function roomActions(room) {
   const ac = (fn, ...args) => () => acts && acts[fn](...args);
   const lctx = (id) => () => lucia && lucia.ctx(id);
   switch (room) {
-    case 0: return [A('lareira', '🔥', 'Lareira', sp('fire')), A('caixinha', '🎶', 'Caixinha', toyA('musicbox')), A('carta', '📮', 'Carta', () => playerNear(568, 380, { then: () => santaFlow() }))];
+    case 0: return [A('arvore', '🎄', 'Enfeitar', () => treeFlow()), A('presente', '🎁', 'Presente', () => wrapFlow()), A('lareira', '🔥', 'Lareira', sp('fire')), A('caixinha', '🎶', 'Caixinha', toyA('musicbox')), A('carta', '📮', 'Carta', () => playerNear(568, 380, { then: () => santaFlow() }))];
     case 1: return [A('biscoitos', '🍪', 'Biscoitos', ac('cookies')), A('lanche', '🍽️', 'Lanchar', sp('table'))];
     case 2: return [A('banho', '🚿', 'Banho', sp('duck')), A('dentes', '🪥', 'Dentes', sp('sink')), A('bolhas', '🫧', 'Bolhas', ac('soapBubbles'))];
     case 3: return [A('dormir', '😴', 'Dormir', sp('bed')), A('piano', '🎹', 'Piano', () => pianoLesson()), A('historia', '📖', 'Historinha', ac('story', { stand: [3 * RW + 700, 452], at: [3 * RW + 700, 294], z: 320 })),
@@ -2024,7 +2221,7 @@ function openBubble(page = 0) {
       items = [...FACES.map((f) => ({ id: `face:${f.id}`, icon: f.icon, label: f.label })), { id: 'more', icon: '⬅️', label: 'Voltar' }];
     } else {
       const snake = myLook().neck === 'cobra' ? [{ id: 'snake', icon: '🐍', label: 'Cobrinha' }] : [];
-      items = [...ctxItems.slice(free), { id: 'jump', icon: '🦘', label: 'Pular' }, { id: 'acro', icon: '🤸', label: acts ? acts.acroLabel() : 'Estrela' },
+      items = [...ctxItems.slice(free), { id: 'decor', icon: '🎨', label: 'Decorar' }, { id: 'jump', icon: '🦘', label: 'Pular' }, { id: 'acro', icon: '🤸', label: acts ? acts.acroLabel() : 'Estrela' },
         { id: 'singmenu', icon: '🎤', label: 'Cantar' }, { id: 'facemenu', icon: '😜', label: 'Caretas' }, ...snake,
         { id: 'wave', icon: '👋', label: 'Oi!' }, { id: 'cats', icon: '🐱', label: 'Chamar gatas' }, { id: 'back', icon: '⬅️', label: 'Voltar' }];
     }
@@ -2134,6 +2331,9 @@ function bubbleAction(id) {
     case 'singmenu':
       play('tap');
       openBubble('sing');
+      return null;
+    case 'decor':
+      decorFlow();
       return null;
     case 'facemenu':
       play('tap');
@@ -2957,6 +3157,9 @@ const MEDALS = [
   { id: 'hashi', icon: '🥢', name: 'Mestre do hashi', desc: 'Pegar todas as peças no desafio do hashi', ok: () => (state.stats.hashiMaster || 0) >= 1 },
   { id: 'pianista', icon: '🎹', name: 'Pianista', desc: 'Tocar uma música inteira no piano do quarto', ok: () => Object.keys(state.pianoDone || {}).length >= 1 },
   { id: 'missoes', icon: '🎯', name: 'Elfa ajudante', desc: 'Cumprir 5 missões secretas', ok: () => Object.keys(state.missions || {}).length >= 5 },
+  { id: 'arvore', icon: '🎄', name: 'Árvore linda', desc: 'Enfeitar a árvore de Natal da sala', ok: () => (state.stats.tree || 0) >= 1 },
+  { id: 'noel', icon: '🎁', name: 'Ajudante do Noel', desc: 'Embrulhar e entregar 3 presentes', ok: () => (state.giftsGiven || []).length >= 3 },
+  { id: 'decoradora', icon: '🎨', name: 'Decoradora', desc: 'Colocar 10 enfeites no modo decorar', ok: () => (state.stats.decorPlaced || 0) >= 10 },
 ];
 
 function bumpStat(name) {
@@ -2984,7 +3187,7 @@ function renderKidMedals() {
   const cols = ['#2E5BD6', '#E0213B', '#1FA35A', '#FFD23F', '#A882E8'];
   g.innerHTML = MEDALS.map((m, i) => {
     const x = 520 + (i % 6) * 14.5;
-    const y = 160 + Math.floor(i / 6) * 42;
+    const y = 160 + Math.floor(i / 6) * 33;
     const got = state.medals[m.id];
     return `<circle cx="${x}" cy="${y}" r="1.6" fill="#8C5A3C"/>` + (got ? `<g class="kid-medal"><path d="M${x - 4} ${y} L${x} ${y + 16} L${x + 4} ${y} Z" fill="${cols[i % 5]}"/>
       <circle cx="${x}" cy="${y + 22}" r="7.5" fill="#F2C14E" stroke="#C99400" stroke-width="1.2"/><text x="${x}" y="${y + 25.2}" font-size="8" text-anchor="middle">${m.icon}</text></g>` : '');
@@ -3324,6 +3527,7 @@ acts = initActs({
 lucia = initLucia({
   svg, state, save, get G() { return G; }, player: () => player, play, playSong, stopSong, floatLabel, burst, toast, speechAt, svgToClient, clientToSvg,
   actorsLayer, headClient, checkMedals, closeBubble, bubbleAt, openCloset, openModal, addOverlaySVG, isNew, markNew,
+  giftFor: (who) => giftIndexFor(who) >= 0, deliverGift: (who) => deliverGift(who),
   flash: () => { const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); },
   goSpot: (name, room) => { const s = spotFor(name, room); if (s) goSpot(s); },
   elevator: (to) => elevatorWalk(to),
@@ -3555,12 +3759,14 @@ async function completeMission(d) {
   const m = missionFor(d);
   state.missions = { ...(state.missions || {}), [keyOf(d)]: { id: m.id, t: Date.now() } };
   save();
+  const spNew = DECOR_SPECIALS[Object.keys(state.missions).length - 1];
   play('reward');
   vibrate([30, 50, 30]);
   if (player && $('#game').offsetParent) { const hc = headClient(); burst(hc.x, hc.y, [m.sticker, '⭐', '🎉', '💖'], 16); }
   checkMedals();
   const a = await openModal(`<div class="hint-card"><div class="hint-icon">${m.sticker}</div><div><h2>Missão cumprida!</h2>
     <p>Você é uma elfa ajudante de verdade! Ganhou o adesivo <span class="emoji-big">${m.sticker}</span> para decorar as fotos.</p>
+    ${spNew ? `<p>E um enfeite especial para o 🎨 modo decorar: <span class="emoji-big">${spNew.icon}</span></p>` : ''}
     <p class="small">Quer guardar uma foto da missão no álbum?</p>
     <div class="row"><button class="big-btn grey" data-answer="no">Agora não</button><button class="big-btn blue" data-answer="photo">📷 Tirar foto</button></div></div></div>`);
   if (a === 'photo') await realPhotoFlow(d, 'mis');

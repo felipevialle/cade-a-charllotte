@@ -667,13 +667,31 @@ export function initLucia(api) {
     const n = npcs[who];
     if (!isBaby && !n) return;
     if (isBaby && baby && baby.held) { api.toast('🤱 A Jéssica está com o Tomás no colo.', 2200); return; }
-    const items = MENUS[who];
+    // v5.8: se ela embrulhou um presente para esta pessoa, aparece "Presente" primeiro
+    const hasGift = api.giftFor && api.giftFor(who);
+    const items = (hasGift ? [['gift', '🎁', 'Presente']] : []).concat(MENUS[who]);
     const anchor = isBaby ? { x: baby.x, y: baby.y - 210 } : headOf(n);
-    api.bubbleAt(items.map(([id, icon, label]) => ({ id, icon, label: id === 'swing' && baby && baby.swingOn ? 'Desligar' : label, nv: id === 'dinner' && api.isNew('jantar') })), anchor.x, anchor.y, (id) => {
+    api.bubbleAt(items.map(([id, icon, label]) => ({ id, icon, label: id === 'swing' && baby && baby.swingOn ? 'Desligar' : label, nv: (id === 'dinner' && api.isNew('jantar')) || id === 'gift' })), anchor.x, anchor.y, (id) => {
       if (id === 'dinner') api.markNew('jantar');
+      if (id === 'gift') { giveGift(who); return; }
       if (isBaby) babyAction(id); else npcAction(who, id);
     });
     if (n) { faceKid(n); n.talkUntil = 0; }
+  }
+
+  // entregar o presente embrulhado lá em casa
+  function giveGift(who) {
+    const n = npcs[who];
+    const pl = P();
+    const go = () => {
+      if (pl) pl.doAct('wave');
+      api.deliverGift(who).then((ok) => {
+        if (!ok || !active) return;
+        if (n) { doNpc(n, 'hug', 2.4); burstAt(n.x, n.y - 220, ['💛', '🎁', '✨'], 10); }
+        else if (baby) burstAt(baby.x, baby.y - 160, ['💛', '🎁', '✨'], 10);
+      });
+    };
+    if (n && pl) kidTo(n, go); else go();
   }
 
   // brinquedos dos cômodos (devolve true quando já tratou)

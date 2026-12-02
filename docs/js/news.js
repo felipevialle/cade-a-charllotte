@@ -4,6 +4,20 @@
 
 export const CHANGES = [
   {
+    v: '5.8',
+    items: [
+      { id: 'arvore', icon: '🎄', title: 'Enfeitar a árvore', text: 'Agora a árvore da sala é sua! Escolha bolinhas, enfeites, a cor do pisca-pisca e o que vai lá no alto: estrela, anjinho, laço...', go: 'arvore', goLabel: '🎄 Enfeitar agora' },
+      { id: 'presente', icon: '🎁', title: 'Embrulhar presentes', text: 'Escolha o presente, a caixa, o papel, passe o durex e a fita! Depois entregue para a família, para a turma da Lúcia, para as gatinhas, para o Jack lá no céu estrelado ⭐ ou para o Ossinho.', go: 'presente', goLabel: '🎁 Embrulhar um' },
+      { id: 'decor', icon: '🎨', title: 'Modo decorar', text: 'No balão ➕ Mais tem 🎨 Decorar: coloque guirlandas, meias, bonecos de neve e muito mais em qualquer cômodo, de qualquer casa!', go: 'decor', goLabel: '🎨 Decorar agora' },
+      { id: 'especiais', icon: '⭐', title: 'Enfeites especiais', text: 'Cada missão secreta cumprida dá um enfeite especial para o modo decorar. Tem rena, cobrinha, unicórnio... 🦌🐍🦄' },
+    ],
+    parents: [
+      '🎁 Presentes para o <b>papai, a mamãe e as avós</b> abrem com um “passe o celular”: quem recebe toca três vezes para rasgar o papel.',
+      '🎨 No modo decorar ela só coloca enfeites: os móveis nunca mudam de lugar. Perto do esconderijo do dia os enfeites ficam clarinhos, para não tampar a Charllotte.',
+      '⭐ Se as missões estiverem desligadas, os enfeites especiais chegam conforme ela acha a Charllotte.',
+    ],
+  },
+  {
     v: '5.7',
     items: [
       { id: 'piano', icon: '🎹', title: 'Aprender piano', text: 'No piano do seu quarto, a tecla certa acende e espera você tocar. Tem Brilha, brilha, estrelinha, Jingle Bells e The First Noel!', go: 'piano', goLabel: '🎹 Tocar agora' },

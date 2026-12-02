@@ -6,6 +6,7 @@ import { ossinhoHead } from './ossinho.js';
 import { beachInside, BEACH_IN_CSS, BEACH_IN_KEYS, BEACH_IN_MESS } from './beach-in.js';
 import { beachOutside, BEACH_OUT_CSS, BEACH_OUT_KEYS, BEACH_OUT_MESS } from './beach-out.js';
 import { luciaRooms, LUCIA_CSS, LUCIA_KEYS, LUCIA_MESS } from './lucia-rooms.js';
+import { treeParts, giftPileSVG } from './xmas.js';
 
 export const RW = 1100;
 export const RH = 540;
@@ -171,23 +172,10 @@ function bulbsOnCurve([x0, y0], [x1, y1], [x2, y2], step, offset = 4, shape = 'c
 }
 
 // ---------- SALA ----------
-function xmasTree() {
-  const cx = 380;
-  const layer = (top, bot, hw) =>
-    p(`M${cx} ${top} L${cx + hw} ${bot} Q${cx} ${bot + 18} ${cx - hw} ${bot} Z`, '#2FA35F', 'stroke="#2FA35F" stroke-width="14" stroke-linejoin="round"') +
-    p(`M${cx} ${top} L${cx + hw} ${bot} Q${cx + hw * 0.55} ${bot + 12} ${cx + 4} ${bot + 17} Z`, '#24894F');
-  const garl = [[[cx - 46, 140], [cx, 162], [cx + 46, 128]], [[cx - 74, 236], [cx, 264], [cx + 78, 220]], [[cx - 102, 340], [cx, 374], [cx + 106, 322]]];
-  const gar = garl.map(([a, b, d]) => line(`M${a} Q${b} ${d}`, '#F2C14E', 3.5)).join('');
-  const bulbs = garl.map(([a, b, d]) => bulbsOnCurve(a, b, d, 0.15, 4)).join('');
-  const balls = [[342, 128, '#D9263D'], [418, 120, '#F2C14E'], [326, 196, '#3E7CE0'], [436, 210, '#FF6FA3'], [372, 184, '#F2C14E'], [298, 292, '#F2C14E'],
-    [382, 286, '#D9263D'], [458, 300, '#3E7CE0'], [282, 344, '#FF6FA3'], [474, 348, '#D9263D'], [352, 330, '#3E7CE0'], [412, 244, '#D9263D'], [318, 252, '#F2C14E'], [430, 330, '#F2C14E']]
-    .map(([x, y, col]) => r(x - 3, y - 12, 6, 5, '#C2922A', 1) + c(x, y, 9, col) + c(x - 3, y - 3, 2.6, '#fff', 'opacity=".75"')).join('');
-  const star = p(starPath(cx, 46, 26, 11), '#FFD23F', 'stroke="#F2A900" stroke-width="3" stroke-linejoin="round"') + c(cx - 6, 39, 3.5, '#fff', 'opacity=".7"');
-  return toy('tree',
-    r(cx - 10, 356, 20, 18, '#8C5A3C') + layer(190, 362, 118) + layer(112, 252, 90) + layer(52, 152, 62) +
-    slot('treeBranch') + gar + balls + bulbs + star + slot('treeTop') +
-    p(`M${cx - 34} 370 L${cx + 34} 370 L${cx + 27} 410 L${cx - 27} 410 Z`, '#D9263D') + r(cx - 38, 366, 76, 11, '#F2C14E', 5),
-    'jingle', 'lights-on');
+// a árvore pode ter sido enfeitada pela criança (v5.8): os enfeites ficam em grupos próprios para trocar sem refazer a cena
+function xmasTree(tree) {
+  const t = treeParts(tree);
+  return toy('tree', t.base + slot('treeBranch') + `<g class="tree-deco">${t.deco}</g><g class="tree-top">${t.top}</g>` + slot('treeTop') + t.pot, 'jingle', 'lights-on');
 }
 
 function sala(F) {
@@ -271,7 +259,7 @@ function sala(F) {
 
   return base('#FFE2D6', stripes, woodFloor('#E8B27A', '#CF9761'), '#FFD2C2') +
     rug(600, 474, 360, 54, '#D9263D', '#F05A6E') + win + curtains + slot('picture') + frame + lamp + fireplace + stockings + plant(628, 404, 0.72) +
-    xmasTree() + presents + train + slot('train') + mailbox + sofa + slot('sofaTop') + table +
+    xmasTree(F.tree) + presents + train + slot('train') + mailbox + sofa + slot('sofaTop') + table + giftPileSVG(F.gifts) +
     (F.has('globe') ? toy('globe', r(210, 236, 44, 12, '#8C5A3C', 4) + r(214, 232, 36, 6, '#A8703F', 3) + c(232, 214, 20, '#D6F1FF') +
       p('M214 222 Q232 214 250 222 Q248 234 232 234 Q216 234 214 222 Z', '#FFFFFF') + p('M226 222 L232 204 L238 222 Z', '#2FA35F') +
       c(224, 206, 1.8, '#fff') + c(240, 210, 1.6, '#fff') + c(233, 200, 1.5, '#fff') + line('M219 204 Q222 198 228 197', '#fff', 2.5, 'opacity=".8"'), 'sparkle') : '') +
@@ -1264,7 +1252,7 @@ export function houseSVG(F = new Set()) {
     <clipPath id="clipChair842"><rect x="804" y="298" width="76" height="74" rx="22"/></clipPath>
     <clipPath id="clipChair1012"><rect x="974" y="298" width="76" height="74" rx="22"/></clipPath>
   </defs>`;
-  const wrap = (s, i) => `<g data-room="${i}" transform="translate(${i * RW} 0)">${s}<g class="keys" data-keys="${i}"></g><g class="messes" data-mess="${i}"></g><g class="trail" data-trail="${i}"></g><g class="lockslot" data-lockslot="${i}"></g></g>`;
+  const wrap = (s, i) => `<g data-room="${i}" transform="translate(${i * RW} 0)">${s}<g class="decor-layer" data-decor="${i}"></g><g class="keys" data-keys="${i}"></g><g class="messes" data-mess="${i}"></g><g class="trail" data-trail="${i}"></g><g class="lockslot" data-lockslot="${i}"></g></g>`;
   const home = [sala(F), cozinha(), banheiro(), quarto(F), escritorio(F), quintal(F), sotao(F)].map((s, i) => wrap(s, i)).join('');
   const vilaRoom = wrap(vila(), 7);
   const beach = [...beachInside(KIT, F), ...beachOutside(KIT, F)].map((s, k) => wrap(s, LOCATIONS.praia.first + k)).join('');

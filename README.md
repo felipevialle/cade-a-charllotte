@@ -1,0 +1,274 @@
+# 🎄 Cadê a Charllotte?
+
+Um jogo de Natal feito em família: toda manhã de dezembro a elfa **Charllotte** se esconde numa casa virtual, e a criança procura, acha, tira uma foto e monta um álbum de polaroides até o Natal.
+
+**▶️ Jogar agora:** https://felipevialle.github.io/cade-a-charllotte/
+
+<p align="center">
+  <img src="imagens/tela-inicial.png" alt="Tela inicial do jogo: a elfa Charllotte acenando ao lado do título 'Cadê a Charllotte?' e dos botões Procurar a Charllotte, Álbum e Carta pro Papai Noel" width="820">
+</p>
+
+Ele é pensado para uma criança de 8 anos jogando no celular Android dos pais, **com a tela deitada**. Funciona sem internet depois da primeira visita e não tem anúncios, contas nem servidor.
+
+---
+
+## Sumário
+
+- [A ideia](#a-ideia)
+- [Como jogar](#como-jogar)
+- [O que tem no jogo](#o-que-tem-no-jogo)
+- [Área dos pais](#área-dos-pais)
+- [Instalar no celular](#instalar-no-celular)
+- [Privacidade](#privacidade)
+- [Como funciona por dentro](#como-funciona-por-dentro)
+- [Estrutura dos arquivos](#estrutura-dos-arquivos)
+- [Rodar no computador](#rodar-no-computador)
+- [Publicar uma versão nova](#publicar-uma-versão-nova)
+- [Regras do projeto](#regras-do-projeto)
+- [Histórico de versões](#histórico-de-versões)
+- [Créditos](#créditos)
+
+---
+
+## A ideia
+
+A família tem uma elfa de pano de verdade, a Charllotte: cabelo loiro chanel, gorro vermelho com pompom, jaqueta branca, saia vermelha e meia listrada. O jogo traz essa elfa para dentro de uma casa desenhada, no clima de jogos como o Toca Boca, mas com desenhos próprios.
+
+- **Dia 1 é o primeiro dia que a criança joga**, e não uma data fixa. Cada dia novo libera às 6h da manhã.
+- São **26 esconderijos**, da chegada até a despedida. Depois do último dia os esconderijos se misturam e o jogo continua.
+- **O objetivo nunca muda:** achar a Charllotte e fotografar. Todo o resto (passear, vestir, brincar, viajar) é para curtir entre uma caça e outra.
+
+## Como jogar
+
+1. Na tela inicial, toque em **Procurar a Charllotte!**. Ela deixa um bilhete com uma pista (nos dias mais difíceis, é uma charada).
+2. Ande pela casa tocando no chão. Toque nos móveis para abrir gavetas, armários e caixas.
+3. Cada toque diz se você está perto: **❄️ Frio → 🌤️ Morno → ♨️ Quente → 🔥 Pelando!**
+4. Achou? Toque nela, mas **não encoste muito**: a regra das elfas é que ela perde a magia! ✨
+5. Tire a **📸 foto**. Com o rostinho dela inteiro e bem no meio do visor, a foto ganha 3 estrelas. Enfeite a polaroide com adesivos e guarde no **📔 álbum**.
+
+Também dá para ganhar:
+
+| | |
+|---|---|
+| 🗝️ **Chaves douradas** | Achar a Charllotte, foto de 3 estrelas, arrumar a bagunça e a chave escondida do dia. As chaves abrem cômodos novos. |
+| 🧹 **Bagunça do dia** | Ela deixa umas coisas fora do lugar; arrumar dá chave. |
+| 🎁 **Novidade do dia** | Depois de achar a elfa, abre um presente: um acessório, um bichinho, um cômodo, um pacote de adesivos... |
+| 🎯 **Missão secreta** | Uma tarefa gentil para fazer no mundo de verdade (dar um abraço, fazer um desenho, ajudar a pôr a mesa). Quem confirma é a própria criança. |
+| 🏅 **Medalhas** | Ficam penduradas no escritório, ao lado das medalhas de futebol do papai. |
+
+Cuidado com as **Charllottes falsas**: elas têm roupa de outra cor! Se travar, o **💡** dá uma dica. A partir de certo dia, as pegadas no chão só aparecem depois da dica.
+
+## O que tem no jogo
+
+### Lugares
+
+Toque em **✈️ Viajar** para abrir o mapa.
+
+| Lugar | Cômodos | Como chega |
+|---|---|---|
+| 🏠 **Nossa casa** | Sala, cozinha, banheiro, quarto, escritório, quintal (abre com 6 chaves) e sótão (abre com 15 chaves) | É onde tudo começa |
+| 🏖️ **Casa de Praia** (Frade, Angra dos Reis) | Quarto, suíte, sala, gramado com marina e churrasqueira, piscina com a Sorveteria Rochinha e praia | Viagem de carro, com túnel na serra |
+| 🏢 **Casa da Lúcia** (Botafogo, Rio) | Portaria com lago de carpas, sala, quarto da Lúcia e quarto do bebê Tomás | Minijogo de bike: incline o celular para desviar |
+| 🎃 **Vila das Abóboras** | Uma ilha mágica que flutua nas nuvens | Portal mágico. Abre com 25 chaves e a chave de abóbora do sótão |
+| 👵 Casas das avós | No mapa, ainda trancadas | Em breve |
+
+Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se esconde nesse lugar.
+
+### Quem mora no jogo
+
+- **A criança**, com um avatar que ela mesma monta no provador: cabelo, roupas, sapatos, maquiagem e acessórios. Tem até orelhas de elfa e uma cobrinha (píton) no pescoço. Ela anda, corre, dorme, come, dança, canta, faz careta, dá estrela e carrega objetos com o dedo.
+- **As gatinhas da família:**
+  - **Cereja** é magrinha e preta;
+  - **Amora** é preta, de patinhas brancas;
+  - **Jack**, de "smoking" preto e branco com coleira de estrela, mora no céu estrelado e vem visitar.
+- **Ossinho**, um esqueletinho fofo vestido de Papai Noel, mora na Vila das Abóboras. É um personagem original do jogo.
+- **Na casa da Lúcia** moram a Lúcia, o Márcio (implicante, mas divertido), a Jéssica e o bebê Tomás, que chora de vez em quando e precisa de colo. As gatinhas não vão lá: o Tomás ainda não pode ficar perto de bichos.
+
+### Brincadeiras e minijogos
+
+- **Balão de ações**: toque na criança para abrir. Cada cômodo tem as suas: lareira, biscoitos, bolhas de sabão, banho, historinha, ioga, boneco de neve, anjo de neve, castelo de areia, pipa...
+- **🎹 Piano "toque junto"**: a tecla certa acende e espera, sem pressa. Tem Brilha, Brilha, Estrelinha, Jingle Bells e The First Noel.
+- **🎄 Enfeitar a árvore**: bolinhas, enfeites, a cor do pisca-pisca e a ponteira (estrela, anjinho, laço, coração ou floco de neve).
+- **🎁 Embrulhar presentes**: escolher o presente, a caixa, o papel, passar o durex e a fita. Depois é só entregar:
+  - para o papai, a mamãe e as avós, passando o celular para eles abrirem;
+  - para a turma da Lúcia, as gatinhas, o Jack (o pacote sobe para o céu estrelado ⭐) ou o Ossinho, dentro do jogo.
+- **🎨 Modo decorar**: guirlandas, meias, bonecos de neve, pisca-pisca e bandeirinhas em qualquer cômodo, de qualquer lugar. Só entram enfeites: os móveis nunca mudam de lugar. Cada missão cumprida dá um enfeite especial.
+- **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
+- **🚲 Bike** até a casa da Lúcia, **🚗 carro** até a praia e **🌀 portal** até a Vila.
+- **📞 Chamada de vídeo com o Polo Norte**, **✏️ quadro branco** para desenhar e **📚 guias de viagem** que dão cartões-postais.
+- **🎶 Músicas de Natal** de domínio público pela casa. No balão da árvore tem O Pinheirinho, com o pisca-pisca!
+
+### Coleções e lembranças
+
+- **📔 Álbum de polaroides**: uma foto por dia, com adesivos. Dá para baixar o álbum inteiro.
+- **📷 Charllotte de verdade**: uma foto da elfa de pano, tirada com a câmera do celular, fica ao lado da foto do jogo, com moldura e adesivos.
+- **📮 Carta para o Papai Noel**: a criança escreve, e os pais respondem pela Área dos pais.
+- **🏅 Medalhas**, **✉️ cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
+
+## Área dos pais
+
+Na tela inicial, **toque 5 vezes no título "Cadê a Charllotte?"** e responda uma continha.
+
+| Opção | O que faz |
+|---|---|
+| Nome da criança | Aparece nos bilhetes, na plaquinha do quarto e nas fotos |
+| Ler em voz alta | A Charllotte lê os bilhetes com a voz do celular |
+| 🎯 Missões do mundo real | Liga ou desliga as missões depois de achar a elfa |
+| 📍 Onde a família está? | Casa, Casa de Praia ou Casa da Lúcia: a Charllotte se esconde lá |
+| 🎯 Dificuldade da caça | **Fácil**, **Médio** (padrão) ou **Difícil**. Muda o tamanho da elfa, as charadas, a demora da dica, as falsas e os esconderijos dentro dos móveis |
+| 💾 Cópia do progresso | **Salvar uma cópia** baixa um arquivo `.json` com tudo, inclusive as fotos. **Restaurar cópia** leva o jogo para outro celular |
+| 📮 Carta do Papai Noel | Mostra a carta da criança; a resposta escrita aqui aparece no dia 24/12 |
+| Liberar tudo / Apagar tudo | Para testar ou recomeçar |
+
+> 💡 Vale salvar uma cópia de vez em quando. Limpar os dados do navegador apaga o progresso, e com a cópia dá para recuperar.
+
+## Instalar no celular
+
+1. Abra o link do jogo no **Chrome** do Android.
+2. No menu ⋮, toque em **Adicionar à tela inicial** (ou **Instalar app**).
+3. Pronto: o ícone abre o jogo em tela cheia e deitado, e ele funciona até sem internet.
+
+Quando há internet, o jogo busca a versão nova sozinho e a Charllotte avisa com a cartinha **"✨ Chegou coisa nova!"**.
+
+## Privacidade
+
+- **Tudo fica no próprio celular.** O progresso fica no `localStorage` e as fotos no `IndexedDB` do navegador. Não existe servidor, conta, rastreamento nem anúncio.
+- O **nome da criança** é digitado no celular e nunca aparece no código nem neste repositório.
+- As **fotos de verdade** (câmera) ficam só no aparelho; elas só saem do celular se os pais salvarem uma cópia ou compartilharem uma foto.
+- Não há fotos reais de pessoas no repositório. Tudo o que aparece na tela é desenhado em código.
+- A única coisa buscada fora do site são as fontes (Google Fonts). Depois da primeira visita, elas também ficam guardadas para usar offline.
+
+## Como funciona por dentro
+
+- **HTML, CSS e JavaScript puro**, com módulos ES. Não tem framework, dependência nem etapa de build: o que está em `docs/` é exatamente o que vai para o ar.
+- **Todos os desenhos são SVG feitos em código**: a casa, os móveis, a elfa, o avatar, as gatinhas, os enfeites... O repositório não tem nenhuma imagem de cenário.
+- **Os sons são sintetizados** com a Web Audio API (não há arquivos de áudio). As músicas são de domínio público, tocadas nota a nota.
+- **A voz** da Charllotte usa a síntese de fala do próprio celular (`speechSynthesis`).
+- **A cena é um SVG só**, com cada cômodo medindo 1100 × 540 unidades, lado a lado. O cômodo `i` começa em `x = i × 1100`. A câmera é o `viewBox`, e só o lugar atual fica visível.
+
+  | Índices | Lugar |
+  |---|---|
+  | 0–6 | Nossa casa (0 sala, 1 cozinha, 2 banheiro, 3 quarto, 4 escritório, 5 quintal, 6 sótão) |
+  | 7 | Vila das Abóboras |
+  | 8–13 | Casa de Praia |
+  | 14–17 | Casa da Lúcia |
+
+- **As fotos** recortam um pedaço da cena SVG e viram uma polaroide JPEG num `<canvas>`.
+- **Funciona offline** com um *service worker* que busca primeiro na rede (para pegar atualizações) e cai no cache sem internet.
+- **O progresso salvo nunca pode quebrar.** Cada campo novo do estado tem um valor padrão, e versões novas leem sem problema o que as antigas gravaram.
+
+## Estrutura dos arquivos
+
+```
+README.md                este arquivo
+imagens/                 imagens do README (ficam fora do site)
+docs/                    ← publicado pelo GitHub Pages
+├── index.html           telas (início, jogo, álbum, modais)
+├── manifest.webmanifest PWA: nome, ícones, tela cheia e deitada
+├── sw.js                service worker (cache offline)
+├── css/style.css        todo o visual das telas
+├── icons/               ícones do app
+└── js/
+    ├── main.js          o jogo: telas, caça, câmera, álbum, balão de ações, medalhas, Área dos pais
+    ├── art.js           a casa (cômodos, móveis, esconderijos, chaves, bagunça)
+    ├── days.js          os 26 esconderijos, os reservas e a novidade de cada dia
+    ├── inside-hideouts.js  esconderijos dentro dos móveis (dificuldade média e difícil)
+    ├── charllotte.js    a elfa em SVG (e as Charllottes falsas)
+    ├── avatar.js        o avatar da criança e o provador
+    ├── player.js        a criança andando, carregada, sentando, deitando...
+    ├── props.js         objetos que ela pega e lugares de ação (cama, sofá, mesa)
+    ├── acts.js          brincadeiras do balão (biscoitos, bolhas, boneco de neve, cantar...)
+    ├── cats.js          Jack, Cereja e Amora
+    ├── ossinho.js       o Ossinho
+    ├── travel.js        mapa e viagem de carro
+    ├── bike.js          minijogo da bike até a casa da Lúcia
+    ├── beach.js         brincadeiras da Casa de Praia
+    ├── beach-in.js      Casa de Praia por dentro
+    ├── beach-out.js     Casa de Praia por fora (marina, piscina, praia)
+    ├── lucia.js         moradores da casa da Lúcia
+    ├── lucia-rooms.js   o apartamento da Lúcia
+    ├── japa.js          jantar japonês e desafio do hashi
+    ├── piano.js         piano "toque junto"
+    ├── xmas.js          enfeitar a árvore e embrulhar e abrir presentes
+    ├── decor.js         modo decorar
+    ├── missions.js      missões do mundo real
+    ├── news.js          cartinhas "Chegou coisa nova!" de cada versão
+    ├── photo.js         foto polaroide a partir da cena
+    ├── backup.js        salvar e restaurar a cópia do progresso
+    ├── store.js         localStorage (progresso) + IndexedDB (fotos)
+    └── audio.js         efeitos sonoros e músicas
+```
+
+## Rodar no computador
+
+Os módulos ES precisam de um servidor HTTP: abrir o `index.html` direto do disco não funciona. Com Python:
+
+```bash
+python -m http.server 8765 --directory docs
+```
+
+Depois abra http://127.0.0.1:8765/ e deixe a janela **deitada** (mais larga que alta). Para simular o celular, use o modo dispositivo do navegador (ex.: 915 × 412).
+
+### Parâmetros de teste
+
+Junte na URL, por exemplo `http://127.0.0.1:8765/?debug&day=5&room=3`:
+
+| Parâmetro | Efeito |
+|---|---|
+| `?debug` | Libera todos os cômodos e expõe `window.__dbg` no console |
+| `&day=N` | Entra direto no dia `N`, pulando a tela inicial |
+| `&room=N` | Começa no cômodo `N` (índice da tabela acima) |
+| `&open` | Deixa todos os móveis abertos |
+| `&all` | Mostra todos os esconderijos ao mesmo tempo |
+| `&extra` | Mostra os esconderijos reserva |
+| `&locks` | Mantém os cadeados mesmo no modo debug |
+
+> ⚠️ O progresso de teste fica no `localStorage` do endereço usado. `127.0.0.1` e `localhost` guardam progressos separados.
+
+## Publicar uma versão nova
+
+O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
+
+1. Suba o número em `APP_VERSION` (`docs/js/main.js`).
+2. Suba o nome do cache em `CACHE` (`docs/sw.js`) e inclua em `CORE` os arquivos `.js` novos. Sem isso, o jogo não funciona offline.
+3. Escreva a entrada da versão em `CHANGES` (`docs/js/news.js`): 2 a 4 novidades contadas pela Charllotte, com botão "Experimentar" (`go`) quando fizer sentido, e uma nota "Para os pais".
+4. Teste no navegador deitado, inclusive com um progresso antigo salvo.
+5. Faça o commit e o `git push`. Em um ou dois minutos o site atualiza, e os celulares pegam a versão nova na próxima vez que abrirem com internet.
+
+## Regras do projeto
+
+- **O nome da criança nunca vai para o código** nem para o repositório. Ele vem do que foi digitado no celular.
+- **Nada de fotos reais** de pessoas no repositório. Rostos e lugares são desenhados.
+- **Personagens próprios**: em vez de personagens com direitos autorais, o jogo cria os seus, como o Ossinho.
+- **Não quebrar o progresso salvo**: a criança joga todo dia, e cada versão precisa ler o que as anteriores gravaram.
+- **A caça é o centro**: brincadeira nova é bem-vinda, mas não pode atrapalhar procurar e fotografar a Charllotte.
+- **Textos simples, em português**, para quem tem 8 anos. Botões grandes, e sempre deitado.
+- **Gentileza**: as missões são sempre carinhosas e nunca obrigatórias. O Jack é tratado com muito carinho: ele mora no céu estrelado.
+
+## Histórico de versões
+
+| Versão | Data | O que chegou |
+|---|---|---|
+| 1 | 30/11/2026 | Primeira versão: a caça, a foto e o álbum |
+| 2 | 30/11/2026 | Tela deitada, gatinhas, quintal e sótão, chaves douradas, bagunça e Charllottes falsas |
+| 3 | 30/11/2026 | Novidade do dia, chegada do Jack, Ossinho, guarda-roupa da elfa, voz da Charllotte |
+| 4.0 | 01/12/2026 | A criança vira personagem jogável, com provador e um quarto igual ao dela |
+| 4.1 | 01/12/2026 | Escritório da família, medalhas e esconderijos mais difíceis |
+| 4.2 – 4.3 | 01/12/2026 | Músicas de Natal pela casa e caixinha de som no quarto |
+| 5.0 | 01/12/2026 | Viagens e a Casa de Praia no Frade |
+| 5.1 | 01/12/2026 | Sorveteria Rochinha, com as cores e o logo da família |
+| 5.2 | 01/12/2026 | Ações do balão por cômodo e 10 brincadeiras novas |
+| 5.3 – 5.4 | 01/12/2026 | Vila das Abóboras com portal mágico; viagem de carro com túnel na serra |
+| 5.5 | 01/12/2026 | Estrela, cantar, caretas e cobrinha no balão |
+| 5.6 | 01/12/2026 | Casa da Lúcia (bike), jantar japonês, dificuldade e cartinhas de novidades |
+| 5.7 | 02/12/2026 | Cópia do progresso, piano "toque junto", missões do mundo real e Charllotte de verdade |
+| 5.8 | 02/12/2026 | Enfeitar a árvore, embrulhar e entregar presentes, e modo decorar |
+
+## Créditos
+
+- Ideia, testes e muito amor: a família. A melhor testadora tem 8 anos. 💖
+- A Charllotte do jogo é inspirada na elfa de pano da família. O Ossinho e todos os desenhos são originais.
+- Músicas de Natal de domínio público.
+- Fontes [Fredoka](https://fonts.google.com/specimen/Fredoka) e [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) (Google Fonts, licença SIL Open Font).
+
+Projeto pessoal e familiar. O código está aberto para consulta, mas ainda não tem uma licença de uso definida.
