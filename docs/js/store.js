@@ -1,5 +1,26 @@
 // Progresso (localStorage) + fotos (IndexedDB).
-const KEY = 'charllotte-v1';
+// Modo dev (para os pais testarem): usa um progresso de teste separado ('charllotte-dev'), que começa como cópia do de verdade.
+// Nada do teste vai para o progresso da criança: as fotos novas ficam só na memória e "apagar" só apaga o teste.
+const REAL_KEY = 'charllotte-v1';
+const DEV_KEY = 'charllotte-dev';
+const DEV_FLAG = 'charllotte-dev-on';
+export const DEV_MODE = (() => {
+  try { return new URLSearchParams(location.search).has('dev') || localStorage.getItem(DEV_FLAG) === '1'; } catch { return false; }
+})();
+const KEY = DEV_MODE ? DEV_KEY : REAL_KEY;
+// o teste começa como uma cópia do progresso de verdade, com tudo liberado
+function copyRealToDev() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(REAL_KEY) || '{}'); } catch { s = {}; }
+  s.unlockAll = true;
+  localStorage.setItem(DEV_KEY, JSON.stringify(s));
+}
+export function enterDev() {
+  try { copyRealToDev(); localStorage.setItem(DEV_FLAG, '1'); return true; } catch { return false; }
+}
+export function exitDev() {
+  try { localStorage.removeItem(DEV_FLAG); localStorage.removeItem(DEV_KEY); } catch { /* */ }
+}
 
 const DEFAULTS = () => ({
   name: '', found: {}, sound: true, unlockAll: false, introSeen: false,
@@ -11,6 +32,7 @@ const DEFAULTS = () => ({
 
 export function loadState() {
   try {
+    if (DEV_MODE && !localStorage.getItem(DEV_KEY)) copyRealToDev();
     return { ...DEFAULTS(), ...JSON.parse(localStorage.getItem(KEY) || '{}') };
   } catch {
     return DEFAULTS();
@@ -22,7 +44,8 @@ export function saveState(s) {
 }
 
 export function clearState() {
-  try { localStorage.removeItem(KEY); } catch { /* */ }
+  // no modo dev, "apagar" deixa o teste zerado (como um celular novo); o progresso de verdade continua guardado
+  try { if (DEV_MODE) localStorage.setItem(DEV_KEY, '{}'); else localStorage.removeItem(KEY); } catch { /* */ }
 }
 
 // ---- fotos ----
@@ -58,16 +81,19 @@ function tx(mode, fn) {
 
 export async function putPhoto(key, blob) {
   memory.set(key, blob);
+  if (DEV_MODE) return;
   await tx('readwrite', (s) => s && s.put(blob, key));
 }
 
 export async function getPhoto(key) {
+  if (DEV_MODE && memory.has(key)) return memory.get(key);
   const v = await tx('readonly', (s) => s && s.get(key));
   return v || memory.get(key) || null;
 }
 
 export async function delPhoto(key) {
   memory.delete(key);
+  if (DEV_MODE) return;
   await tx('readwrite', (s) => s && s.delete(key));
 }
 
@@ -85,6 +111,7 @@ export async function allPhotos() {
 
 export async function clearPhotos() {
   memory.clear();
+  if (DEV_MODE) return;
   await tx('readwrite', (s) => s && s.clear());
 }
 

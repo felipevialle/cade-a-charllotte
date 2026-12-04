@@ -35,6 +35,7 @@ const CORE = [
   'js/silvana.js',
   'js/silvana-rooms.js',
   'js/ponte.js',
+  'js/dev.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

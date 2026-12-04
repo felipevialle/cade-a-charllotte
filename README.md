@@ -121,7 +121,8 @@ Na tela inicial, **toque 5 vezes no título "Cadê a Charllotte?"** e responda u
 | 🎯 Dificuldade da caça | **Fácil**, **Médio** (padrão) ou **Difícil**. Muda o tamanho da elfa, as charadas, a demora da dica, as falsas e os esconderijos dentro dos móveis |
 | 💾 Cópia do progresso | **Salvar uma cópia** baixa um arquivo `.json` com tudo, inclusive as fotos. **Restaurar cópia** leva o jogo para outro celular |
 | 📮 Carta do Papai Noel | Mostra a carta da criança; a resposta escrita aqui aparece no dia 24/12 |
-| Liberar tudo / Apagar tudo | Para testar ou recomeçar |
+| 🛠️ Modo dev | Para os pais testarem tudo sem juntar chaves nem cumprir missões. Usa um **progresso de teste separado** (começa como cópia do de verdade), com uma faixa listrada no alto e o botão **🛠️ MODO DEV**, que abre o painel: ir direto para qualquer lugar e cômodo, ver as viagens (a ponte sempre com baleia), trocar o dia, achar a Charllotte, cumprir a missão, ganhar chaves e ligar ou desligar os cadeados. Ao sair, o progresso de verdade volta igualzinho |
+| Apagar tudo | Para recomeçar (no modo dev, só zera o progresso de teste) |
 
 > 💡 Vale salvar uma cópia de vez em quando. Limpar os dados do navegador apaga o progresso, e com a cópia dá para recuperar.
 
@@ -186,6 +187,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── ossinho.js       o Ossinho
     ├── travel.js        mapa, viagem de carro até a praia e o carro da família
     ├── ponte.js         viagem pela Ponte Rio-Niterói (golfinhos, barcas e a baleia)
+    ├── dev.js           modo dev: painel de atalhos para os pais testarem
     ├── bike.js          minijogo da bike até a casa da Lúcia
     ├── beach.js         brincadeiras da Casa de Praia
     ├── beach-in.js      Casa de Praia por dentro
@@ -202,7 +204,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── news.js          cartinhas "Chegou coisa nova!" de cada versão
     ├── photo.js         foto polaroide a partir da cena
     ├── backup.js        salvar e restaurar a cópia do progresso
-    ├── store.js         localStorage (progresso) + IndexedDB (fotos)
+    ├── store.js         localStorage (progresso) + IndexedDB (fotos), e o progresso de teste do modo dev
     └── audio.js         efeitos sonoros e músicas
 ```
 
@@ -223,6 +225,7 @@ Junte na URL, por exemplo `http://127.0.0.1:8765/?debug&day=5&room=3`:
 | Parâmetro | Efeito |
 |---|---|
 | `?debug` | Libera todos os cômodos e expõe `window.__dbg` no console |
+| `?dev` | Liga o modo dev (o mesmo da Área dos pais) só enquanto o endereço tiver `?dev` |
 | `&day=N` | Entra direto no dia `N`, pulando a tela inicial |
 | `&room=N` | Começa no cômodo `N` (índice da tabela acima) |
 | `&open` | Deixa todos os móveis abertos |
@@ -270,7 +273,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.6 | 01/12/2026 | Casa da Lúcia (bike), jantar japonês, dificuldade e cartinhas de novidades |
 | 5.7 | 02/12/2026 | Cópia do progresso, piano "toque junto", missões do mundo real e Charllotte de verdade |
 | 5.8 | 02/12/2026 | Enfeitar a árvore, embrulhar e entregar presentes, e modo decorar |
-| 5.9 | 03/12/2026 | Casa da vó Silvana em Piratininga (com a Torta Que Não Deu Certo e as poções da tia Mari), viagem pela Ponte Rio-Niterói com golfinhos e baleia, e carro novo |
+| 5.9 | 03/12/2026 | Casa da vó Silvana em Piratininga (com a Torta Que Não Deu Certo e as poções da tia Mari), viagem pela Ponte Rio-Niterói com golfinhos e baleia, carro novo e modo dev para os pais |
 
 ## Créditos
 

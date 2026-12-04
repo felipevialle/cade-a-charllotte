@@ -7,7 +7,7 @@ import {
   noveltyFor, STICKER_PACKS, JACK_LETTER, NOVELTIES, WARDROBE, EXTRA_HIDEOUTS, HARD_HIDEOUTS, isHardDay, BEACH_HIDEOUTS,
 } from './days.js';
 import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong, stopSong, songTimeline, songLength, freqOf, SONG_BOOK, onSongChange } from './audio.js';
-import { loadState, saveState, clearState, putPhoto, getPhoto, delPhoto, clearPhotos, askPersistence } from './store.js';
+import { loadState, saveState, clearState, putPhoto, getPhoto, delPhoto, clearPhotos, askPersistence, DEV_MODE, enterDev, exitDev } from './store.js';
 import { exportBackup, readBackup, applyBackup } from './backup.js';
 import { openPianoLesson, LESSONS } from './piano.js';
 import { missionFor, MISSIONS } from './missions.js';
@@ -18,6 +18,7 @@ import { createCats, CATS, catPortrait, depthSort } from './cats.js';
 import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty, avatarSVG } from './avatar.js';
 import { travelMapSVG, runTrip, runPortal, DESTINOS } from './travel.js';
 import { runPonte } from './ponte.js';
+import { initDev } from './dev.js';
 import { initBeach } from './beach.js';
 import { initActs, SING_SONGS, FACES } from './acts.js';
 import { runBike, BIKE_MEDAL_STARS } from './bike.js';
@@ -99,7 +100,10 @@ function keysForDay(d) {
   if (state.keyFound[k]) n += KEY_RULES.hidden;
   return n;
 }
-const totalKeys = () => range(daysSoFar()).reduce((s, d) => s + keysForDay(d), 0);
+// no modo dev, o painel pode dar chaves extras (devKeys só existe no progresso de teste)
+const totalKeys = () => range(daysSoFar()).reduce((s, d) => s + keysForDay(d), 0) + (DEV_MODE ? state.devKeys || 0 : 0);
+// modo dev com "Tudo liberado": também libera roupas e enfeites especiais
+const devAll = () => DEV_MODE && !!state.unlockAll;
 
 const openedKey = (i) => `${S.year}-${ROOMS[i].id}`;
 function roomOpen(i) {
@@ -559,7 +563,8 @@ function renderHome() {
   extra.push(`🗝️ Você tem ${totalKeys()} ${totalKeys() === 1 ? 'chave dourada' : 'chaves douradas'}`);
   const ready = ROOMS.findIndex((_, i) => roomReady(i));
   if (ready >= 0) extra.push(`✨ Você já pode abrir ${roomName(ready)}! Vá até a porta trancada.`);
-  if (state.unlockAll) extra.push('🔓 Modo de teste ligado');
+  if (DEV_MODE) extra.push('🛠️ Modo dev: progresso de teste (o de verdade está guardado)');
+  else if (state.unlockAll) extra.push('🔓 Modo de teste ligado');
   $('#home-extra').innerHTML = extra.map(esc).join('<br>');
   $('#album-count').textContent = `${foundCount()}`;
   const santa = $('#btn-santa');
@@ -639,7 +644,7 @@ async function parentPanel() {
       <div>
         <label class="field">Nome da criança<input id="pp-name" maxlength="16" value="${esc(state.name)}"/></label>
         <label class="check"><input type="checkbox" id="pp-read" ${state.readAloud !== false ? 'checked' : ''}/> A Charllotte lê os bilhetes em voz alta</label>
-        <label class="check"><input type="checkbox" id="pp-unlock" ${state.unlockAll ? 'checked' : ''}/> Liberar todos os dias e cômodos (para testar)</label>
+        ${state.unlockAll && !DEV_MODE ? '<label class="check"><input type="checkbox" id="pp-unlock" checked/> Liberar todos os dias e cômodos (para testar)</label>' : ''}
         <label class="check"><input type="checkbox" id="pp-missions" ${state.missionsOff ? '' : 'checked'}/> 🎯 Missões do mundo real (depois de achar a Charllotte)</label>
         <div class="field">📍 Onde a família está? <span class="small">(a Charllotte se esconde lá)</span></div>
         <div class="where-row">${['casa', 'praia', 'lucia', 'silvana'].map((w) => `<label class="where-opt"><input type="radio" name="pp-where" value="${w}" ${(state.where || 'casa') === w ? 'checked' : ''}/> ${DESTINOS[w].icon} ${DESTINOS[w].name}</label>`).join('')}</div>
@@ -650,7 +655,10 @@ async function parentPanel() {
         <div class="row backup-row"><button class="big-btn green" id="pp-export">💾 Salvar uma cópia</button><button class="big-btn blue" id="pp-import">📂 Restaurar cópia</button></div>
         <input type="file" id="pp-file" class="hidden"/>
         <p class="small" id="pp-backup-msg">${state.lastBackup ? `Última cópia: ${new Date(state.lastBackup).toLocaleDateString('pt-BR')}.` : 'Ainda não tem cópia.'} O arquivo vai para os Downloads; guarde no Drive ou no WhatsApp.</p>
-        <button class="big-btn grey" id="pp-reset">Apagar fotos e progresso</button>
+        <button class="big-btn grey" id="pp-reset">${DEV_MODE ? 'Zerar o progresso de teste' : 'Apagar fotos e progresso'}</button>
+        <div class="field">🛠️ Modo dev <span class="small">(para os pais testarem tudo sem juntar chaves nem cumprir missões)</span></div>
+        <p class="small">${DEV_MODE ? 'Ligado. O progresso de verdade está guardado e volta quando você sair.' : 'Usa um progresso de teste separado (começa como cópia deste). O progresso de verdade não muda e volta quando você sair.'}</p>
+        <button class="big-btn ${DEV_MODE ? 'red' : 'blue'}" id="pp-dev">${DEV_MODE ? '🚪 Sair do modo dev' : '🛠️ Entrar no modo dev'}</button>
       </div>
       <div>
         <div class="field">📮 Carta da criança para o Papai Noel</div>
@@ -661,8 +669,21 @@ async function parentPanel() {
     </div>
     <button class="big-btn red" data-answer="ok">Salvar e fechar</button>
   </div>`, 'wide');
+  $('#pp-dev').addEventListener('click', () => {
+    if (DEV_MODE) {
+      if (!confirm('Sair do modo dev?\n\nO jogo volta para o progresso de verdade. O que foi feito no teste é descartado.')) return;
+      exitDev();
+      const u = new URL(location.href);
+      u.searchParams.delete('dev');
+      location.replace(u.toString());
+      return;
+    }
+    if (!confirm('Entrar no modo dev?\n\nO jogo passa a usar um progresso de teste com tudo liberado. O progresso de verdade fica guardado e volta quando você sair.')) return;
+    if (!enterDev()) { alert('Não deu para ligar o modo dev neste celular.'); return; }
+    location.reload();
+  });
   $('#pp-reset').addEventListener('click', async () => {
-    if (!confirm('Apagar TODAS as fotos, adesivos, carta e progresso? Não dá para desfazer.')) return;
+    if (!confirm(DEV_MODE ? 'Zerar o progresso de teste? (o de verdade não muda)' : 'Apagar TODAS as fotos, adesivos, carta e progresso? Não dá para desfazer.')) return;
     await clearPhotos();
     clearState();
     location.reload();
@@ -707,7 +728,7 @@ async function parentPanel() {
   const replyEl = $('#pp-reply');
   await p;
   state.name = nameEl.value.trim() || state.name;
-  state.unlockAll = unlockEl.checked;
+  if (unlockEl) state.unlockAll = unlockEl.checked;
   state.readAloud = readEl.checked;
   state.missionsOff = !missionsEl.checked;
   state.santaReply = replyEl.value;
@@ -1913,7 +1934,7 @@ function renderDecor(i) {
 }
 function renderAllDecor() { Object.keys(state.decor || {}).forEach((i) => renderDecor(+i)); }
 // um enfeite especial por missão cumprida (sem missões: um a cada vez que ela acha a Charllotte)
-const specialsUnlocked = () => Math.min(DECOR_SPECIALS.length, missionsOn() ? Object.keys(state.missions || {}).length : foundCount());
+const specialsUnlocked = () => (devAll() ? DECOR_SPECIALS.length : 0) || Math.min(DECOR_SPECIALS.length, missionsOn() ? Object.keys(state.missions || {}).length : foundCount());
 async function decorFlow() {
   markNew('decor');
   if (!player || G.camera || G.decorating) return;
@@ -2078,7 +2099,7 @@ const roomMaxX = () => (G.room + 1) * RW;
 const STICKY = ['sleep', 'sofa', 'bath', 'ride', 'chairRide', 'sunbathe', 'sea', 'bury', 'watch'];
 
 function ownsAv(item) {
-  if (item.free) return true;
+  if (item.free || devAll()) return true;
   if (item.unlock) return !!state.unlocks[item.unlock];
   return openedNovelties().some((n) => n.id === item.nov);
 }
@@ -2992,7 +3013,8 @@ async function unlockVila() {
   }), 'paper');
 }
 
-async function travelTo(loc) {
+// opts (modo dev): skip = chega sem a viagem; whale = a baleia aparece com certeza na ponte
+async function travelTo(loc, opts = {}) {
   if (loc === G.loc) return;
   if (!state.traveled) { state.traveled = true; save(); }
   if (loc === 'lucia') markNew('lucia');
@@ -3013,7 +3035,7 @@ async function travelTo(loc) {
   const magic = loc === 'vila' || G.loc === 'vila';
   const byBike = !magic && [loc, G.loc].sort().join() === 'casa,lucia';
   let closePortal = null;
-  if (magic) closePortal = await runPortal({ look: myLook(), play });
+  if (opts.skip) { /* modo dev: direto, sem viagem */ } else if (magic) closePortal = await runPortal({ look: myLook(), play });
   else if (byBike) {
     const res = await runBike({ to: loc, look: myLook(), play, best: state.stats.bikeBest || 0 });
     if (res && !res.skipped) {
@@ -3024,7 +3046,7 @@ async function travelTo(loc) {
     // para a casa da vó Silvana: pela ponte Rio-Niterói. A baleia vem sempre na primeira viagem,
     // depois em mais ou menos 1 a cada 3 (e nunca falta 3 vezes seguidas).
     const st = state.stats;
-    const whale = !st.ponteTrips || (st.ponteNoWhale || 0) >= 2 || Math.random() < 0.34;
+    const whale = !!opts.whale || !st.ponteTrips || (st.ponteNoWhale || 0) >= 2 || Math.random() < 0.34;
     const res = await runPonte({ from: G.loc, to: loc, look: myLook(), play, playSong, stopSong, SONG_BOOK, whale, cats: loc !== 'lucia' });
     st.ponteTrips = (st.ponteTrips || 0) + 1;
     st.ponteNoWhale = whale ? 0 : (st.ponteNoWhale || 0) + 1;
@@ -4263,6 +4285,14 @@ buildRoombar();
 heroSVG();
 snow();
 renderHome();
+
+// 🛠️ modo dev (Área dos pais ou ?dev): painel de atalhos para testar lugares, viagens, dias e a caça
+if (DEV_MODE) {
+  initDev({
+    G, get state() { return state; }, save, play, toast, enterGame, isFound, travelTo, goRoom, handleTap, completeMission, missionDone, updateMissionBtn,
+    updateKeysChip, totalKeys, checkMedals, exitDev, player: () => player, today: () => S.today, totalDays: daysSoFar, dayTitle,
+  });
+}
 
 if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo };
 

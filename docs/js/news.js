@@ -15,6 +15,7 @@ export const CHANGES = [
       '🗝️ A casa da vó Silvana abre com <b>20 chaves douradas</b>. Escolher “Casa da vó Silvana” em “Onde a família está?” abre a casa na hora e leva a Charllotte para lá.',
       '🐋 A baleia aparece sempre na primeira viagem pela ponte e depois mais ou menos uma vez a cada três (nunca falta três vezes seguidas). “Cochilar” pula a viagem.',
       '🏊 As gatinhas vão junto para a casa da vovó, mas ficam dentro de casa (não vão para a piscina).',
+      '🛠️ <b>Modo dev</b> na Área dos pais: testa tudo (lugares, viagens, dias, missões) num progresso de teste separado. O progresso de verdade fica guardado e volta igualzinho quando você sai.',
     ],
   },
   {
