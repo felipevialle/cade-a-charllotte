@@ -69,8 +69,9 @@ Toque em **✈️ Viajar** para abrir o mapa.
 | 🏠 **Nossa casa** | Sala, cozinha, banheiro, quarto, escritório, quintal (abre com 6 chaves) e sótão (abre com 15 chaves) | É onde tudo começa |
 | 🏖️ **Casa de Praia** (Frade, Angra dos Reis) | Quarto, suíte, sala, gramado com marina e churrasqueira, piscina com a Sorveteria Rochinha e praia | Viagem de carro, com túnel na serra |
 | 🏢 **Casa da Lúcia** (Botafogo, Rio) | Portaria com lago de carpas, sala, quarto da Lúcia e quarto do bebê Tomás | Minijogo de bike: incline o celular para desviar |
+| 🏡 **Casa da vó Silvana** (Piratininga, Niterói) | Varanda com jardim, sala com escada caracol, churrasqueira com a barraca de chá e piscina | Carro pela Ponte Rio-Niterói no pôr do sol, com golfinhos e, às vezes, uma baleia. Abre com 20 chaves |
 | 🎃 **Vila das Abóboras** | Uma ilha mágica que flutua nas nuvens | Portal mágico. Abre com 25 chaves e a chave de abóbora do sótão |
-| 👵 Casas das avós | No mapa, ainda trancadas | Em breve |
+| 👵 Casa da vó Rosanne | No mapa, ainda trancada | Em breve |
 
 Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se esconde nesse lugar.
 
@@ -83,6 +84,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **Jack**, de "smoking" preto e branco com coleira de estrela, mora no céu estrelado e vem visitar.
 - **Ossinho**, um esqueletinho fofo vestido de Papai Noel, mora na Vila das Abóboras. É um personagem original do jogo.
 - **Na casa da Lúcia** moram a Lúcia, o Márcio (implicante, mas divertido), a Jéssica e o bebê Tomás, que chora de vez em quando e precisa de colo. As gatinhas não vão lá: o Tomás ainda não pode ficar perto de bichos.
+- **Na casa da vó Silvana** moram a vó Silvana (a da famosa Torta Que Não Deu Certo) e o vô Camargo, o rei do churrasco. O tio Lucas (o locutor da família, sempre com o microfone, "Calma aí que vou pegar um biricutico!" e "Só mais 5 minutos de Marinha!") e a tia Mari (pontas do cabelo azuis, fala muito inglês e faz poções de bruxinha) estão sempre por lá. As gatinhas vão junto, mas ficam dentro de casa.
 
 ### Brincadeiras e minijogos
 
@@ -90,11 +92,12 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **🎹 Piano "toque junto"**: a tecla certa acende e espera, sem pressa. Tem Brilha, Brilha, Estrelinha, Jingle Bells e The First Noel.
 - **🎄 Enfeitar a árvore**: bolinhas, enfeites, a cor do pisca-pisca e a ponteira (estrela, anjinho, laço, coração ou floco de neve).
 - **🎁 Embrulhar presentes**: escolher o presente, a caixa, o papel, passar o durex e a fita. Depois é só entregar:
-  - para o papai, a mamãe e as avós, passando o celular para eles abrirem;
-  - para a turma da Lúcia, as gatinhas, o Jack (o pacote sobe para o céu estrelado ⭐) ou o Ossinho, dentro do jogo.
+  - para o papai, a mamãe e as avós, passando o celular para eles abrirem (na casa dela, a vó Silvana recebe ali mesmo);
+  - para a turma da Lúcia, o vô Camargo, o tio Lucas, a tia Mari, as gatinhas, o Jack (o pacote sobe para o céu estrelado ⭐) ou o Ossinho, dentro do jogo.
 - **🎨 Modo decorar**: guirlandas, meias, bonecos de neve, pisca-pisca e bandeirinhas em qualquer cômodo, de qualquer lugar. Só entram enfeites: os móveis nunca mudam de lugar. Cada missão cumprida dá um enfeite especial.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
-- **🚲 Bike** até a casa da Lúcia, **🚗 carro** até a praia e **🌀 portal** até a Vila.
+- **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar, chazinho de amora na barraca de chá, queijo coalho do churrasco do vô e o microfone do tio Lucas.
+- **🚲 Bike** até a casa da Lúcia, **🚗 carro** até a praia (com túnel na serra) e até a vó Silvana (pela Ponte Rio-Niterói: toque nos golfinhos, nas barcas e na baleia!), e **🌀 portal** até a Vila.
 - **📞 Chamada de vídeo com o Polo Norte**, **✏️ quadro branco** para desenhar e **📚 guias de viagem** que dão cartões-postais.
 - **🎶 Músicas de Natal** de domínio público pela casa. No balão da árvore tem O Pinheirinho, com o pisca-pisca!
 
@@ -114,7 +117,7 @@ Na tela inicial, **toque 5 vezes no título "Cadê a Charllotte?"** e responda u
 | Nome da criança | Aparece nos bilhetes, na plaquinha do quarto e nas fotos |
 | Ler em voz alta | A Charllotte lê os bilhetes com a voz do celular |
 | 🎯 Missões do mundo real | Liga ou desliga as missões depois de achar a elfa |
-| 📍 Onde a família está? | Casa, Casa de Praia ou Casa da Lúcia: a Charllotte se esconde lá |
+| 📍 Onde a família está? | Casa, Casa de Praia, Casa da Lúcia ou Casa da vó Silvana: a Charllotte se esconde lá. Escolher a vó Silvana já abre a casa dela, mesmo sem as 20 chaves |
 | 🎯 Dificuldade da caça | **Fácil**, **Médio** (padrão) ou **Difícil**. Muda o tamanho da elfa, as charadas, a demora da dica, as falsas e os esconderijos dentro dos móveis |
 | 💾 Cópia do progresso | **Salvar uma cópia** baixa um arquivo `.json` com tudo, inclusive as fotos. **Restaurar cópia** leva o jogo para outro celular |
 | 📮 Carta do Papai Noel | Mostra a carta da criança; a resposta escrita aqui aparece no dia 24/12 |
@@ -152,6 +155,7 @@ Quando há internet, o jogo busca a versão nova sozinho e a Charllotte avisa co
   | 7 | Vila das Abóboras |
   | 8–13 | Casa de Praia |
   | 14–17 | Casa da Lúcia |
+  | 18–21 | Casa da vó Silvana (18 varanda, 19 sala, 20 churrasqueira, 21 piscina) |
 
 - **As fotos** recortam um pedaço da cena SVG e viram uma polaroide JPEG num `<canvas>`.
 - **Funciona offline** com um *service worker* que busca primeiro na rede (para pegar atualizações) e cai no cache sem internet.
@@ -180,13 +184,16 @@ docs/                    ← publicado pelo GitHub Pages
     ├── acts.js          brincadeiras do balão (biscoitos, bolhas, boneco de neve, cantar...)
     ├── cats.js          Jack, Cereja e Amora
     ├── ossinho.js       o Ossinho
-    ├── travel.js        mapa e viagem de carro
+    ├── travel.js        mapa, viagem de carro até a praia e o carro da família
+    ├── ponte.js         viagem pela Ponte Rio-Niterói (golfinhos, barcas e a baleia)
     ├── bike.js          minijogo da bike até a casa da Lúcia
     ├── beach.js         brincadeiras da Casa de Praia
     ├── beach-in.js      Casa de Praia por dentro
     ├── beach-out.js     Casa de Praia por fora (marina, piscina, praia)
     ├── lucia.js         moradores da casa da Lúcia
     ├── lucia-rooms.js   o apartamento da Lúcia
+    ├── silvana.js       moradores da casa da vó Silvana, torta, poções, piscina e chazinho
+    ├── silvana-rooms.js a casa da vó Silvana (varanda, sala, churrasqueira, piscina)
     ├── japa.js          jantar japonês e desafio do hashi
     ├── piano.js         piano "toque junto"
     ├── xmas.js          enfeitar a árvore e embrulhar e abrir presentes
@@ -263,6 +270,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.6 | 01/12/2026 | Casa da Lúcia (bike), jantar japonês, dificuldade e cartinhas de novidades |
 | 5.7 | 02/12/2026 | Cópia do progresso, piano "toque junto", missões do mundo real e Charllotte de verdade |
 | 5.8 | 02/12/2026 | Enfeitar a árvore, embrulhar e entregar presentes, e modo decorar |
+| 5.9 | 03/12/2026 | Casa da vó Silvana em Piratininga (com a Torta Que Não Deu Certo e as poções da tia Mari), viagem pela Ponte Rio-Niterói com golfinhos e baleia, e carro novo |
 
 ## Créditos
 

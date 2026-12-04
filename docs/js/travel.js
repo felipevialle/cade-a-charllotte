@@ -2,6 +2,7 @@
 // A viagem de verdade leva horas; aqui é tudo acelerado (a mais longa dura uns 10 segundos).
 import { avatarSVG } from './avatar.js';
 import { capySVG } from './beach.js';
+import { CATS, catPortrait } from './cats.js';
 
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
@@ -190,24 +191,37 @@ function tunnelSVG(NEAR) {
     ${r(x0 - 70, 236, 140, 22, '#7E858F', 4)}`;
 }
 
-function carSVG(look) {
-  const kid = `<g clip-path="url(#trWinB)"><g transform="translate(500 506) scale(.38)">${avatarSVG(look, { hit: false })}</g></g>`;
-  const dad = `<g clip-path="url(#trWinF)">${r(588, 446, 34, 30, '#3B6EA8', 10)}${c(604, 432, 15, '#E8B48C')}${p('M589 430 Q590 414 605 414 Q620 414 620 428 Q612 420 604 424 Q596 420 589 430 Z', '#4A3426')}${c(610, 430, 1.8, '#2A1A10')}</g>`;
-  const catBox = `<g clip-path="url(#trWinT)">${r(418, 428, 48, 36, '#E9DED0', 6)}${line('M424 434 L460 434 M424 442 L460 442 M424 450 L460 450', '#B8AA98', 2)}
-    ${c(432, 446, 8, '#1F1B24')}${p('M425 441 L426 432 L432 439 Z M439 441 L438 432 L432 439 Z', '#1F1B24')}${c(429.5, 446, 1.6, '#F2D24E')}${c(434.5, 446, 1.6, '#F2D24E')}
-    ${c(452, 448, 8, '#2A2530')}${p('M445 443 L446 434 L452 441 Z M459 443 L458 434 L452 441 Z', '#2A2530')}${c(449.5, 448, 1.6, '#9BD36A')}${c(454.5, 448, 1.6, '#9BD36A')}</g>`;
-  const wheel = (x) => `<g class="tr-wheel" data-x="${x}">${c(x, 496, 24, '#2A2A30')}${c(x, 496, 12, '#C9D1DA')}${r(x - 2, 484, 4, 24, '#9AA7B4', 1)}${r(x - 12, 494, 24, 4, '#9AA7B4', 1)}</g>`;
+// o carro da família (v5.9): um SUV quadradão, de teto preto e farol redondo, de lado e indo para a direita.
+// opts: cats (a Cereja e a Amora na janela de trás), luggage (malas no rack do teto), body (cor da lataria).
+export function carSVG(look, { cats = true, luggage = true, body = '#3FA7D6', dark = '#2E8CB8' } = {}) {
+  const ink = '#1E1F24';
+  const kid = `<g clip-path="url(#trWinB)"><g transform="translate(506 494) scale(.38)">${avatarSVG(look, { hit: false })}</g></g>`;
+  // o pai dirigindo (camiseta verde)
+  const dad = `<g clip-path="url(#trWinF)">${r(578, 434, 38, 30, '#4E9A50', 11)}${c(598, 420, 15, '#E8B48C')}${p('M583 418 Q584 402 599 402 Q614 402 614 416 Q606 408 598 412 Q590 408 583 418 Z', '#4A3426')}
+    ${e(588, 421, 3, 4.5, '#D9A07A')}${p('M612 416 Q619 421 612 425 Z', '#D9A07A')}${c(605, 418, 1.8, '#2A1A10')}${line('M602 413 L608 412', '#4A3426', 1.6)}${line('M604 428 Q608 430 611 427', '#8A4A3A', 1.4)}
+    ${e(630, 430, 3.5, 13, 'none', 'stroke="#2A2A30" stroke-width="3.5" transform="rotate(-16 630 430)"')}${c(625, 436, 4, '#E8B48C')}</g>`;
+  // as gatinhas no banco de trás: o desenho do jogo, nunca emoji
+  const pc = (cat, x) => catPortrait(cat).replace('<svg ', `<svg x="${x}" y="414" width="30" height="36" `);
+  const catWin = cats ? `<g clip-path="url(#trWinT)">${pc(CATS.find((k) => k.id === 'cereja'), 410)}${pc(CATS.find((k) => k.id === 'amora'), 432)}</g>` : '';
+  const wheel = (x) => `<g class="tr-wheel" data-x="${x}">${c(x, 496, 26, '#2A2A30')}${c(x, 496, 15, '#C9D1DA')}${c(x, 496, 5, '#8A96A3')}${r(x - 2, 482, 4, 28, '#9AA7B4', 1)}${r(x - 14, 494, 28, 4, '#9AA7B4', 1)}</g>`;
+  const arch = (x) => p(`M${x - 38} 494 L${x - 36} 484 Q${x - 30} 456 ${x} 454 Q${x + 30} 456 ${x + 36} 484 L${x + 38} 494 Z`, ink);
+  const bags = luggage ? `${r(446, 362, 60, 22, '#F2C14E', 5)}${line('M452 373 L500 373', '#D9A400', 2)}${r(512, 366, 50, 18, '#E06C5A', 5)}` : '';
   return `<g class="tr-car"><g class="tr-bob">
-    <defs><clipPath id="trWinB"><path d="M470 452 L470 420 Q472 412 482 412 L544 412 L544 452 Z"/></clipPath>
-      <clipPath id="trWinF"><path d="M552 452 L552 412 L590 412 Q604 414 616 432 L626 452 Z"/></clipPath>
-      <clipPath id="trWinT"><path d="M414 452 L420 418 Q422 412 430 412 L462 412 L462 452 Z"/></clipPath></defs>
-    ${r(430, 384, 150, 10, '#5A4636', 4)}${r(446, 362, 56, 24, '#F2C14E', 5)}${r(508, 366, 50, 20, '#5DADE2', 5)}${line('M452 374 L496 374', '#D9A400', 2)}
-    ${p('M394 482 L398 440 Q404 404 438 400 L596 400 Q626 402 640 438 L688 450 Q712 456 712 476 L712 488 Q712 498 700 498 L404 498 Q392 496 394 482 Z', '#3FA7D6')}
-    ${p('M394 470 L712 470 L712 488 Q712 498 700 498 L404 498 Q392 496 394 482 Z', '#2E8CB8')}
-    ${r(470, 412, 74, 40, '#CFEAFB', 6)}${p('M552 452 L552 412 L590 412 Q604 414 616 432 L626 452 Z', '#CFEAFB')}${p('M414 452 L420 418 Q422 412 430 412 L462 412 L462 452 Z', '#CFEAFB')}
-    ${catBox}${kid}${dad}
-    ${line('M546 410 L546 470 M466 410 L466 470', '#2E8CB8', 4)}${r(520, 462, 18, 5, '#2E8CB8', 2)}${r(600, 462, 18, 5, '#2E8CB8', 2)}
-    ${e(704, 468, 8, 6, '#FFE9A8')}${r(394, 456, 10, 10, '#FF5C5C', 3)}
+    <defs><clipPath id="trWinB"><path d="M468 448 L468 400 L544 400 L544 448 Z"/></clipPath>
+      <clipPath id="trWinF"><path d="M552 448 L552 400 L628 400 Q636 400 640 406 L660 448 Z"/></clipPath>
+      <clipPath id="trWinT"><path d="M408 448 L408 406 Q408 400 414 400 L460 400 L460 448 Z"/></clipPath></defs>
+    ${e(556, 520, 180, 6, '#000', 'opacity=".18"')}
+    ${bags}${r(420, 382, 206, 5, ink, 2)}${r(428, 384, 6, 8, ink, 1)}${r(612, 384, 6, 8, ink, 1)}
+    ${p('M398 486 L396 410 Q396 392 414 390 L630 390 Q642 390 648 398 L674 448 L702 452 Q716 454 716 468 L716 484 Q716 494 706 494 L406 494 Q398 494 398 486 Z', body)}
+    ${p('M398 468 L716 468 L716 484 Q716 494 706 494 L406 494 Q398 494 398 486 Z', dark)}
+    ${r(404, 388, 238, 10, ink, 5)}
+    ${p('M408 448 L408 406 Q408 400 414 400 L460 400 L460 448 Z', '#CFEAFB')}${r(468, 400, 76, 48, '#CFEAFB', 3)}${p('M552 448 L552 400 L628 400 Q636 400 640 406 L660 448 Z', '#CFEAFB')}
+    ${catWin}${kid}${dad}
+    ${r(460, 398, 8, 52, ink)}${r(544, 398, 8, 52, ink)}${line('M640 402 L662 450', ink, 4)}
+    ${line('M548 452 L548 490 M464 452 L464 490', dark, 2.4)}${r(522, 458, 16, 4, ink, 2)}${r(604, 458, 16, 4, ink, 2)}
+    ${p('M640 420 L654 414 Q660 414 660 420 L658 428 L642 428 Z', ink)}
+    ${r(404, 480, 300, 14, ink, 4)}${arch(462)}${arch(652)}${r(690, 474, 28, 20, ink, 6)}${r(392, 472, 18, 22, ink, 5)}
+    ${c(704, 462, 9, '#FFF4C2', `stroke="${ink}" stroke-width="3"`)}${r(712, 466, 5, 8, ink, 1)}${r(396, 418, 8, 24, '#E8453C', 3)}
   </g>${wheel(462)}${wheel(652)}</g>`;
 }
 

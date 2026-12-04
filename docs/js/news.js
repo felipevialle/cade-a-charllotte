@@ -4,6 +4,20 @@
 
 export const CHANGES = [
   {
+    v: '5.9',
+    items: [
+      { id: 'silvana', icon: '🏡', title: 'Casa da vó Silvana', text: 'Junte 20 chaves douradas e a vovó abre o portão lá em Piratininga! Tem piscina, o churrasco do vô Camargo, a tia Mari e o tio Lucas com o microfone. 🎤', go: 'silvana', goLabel: '🏡 Quero ir' },
+      { id: 'ponte', icon: '🐋', title: 'Ponte Rio-Niterói', text: 'A gente vai de carro pela ponte, no pôr do sol! Toque nos golfinhos e nas barcas. E, se tiver sorte, aparece uma baleia jubarte enorme! 🐬' },
+      { id: 'carro', icon: '🚙', title: 'Carro novo', text: 'O nosso carro agora é um jipe! A Cereja e a Amora vão no banco de trás, olhando pela janela. 🐾' },
+      { id: 'torta', icon: '🧪', title: 'Torta e poções', text: 'A vovó serve a famosa Torta Que Não Deu Certo 🍋 e a tia Mari me ensina poções de bruxinha, falando inglês! Ainda tem piscina de boia e chazinho de amora. A barraca de chá completa vem logo, logo! 😉' },
+    ],
+    parents: [
+      '🗝️ A casa da vó Silvana abre com <b>20 chaves douradas</b>. Escolher “Casa da vó Silvana” em “Onde a família está?” abre a casa na hora e leva a Charllotte para lá.',
+      '🐋 A baleia aparece sempre na primeira viagem pela ponte e depois mais ou menos uma vez a cada três (nunca falta três vezes seguidas). “Cochilar” pula a viagem.',
+      '🏊 As gatinhas vão junto para a casa da vovó, mas ficam dentro de casa (não vão para a piscina).',
+    ],
+  },
+  {
     v: '5.8',
     items: [
       { id: 'arvore', icon: '🎄', title: 'Enfeitar a árvore', text: 'Agora a árvore da sala é sua! Escolha bolinhas, enfeites, a cor do pisca-pisca e o que vai lá no alto: estrela, anjinho, laço...', go: 'arvore', goLabel: '🎄 Enfeitar agora' },

@@ -133,6 +133,9 @@ export const SPOTS = {
   'poltrona@17': { act: 'sofa', stand: [250, 452], seat: [250, 346], z: 420 },
   'pufe@17': { act: 'sofa', stand: [1044, 452], seat: [1044, 362], z: 420 },
   'umbrella@13': { act: 'sunbathe', stand: [780, 512], lie: [852, 474], z: 500, s: 0.76 },
+  // casa da vó Silvana (v5.9): a cadeira de vime da varanda e a cadeira de junco da mesa de jantar
+  'cadeiraV@18': { act: 'sofa', stand: [528, 452], seat: [528, 352], z: 440 },
+  'cadeiraJ@19': { act: 'sofa', stand: [1000, 458], seat: [1002, 410], z: 476 },
 };
 
 export function spotFor(name, room) {
