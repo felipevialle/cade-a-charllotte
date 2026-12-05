@@ -10,6 +10,8 @@ import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong, stopSong, 
 import { loadState, saveState, clearState, putPhoto, getPhoto, delPhoto, clearPhotos, askPersistence, DEV_MODE, enterDev, exitDev } from './store.js';
 import { exportBackup, readBackup, applyBackup } from './backup.js';
 import { openPianoLesson, LESSONS } from './piano.js';
+import { openPinball } from './pinball.js';
+import { conferirOntologia } from './ontologia.js';
 import { missionFor, MISSIONS } from './missions.js';
 import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS } from './xmas.js';
 import { openDecorMode, decorLayerInner, DECOR_SPECIALS } from './decor.js';
@@ -81,7 +83,8 @@ const dayDate = (d) => dateLabel(dateOfDay(state.startDate || isoOf(effDay()), d
 const nome = () => state.name || 'amiguinho';
 state.nov = state.nov || {};
 state.jackPhotos = state.jackPhotos || [];
-['stats', 'medals', 'postcards', 'unlocks'].forEach((k) => { state[k] = state[k] || {}; });
+// v5.11: pinball (recorde, fichas do dia, ajuda automática): state.pinball começa vazio
+['stats', 'medals', 'postcards', 'unlocks', 'pinball'].forEach((k) => { state[k] = state[k] || {}; });
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const paragraphs = (t) => String(t).split(/\n\s*\n/).map((x) => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
@@ -135,6 +138,8 @@ function features() {
   // a árvore que ela enfeitou e os presentes embrulhados (v5.8)
   F.tree = state.tree || null;
   F.gifts = state.gifts || [];
+  // v5.11: a máquina de pinball do sótão acende depois que ela acha a Charllotte do dia
+  if (pinballLit()) F.add('pinballOn');
   return F;
 }
 function pendingGifts() {
@@ -211,7 +216,8 @@ function toast(msg, ms = 2600) {
 
 // ---------------- tela deitada / tela cheia ----------------
 function goLandscape() {
-  if (!IS_TOUCH) return;
+  // v5.11: o pinball fica em pé; enquanto ele está aberto, não vira a tela de volta
+  if (!IS_TOUCH || document.body.classList.contains('pb-open')) return;
   const lock = () => {
     try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch { /* */ }
   };
@@ -408,7 +414,7 @@ function markNew(key) {
   save();
 }
 const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake', 'decor'];
-const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente' };
+const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:pinball': 'pinball' };
 const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : CTX_NEW[id] || null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');
 
@@ -1516,6 +1522,7 @@ function handleTap(target, cx, cy) {
   if (t) {
     boing(t);
     const name = t.dataset.toy;
+    if (name === 'pinball' && !G.camera) { play('beep'); pinballFlow(); return null; }
     if (name === 'tree') {
       // v5.8: enfeitar, embrulhar presente ou a música de sempre (luzes + O Pinheirinho)
       if (G.camera || G.loc !== 'casa') toggleTreeSong(t, cx, cy);
@@ -1679,6 +1686,7 @@ function onFound(cx, cy) {
     return;
   }
   G.found = true;
+  lightPinball();
   renderDecor(G.h.room);
   updateTravelBadge();
   playerJoin();
@@ -1788,6 +1796,69 @@ async function pianoLesson() {
     const hc = headClient();
     burst(hc.x, hc.y, ['🎹', '🎶', '⭐', '✨'], 14);
   }
+}
+
+// ---- v5.11: pinball de Natal do sótão ----
+// a máquina acende quando ela acha a Charllotte do dia e dá 3 fichas por dia (no modo dev e no ?debug é à vontade)
+const PIN_FICHAS = 3;
+const PIN_ORN_SCORE = 10000; // pontos numa partida para ganhar o enfeite especial de pinball
+const pinFree = () => DEBUG || DEV_MODE;
+function pinballLit() { return pinFree() || !!state.stk[keyOf(S.today)]; }
+function pinFichas() {
+  if (pinFree()) return Infinity;
+  const k = keyOf(S.today);
+  if (!state.stk[k]) return 0;
+  return state.pinball.day === k ? Math.max(0, state.pinball.left || 0) : PIN_FICHAS;
+}
+function pinUseFicha() {
+  if (pinFree()) return true;
+  const n = pinFichas();
+  if (n <= 0) return false;
+  state.pinball.day = keyOf(S.today);
+  state.pinball.left = n - 1;
+  save();
+  return true;
+}
+function lightPinball() {
+  const cab = svg && svg.querySelector('.pb-cab');
+  if (cab && pinballLit()) cab.classList.add('on');
+}
+async function pinballFlow() {
+  markNew('pinball');
+  closeBubble();
+  if (!pinballLit()) {
+    play('locked');
+    toast('🎰 A máquina está desligada...<br>Ache a Charllotte de hoje para ganhar 3 fichas! 🪙', 3800);
+    return;
+  }
+  if (player && Math.floor(player.x / RW) === 6) {
+    const px = 6 * RW + 560;
+    await new Promise((res) => {
+      if (Math.abs(player.x - px) > 30 || Math.abs(player.y - 470) > 30) player.walkTo(px, 470, res); else res();
+    });
+  }
+  let ornNow = false;
+  await openPinball({
+    play: (n) => play(n),
+    speak: (t) => speak(t),
+    nome: nome(),
+    look: state.avatarMade ? myLook() : null,
+    tree: state.tree || null,
+    data: state.pinball,
+    persist: save,
+    fichas: pinFichas,
+    useFicha: pinUseFicha,
+    isTouch: IS_TOUCH,
+    onGameEnd: (sum) => {
+      if (!sum.quit && sum.score >= PIN_ORN_SCORE && !state.pinball.orn) { state.pinball.orn = Date.now(); ornNow = true; save(); }
+    },
+    relock: () => goLandscape(),
+  });
+  // medalhas e enfeite só depois de sair (a tela do pinball fica em pé)
+  setTimeout(() => {
+    checkMedals();
+    if (ornNow) toast('🎰 Você ganhou o <b>enfeite de pinball</b>!<br>Ele está no 🎨 modo decorar, nos especiais.', 4200);
+  }, 700);
 }
 
 // ---- v5.8: árvore enfeitada e presentes embrulhados ----
@@ -1957,6 +2028,9 @@ async function decorFlow() {
     specialHint: () => (missionsOn()
       ? `🎯 Cada missão secreta cumprida dá um enfeite especial! Você já cumpriu ${Object.keys(state.missions || {}).length}.`
       : '⭐ Cada vez que você acha a Charllotte, ganha um enfeite especial!'),
+    // v5.11: enfeite de pinball
+    pinOrn: () => devAll() || !!state.pinball.orn,
+    pinHint: () => `🎰 Faça ${PIN_ORN_SCORE.toLocaleString('pt-BR')} pontos numa partida de pinball do sótão para ganhar este enfeite!`,
     clientToSvg, play, toast, render: (i) => renderDecor(i),
   });
   G.decorating = false;
@@ -2230,7 +2304,7 @@ function roomActions(room) {
     case 4: return [A('polo', '📞', 'Polo Norte', sp('monitorA')), A('ioga', '🧘', 'Ioga', sp('yoga')), A('musica', '🎧', 'Música', sp('headphones')),
       A('quadro', '✏️', 'Quadro', sp('whiteboard')), A('cadeira', '🪑', 'Cadeira', sp('chairA')), A('guias', '📚', 'Guias', sp('guides'))];
     case 5: return [A('boneco', '☃️', 'Boneco', ac('snowman')), A('anjo', '👼', 'Anjo', ac('snowAngel')), A('treno', '🛷', 'Trenó', sp('sled'))];
-    case 6: return [A('bau', '🧳', 'Baú', ac('trunk')), A('telescopio', '🔭', 'Telescópio', sp('telescope')), A('cavalinho', '🐴', 'Cavalinho', sp('horse'))];
+    case 6: return [A('pinball', '🎰', 'Pinball', () => pinballFlow()), A('bau', '🧳', 'Baú', ac('trunk')), A('telescopio', '🔭', 'Telescópio', sp('telescope')), A('cavalinho', '🐴', 'Cavalinho', sp('horse'))];
     case 7: return [A('abobora', '🎃', 'Abóbora', ac('carvePumpkin')), A('ossinho', '💀', 'Ossinho', () => {
       const o = svg.querySelector('.ossinho');
       if (o) { const b = o.getBoundingClientRect(); handleTap(o, b.x + b.width / 2, b.y + b.height / 2); }
@@ -3271,6 +3345,10 @@ const MEDALS = [
   { id: 'baleia', icon: '🐋', name: 'Vi uma baleia!', desc: 'Tocar na baleia jubarte da ponte Rio-Niterói', ok: () => (state.stats.whales || 0) >= 1 },
   { id: 'golfinhos', icon: '🐬', name: 'Amiga dos golfinhos', desc: 'Contar 10 golfinhos pela janela do carro', ok: () => (state.stats.dolphins || 0) >= 10 },
   { id: 'bruxinha', icon: '🧪', name: 'Bruxinha', desc: 'Fazer 3 poções com a tia Mari', ok: () => (state.stats.pocoes || 0) >= 3 },
+  // v5.11: pinball do sótão
+  { id: 'pinball', icon: '🎰', name: 'Pinball de Natal', desc: 'Jogar uma partida inteira de pinball no sótão', ok: () => (state.pinball.plays || 0) >= 1 },
+  { id: 'pinFoto', icon: '🖼️', name: 'Foto no pinball', desc: 'Achar e fotografar a Charllotte na mesa de pinball', ok: () => (state.pinball.fotos || 0) >= 1 },
+  { id: 'pinNevasca', icon: '❄️', name: 'Nevasca de bolinhas', desc: 'Acender as letras N-A-T-A-L no pinball', ok: () => (state.pinball.nevascas || 0) >= 1 },
 ];
 
 function bumpStat(name) {
@@ -3296,12 +3374,15 @@ function renderKidMedals() {
   const g = svg.querySelector('.kid-medals');
   if (!g) return;
   const cols = ['#2E5BD6', '#E0213B', '#1FA35A', '#FFD23F', '#A882E8'];
+  // até 24 medalhas cabem 6 por fileira; com mais, 7 por fileira (um pouquinho menores), sempre em 4 fileiras
+  const per = MEDALS.length > 24 ? 7 : 6;
+  const k = per === 7 ? 0.86 : 1;
   g.innerHTML = MEDALS.map((m, i) => {
-    const x = 520 + (i % 6) * 14.5;
-    const y = 160 + Math.floor(i / 6) * 33;
+    const x = 520 + (i % per) * (per === 7 ? 12.6 : 14.5);
+    const y = 160 + Math.floor(i / per) * 33;
     const got = state.medals[m.id];
     return `<circle cx="${x}" cy="${y}" r="1.6" fill="#8C5A3C"/>` + (got ? `<g class="kid-medal"><path d="M${x - 4} ${y} L${x} ${y + 16} L${x + 4} ${y} Z" fill="${cols[i % 5]}"/>
-      <circle cx="${x}" cy="${y + 22}" r="7.5" fill="#F2C14E" stroke="#C99400" stroke-width="1.2"/><text x="${x}" y="${y + 25.2}" font-size="8" text-anchor="middle">${m.icon}</text></g>` : '');
+      <circle cx="${x}" cy="${y + 22}" r="${7.5 * k}" fill="#F2C14E" stroke="#C99400" stroke-width="1.2"/><text x="${x}" y="${y + 25.2}" font-size="${8 * k}" text-anchor="middle">${m.icon}</text></g>` : '');
   }).join('');
 }
 
@@ -4294,7 +4375,9 @@ if (DEV_MODE) {
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, pinballFlow };
+// v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
+if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 
 if (DEBUG && params.has('day')) {
   state.name = state.name || 'Teste';

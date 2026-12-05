@@ -8,6 +8,7 @@ import { beachOutside, BEACH_OUT_CSS, BEACH_OUT_KEYS, BEACH_OUT_MESS } from './b
 import { luciaRooms, LUCIA_CSS, LUCIA_KEYS, LUCIA_MESS } from './lucia-rooms.js';
 import { silvanaRooms, SILVANA_CSS, SILVANA_KEYS, SILVANA_MESS } from './silvana-rooms.js';
 import { treeParts, giftPileSVG } from './xmas.js';
+import { pinballCabSVG } from './pinball-cab.js';
 
 export const RW = 1100;
 export const RH = 540;
@@ -989,8 +990,11 @@ function sotao(F) {
     c(1043, 284, 15, '#FFDCC8') + r(1030, 250, 26, 24, '#333', 3) + r(1027, 270, 32, 6, '#F2C14E') + r(1036, 290, 14, 8, '#FFFFFF', 3) +
     c(1037, 282, 2, '#333') + c(1049, 282, 2, '#333') + r(1018, 306, 10, 40, '#D9263D', 5) + r(1058, 306, 10, 40, '#D9263D', 5), 'boing');
 
+  // v5.11: a máquina de pinball, embaixo da janela (acende depois que ela acha a Charllotte do dia)
+  const pinball = toy('pinball', `<g transform="translate(572 404)">${pinballCabSVG({ on: F.has('pinballOn') })}</g>`, 'beep');
+
   return base('#EBCFA8', planks, woodFloor('#C99567', '#B07F52')) + slopes +
-    rug(560, 470, 320, 48, '#C96B5E', '#D98A7C', '20 10') + win + bulb + trunk + horse + boxes + telescope + slot('mirrorAttic') + mirror + nutcracker +
+    rug(560, 470, 320, 48, '#C96B5E', '#D98A7C', '20 10') + win + bulb + trunk + pinball + horse + boxes + telescope + slot('mirrorAttic') + mirror + nutcracker +
     (F.has('pumpkin') ? jackLantern(560, 452, F.has('pumpkinKey')) : '');
 }
 
