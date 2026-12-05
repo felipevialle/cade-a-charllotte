@@ -96,6 +96,12 @@ export function initDev(api) {
             <button class="dev-chip big" data-act="mission">🎯 Cumprir a missão</button>
             <button class="dev-chip big" data-act="keys">🗝️ +5 chaves (${api.totalKeys()})</button>
           </div></div>
+          <div class="dev-sec"><h3>🎉 Brincadeiras da 5.10</h3><p>Vão direto para a casa da vó (o Jack, para o quarto dela).</p><div class="dev-row">
+            <button class="dev-chip big" data-act="radio">📻 Rádio</button>
+            <button class="dev-chip big" data-act="tea">☕ Barraca</button>
+            <button class="dev-chip big" data-act="ghost">👻 Fantasma</button>
+            <button class="dev-chip big" data-act="jack">⭐ Jack</button>
+          </div></div>
           <div class="dev-sec"><h3>🔓 Liberar tudo</h3><p>Desligue para testar os cadeados, as chaves e a cartinha da vó.</p><div class="dev-row">
             <button class="dev-chip big${st.unlockAll ? ' on' : ''}" data-act="unlock">${st.unlockAll ? '🔓 Tudo liberado' : '🔒 Com cadeados'}</button>
           </div></div>
@@ -184,6 +190,31 @@ export function initDev(api) {
         if (api.missionDone(d)) { api.toast('🎯 A missão deste dia já foi cumprida.'); break; }
         await api.completeMission(d);
         api.updateMissionBtn();
+        break;
+      }
+      // brincadeiras da 5.10 (a rádio e o fantasma não entram logo depois de achar a Charllotte nem com a câmera aberta)
+      case 'radio':
+        await goTo(LOCATIONS.silvana.first + 2);
+        await wait(700);
+        if (!api.silvana() || !api.silvana().radio()) api.toast('📻 Agora não dá: tente de novo daqui a pouquinho.');
+        break;
+      case 'tea':
+        await goTo(LOCATIONS.silvana.first + 2);
+        await wait(500);
+        if (api.silvana()) api.silvana().ctx('cha');
+        break;
+      case 'ghost':
+        await goTo(LOCATIONS.silvana.first + 1);
+        await wait(900);
+        if (!api.silvana() || !api.silvana().ghost()) api.toast('👻 Agora não dá: tente de novo daqui a pouquinho.');
+        break;
+      case 'jack': {
+        await goTo(3);
+        await wait(900);
+        const el = document.querySelector('[data-cat="jack"]');
+        if (!el) { api.toast('⭐ O Jack ainda não chegou neste dia da caça.'); break; }
+        const r = el.getBoundingClientRect();
+        api.handleTap(el, r.x + r.width / 2, r.y + r.height / 2);
         break;
       }
       case 'keys':

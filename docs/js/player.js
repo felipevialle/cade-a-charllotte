@@ -37,6 +37,16 @@ const TOOLS = {
   // hashi (jantar japonês na casa da Lúcia)
   hashi: '<g transform="rotate(-18)"><rect x="-50" y="-5" width="54" height="3.2" rx="1.6" fill="#D9B07A"/><rect x="-48" y="0.5" width="52" height="3.2" rx="1.6" fill="#C99A5C"/>' +
     '<rect x="-8" y="-5.5" width="12" height="9.5" rx="2" fill="#B5844A" opacity=".55"/></g>',
+  // varinha de pena para brincar com o Jack (v5.10): a peninha balança pendurada na ponta
+  feather: '<g><animateTransform attributeName="transform" type="rotate" values="-9;11;-9" dur="1.1s" repeatCount="indefinite"/>' +
+    '<g transform="rotate(-35)"><rect x="-6" y="-3" width="128" height="6" rx="3" fill="#B58CF2"/><rect x="-4" y="-3.6" width="18" height="7.2" rx="3" fill="#7E57C2"/></g>' +
+    '<g transform="translate(100 -70)"><circle r="4" fill="#FFD23F"/><g><animateTransform attributeName="transform" type="rotate" values="-26;26;-26" dur=".8s" repeatCount="indefinite"/>' +
+    '<path d="M0 0 Q-5 9 0 18" stroke="#8C8A96" stroke-width="1.6" fill="none"/>' +
+    '<path d="M0 16 Q-15 27 -6 50 Q8 33 0 16 Z" fill="#FF6FA3"/><path d="M0 17 Q-4 32 -6 49" stroke="#C2185B" stroke-width="1.3" fill="none"/>' +
+    '<path d="M1 17 Q13 24 14 41 Q3 35 1 17 Z" fill="#5EC8D8"/><path d="M-1 17 Q-14 20 -18 34 Q-6 30 -1 17 Z" fill="#FFD23F"/></g></g></g>',
+  // petisco de peixinho para o Jack (v5.10)
+  treat: '<g transform="translate(8 -4) scale(2)"><path d="M-9 0 Q-3 -6 4 -1 L9 -5 L8 0 L9 5 L4 1 Q-3 6 -9 0 Z" fill="#E8A55A" stroke="#B8732E" stroke-width="1"/>' +
+    '<circle cx="-5" cy="-1" r="1.1" fill="#5A3A1E"/></g>',
   // microfone rosa de brinquedo (cantar)
   mic: '<g transform="rotate(-10)">' +
     '<rect x="-42" y="-4" width="44" height="8" rx="4" fill="#FF6FA3"/><rect x="-14" y="-4.5" width="5" height="9" rx="2" fill="#FFD23F"/>' +
@@ -100,6 +110,10 @@ const ACTS = {
   scare: { pos: 'stand', dur: 2.1 },
   // casa da Lúcia (v5.6): deitada na cama vendo desenho
   watch: { pos: 'lie', dur: Infinity },
+  // brincar com o Jack (v5.10): varinha de pena, petisco com truque e cochilo sentada com ele no colo
+  tease: { pos: 'stand', dur: 5 },
+  treat: { pos: 'stand', dur: 5 },
+  nap: { pos: 'sit', dur: Infinity },
 };
 const smooth = (k) => { const u = Math.min(1, Math.max(0, k)); return u * u * (3 - 2 * u); };
 
@@ -633,10 +647,34 @@ export function createPlayer(layer, opts) {
         q.mouth = 'o';
         q.head = -6;
         break;
+      case 'tease':
+        // balança a varinha de pena para o Jack pular
+        q.armR = -100 + Math.sin(at * 5.5) * 18;
+        q.armL = 10;
+        q.head = 5 + Math.sin(at * 2.7) * 3;
+        q.eyes = 'h';
+        q.mouth = at % 1.8 < 0.9 ? 'o' : 's';
+        q.rr = Math.sin(at * 5.5) * 2;
+        break;
+      case 'treat': {
+        // mostra o petisco lá no alto ("senta!") e depois abaixa para dar
+        const give = P.act.giveAt || 3.2;
+        q.armL = 8;
+        if (at < give) { q.armR = -128 + Math.sin(at * 3) * 6; q.head = -4; q.mouth = at % 1.2 < 0.6 ? 'o' : 's'; } else { q.armR = -40; q.head = 10; q.rr = 5; q.eyes = 'h'; }
+        break;
+      }
+      case 'nap':
+        // cochilando sentada, com o Jack no colo
+        q.armL = 30;
+        q.armR = -30;
+        q.eyes = 'c';
+        q.head = 10 + Math.sin(t * 1.3) * 1.5;
+        q.ry = Math.sin(t * 1.3) * 0.8;
+        break;
       default:
         break;
     }
-    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'brush', 'dance', 'sled', 'twirl', 'wave', 'jump', 'swim', 'bounce', 'cannon', 'sunbathe', 'dig', 'grill', 'angel', 'kite', 'sea', 'bury', 'lotion', 'blow', 'stir', 'snake', 'cartwheel', 'flip', 'sing', 'laugh', 'yawn', 'sneeze', 'scare', 'watch'].includes(name)) {
+    if (P.held && !['throw', 'eat', 'munch', 'hug', 'read', 'futonRead', 'type', 'call', 'yoga', 'chairRide', 'shake', 'reach', 'carried', 'fall', 'sleep', 'bath', 'brush', 'dance', 'sled', 'twirl', 'wave', 'jump', 'swim', 'bounce', 'cannon', 'sunbathe', 'dig', 'grill', 'angel', 'kite', 'sea', 'bury', 'lotion', 'blow', 'stir', 'snake', 'cartwheel', 'flip', 'sing', 'laugh', 'yawn', 'sneeze', 'scare', 'watch', 'tease', 'treat', 'nap'].includes(name)) {
       // segurando algo: braço um pouco para a frente
       q.armR = Math.max(q.armR, 26);
     }

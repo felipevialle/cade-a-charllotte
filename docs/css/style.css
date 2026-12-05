@@ -886,3 +886,79 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .dc-it.locked { background: #EFE7DF; }
 .dc-lock { font-size: 24px; line-height: 40px; height: 40px; opacity: .7; }
 .dc-it:active { transform: scale(.94); }
+
+/* ---------- barraca de chá na casa da vó (v5.10) ---------- */
+.trip.teastand { background: radial-gradient(circle at 30% 40%, #FFF4E6, #F7D7C4); display: flex; touch-action: manipulation; }
+.ts-svg { width: 100%; height: 100%; }
+.ts-in { transform-box: fill-box; transform-origin: 50% 100%; animation: tsIn .45s cubic-bezier(.34,1.56,.64,1); }
+@keyframes tsIn { from { transform: translateX(-50px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ts-steam { animation: tsSteam 1.6s ease-in-out infinite; }
+@keyframes tsSteam { 0% { opacity: .2; transform: translateY(4px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+.ts-cup { transition: transform .8s ease-in, opacity .8s ease-in; }
+.ts-cup.ts-go { transform: translate(100px, 190px) scale(.45); opacity: 0; }
+.ts-pop { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: tsPop 1.4s ease-out forwards; }
+@keyframes tsPop { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 30% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-34px); } }
+.ts-tip { font-size: 15px; color: var(--ink); background: #fff; border-radius: 14px; padding: 6px 10px; min-height: 38px; box-shadow: 0 3px 0 rgba(0,0,0,.06); }
+.ts-items .te-it svg { background: #FFF3E6; }
+.ts-serve:disabled { opacity: .45; }
+.ts-stars { font-size: 15px; color: var(--ink); background: #fff; border-radius: 12px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+
+/* ---------- Rádio Biricutico FM do tio Lucas (v5.10) ---------- */
+.radio-bar { position: absolute; left: 50%; top: calc(var(--st) + 50px); translate: -50% 0; z-index: 4; display: flex; align-items: center; gap: 8px; max-width: min(560px, 74%);
+  background: #232328; color: #fff; border: 3px solid #FFD23F; border-radius: 20px; padding: 5px 12px 5px 6px; box-shadow: 0 6px 16px rgba(0,0,0,.3); pointer-events: none; animation: rbIn .45s cubic-bezier(.34,1.56,.64,1); }
+.radio-bar.low { top: auto; bottom: calc(var(--sb) + 58px); }
+.radio-bar.bye { opacity: 0; transform: translateY(-14px); transition: opacity .4s, transform .4s; }
+@keyframes rbIn { from { transform: translateY(-30px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
+.rb-face { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: #FFD23F; overflow: hidden; display: grid; place-items: center; }
+.rb-face svg { width: 46px; height: 52px; margin-top: 6px; }
+.rb-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.rb-txt b { color: #FFD23F; font-size: 13px; white-space: nowrap; }
+.rb-txt b i { font-style: normal; color: #fff; opacity: .7; font-size: 11px; margin-left: 4px; }
+.rb-line { font-size: 15px; font-weight: 600; }
+.rb-line.rb-new { animation: rbLine .35s ease-out; }
+.radio-bar.rb-vin { border-color: #FF5C7A; }
+.radio-bar.rb-vin .rb-line { color: #FFE27A; }
+@keyframes rbLine { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.rb-eq { flex: 0 0 auto; display: flex; gap: 2px; align-items: flex-end; height: 22px; }
+.rb-eq i { width: 4px; background: #FF5C7A; border-radius: 2px; animation: rbEq .5s ease-in-out infinite alternate; }
+.rb-eq i:nth-child(2) { background: #FFD23F; animation-delay: .12s; }
+.rb-eq i:nth-child(3) { background: #5DADE2; animation-delay: .24s; }
+.rb-eq i:nth-child(4) { background: #7FC8A9; animation-delay: .06s; }
+@keyframes rbEq { from { height: 4px; } to { height: 22px; } }
+
+/* ---------- susto do vô Camargo (v5.10) ---------- */
+.sv-ghost, .sv-crab { cursor: pointer; }
+
+/* ---------- vinhetas da rádio na Área dos pais (v5.10) ---------- */
+.vin-list { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+.vin-item { display: flex; align-items: center; gap: 6px; background: #FFF6EC; border-radius: 12px; padding: 4px 6px 4px 10px; }
+.vin-item span { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vin-mini { width: 38px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: #fff; font-size: 17px; box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+.vin-new input { width: 100%; box-sizing: border-box; }
+.vin-row .big-btn { flex: 1; padding-left: 6px; padding-right: 6px; font-size: 15px; }
+.vin-row .big-btn:disabled { opacity: .45; }
+#pp-vin-rec.vin-on { animation: vinRec 1s ease-in-out infinite; }
+@keyframes vinRec { 50% { filter: brightness(1.25); transform: scale(1.04); } }
+
+/* ---------- barraca de chá: encher sem derramar e levar a bandeja (v5.10) ---------- */
+.trip.teastand .ts-hold { display: none; }
+.trip.teastand.ts-pouring .ts-tabs, .trip.teastand.ts-pouring .ts-items,
+.trip.teastand.ts-carrying .ts-tabs, .trip.teastand.ts-carrying .ts-items { display: none; }
+.trip.teastand.ts-pouring .ts-hold { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin: 6px auto;
+  width: min(220px, 90%); min-height: 96px; border: 0; border-radius: 26px; background: #FFF6EC; box-shadow: 0 5px 0 #E8D2BC, inset 0 0 0 3px #F3C9A8;
+  font: inherit; color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.trip.teastand.ts-pouring .ts-hold svg { width: 74px; height: 48px; }
+.trip.teastand.ts-pouring .ts-hold small { font-size: 15px; font-weight: 700; }
+.trip.teastand.ts-pouring .ts-hold:active { transform: translateY(3px); box-shadow: 0 2px 0 #E8D2BC, inset 0 0 0 3px #F3C9A8; }
+.trip.teastand.ts-carrying .ts-serve { visibility: hidden; }
+.trip.teastand .ts-svg { touch-action: none; }
+.trip.teastand .ts-lift { display: none; }
+.trip.teastand.ts-carrying .ts-lift { display: flex; align-items: center; gap: 10px; margin: 6px auto; width: min(300px, 96%); }
+.trip.teastand .ts-lift button { flex: 0 0 auto; width: 84px; height: 84px; border: 0; border-radius: 24px; background: #FFF6EC; font-size: 40px;
+  box-shadow: 0 5px 0 #E8D2BC, inset 0 0 0 3px #F3C9A8; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.trip.teastand .ts-lift button[data-lift="-1"] { transform: scaleX(-1); }
+.trip.teastand .ts-lift button.on { background: #FFE6A8; box-shadow: 0 2px 0 #E8D2BC, inset 0 0 0 3px #E5B400; }
+.ts-level { --t: 0; position: relative; flex: 1; height: 30px; border-radius: 15px; background: #FFFFFF; box-shadow: inset 0 0 0 3px #E3D7CC; }
+.ts-level i { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 30%; transform: translateX(-50%); border-radius: 11px; background: #BFE8C9; }
+.ts-level b { position: absolute; top: 5px; left: calc(50% + var(--t) * 40% - 10px); width: 20px; height: 20px; border-radius: 50%; background: #5DB37E; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+.ts-level.bad b { background: #FF5C7A; }

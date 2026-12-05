@@ -882,8 +882,8 @@ export function initBeach(api) {
     setTimeout(() => {
       const cats = api.cats();
       if (!pl || pl.act !== 'sleep' || !cats) return;
-      const id = cats.find('jack') ? 'jack' : 'amora';
-      if (cats.perch(id, off + spot.catAt[0], spot.catAt[1], spot.z + 2)) { api.perched(id); setTimeout(() => { if (pl.act === 'sleep') api.bumpStat('naps'); }, 4000); }
+      // soneca especial com o Jack (v5.10): voltinhas, ronrom e balão de sonho
+      api.catNap(off + spot.catAt[0], spot.catAt[1], spot.z + 2, 'sleep', [off + spot.catAt[0] - 28, spot.catAt[1] - 120]);
     }, 1200);
   }
   function bedJump() {

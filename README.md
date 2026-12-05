@@ -81,10 +81,10 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **As gatinhas da família:**
   - **Cereja** é magrinha e preta;
   - **Amora** é preta, de patinhas brancas;
-  - **Jack**, de "smoking" preto e branco com coleira de estrela, mora no céu estrelado e vem visitar.
+  - **Jack**, de "smoking" preto e branco com coleira de estrela, mora no céu estrelado e vem visitar. Ele brinca de varinha de pena, de bolinha de lã e de petisco com truque (senta, dá a patinha e rola), e tira soneca juntinho dela, sonhando com estrelas.
 - **Ossinho**, um esqueletinho fofo vestido de Papai Noel, mora na Vila das Abóboras. É um personagem original do jogo.
 - **Na casa da Lúcia** moram a Lúcia, o Márcio (implicante, mas divertido), a Jéssica e o bebê Tomás, que chora de vez em quando e precisa de colo. As gatinhas não vão lá: o Tomás ainda não pode ficar perto de bichos.
-- **Na casa da vó Silvana** moram a vó Silvana (a da famosa Torta Que Não Deu Certo) e o vô Camargo, o rei do churrasco. O tio Lucas (o locutor da família, sempre com o microfone, "Calma aí que vou pegar um biricutico!" e "Só mais 5 minutos de Marinha!") e a tia Mari (pontas do cabelo azuis, fala muito inglês e faz poções de bruxinha) estão sempre por lá. As gatinhas vão junto, mas ficam dentro de casa.
+- **Na casa da vó Silvana** moram a vó Silvana (a da famosa Torta Que Não Deu Certo) e o vô Camargo, o rei do churrasco. O tio Lucas (o locutor da família, sempre com o microfone e a Rádio Biricutico FM, "Calma aí que vou pegar um biricutico!" e "Só mais 5 minutos de Marinha!") e a tia Mari (pontas do cabelo azuis, fala muito inglês e faz poções de bruxinha) estão sempre por lá. As gatinhas vão junto, mas ficam dentro de casa.
 
 ### Brincadeiras e minijogos
 
@@ -95,8 +95,12 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - para o papai, a mamãe e as avós, passando o celular para eles abrirem (na casa dela, a vó Silvana recebe ali mesmo);
   - para a turma da Lúcia, o vô Camargo, o tio Lucas, a tia Mari, as gatinhas, o Jack (o pacote sobe para o céu estrelado ⭐) ou o Ossinho, dentro do jogo.
 - **🎨 Modo decorar**: guirlandas, meias, bonecos de neve, pisca-pisca e bandeirinhas em qualquer cômodo, de qualquer lugar. Só entram enfeites: os móveis nunca mudam de lugar. Cada missão cumprida dá um enfeite especial.
+- **⭐ Brincar com o Jack**: tocar nele abre as brincadeiras (pena, bolinha e petisco com truque). Ele só brinca no cômodo em que ela está, por poucos segundos, e nunca fica na frente do esconderijo.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
-- **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar, chazinho de amora na barraca de chá, queijo coalho do churrasco do vô e o microfone do tio Lucas.
+- **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
+  - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
+  - **📻 Rádio Biricutico FM**: uma faixa no alto da tela, a cada uns 2 minutos, com a vinheta e o tio Lucas anunciando as notícias da família. Cada anúncio chama um cliente para a barraca. A cada 3 anúncios (e sempre no programa do microfone) toca uma **vinheta gravada pela família** na Área dos pais, e às vezes tem a promoção da barraca: "se não comprar nada, o desconto é maior!";
+  - **👻 Susto do vô Camargo**: depois da foto do dia, a luz pisca e cai para uma penumbra, aparece um fantasma de lençol (de óculos e chinelo!) e o caranguejo da vela colada passa pelo chão. Tocar no fantasma: "Buuu! Era o vô!"
 - **🚲 Bike** até a casa da Lúcia, **🚗 carro** até a praia (com túnel na serra) e até a vó Silvana (pela Ponte Rio-Niterói: toque nos golfinhos, nas barcas e na baleia!), e **🌀 portal** até a Vila.
 - **📞 Chamada de vídeo com o Polo Norte**, **✏️ quadro branco** para desenhar e **📚 guias de viagem** que dão cartões-postais.
 - **🎶 Músicas de Natal** de domínio público pela casa. No balão da árvore tem O Pinheirinho, com o pisca-pisca!
@@ -119,9 +123,10 @@ Na tela inicial, **toque 5 vezes no título "Cadê a Charllotte?"** e responda u
 | 🎯 Missões do mundo real | Liga ou desliga as missões depois de achar a elfa |
 | 📍 Onde a família está? | Casa, Casa de Praia, Casa da Lúcia ou Casa da vó Silvana: a Charllotte se esconde lá. Escolher a vó Silvana já abre a casa dela, mesmo sem as 20 chaves |
 | 🎯 Dificuldade da caça | **Fácil**, **Médio** (padrão) ou **Difícil**. Muda o tamanho da elfa, as charadas, a demora da dica, as falsas e os esconderijos dentro dos móveis |
-| 💾 Cópia do progresso | **Salvar uma cópia** baixa um arquivo `.json` com tudo, inclusive as fotos. **Restaurar cópia** leva o jogo para outro celular |
+| 💾 Cópia do progresso | **Salvar uma cópia** baixa um arquivo `.json` com tudo, inclusive as fotos e as vinhetas da rádio. **Restaurar cópia** leva o jogo para outro celular |
 | 📮 Carta do Papai Noel | Mostra a carta da criança; a resposta escrita aqui aparece no dia 24/12 |
-| 🛠️ Modo dev | Para os pais testarem tudo sem juntar chaves nem cumprir missões. Usa um **progresso de teste separado** (começa como cópia do de verdade), com uma faixa listrada no alto e o botão **🛠️ MODO DEV**, que abre o painel: ir direto para qualquer lugar e cômodo, ver as viagens (a ponte sempre com baleia), trocar o dia, achar a Charllotte, cumprir a missão, ganhar chaves e ligar ou desligar os cadeados. Ao sair, o progresso de verdade volta igualzinho |
+| 🎙️ Vinhetas da rádio | Escreva a frase, grave a voz no celular (até 12 segundos, no máximo 12 vinhetas) e guarde. A Rádio Biricutico FM do tio Lucas toca uma delas de vez em quando. A voz fica só neste celular (junto das fotos) e vai na cópia do progresso |
+| 🛠️ Modo dev | Para os pais testarem tudo sem juntar chaves nem cumprir missões. Usa um **progresso de teste separado** (começa como cópia do de verdade), com uma faixa listrada no alto e o botão **🛠️ MODO DEV**, que abre o painel: ir direto para qualquer lugar e cômodo, ver as viagens (a ponte sempre com baleia), trocar o dia, achar a Charllotte, cumprir a missão, ganhar chaves, ligar ou desligar os cadeados e testar a rádio, a barraca de chá, o fantasma e as brincadeiras do Jack. Ao sair, o progresso de verdade volta igualzinho |
 | Apagar tudo | Para recomeçar (no modo dev, só zera o progresso de teste) |
 
 > 💡 Vale salvar uma cópia de vez em quando. Limpar os dados do navegador apaga o progresso, e com a cópia dá para recuperar.
@@ -136,7 +141,7 @@ Quando há internet, o jogo busca a versão nova sozinho e a Charllotte avisa co
 
 ## Privacidade
 
-- **Tudo fica no próprio celular.** O progresso fica no `localStorage` e as fotos no `IndexedDB` do navegador. Não existe servidor, conta, rastreamento nem anúncio.
+- **Tudo fica no próprio celular.** O progresso fica no `localStorage` e as fotos (e as vinhetas gravadas da rádio) no `IndexedDB` do navegador. Não existe servidor, conta, rastreamento nem anúncio.
 - O **nome da criança** é digitado no celular e nunca aparece no código nem neste repositório.
 - As **fotos de verdade** (câmera) ficam só no aparelho; elas só saem do celular se os pais salvarem uma cópia ou compartilharem uma foto.
 - Não há fotos reais de pessoas no repositório. Tudo o que aparece na tela é desenhado em código.
@@ -183,7 +188,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── player.js        a criança andando, carregada, sentando, deitando...
     ├── props.js         objetos que ela pega e lugares de ação (cama, sofá, mesa)
     ├── acts.js          brincadeiras do balão (biscoitos, bolhas, boneco de neve, cantar...)
-    ├── cats.js          Jack, Cereja e Amora
+    ├── cats.js          Jack, Cereja e Amora (e as brincadeiras e a soneca do Jack)
     ├── ossinho.js       o Ossinho
     ├── travel.js        mapa, viagem de carro até a praia e o carro da família
     ├── ponte.js         viagem pela Ponte Rio-Niterói (golfinhos, barcas e a baleia)
@@ -194,7 +199,9 @@ docs/                    ← publicado pelo GitHub Pages
     ├── beach-out.js     Casa de Praia por fora (marina, piscina, praia)
     ├── lucia.js         moradores da casa da Lúcia
     ├── lucia-rooms.js   o apartamento da Lúcia
-    ├── silvana.js       moradores da casa da vó Silvana, torta, poções, piscina e chazinho
+    ├── silvana.js       moradores da casa da vó Silvana, torta, poções, piscina, rádio do tio Lucas e o susto do fantasma
+    ├── cha.js           barraca de chá (pedidos em desenhos, encher sem derramar e levar a bandeja)
+    ├── vinhetas.js      vinhetas da rádio: gravar na Área dos pais e tocar na rádio do tio Lucas
     ├── silvana-rooms.js a casa da vó Silvana (varanda, sala, churrasqueira, piscina)
     ├── japa.js          jantar japonês e desafio do hashi
     ├── piano.js         piano "toque junto"
@@ -204,7 +211,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── news.js          cartinhas "Chegou coisa nova!" de cada versão
     ├── photo.js         foto polaroide a partir da cena
     ├── backup.js        salvar e restaurar a cópia do progresso
-    ├── store.js         localStorage (progresso) + IndexedDB (fotos), e o progresso de teste do modo dev
+    ├── store.js         localStorage (progresso) + IndexedDB (fotos e vinhetas), e o progresso de teste do modo dev
     └── audio.js         efeitos sonoros e músicas
 ```
 
@@ -274,6 +281,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.7 | 02/12/2026 | Cópia do progresso, piano "toque junto", missões do mundo real e Charllotte de verdade |
 | 5.8 | 02/12/2026 | Enfeitar a árvore, embrulhar e entregar presentes, e modo decorar |
 | 5.9 | 03/12/2026 | Casa da vó Silvana em Piratininga (com a Torta Que Não Deu Certo e as poções da tia Mari), viagem pela Ponte Rio-Niterói com golfinhos e baleia, carro novo e modo dev para os pais |
+| 5.10 | 05/12/2026 | Brincadeiras e soneca com o Jack, barraca de chá com pedidos (encher sem derramar e levar a bandeja), Rádio Biricutico FM do tio Lucas com vinhetas gravadas pela família e o susto do fantasma do vô Camargo |
 
 ## Créditos
 

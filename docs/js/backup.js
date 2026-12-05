@@ -20,10 +20,14 @@ async function dataURLToBlob(url) {
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// monta e baixa o arquivo; devolve { photos, bytes }
+// as vinhetas da rádio (v5.10) vão junto das fotos, com a chave "vin:<id>"
+const isAudio = (k) => String(k).startsWith('vin:');
+
+// monta e baixa o arquivo; devolve { photos, audios, bytes }
 export async function exportBackup(state, version) {
   const photos = {};
   for (const [k, b] of await allPhotos()) photos[k] = await blobToDataURL(b);
+  const audios = Object.keys(photos).filter(isAudio).length;
   const data = { kind: KIND, version, savedAt: new Date().toISOString(), state, photos };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const d = new Date();
@@ -36,7 +40,7 @@ export async function exportBackup(state, version) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 8000);
-  return { photos: Object.keys(photos).length, bytes: blob.size, name };
+  return { photos: Object.keys(photos).length - audios, audios, bytes: blob.size, name };
 }
 
 // lê o arquivo escolhido e devolve um resumo (ainda não troca nada)
@@ -54,7 +58,7 @@ export async function readBackup(file) {
     savedAt: data.savedAt ? new Date(data.savedAt) : null,
     version: data.version || '?',
     found: Object.keys(s.found || {}).length,
-    photos: Object.keys(data.photos || {}).length,
+    photos: Object.keys(data.photos || {}).filter((k) => !isAudio(k)).length,
     name: s.name || '',
   };
 }

@@ -173,6 +173,20 @@ export const sfx = {
     tone(1100, 1.1, 0.2, { type: 'sawtooth', gain: 0.05, slideTo: 380 });
   },
   scare() { tone(700, 0, 0.12, { type: 'square', gain: 0.05, slideTo: 1500 }); tone(1500, 0.12, 0.3, { type: 'triangle', gain: 0.08, slideTo: 900 }); },
+  // vinheta da Rádio Biricutico FM do tio Lucas (v5.10)
+  // risquinho de disco, as notinhas com eco e a buzininha no fim
+  radio() {
+    noise(0, 0.09, 0.18, 1400);
+    noise(0.11, 0.12, 0.15, 900);
+    [523, 659, 784, 1047].forEach((f, i) => { bell(f, 0.3 + i * 0.11, 0.45, 0.08); bell(f, 0.52 + i * 0.11, 0.4, 0.03); bell(f, 0.74 + i * 0.11, 0.35, 0.012); });
+    [0, 0.16].forEach((t) => tone(880, 1.05 + t, 0.1, { type: 'square', gain: 0.045 }));
+  },
+  // "Uuuuuh!" do fantasma de lençol (v5.10): um uivo de brincadeira, nada assustador
+  boo() {
+    tone(330, 0, 0.8, { type: 'sine', gain: 0.1, slideTo: 440 });
+    tone(440, 0.8, 0.9, { type: 'sine', gain: 0.09, slideTo: 300 });
+    tone(332, 0.05, 1.6, { type: 'triangle', gain: 0.03, slideTo: 362 });
+  },
 };
 
 export function play(name) {
