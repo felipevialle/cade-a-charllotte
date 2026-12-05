@@ -4,10 +4,11 @@
 // O jeitinho de cada um: a vó serve a famosa "Torta Que Não Deu Certo" (torta de limão com o merengue meio derretido);
 // a tia Mari fala muito inglês e faz poções de bruxinha num caldeirão; o tio Lucas tem os bordões "Calma aí que vou pegar
 // um biricutico" e "Só mais 5 minutos de Marinha" (quando algo vai demorar).
-// Também: a piscina (pular, nadar, trocar de boia, mergulhar) e a barraca de chá (um chazinho de amora).
+// Também: a piscina (pular, nadar, trocar de boia, mergulhar) e a barraca de chá (v5.10: pedidos da família, em cha.js).
 // As gatas vêm junto, mas não entram na área da piscina. O main.js entrega as ferramentas dele em `api`.
-import { RW } from './art.js';
+import { RW, ROOMS } from './art.js';
 import { SV, SV_POOL } from './silvana-rooms.js';
+import { runTeaStand } from './cha.js';
 
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
@@ -218,7 +219,7 @@ const LINES = {
 const MENUS = {
   silvana: [['torta', '🥧', 'Torta'], ['hug', '🤗', 'Abraço'], ['regar', '🌿', 'Plantas'], ['talk', '💬', 'Conversar']],
   camargo: [['churrasco', '🔥', 'Churrasco'], ['hug', '🤗', 'Abraço'], ['talk', '💬', 'Conversar']],
-  lucas: [['mic', '🎤', 'Microfone'], ['five', '✋', 'Toca aqui'], ['hug', '🤗', 'Abraço'], ['talk', '💬', 'Conversar']],
+  lucas: [['mic', '📻', 'Rádio'], ['five', '✋', 'Toca aqui'], ['hug', '🤗', 'Abraço'], ['talk', '💬', 'Conversar']],
   mari: [['pocao', '🧪', 'Poção'], ['nadar', '🏊', 'Nadar'], ['hug', '🤗', 'Abraço'], ['talk', '💬', 'Conversar']],
 };
 
@@ -293,6 +294,35 @@ const TEA_TOOL = '<g transform="translate(-2 -6)">' +
 const CHEESE_TOOL = '<g transform="translate(-2 0)">' + line('M0 10 L0 -30', '#C9A06A', 2.2) + r(-6, -28, 12, 18, '#F4E2B0', 2) +
   line('M-6 -22 L6 -24 M-6 -16 L6 -18', '#B5762E', 2) + '</g>';
 
+// ---------- susto do vô Camargo (v5.10): o fantasma de lençol e o caranguejo da vela colada ----------
+// o lençol cobre o vô inteiro, mas os óculos fininhos dele ficam por cima e o chinelo aparece embaixo
+const SHEET = 'M0 -362 C-34 -362 -50 -338 -50 -300 L-52 -246 Q-84 -238 -100 -206 Q-96 -194 -84 -200 Q-70 -212 -56 -214 L-64 -56 Q-51 -44 -38 -56 Q-26 -44 -13 -56 Q0 -44 13 -56 Q26 -44 38 -56 Q51 -44 64 -56 L56 -214 Q70 -212 84 -200 Q96 -194 100 -206 Q84 -238 52 -246 L50 -300 C50 -338 34 -362 0 -362 Z';
+function ghostSVG() {
+  const L = LOOKS.camargo;
+  const GL = '#4A4A52';
+  const foot = (x) => r(x - 7, -66, 14, 60, SKIN, 6) + e(x + 5, -4, 20, 5.5, L.shoes) + e(x + 17, -9, 6, 4.2, SKIN) + line(`M${x - 2} -6 L${x + 9} -13 L${x + 17} -7`, '#7FA3D9', 2.6);
+  return `<g class="gh-feet">${foot(-20)}${foot(20)}</g><g class="gh-sheet">${e(0, -210, 124, 174, '#FFFFFF', 'opacity=".16"')}`
+    + p(SHEET, '#FFFFFF', 'stroke="#CFCBE0" stroke-width="3" stroke-linejoin="round"')
+    + line('M-28 -236 Q-24 -150 -36 -66 M0 -246 Q5 -150 -2 -62 M28 -236 Q24 -150 36 -66', '#E4E0EE', 3)
+    + e(-13, -318, 6.5, 8, '#2B2436') + e(13, -318, 6.5, 8, '#2B2436') + e(0, -289, 7, 9, '#2B2436')
+    + c(-13, -318, 10.5, 'none', `stroke="${GL}" stroke-width="2"`) + c(13, -318, 10.5, 'none', `stroke="${GL}" stroke-width="2"`)
+    + line('M-2.5 -320 Q0 -322 2.5 -320 M-23.5 -320 L-41 -325 M23.5 -320 L41 -325', GL, 2) + '</g>';
+}
+// o caranguejo anda de lado, com a vela colada nas costas (a cera escorrendo e a chaminha tremendo)
+const crabLeg = ([sd, k]) => line(`M${sd * 20} ${-10 + k * 6} Q${sd * 38} ${-18 + k * 6} ${sd * 44} ${-1 + k * 5}`, '#C2411F', 4.2);
+function crabSVG() {
+  const claw = (sd) => line(`M${sd * 22} -16 Q${sd * 36} -24 ${sd * 40} -38`, '#D9502A', 5.5)
+    + p(`M${sd * 40} -36 Q${sd * 55} -46 ${sd * 46} -61 Q${sd * 41} -50 ${sd * 35} -54 Q${sd * 33} -44 ${sd * 40} -36 Z`, '#E4572E');
+  const eye = (sd) => line(`M${sd * 8} -22 L${sd * 10} -34`, '#C2411F', 3) + c(sd * 10, -37, 4.8, '#FFFFFF') + c(sd * 10.8, -37.4, 2.3, '#1E1A22');
+  return '<circle class="cr-glow" cx="0" cy="-84" r="84" fill="url(#svCandleGlow)" pointer-events="none"/>'
+    + r(-6.5, -72, 13, 50, '#FFF4D6', 3, 'stroke="#E3D3A6" stroke-width="1.5"') + p('M-6.5 -66 Q-6.5 -56 -3.5 -55 Q-1 -60 0 -66 Z', '#FFFBEA') + line('M0 -72 L0 -77', '#3A2E24', 1.6)
+    + `<g class="cr-flame" transform="translate(0 -77)">${p('M0 -18 Q9 -7 6 0 Q0 4 -6 0 Q-9 -7 0 -18 Z', '#FFB52E')}${p('M0 -10 Q4 -4 2.4 0 Q0 2 -2.4 0 Q-4 -4 0 -10 Z', '#FFF2A8')}</g>`
+    + `<g class="cr-la">${[[-1, 0], [-1, 2], [1, 1]].map(crabLeg).join('')}</g><g class="cr-lb">${[[1, 0], [1, 2], [-1, 1]].map(crabLeg).join('')}</g>`
+    + claw(-1) + claw(1) + e(0, -12, 32, 18, '#E4572E') + e(0, -18, 22, 8, '#F2875F', 'opacity=".7"')
+    + eye(-1) + eye(1) + line('M-6 -6 Q0 -1 6 -6', '#9E2F16', 2);
+}
+const GLOW_DEF = '<defs><radialGradient id="svCandleGlow"><stop offset="0" stop-color="#FFE08A" stop-opacity=".6"/><stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></radialGradient></defs>';
+
 export function initSilvana(api) {
   const P = () => api.player();
   const G = () => api.G;
@@ -309,6 +339,16 @@ export function initSilvana(api) {
   let npcs = {};
   let swim = null; // { ov, x, yw, tx, tyw, float, then }
   let brew = null; // caldeirão da tia Mari: { el, x, y, picks, col, timer, busy }
+  let radioEl = null; // faixa da Rádio Biricutico FM (v5.10)
+  let radioT = [];
+  let autoT = 0;
+  let radioLast = 0;
+  let teaNext = null; // quem a rádio chamou para a barraca (vem primeiro na fila)
+  let autoN = 0; // anúncios sozinhos nesta visita (a cada 3, uma vinheta gravada pela família)
+  let radioGen = 0;
+  let ghost = null; // susto do vô (v5.10): { room, x, cx, y, dir, t0, revealed, timers, crab, ... }
+  let ghostT = 0;
+  let armedAt = 0;
 
   // ======================= montagem =======================
   function setup() {
@@ -327,14 +367,24 @@ export function initSilvana(api) {
       };
     });
     start();
+    // a rádio do tio Lucas entra no ar sozinha mais ou menos a cada 2 minutos (um anúncio curtinho que chama um cliente para a barraca)
+    autoT = setTimeout(autoRadio, Math.max(25000, 120000 - (Date.now() - radioLast)));
+    // o susto do vô fica de olho: depois da foto do dia, ele aparece uma vez
+    armedAt = Date.now();
+    ghostT = setTimeout(ghostLoop, 8000);
   }
   function teardown() {
     active = false;
     cancelAnimationFrame(raf);
+    clearTimeout(ghostT);
+    endGhost(true);
     Object.values(npcs).forEach((n) => n.el.remove());
     npcs = {};
     if (swim) { swim.ov.remove(); swim = null; }
     if (brew) { clearTimeout(brew.timer); brew.el.remove(); brew = null; }
+    clearTimeout(autoT);
+    radioGen += 1;
+    endRadio();
   }
   function start() {
     if (!active) return;
@@ -348,6 +398,7 @@ export function initSilvana(api) {
     if (!active) return;
     const t = now / 1000;
     Object.values(npcs).forEach((n) => poseNpc(n, t, now));
+    ghostTick(now);
     raf = requestAnimationFrame(tick);
   }
   function setVis(node, on) { if (node) node.setAttribute('display', on ? 'inline' : 'none'); }
@@ -446,6 +497,7 @@ export function initSilvana(api) {
 
   // ======================= pessoas =======================
   function npcAction(id, what) {
+    if (ghost && !ghost.revealed && id === 'camargo') { ghostSay('Uuuuh... o vô não está... 👻'); return; }
     const n = npcs[id];
     const pl = P();
     if (!n || !pl) return;
@@ -531,10 +583,12 @@ export function initSilvana(api) {
         });
         break;
       case 'mic': {
-        // um anúncio rapidinho (a rádio completa da barraca de chá vem depois). Antes, às vezes: "Calma aí que vou pegar um biricutico!"
+        // v5.10: o microfone virou a Rádio Biricutico FM. Antes, às vezes: "Calma aí que vou pegar um biricutico!"
         faceKid(n);
+        api.markNew('radio');
         const announce = () => {
           if (!active) return;
+          if (micShow()) { say(n, 'Atenção, atenção! Está no ar a Rádio Biricutico FM! 📻', 2400); setTimeout(() => { if (active) burstAt(n.x, n.y - 330, ['📻', '🎶', '✨'], 8); }, 400); return; }
           doNpc(n, 'mic', 3.4);
           api.play('jingle');
           say(n, pickOne([`Atenção, atenção! A ${api.nome()} chegou na casa da vó! 🎤`, `Alô, alô! Uma salva de palmas para a ${api.nome()}! 👏`,
@@ -560,25 +614,177 @@ export function initSilvana(api) {
     }
   }
 
-  // ======================= barraca de chá (por enquanto: um chazinho de amora) =======================
+  // ======================= Rádio Biricutico FM do tio Lucas (v5.10) =======================
+  // Uma faixa no alto da tela, com a vinheta e as notícias da família (lidas em voz alta, se estiver ligado).
+  // Nunca entra na hora de achar a Charllotte ou de tirar a foto, e nunca tampa a Charllotte.
+  // o anúncio que chama um cliente para a barraca
+  const CLIENT = { silvana: 'a vó Silvana', camargo: 'o vô Camargo', mari: 'a tia Mari' };
+  function adLine() {
+    const who = pickOne(Object.keys(CLIENT));
+    teaNext = who;
+    return pickOne([`Atenção, atenção: ${CLIENT[who]} quer um chá! A barraca de chá da ${api.nome()} está um sucesso! ☕`,
+      `Alô, alô! Tem cliente chegando na barraca de chá da ${api.nome()}: ${CLIENT[who]}! ☕🎶`,
+      `Promoção da barraca de chá da ${api.nome()}: se não comprar nada, o desconto é maior! E ${CLIENT[who]} já está na fila! ☕😄`]);
+  }
+  const greet = () => `Alô, alô, ${api.nome()}! Você está ouvindo a Rádio Biricutico FM! 🎶`;
+  function radioLines(n) {
+    const g = G();
+    const nm = api.nome();
+    if (n <= 1) return [adLine()];
+    const s = api.state.stats || {};
+    const pool = [
+      'Previsão do tempo: sol em Piratininga e chuva de chá na barraca! ☀️☕',
+      'Plantão do churrasco: a carne sai em só mais 5 minutos de Marinha! ⏳🔥',
+      'Urgente: a torta da vó derreteu de novo... e continua uma delícia! 🍋',
+      'A tia Mari mandou dizer: Have a magic day! Tenha um dia mágico! 🧪',
+      'Trânsito na ponte Rio-Niterói: tranquilo, com golfinhos pulando! 🐬',
+      'Calma aí que vou pegar um biricutico... Pronto! Voltamos com a programação! 😄',
+      `Música pedida: a dança da ${nm} na varanda! 💃`,
+      'Promoção da barraca de chá: se não comprar nada, o desconto é maior! 😄',
+    ];
+    if (s.teaRounds) pool.push('A barraca de chá é sucesso de público em Piratininga! ☕⭐');
+    if (s.pocoes) pool.push('Atenção: tem poção mágica borbulhando na piscina! 🧪');
+    const lines = [greet()];
+    // a notícia da Charllotte (como as gatas, às vezes dá uma pista)
+    const room = g.h && ROOMS[g.h.room];
+    if (g.found) lines.push(`Notícia boa: a ${nm} achou a Charllotte hoje! Parabéns! 🎉`);
+    else if (room && room.loc === 'silvana' && Math.random() < 0.5) lines.push(`Plantão urgente: a Charllotte foi vista ${room.prep}! 🧝`);
+    const rest = pool.slice().sort(() => Math.random() - 0.5);
+    while (lines.length < n - 1) lines.push(rest.shift());
+    lines.push(adLine());
+    return lines;
+  }
+  // a faixa nunca fica em cima da Charllotte: se encostar, desce; se ainda encostar, não aparece
+  function placeRadio() {
+    const g = G();
+    if (g.found || !g.ch) return true;
+    const hit = () => {
+      const a = radioEl.getBoundingClientRect();
+      const b = g.ch.getBoundingClientRect();
+      return b.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    };
+    if (!hit()) return true;
+    radioEl.classList.add('low');
+    return !hit();
+  }
+  // vin: uma vinheta gravada pela família ({ text, ms, blob }): toca no lugar do anúncio (n = 1) ou no meio do programa
+  function canRadio() { return active && !radioEl && !ghost && !(api.quiet && api.quiet()); }
+  function radioShow(n = 3, vin = null) {
+    if (!canRadio()) return false;
+    const fx = document.getElementById('fx');
+    if (!fx) return false;
+    const raw = vin ? (n <= 1 ? [vin] : [greet(), vin, adLine()]) : radioLines(n);
+    const lines = raw.map((x) => (typeof x === 'string' ? { t: x } : { t: `🎙️ ${x.text}`, vin: x }));
+    fx.insertAdjacentHTML('beforeend', `<div class="radio-bar"><span class="rb-face"><svg viewBox="-56 -374 112 138" aria-hidden="true">${svPortrait('lucas')}</svg></span>
+      <div class="rb-txt"><b>📻 Rádio Biricutico FM <i>97,5</i></b><span class="rb-line">🎶 🎶 🎶</span></div><span class="rb-eq"><i></i><i></i><i></i><i></i></span></div>`);
+    radioEl = fx.lastElementChild;
+    if (!placeRadio()) { radioEl.remove(); radioEl = null; return false; }
+    radioLast = Date.now();
+    api.play('radio');
+    // cada frase escrita fica uns 4 s; a vinheta fica o tempo da gravação
+    const dur = (L) => (L.vin ? Math.min(13500, Math.max(3200, (L.vin.ms || 4000) + 1200)) : 4300);
+    let at = lines.length > 1 ? 1200 : 900;
+    lines.forEach((L) => {
+      radioT.push(setTimeout(() => {
+        if (!radioEl) return;
+        if (api.quiet && api.quiet()) { endRadio(); return; }
+        const ln = radioEl.querySelector('.rb-line');
+        ln.textContent = L.t;
+        ln.classList.remove('rb-new');
+        void ln.offsetWidth;
+        ln.classList.add('rb-new');
+        radioEl.classList.toggle('rb-vin', !!L.vin);
+        if (L.vin) { if (api.playVin) api.playVin(L.vin); } else if (api.speak) api.speak(L.t);
+      }, at));
+      at += dur(L);
+    });
+    radioT.push(setTimeout(endRadio, at));
+    const lu = npcs.lucas;
+    if (lu) { doNpc(lu, 'mic', at / 1000); lu.talkUntil = performance.now() + at; }
+    return true;
+  }
+  // o programa do menu do tio Lucas: sempre com uma vinheta da família, se tiver alguma gravada
+  function micShow() {
+    if (!canRadio()) return false;
+    const go = (v) => { if (!radioShow(3, v)) radioShow(3); };
+    if (api.vinheta) api.vinheta().then(go, () => go(null)); else go(null);
+    return true;
+  }
+  function endRadio() {
+    radioT.forEach(clearTimeout);
+    radioT = [];
+    if (api.stopVin) api.stopVin();
+    const lu = npcs.lucas;
+    if (lu && lu.act === 'mic') { lu.act = null; lu.talkUntil = 0; }
+    if (!radioEl) return;
+    const el = radioEl;
+    radioEl = null;
+    el.classList.add('bye');
+    setTimeout(() => el.remove(), 450);
+  }
+  // sozinha, a cada uns 2 minutos; se for hora de achar ou de tirar foto (ou ela estiver nadando), tenta de novo daqui a pouco.
+  // A cada 3 anúncios, se a família gravou vinhetas, toca uma delas no lugar do anúncio.
+  function autoRadio() {
+    if (!active) return;
+    const gen = radioGen;
+    const show = (vin) => {
+      if (!active || gen !== radioGen) return;
+      const ok = !swim && radioShow(1, vin);
+      if (ok) autoN += 1;
+      autoT = setTimeout(autoRadio, ok ? 120000 : 15000);
+    };
+    if (autoN % 3 === 2 && api.vinheta && !swim && canRadio()) api.vinheta().then(show, () => show(null));
+    else show(null);
+  }
+
+  // ======================= barraca de chá (v5.10: a família faz os pedidos; no fim, um chazinho de amora pra ela) =======================
   function tea() {
     const pl = P();
     if (!pl) return;
     const sx = X(SV.CHURRAS, 900);
     pl.walkTo(sx, 456, () => {
       pl.face(1);
-      sayHead('Vou preparar um chá! ☕');
-      pl.doAct('stir', {
-        dur: 2,
-        then: () => {
-          api.play('bubble');
-          pl.doAct('munch', { tool: TEA_TOOL, then: () => sayHead(pickOne(['Hmm! Chá de amora! 😋', 'Que chazinho gostoso! ☕', 'Chá de frutas vermelhas! 🫐'])) });
-          [400, 1200].forEach((ms) => setTimeout(() => api.play('nham'), ms));
-          api.bumpStat('chas');
-          const lu = npcs.lucas;
-          if (lu && roomOf(lu.x) === SV.CHURRAS) setTimeout(() => { if (active) { faceKid(lu); say(lu, pickOne(['Hmm, que cheirinho bom! Me vê um também? ☕', 'Essa barraca de chá vai ser um sucesso! 🎤', 'Calma aí que vou pegar um biricutico... uma xícara pra mim! ☕'])); } }, 1800);
-        },
-      });
+      sayHead('Barraca de chá aberta! ☕');
+      api.play('jingle');
+      api.markNew('barraca');
+      setTimeout(() => {
+        if (!active) return;
+        const first = teaNext;
+        teaNext = null;
+        runTeaStand({
+          play: api.play, nome: api.nome, portrait: svPortrait, speak: api.speak, stopSpeaking: api.stopSpeaking, first,
+          extra: api.teaGuests ? api.teaGuests() : [],
+          served: () => api.bumpStat('teaServed'), round: () => api.bumpStat('teaRounds'),
+        }).then(({ served }) => {
+          if (!active) return;
+          if (served) myTea();
+          else promo();
+        });
+      }, 700);
+    });
+  }
+  // fechou a barraca sem servir ninguém
+  function promo() {
+    const lu = npcs.lucas;
+    const pl = P();
+    const line = 'Promoção da barraca: se não comprar nada, o desconto é maior! 😄';
+    if (lu && pl && roomOf(lu.x) === roomOf(pl.x)) { faceKid(lu); doNpc(lu, 'mic', 2.6); say(lu, line, 3600); api.play('jingle'); } else api.toast(`🎤 Tio Lucas: ${line}`, 3600);
+  }
+  // o chazinho dela (antes da 5.10 era a barraca toda)
+  function myTea() {
+    const pl = P();
+    if (!pl) return;
+    sayHead('Agora um chazinho pra mim! ☕');
+    pl.doAct('stir', {
+      dur: 2,
+      then: () => {
+        api.play('bubble');
+        pl.doAct('munch', { tool: TEA_TOOL, then: () => sayHead(pickOne(['Hmm! Chá de amora! 😋', 'Que chazinho gostoso! ☕', 'Chá de frutas vermelhas! 🫐'])) });
+        [400, 1200].forEach((ms) => setTimeout(() => api.play('nham'), ms));
+        api.bumpStat('chas');
+        const lu = npcs.lucas;
+        if (lu && roomOf(lu.x) === SV.CHURRAS) setTimeout(() => { if (active) { faceKid(lu); say(lu, pickOne(['Atenção, atenção: essa barraca de chá é um sucesso! 🎤', 'Melhor barraca de chá de Piratininga! 🎤', 'Calma aí que vou pegar um biricutico... pra comemorar! ☕'])); } }, 1800);
+      },
     });
   }
 
@@ -808,10 +1014,203 @@ export function initSilvana(api) {
     setTimeout(() => { pl.fade(1); if (then) then(); }, 900);
   }
 
+  // ======================= susto do vô Camargo (v5.10) =======================
+  // Só depois que ela achou a Charllotte do dia e tirou a foto, uma vez por dia, no cômodo em que ela está.
+  // A luz cai para uma penumbra (nunca breu: a Charllotte continua aparecendo), o vô vira fantasma de lençol
+  // e o caranguejo da vela colada passa pelo chão. Tocar no lençol: "Buuu! Era o vô!" e a medalha.
+  // Se ela sair do cômodo, abrir a câmera ou uma brincadeira, o susto acaba quietinho.
+  // duas camadas logo acima do véu da noite: a penumbra (sozinha num grupo, senão o Chrome às vezes não repinta)
+  // e, por cima dela, o fantasma e o caranguejo, que ficam claros no escuro
+  function spookLayer() {
+    if (!api.svg.querySelector('#spook')) {
+      const v = api.svg.querySelector('#veil');
+      if (!v) return null;
+      v.insertAdjacentHTML('afterend', '<g id="spookdim"></g><g id="spook"></g>');
+    }
+    return { dim: api.svg.querySelector('#spookdim'), lay: api.svg.querySelector('#spook') };
+  }
+  // onde está a Charllotte (para o fantasma não ficar na frente dela)
+  function chX(room) {
+    const g = G();
+    if (!g.ch || !g.h || g.h.room !== room) return null;
+    const b = g.ch.getBoundingClientRect();
+    if (!b.width) return X(room, g.h.x || RW / 2);
+    return api.clientToSvg(b.x + b.width / 2, b.y + b.height / 2).x;
+  }
+  function ghostReady(force) {
+    const g = G();
+    const pl = P();
+    if (!active || !here() || ghost || !pl || swim || brew || radioEl || ['act', 'carried', 'fall'].includes(pl.mode)) return false;
+    if (api.quiet && api.quiet()) return false;
+    if (force) return true;
+    if (!g.found || st().ghostDay === api.dayKey()) return false;
+    const shot = api.photoAt ? api.photoAt() : 0;
+    return shot > 0 && Date.now() - shot > 15000 && Date.now() - armedAt > 20000;
+  }
+  function ghostLoop() {
+    if (!active) return;
+    if (Math.random() < 0.5 && startGhost(false)) return;
+    ghostT = setTimeout(ghostLoop, 6000);
+  }
+  // a penumbra (nunca breu: a Charllotte continua aparecendo). Cada passo é um retângulo novo, já com a opacidade certa:
+  // mudar a opacidade aos poucos às vezes não repinta no Chrome
+  function setDim(gh, v) {
+    const d = api.svg.querySelector('#spookdim');
+    if (d) d.innerHTML = v > 0 ? `<rect class="sv-dim" x="${X(gh.room, 0)}" y="-900" width="${RW}" height="2000" fill="#1B1838" fill-opacity="${v}" pointer-events="none"/>` : '';
+  }
+  function ghostSay(txt) {
+    if (ghost) api.speechAt(`Fantasma: ${txt}`, ghost.cx, ghost.y - 362 * NPC_S + 40, 40);
+  }
+  function startGhost(force) {
+    if (!ghostReady(force)) return false;
+    const L = spookLayer();
+    if (!L) return false;
+    const pl = P();
+    const room = roomOf(pl.x);
+    const x0 = X(room, 0);
+    if (!force) { st().ghostDay = api.dayKey(); api.save(); }
+    api.closeBubble();
+    // o fantasma aparece longe dela e longe da Charllotte
+    const chx = chX(room);
+    const opts = [190, 400, 700, 910].map((lx) => x0 + lx).filter((x) => Math.abs(x - pl.x) > 260 && (chx === null || Math.abs(x - chx) > 190));
+    const gx = opts.length ? pickOne(opts) : (pl.x - x0 < RW / 2 ? x0 + 910 : x0 + 190);
+    // o vô some de fininho para se vestir de fantasma
+    const vo = npcs.camargo;
+    if (vo) { vo.path = null; vo.act = null; vo.talkUntil = 0; vo.el.setAttribute('display', 'none'); }
+    L.lay.innerHTML = `${GLOW_DEF}<g class="sv-ghost" opacity="0"><g class="gh-pos">${ghostSVG()}</g></g><g class="sv-crab" opacity="0">${crabSVG()}</g>`;
+    const q = (s) => L.lay.querySelector(s);
+    const now = performance.now();
+    const left = gx < x0 + RW / 2;
+    ghost = {
+      room, x: gx, cx: gx, y: 484, dir: pl.x > gx ? 1 : -1, t0: now, last: now, revealed: 0, timers: [],
+      el: q('.sv-ghost'), pos: q('.gh-pos'), sheet: q('.gh-sheet'), feet: q('.gh-feet'),
+      crab: { el: q('.sv-crab'), x: x0 + (left ? 80 : RW - 80), dir: left ? 1 : -1, a: 0, la: q('.cr-la'), lb: q('.cr-lb'), flame: q('.cr-flame'), glow: q('.cr-glow') },
+    };
+    const gh = ghost;
+    const at = (ms, fn) => gh.timers.push(setTimeout(() => { if (ghost === gh && !gh.revealed) fn(); }, ms));
+    // a luz pisca e cai para a penumbra
+    setDim(gh, 0.2);
+    api.play('click');
+    [[150, 0.06], [300, 0.3], [480, 0.12], [640, 0.42]].forEach(([ms, v]) => at(ms, () => setDim(gh, v)));
+    at(640, () => api.play('click'));
+    at(900, () => api.play('boo'));
+    at(1500, () => {
+      const p2 = P();
+      if (!p2) return;
+      p2.face(gh.cx - p2.x);
+      p2.doAct('oops');
+      api.play('scare');
+      sayHead('Aaah! Um fantasma! 😱');
+    });
+    at(3000, () => ghostSay('Uuuuuuh! Uuuuuuh! 👻'));
+    at(6500, () => sayHead('Ué... esse fantasma usa óculos? E chinelo? 🤔'));
+    at(10500, () => { api.play('boo'); ghostSay('Uuuuh... quem tem coragem de tocar no fantasma? 👻'); });
+    // se ela não tocar, o vô cansa e tira o lençol sozinho (sem medalha)
+    at(32000, () => revealGhost(false));
+    return true;
+  }
+  function revealGhost(byTap) {
+    const gh = ghost;
+    if (!gh || gh.revealed) return;
+    gh.revealed = performance.now();
+    gh.timers.forEach(clearTimeout);
+    gh.timers = [];
+    gh.feet.setAttribute('display', 'none');
+    api.play('whoosh');
+    // a luz volta
+    setDim(gh, 0);
+    api.play('click');
+    burstAt(gh.cx, gh.y - 220, ['😄', '✨', '💛'], 8);
+    const vo = npcs.camargo;
+    if (vo) {
+      Object.assign(vo, { x: gh.cx, y: gh.y, dir: gh.dir, path: null });
+      vo.el.setAttribute('display', 'inline');
+      doNpc(vo, 'laugh', 2.8);
+      api.depthSort(layer());
+    }
+    const at = (ms, fn) => gh.timers.push(setTimeout(() => { if (ghost === gh) fn(); }, ms));
+    at(250, () => { api.play('laugh'); if (vo) say(vo, 'Buuu! Era o vô! Hahaha! 😄'); });
+    at(2000, () => {
+      const pl = P();
+      if (!pl) return;
+      pl.face(gh.cx - pl.x);
+      pl.doAct('jump');
+      sayHead(byTap ? 'Vôôô! Eu descobri você! 😂' : 'Era o vô o tempo todo! 😂');
+    });
+    if (byTap) at(2600, () => api.bumpStat('ghosts'));
+    at(3800, () => { if (vo) { faceKid(vo); doNpc(vo, 'point', 2.4); say(vo, 'E o meu ajudante é o caranguejo da vela colada! 🦀🕯️'); } });
+    at(7800, () => endGhost(false));
+  }
+  // quick: acaba na hora (o vô volta direto para a churrasqueira); senão ele volta andando
+  function endGhost(quick) {
+    const gh = ghost;
+    if (!gh) return;
+    ghost = null;
+    gh.timers.forEach(clearTimeout);
+    api.svg.querySelectorAll('#spook, #spookdim').forEach((g) => { g.innerHTML = ''; });
+    const vo = npcs.camargo;
+    if (!vo) return;
+    vo.el.setAttribute('display', 'inline');
+    const h = vo.home;
+    if (quick || !gh.revealed) Object.assign(vo, { x: h.x, y: h.y, dir: h.dir, path: null, act: null });
+    else vo.path = { x: h.x, y: h.y, then: () => { vo.dir = h.dir; } };
+  }
+  function ghostTick(now) {
+    const gh = ghost;
+    if (!gh) return;
+    const pl = P();
+    if (!gh.revealed && (!pl || roomOf(pl.x) !== gh.room || swim || (api.quiet && api.quiet()))) { endGhost(true); return; }
+    const dt = Math.min(0.05, (now - gh.last) / 1000);
+    gh.last = now;
+    const t = (now - gh.t0) / 1000;
+    const rt = gh.revealed ? (now - gh.revealed) / 1000 : -1;
+    // o fantasma surge flutuando e balança de um lado para o outro
+    if (rt < 0) gh.cx = gh.x + Math.sin(t * 0.9) * 16;
+    const fin = Math.max(0, Math.min(1, (t - 0.5) / 1.3));
+    gh.el.setAttribute('opacity', fin.toFixed(2));
+    gh.pos.setAttribute('transform', `translate(${gh.cx.toFixed(1)} ${gh.y}) scale(${(gh.dir * NPC_S).toFixed(3)} ${NPC_S})`);
+    if (rt < 0) {
+      const bob = Math.sin(t * 2.4) * 6 - (1 - fin) * 40;
+      gh.sheet.setAttribute('transform', `translate(0 ${bob.toFixed(1)}) rotate(${(Math.sin(t * 1.7) * 2).toFixed(1)} 0 -60)`);
+    } else {
+      // o lençol voa para cima e some
+      const k = Math.min(1, rt / 0.9);
+      gh.sheet.setAttribute('transform', `translate(${(k * 60).toFixed(1)} ${(-k * 380).toFixed(1)}) rotate(${(k * 40).toFixed(1)} 0 -200)`);
+      gh.sheet.setAttribute('opacity', (1 - k).toFixed(2));
+    }
+    // o caranguejo entra depois do fantasma e anda de lado de uma parede à outra; quando o vô aparece, ele vai embora
+    const cr = gh.crab;
+    if (t > 2) {
+      cr.x += cr.dir * (rt >= 0 ? 95 : 55) * dt;
+      const lo = X(gh.room, 70);
+      const hi = X(gh.room, RW - 70);
+      if (rt < 0 && (cr.x < lo || cr.x > hi)) { cr.dir *= -1; cr.x = Math.max(lo, Math.min(hi, cr.x)); }
+      cr.a += dt * 14;
+    }
+    const lg = Math.sin(cr.a) * 3;
+    cr.la.setAttribute('transform', `translate(0 ${lg.toFixed(1)})`);
+    cr.lb.setAttribute('transform', `translate(0 ${(-lg).toFixed(1)})`);
+    const cin = Math.max(0, Math.min(1, t - 2));
+    const cout = rt >= 0 ? Math.max(0, Math.min(1, 1 - (rt - 3) / 2)) : 1;
+    cr.el.setAttribute('opacity', Math.min(cin, cout).toFixed(2));
+    cr.el.setAttribute('transform', `translate(${cr.x.toFixed(1)} ${(516 - Math.abs(Math.sin(cr.a)) * 1.5).toFixed(1)})`);
+    const fl = 0.9 + Math.sin(now / 70) * 0.07 + Math.sin(now / 37) * 0.05;
+    cr.flame.setAttribute('transform', `translate(0 -77) scale(${(0.96 + Math.sin(now / 53) * 0.05).toFixed(2)} ${fl.toFixed(2)})`);
+    cr.glow.setAttribute('opacity', (0.78 + Math.sin(now / 90) * 0.18).toFixed(2));
+  }
+
   // ======================= toques =======================
   // pessoas e a água da piscina (antes dos móveis). A Charllotte, as falsas e a chave já foram vistas antes no main.
   function tap(target, cx, cy) {
     if (!active || !here()) return false;
+    if (ghost && target.closest) {
+      if (!ghost.revealed && target.closest('.sv-ghost')) { api.play('tap'); revealGhost(true); return true; }
+      if (target.closest('.sv-crab')) {
+        api.play('tap');
+        sayAt(pickOne(['Um caranguejo com uma vela colada nas costas! 🦀🕯️', 'O caranguejo da vela! Ele ilumina o caminho 🦀🕯️']), ghost.crab.x, 400);
+        return true;
+      }
+    }
     const npcEl = target.closest && target.closest('.sv-npc');
     if (npcEl && !swim) { openMenu(npcEl.dataset.npc); return true; }
     if (brew && !swim && target.closest && target.closest('.sv-cauldron')) { api.play('tap'); askIngredient(); return true; }
@@ -838,7 +1237,7 @@ export function initSilvana(api) {
     const hasGift = api.giftFor && api.giftFor(who);
     const items = (hasGift ? [['gift', '🎁', 'Presente']] : []).concat(MENUS[who]);
     const anchor = headOf(n);
-    api.bubbleAt(items.map(([id, icon, label]) => ({ id, icon, label, nv: id === 'gift' })), anchor.x, anchor.y, (id) => {
+    api.bubbleAt(items.map(([id, icon, label]) => ({ id, icon, label, nv: id === 'gift' || (id === 'mic' && api.isNew('radio')) })), anchor.x, anchor.y, (id) => {
       if (id === 'gift') { giveGift(who); return; }
       npcAction(who, id);
     });
@@ -940,7 +1339,7 @@ export function initSilvana(api) {
   }
 
   return {
-    setup, teardown, start, stop, tap, toy, ctx, kidDid, npcAction, swimBubbleItems, bubbleAction,
+    setup, teardown, start, stop, tap, toy, ctx, kidDid, npcAction, swimBubbleItems, bubbleAction, radio: micShow, ghost: () => startGhost(true),
     get swimming() { return !!swim; },
   };
 }

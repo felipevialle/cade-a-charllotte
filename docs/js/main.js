@@ -9,6 +9,7 @@ import {
 import { play, unlockAudio, setMuted, sfx, PIANO, playNote, playSong, stopSong, songTimeline, songLength, freqOf, SONG_BOOK, onSongChange } from './audio.js';
 import { loadState, saveState, clearState, putPhoto, getPhoto, delPhoto, clearPhotos, askPersistence, DEV_MODE, enterDev, exitDev } from './store.js';
 import { exportBackup, readBackup, applyBackup } from './backup.js';
+import { vinhetasHTML, wireVinhetas, loadVinheta, playVinheta, stopVinheta } from './vinhetas.js';
 import { openPianoLesson, LESSONS } from './piano.js';
 import { openPinball } from './pinball.js';
 import { conferirOntologia } from './ontologia.js';
@@ -35,7 +36,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.9';
+export const APP_VERSION = '5.10';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -261,7 +262,7 @@ function closeModal(answer) {
 }
 
 // ---- voz (o celular lê com voz de elfa) ----
-const VOICES = { elf: { pitch: 1.75, rate: 1.05 }, elf2: { pitch: 1.35, rate: 1.1 }, santa: { pitch: 0.7, rate: 0.88 }, oss: { pitch: 0.85, rate: 1.12 } };
+const VOICES = { elf: { pitch: 1.75, rate: 1.05 }, elf2: { pitch: 1.35, rate: 1.1 }, santa: { pitch: 0.7, rate: 0.88 }, oss: { pitch: 0.85, rate: 1.12 }, adult: { pitch: 1.05, rate: 1.02 } };
 let ttsVoice = null;
 function pickVoice() {
   try {
@@ -396,6 +397,29 @@ async function runGo(go) {
     openTravel();
     return;
   }
+  // v5.10: brincar com o Jack (ele mora no céu estrelado e só desce depois que chega pela novidade do dia)
+  if (go === 'jack') {
+    if (G.loc === 'lucia') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
+    const j = cats && cats.find('jack');
+    if (!j) { toast('⭐ O Jack ainda vai descer do céu estrelado. Continue procurando a Charllotte! 🐾', 3400); return; }
+    const r = Math.floor(j.x / RW);
+    if (r !== G.room && roomOpen(r)) { goRoom(r); await wait(800); }
+    onCat('jack');
+    return;
+  }
+  // v5.10: a barraca de chá da casa da vó (se a casa ainda estiver fechada, abre o mapa para ver quantas chaves faltam)
+  if (go === 'barraca') {
+    if (G.loc !== 'silvana') {
+      if (!silvanaOpen()) { openTravel(); return; }
+      await travelTo('silvana');
+      if (G.loc !== 'silvana') return;
+      await wait(600);
+    }
+    const ch = LOCATIONS.silvana.first + 2;
+    if (G.room !== ch) { goRoom(ch); await wait(700); }
+    if (silvana) silvana.ctx('cha');
+    return;
+  }
   if (go === 'japa') {
     if (G.loc !== 'lucia') await travelTo('lucia');
     if (G.loc !== 'lucia') return;
@@ -414,7 +438,7 @@ function markNew(key) {
   save();
 }
 const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake', 'decor'];
-const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:pinball': 'pinball' };
+const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'barraca', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball' };
 const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : CTX_NEW[id] || null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');
 
@@ -671,10 +695,12 @@ async function parentPanel() {
         <div class="kid-letter">${letter}</div>
         <label class="field">🎅 Resposta do Papai Noel <span class="small">(aparece no dia 24/12; em branco = resposta padrão)</span>
           <textarea id="pp-reply" maxlength="1500" placeholder="Olá! Recebi sua cartinha...">${esc(state.santaReply)}</textarea></label>
+        ${vinhetasHTML()}
       </div>
     </div>
     <button class="big-btn red" data-answer="ok">Salvar e fechar</button>
   </div>`, 'wide');
+  const unwireVin = wireVinhetas(document.querySelector('#modal'), { state, save, play, esc });
   $('#pp-dev').addEventListener('click', () => {
     if (DEV_MODE) {
       if (!confirm('Sair do modo dev?\n\nO jogo volta para o progresso de verdade. O que foi feito no teste é descartado.')) return;
@@ -703,7 +729,7 @@ async function parentPanel() {
       state.lastBackup = Date.now();
       save();
       const r = await exportBackup(state, APP_VERSION);
-      msg.innerHTML = `✅ Cópia salva nos Downloads: <b>${esc(r.name)}</b> (${r.photos} ${r.photos === 1 ? 'foto' : 'fotos'}, ${(r.bytes / 1048576).toFixed(1)} MB).`;
+      msg.innerHTML = `✅ Cópia salva nos Downloads: <b>${esc(r.name)}</b> (${r.photos} ${r.photos === 1 ? 'foto' : 'fotos'}${r.audios ? `, ${r.audios} ${r.audios === 1 ? 'vinheta' : 'vinhetas'}` : ''}, ${(r.bytes / 1048576).toFixed(1)} MB).`;
       play('sparkle');
     } catch {
       msg.textContent = '😢 Não deu para salvar a cópia neste celular.';
@@ -733,6 +759,7 @@ async function parentPanel() {
   const missionsEl = $('#pp-missions');
   const replyEl = $('#pp-reply');
   await p;
+  if (unwireVin) unwireVin();
   state.name = nameEl.value.trim() || state.name;
   if (unlockEl) state.unlockAll = unlockEl.checked;
   state.readAloud = readEl.checked;
@@ -949,6 +976,8 @@ function buildScene(d) {
     nooks: atBeach || atVo ? [] : [{ x: 4 * RW + 220, y: 350, z: 404 }],
     // na casa da Lúcia não tem gatas: o Tomás ainda não pode ter contato com animais
     away: G.loc === 'lucia',
+    // as gatas não param na frente da Charllotte do dia (v5.10)
+    avoid: hideX,
   });
 
   setupPlayer();
@@ -1686,6 +1715,7 @@ function onFound(cx, cy) {
     return;
   }
   G.found = true;
+  G.foundAt = Date.now();
   lightPinball();
   renderDecor(G.h.room);
   updateTravelBadge();
@@ -2080,15 +2110,24 @@ function onOssinho(el) {
 }
 
 function onCat(id) {
+  const busy = cats && cats.busy(id);
   const c = cats && cats.pet(id);
   if (!c) return;
   bumpStat('pets');
-  if (player && !(G.perched || []).includes(id) && Math.floor(c.x / RW) === G.room) {
+  const perched = (G.perched || []).includes(id);
+  const here = Math.floor(c.x / RW) === G.room;
+  const gift = giftIndexFor(id) >= 0 && !G.camera;
+  // o Jack: depois do carinho, abre o balão das brincadeiras (v5.10)
+  const jackPlay = c.special && !perched && !busy && here && !gift && !G.camera;
+  if (player && !perched && !busy && here) {
     const side = player.x < c.x ? -1 : 1;
-    player.walkTo(c.x + side * 70, clampGround(c.y + 6), () => { player.face(c.x - player.x); player.doAct('pet'); });
+    player.walkTo(c.x + side * 70, clampGround(c.y + 6), () => {
+      player.face(c.x - player.x);
+      player.doAct('pet');
+      if (jackPlay) setTimeout(jackBubble, 450);
+    });
   }
-  if (giftIndexFor(id) >= 0 && !G.camera) { play('meow'); setTimeout(() => deliverGift(id), 900); return; }
-  if (c.special) setTimeout(() => { if (cats.toss()) play('whoosh'); }, 700);
+  if (gift) { play('meow'); setTimeout(() => deliverGift(id), 900); return; }
   play('meow');
   setTimeout(() => play('purr'), 550);
   vibrate(15);
@@ -2099,13 +2138,185 @@ function onCat(id) {
   const h = G.h;
   let text = c.lines[Math.floor(Math.random() * c.lines.length)];
   if (!G.found && Math.random() < 0.3 && !c.special) text = `Miau! Acho que vi a Charllotte ${ROOMS[h.room].prep}! 😼`;
-  if (c.special) {
-    // o Jack ajuda a achar a chave dourada
-    const k = keyOf(G.day);
-    const spot = KEY_SPOTS[state.keySpot[k]];
-    if (spot && !state.keyFound[k] && roomOpen(spot.room) && Math.random() < 0.5) text = `Miau! Acho que a chave dourada está ${ROOMS[spot.room].prep}! ⭐`;
-  }
+  // quando o balão das brincadeiras vai abrir, o Jack fica quieto (a dica da chave vem depois da brincadeira)
+  if (jackPlay) return;
+  if (c.special) text = jackHint() || text;
   speechAt(`${c.name}: ${text}`, hx, hy, 24 * c.s);
+}
+
+// o Jack ajuda a achar a chave dourada (metade das vezes)
+function jackHint() {
+  const k = keyOf(G.day);
+  const spot = KEY_SPOTS[state.keySpot[k]];
+  if (spot && !state.keyFound[k] && roomOpen(spot.room) && Math.random() < 0.5) return `Miau! Acho que a chave dourada está ${ROOMS[spot.room].prep}! ⭐`;
+  return null;
+}
+
+// ---------------- BRINCAR COM O JACK (v5.10) ----------------
+// O Jack brinca só no cômodo dela, por poucos segundos, e nunca para na frente do esconderijo do dia.
+// x da Charllotte de hoje no cenário (null se ela já foi achada ou não está neste lugar)
+function hideX() {
+  if (G.found || !G.ch || !G.ch.isConnected) return null;
+  const b = G.ch.getBoundingClientRect();
+  if (!b.width && !b.height) return null;
+  return clientToSvg(b.x + b.width / 2, b.y + b.height / 2).x;
+}
+// onde a criança fica para brincar (o Jack fica do lado do meio do cômodo)
+function jackSpot() {
+  const lo = roomMinX() + 170;
+  const hi = roomMaxX() - 170;
+  let x = Math.max(lo, Math.min(hi, player.x));
+  const h = hideX();
+  if (h != null && Math.abs(x - h) < 280) {
+    const alt = [h - 300, h + 300].filter((v) => v >= lo && v <= hi).sort((a, b) => Math.abs(a - x) - Math.abs(b - x));
+    if (alt.length) x = alt[0];
+  }
+  let dir = x < (roomMinX() + roomMaxX()) / 2 ? 1 : -1;
+  // se do lado do meio está a Charllotte, o Jack fica do outro lado
+  if (h != null && Math.abs(x + dir * 140 - h) < 180) dir = -dir;
+  return { x, y: clampGround(Math.max(player.y, 462)), dir };
+}
+const jackSay = (c, text) => speechAt(`Jack: ${text}`, c.x + c.dir * 9 * c.s, c.y - 66 * c.s, 24 * c.s);
+const jackHead = (c) => svgToClient(c.x + c.dir * 9 * c.s, c.y - 66 * c.s);
+// fim de cada brincadeira: conta para a medalha e, às vezes, o Jack dá a dica da chave
+function jackPlayed(c = null) {
+  bumpStat('jackPlays');
+  const hint = jackHint();
+  if (hint) setTimeout(() => { const j = c || (cats && cats.find('jack')); if (j && !G.camera) jackSay(j, hint.replace(/^Miau! /, '')); }, c ? 2900 : 4200);
+}
+
+function jackBubble() {
+  if (!player || !cats || !cats.find('jack') || G.camera) return;
+  const hp = player.headPoint();
+  bubbleAt([
+    { id: 'pena', icon: '🪶', label: 'Pena', nv: isNew('jackplay') },
+    { id: 'bola', icon: '🧶', label: 'Bolinha' },
+    { id: 'petisco', icon: '🐟', label: 'Petisco' },
+  ], hp.x, hp.y - 10, (id) => {
+    markNew('jackplay');
+    if (id === 'petisco') {
+      bubbleAt([{ id: 'senta', icon: '🪑', label: 'Senta' }, { id: 'patinha', icon: '🐾', label: 'Patinha' }, { id: 'rola', icon: '🔄', label: 'Rola' }],
+        hp.x, hp.y - 10, (trick) => jackGame('petisco', trick));
+    } else jackGame(id);
+  });
+}
+
+function jackGame(kind, trick) {
+  if (!player || !cats || !cats.find('jack') || G.camera) return;
+  closeBubble();
+  if (kind === 'bola') {
+    // joga a bolinha de lã para o lado do meio do cômodo
+    const dir = player.x < (roomMinX() + roomMaxX()) / 2 ? 1 : -1;
+    player.doAct('throw', { face: dir });
+    setTimeout(() => {
+      const hp = player.handPoint();
+      if (cats.toss({ x: hp.x, y: hp.y }, dir, [roomMinX(), roomMaxX()])) { play('whoosh'); jackPlayed(); }
+    }, 260);
+    return;
+  }
+  const sp = jackSpot();
+  const go = () => { player.face(sp.dir); (kind === 'pena' ? jackFeather : jackTreat)(sp, trick); };
+  if (Math.abs(player.x - sp.x) < 14 && Math.abs(player.y - sp.y) < 14) go();
+  else player.walkTo(sp.x, sp.y, go);
+}
+
+// varinha de pena: ela balança e o Jack pula atrás
+function jackFeather({ x, y, dir }) {
+  const jx = x + dir * 140;
+  const jy = clampGround(y + 8);
+  player.doAct('tease', { tool: 'feather', face: dir, dur: 12 });
+  const hop = () => play('boing');
+  cats.routine('jack', [
+    { do: 'go', x: jx, y: jy, speed: 200 },
+    { do: 'pose', state: 'sit', ms: 600, face: -dir, on: () => play('meow') },
+    { do: 'hop', dx: -dir * 8, h: 50, dur: 560, on: hop },
+    { do: 'pose', state: 'sit', ms: 380 },
+    { do: 'hop', dx: dir * 14, h: 38, dur: 500, on: hop },
+    { do: 'pose', state: 'sit', ms: 320 },
+    { do: 'hop', dx: -dir * 6, h: 64, dur: 660, on: hop },
+    { do: 'pose', state: 'play', ms: 1700, on: (c) => {
+      play('squeak');
+      const p = jackHead(c);
+      burst(p.x, p.y, ['🪶', '✨', '⭐'], 9);
+      jackSay(c, 'Peguei a peninha! 😼');
+      jackPlayed(c);
+    } },
+  ], () => { if (player && player.act === 'tease') player.endAct(); });
+}
+
+// petisco com truque: ela pede, ele faz e ganha o peixinho
+const TRICKS = {
+  senta: { say: 'Jack, senta! 🪑', steps: [{ do: 'pose', state: 'sit', ms: 1300, cls: 'petted' }] },
+  patinha: { say: 'Jack, dá a patinha! 🐾', steps: [{ do: 'pose', state: 'paw', ms: 1700 }] },
+  rola: { say: 'Jack, rola! 🔄', steps: [{ do: 'pose', state: 'roll', ms: 1150 }, { do: 'pose', state: 'sit', ms: 350 }] },
+};
+function jackTreat({ x, y, dir }, trick = 'senta') {
+  const T = TRICKS[trick] || TRICKS.senta;
+  const jx = x + dir * 98;
+  const jy = clampGround(y + 8);
+  player.doAct('treat', { tool: 'treat', face: dir, dur: 30, giveAt: 30 });
+  cats.routine('jack', [
+    { do: 'go', x: jx, y: jy, speed: 200 },
+    { do: 'pose', state: 'sit', ms: 900, face: -dir, on: () => { const hc = headClient(); floatLabel(T.say, hc.x, hc.y); play('tap'); } },
+    ...T.steps.map((s, i) => (i ? s : { ...s, on: (c) => { const p = jackHead(c); burst(p.x, p.y, ['✨', '⭐'], 6); play('sparkle'); } })),
+    { do: 'pose', state: 'sit', ms: 1700, cls: 'petted', on: (c) => {
+      if (player && player.act === 'treat') player.doAct('treat', { tool: 'treat', face: dir, dur: 1.1, giveAt: 0 });
+      play('nham');
+      setTimeout(() => play('purr'), 500);
+      const p = jackHead(c);
+      burst(p.x, p.y, ['💖', '🐟', '⭐'], 9);
+      jackSay(c, 'Nham! Obrigado! ⭐');
+      jackPlayed(c);
+    } },
+  ], () => { if (player && player.act === 'treat') player.endAct(); });
+}
+
+// ---- soneca com a gatinha (v5.10): ela dá voltinhas, encosta, ronrona e aparece o balão de sonho ----
+// act: a ação da criança que precisa continuar ('sleep' na cama, 'nap' na cadeira da vó); dream: [x, y] do balão
+function catNap(x, y, z, act, dream) {
+  if (!cats) return false;
+  const id = cats.find('jack') ? 'jack' : 'amora';
+  const c = cats.perch(id, x, y, z, { circle: true, onSettle: (cat) => {
+    if (!player || player.act !== act) return;
+    bumpStat('naps');
+    if (cat.special) bumpStat('jackNaps');
+    play('purr');
+    [2600, 5200].forEach((ms) => setTimeout(() => { if (player && player.act === act && (G.perched || []).includes(id)) play('purr'); }, ms));
+    showDream(dream[0], dream[1]);
+  } });
+  if (c) G.perched.push(id);
+  return !!c;
+}
+
+function dreamSVG(x, y) {
+  const puffs = [[-44, 4, 26], [-14, -12, 32], [22, -10, 30], [48, 6, 24], [14, 18, 28], [-22, 18, 26]];
+  const out = puffs.map(([dx, dy, r]) => `<circle cx="${dx}" cy="${dy}" r="${r + 4}" fill="#FFFFFF"/>`).join('');
+  const inn = puffs.map(([dx, dy, r]) => `<circle cx="${dx}" cy="${dy}" r="${r}" fill="#2C2A6B"/>`).join('');
+  const stars = [[-40, 2, 6], [-12, -18, 7.5], [20, 12, 5], [44, 0, 6.5], [-24, 20, 4.5], [6, -2, 4]]
+    .map(([sx, sy, r], i) => `<path d="${starPath(sx, sy, r, r * 0.45)}" fill="#FFE066"><animate attributeName="opacity" values="1;.35;1" dur="${(1.4 + i * 0.3).toFixed(1)}s" repeatCount="indefinite"/></path>`).join('');
+  const moon = '<path d="M30 -26 A11 11 0 1 0 38 -8 A8.5 8.5 0 1 1 30 -26 Z" fill="#FFF3B0"/>';
+  return `<g class="dream" transform="translate(${x} ${y})"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" from="0" to="1" dur="1.2s" fill="freeze"/>
+    <circle cx="-30" cy="62" r="5" fill="#FFFFFF"/><circle cx="-38" cy="78" r="3.4" fill="#FFFFFF"/>${out}${inn}${moon}${stars}</g></g>`;
+}
+// o balão de sonho nunca tampa a Charllotte: se encostar nela, vai para o outro lado (ou não aparece)
+function showDream(x, y) {
+  hideDream();
+  const overlaps = (el) => {
+    if (G.found || !G.ch) return false;
+    const a = el.getBoundingClientRect();
+    const b = G.ch.getBoundingClientRect();
+    return b.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  };
+  for (const dx of [0, -150, 150]) {
+    const el = addOverlaySVG(dreamSVG(x + dx, y), 999);
+    if (!overlaps(el)) { G.dream = el; return; }
+    el.remove();
+  }
+}
+function hideDream() {
+  if (G.dream) G.dream.remove();
+  G.dream = null;
 }
 
 function onDecoy(el) {
@@ -2170,7 +2381,7 @@ const myLook = () => normalizeLook(state.avatar);
 const actorsLayer = () => svg.querySelector('#cats');
 const roomMinX = () => G.room * RW;
 const roomMaxX = () => (G.room + 1) * RW;
-const STICKY = ['sleep', 'sofa', 'bath', 'ride', 'chairRide', 'sunbathe', 'sea', 'bury', 'watch'];
+const STICKY = ['sleep', 'nap', 'sofa', 'bath', 'ride', 'chairRide', 'sunbathe', 'sea', 'bury', 'watch'];
 
 function ownsAv(item) {
   if (item.free || devAll()) return true;
@@ -2323,8 +2534,8 @@ function roomActions(room) {
       A('fralda', '🧷', 'Fralda', lctx('diaper')), A('jessica', '🤱', 'Jéssica', lctx('jessica')), A('poltrona', '💺', 'Poltrona', sp('poltrona'))];
     // casa da vó Silvana
     case 18: return [A('cadeira', '🪑', 'Sentar', sp('cadeiraV')), A('luzes', '💡', 'Luzinhas', toyA('lights')), A('samambaia', '🌿', 'Samambaia', toyA('samambaia'))];
-    case 19: return [A('torta', '🥧', 'Torta', vctx('torta')), A('abraco', '🤗', 'Abraço', vctx('abraco')), A('plantas', '🌿', 'Plantas', vctx('plantas')), A('cadeira', '🪑', 'Sentar', sp('cadeiraJ'))];
-    case 20: return [A('cha', '☕', 'Chá', vctx('cha')), A('churrasco', '🔥', 'Churrasco', vctx('churrasco')), A('microfone', '🎤', 'Microfone', vctx('microfone'))];
+    case 19: return [A('torta', '🥧', 'Torta', vctx('torta')), A('abraco', '🤗', 'Abraço', vctx('abraco')), A('plantas', '🌿', 'Plantas', vctx('plantas')), A('cadeira', '😴', 'Soneca', sp('cadeiraJ'))];
+    case 20: return [A('cha', '☕', 'Chá', vctx('cha')), A('churrasco', '🔥', 'Churrasco', vctx('churrasco')), A('microfone', '📻', 'Rádio', vctx('microfone'))];
     case 21: return [A('piscina', '💦', 'Piscina', vctx('piscina')), A('pocao', '🧪', 'Poção', vctx('pocao')), A('boia', '🛟', 'Boia verde', vctx('boia'))];
     default: return [];
   }
@@ -2739,6 +2950,7 @@ function addOverlay(kind, room, z) {
 function releaseCats() {
   (G.perched || []).forEach((id) => cats && cats.unperch(id));
   G.perched = [];
+  hideDream();
 }
 
 function setNight(room, on) {
@@ -2781,8 +2993,7 @@ function startSpot(spot, el) {
       // o Jack vem dormir juntinho (o lugar preferido dele é a cama dela)
       setTimeout(() => {
         if (!player || player.act !== 'sleep' || !cats) return;
-        const id = cats.find('jack') ? 'jack' : 'amora';
-        if (cats.perch(id, off + 828, 270, spot.z + 2)) { G.perched.push(id); setTimeout(() => { if (player && player.act === 'sleep') bumpStat('naps'); }, 4000); }
+        catNap(off + 828, 270, spot.z + 2, 'sleep', [off + 770, 150]);
       }, 1200);
       break;
     }
@@ -2804,6 +3015,15 @@ function startSpot(spot, el) {
       }), 350);
       break;
     }
+    case 'nap':
+      // cadeira de rattan da vó (v5.10): ela senta, o Jack deita no colo e os dois cochilam
+      play('yawn');
+      player.doAct('nap', { ...base, s: 0.88, at: spot.seat, onEnd: releaseCats });
+      setTimeout(() => {
+        if (!player || player.act !== 'nap' || !cats) return;
+        catNap(spot.seat[0] + 4, spot.seat[1] - 8, spot.z + 2, 'nap', [spot.seat[0] - 40, spot.seat[1] - 150]);
+      }, 1400);
+      break;
     case 'sofa':
       play('boing');
       player.doAct('sofa', { ...base, s: 0.88, at: spot.seat, onEnd: releaseCats });
@@ -2963,7 +3183,7 @@ function dragEnd(drag, cx, cy) {
     const under = document.elementsFromPoint(cx, cy);
     const spotEl = under.map((n) => n.closest && n.closest('[data-toy], [data-ctr]')).find((n) => n && spotFor(n.dataset.toy || n.dataset.ctr, G.room));
     const spot = spotEl && spotFor(spotEl.dataset.toy || spotEl.dataset.ctr, G.room);
-    if (spot && ['sleep', 'sofa', 'draw', 'ride', 'eat', 'bath', 'bsleep', 'sunbathe'].includes(spot.act)) {
+    if (spot && ['sleep', 'nap', 'sofa', 'draw', 'ride', 'eat', 'bath', 'bsleep', 'sunbathe'].includes(spot.act)) {
       player.teleport(spot.stand[0], spot.stand[1]);
       startSpot(spot, spotEl);
       return;
@@ -3345,11 +3565,18 @@ const MEDALS = [
   { id: 'baleia', icon: '🐋', name: 'Vi uma baleia!', desc: 'Tocar na baleia jubarte da ponte Rio-Niterói', ok: () => (state.stats.whales || 0) >= 1 },
   { id: 'golfinhos', icon: '🐬', name: 'Amiga dos golfinhos', desc: 'Contar 10 golfinhos pela janela do carro', ok: () => (state.stats.dolphins || 0) >= 10 },
   { id: 'bruxinha', icon: '🧪', name: 'Bruxinha', desc: 'Fazer 3 poções com a tia Mari', ok: () => (state.stats.pocoes || 0) >= 3 },
+  // v5.10: o Jack aparece com o desenho do jogo (cat), nunca emoji
+  { id: 'barraca', icon: '☕', name: 'Barraca de chá', desc: 'Servir chá para a família toda na casa da vó Silvana', ok: () => (state.stats.teaRounds || 0) >= 1 },
+  { id: 'amigaJack', cat: 'jack', icon: '⭐', name: 'Melhor amiga do Jack', desc: 'Brincar 10 vezes com o Jack (pena, bolinha ou petisco)', ok: () => (state.stats.jackPlays || 0) >= 10 },
+  { id: 'sonecaJack', cat: 'jack', pose: 'sleep', icon: '⭐', name: 'Soneca com o Jack', desc: 'Tirar uma soneca com o Jack', ok: () => (state.stats.jackNaps || 0) >= 1 },
+  { id: 'fantasma', icon: '👻', name: 'Caça-fantasmas', desc: 'Descobrir quem é o fantasma da casa da vó', ok: () => (state.stats.ghosts || 0) >= 1 },
   // v5.11: pinball do sótão
   { id: 'pinball', icon: '🎰', name: 'Pinball de Natal', desc: 'Jogar uma partida inteira de pinball no sótão', ok: () => (state.pinball.plays || 0) >= 1 },
   { id: 'pinFoto', icon: '🖼️', name: 'Foto no pinball', desc: 'Achar e fotografar a Charllotte na mesa de pinball', ok: () => (state.pinball.fotos || 0) >= 1 },
   { id: 'pinNevasca', icon: '❄️', name: 'Nevasca de bolinhas', desc: 'Acender as letras N-A-T-A-L no pinball', ok: () => (state.pinball.nevascas || 0) >= 1 },
 ];
+// ícone da medalha em HTML (o Jack é o desenho do jogo, com a coleira de estrela)
+const medalIcon = (m) => (m.cat ? `<span class="gw-cat md-cat">${catPortrait(CATS.find((c) => c.id === m.cat), m.pose)}</span>` : m.icon);
 
 function bumpStat(name) {
   state.stats[name] = (state.stats[name] || 0) + 1;
@@ -3366,7 +3593,7 @@ function checkMedals() {
   renderKidMedals();
   fresh.forEach((m, i) => setTimeout(() => {
     play('reward');
-    toast(`🏅 Nova medalha: <b>${m.icon} ${m.name}</b>!<br>Ela está pendurada no escritório.`, 3800);
+    toast(`🏅 Nova medalha: <b>${medalIcon(m)} ${m.name}</b>!<br>Ela está pendurada no escritório.`, 3800);
   }, 2400 + i * 4000));
 }
 
@@ -3374,16 +3601,24 @@ function renderKidMedals() {
   const g = svg.querySelector('.kid-medals');
   if (!g) return;
   const cols = ['#2E5BD6', '#E0213B', '#1FA35A', '#FFD23F', '#A882E8'];
-  // até 24 medalhas cabem 6 por fileira; com mais, 7 por fileira (um pouquinho menores), sempre em 4 fileiras
-  const per = MEDALS.length > 24 ? 7 : 6;
-  const k = per === 7 ? 0.86 : 1;
+  // sempre em 4 fileiras: até 24 medalhas, 6 por fileira; até 28, 7; com mais, 8 (cada vez um pouquinho menores)
+  const per = MEDALS.length > 28 ? 8 : MEDALS.length > 24 ? 7 : 6;
+  const k = { 6: 1, 7: 0.86, 8: 0.74 }[per];
+  const gap = { 6: 14.5, 7: 12.6, 8: 11 }[per];
   g.innerHTML = MEDALS.map((m, i) => {
-    const x = 520 + (i % per) * (per === 7 ? 12.6 : 14.5);
+    const x = 520 + (i % per) * gap;
     const y = 160 + Math.floor(i / per) * 33;
     const got = state.medals[m.id];
     return `<circle cx="${x}" cy="${y}" r="1.6" fill="#8C5A3C"/>` + (got ? `<g class="kid-medal"><path d="M${x - 4} ${y} L${x} ${y + 16} L${x + 4} ${y} Z" fill="${cols[i % 5]}"/>
-      <circle cx="${x}" cy="${y + 22}" r="${7.5 * k}" fill="#F2C14E" stroke="#C99400" stroke-width="1.2"/><text x="${x}" y="${y + 25.2}" font-size="${8 * k}" text-anchor="middle">${m.icon}</text></g>` : '');
+      <circle cx="${x}" cy="${y + 22}" r="${7.5 * k}" fill="#F2C14E" stroke="#C99400" stroke-width="1.2"/>${m.cat ? medalCatSVG(m, x, y + 22, k) : `<text x="${x}" y="${y + 25.2}" font-size="${8 * k}" text-anchor="middle">${m.icon}</text>`}</g>` : '');
   }).join('');
+}
+
+// o Jack dentro da medalha pendurada no escritório (SVG dentro do SVG da casa)
+function medalCatSVG(m, cx, cy, k = 1) {
+  const w = (m.pose === 'sleep' ? 13 : 11) * k;
+  const h = (m.pose === 'sleep' ? 9 : 13) * k;
+  return catPortrait(CATS.find((c) => c.id === m.cat), m.pose).replace('<svg ', `<svg x="${cx - w / 2}" y="${cy - h / 2 - 0.5}" width="${w}" height="${h}" pointer-events="none" `);
 }
 
 function openMedals() {
@@ -3391,7 +3626,7 @@ function openMedals() {
   return openModal(`<div class="medals"><h2>🏅 Medalhas de ${esc(nome())} <span class="pill">${n}/${MEDALS.length}</span></h2>
     <div class="md-grid">${MEDALS.map((m) => {
       const got = state.medals[m.id];
-      return `<div class="md ${got ? 'got' : ''}"><span class="md-i">${got ? m.icon : '🔒'}</span><b>${m.name}</b><small>${m.desc}</small></div>`;
+      return `<div class="md ${got ? 'got' : ''}"><span class="md-i">${got ? medalIcon(m) : '🔒'}</span><b>${m.name}</b><small>${m.desc}</small></div>`;
     }).join('')}</div>
     <p class="small">Com a primeira medalha, você pode usar uma medalha de ouro no provador 👗</p>
     <button class="big-btn red" data-answer="ok">Fechar</button></div>`, 'wide');
@@ -3708,7 +3943,7 @@ function showTrail() {
 beach = initBeach({
   svg, state, save, get G() { return G; }, player: () => player, cats: () => cats, play, playSong, stopSong, floatLabel, burst, toast, openModal,
   svgToClient, clientToSvg, speechAt, bumpStat, actorsLayer, depthSort, headClient, keyOf, avatarSVG, look: myLook, setNight, clampGround,
-  addOverlaySVG, releaseCats, perched: (id) => G.perched.push(id), dropHeld,
+  addOverlaySVG, releaseCats, perched: (id) => G.perched.push(id), dropHeld, catNap,
 });
 acts = initActs({
   svg, state, save, get G() { return G; }, player: () => player, cats: () => cats, play, playSong, stopSong, floatLabel, burst, toast, openModal, closeModal,
@@ -3729,7 +3964,27 @@ silvana = initSilvana({
   svg, state, save, get G() { return G; }, player: () => player, play, playSong, stopSong, floatLabel, burst, toast, speechAt, svgToClient, clientToSvg,
   actorsLayer, depthSort, headClient, checkMedals, closeBubble, bubbleAt, isNew, markNew, bumpStat, nome, clampGround,
   giftFor: (who) => giftIndexFor(who) >= 0, deliverGift: (who) => deliverGift(who),
+  // barraca de chá (v5.10): os pedidos são lidos em voz alta, se estiver ligado
+  speak: (t) => { if (state.readAloud !== false) speak(t, 'adult'); }, stopSpeaking,
+  quiet: quietTime,
+  // vinhetas gravadas pela família (v5.10): a voz toca só se o som do jogo estiver ligado
+  vinheta: () => loadVinheta(state), playVin: (v) => { stopSpeaking(); playVinheta(v, state.sound !== false); }, stopVin: stopVinheta,
+  // susto do vô (v5.10): só depois da foto do dia, uma vez por dia
+  photoAt: () => { const f = state.found[keyOf(G.day)]; return f ? f.t || 1 : 0; },
+  dayKey: () => keyOf(G.day),
+  // visitas da barraca de chá: uma das gatinhas que vieram junto ou o Ossinho (se a vila já abriu), com o desenho do jogo
+  teaGuests: () => [
+    ...(cats ? cats.list() : []).map((c) => ({ id: c.id, art: catPortrait(c).replace('<svg ', '<svg x="22" y="26" width="96" height="111" ') })),
+    ...(roomOpen(7) ? [{ id: 'ossinho', art: `<svg x="14" y="8" width="112" height="130" viewBox="-125 -415 250 290">${ossinhoSVG()}</svg>` }] : []),
+  ],
 });
+
+// a rádio e o fantasma (v5.10) nunca entram na hora de achar a Charllotte nem na hora da foto
+function quietTime() {
+  if (G.camera || G.busy) return true;
+  if (G.foundAt && Date.now() - G.foundAt < 9000) return true;
+  return !!document.querySelector('.trip:not(.bye), #modal.show, .decor-mode');
+}
 
 // ---------------- CÂMERA ----------------
 const ZOOMS = [320, 240, 170]; // unidades do cenário visíveis no visor
@@ -4372,10 +4627,11 @@ if (DEV_MODE) {
   initDev({
     G, get state() { return state; }, save, play, toast, enterGame, isFound, travelTo, goRoom, handleTap, completeMission, missionDone, updateMissionBtn,
     updateKeysChip, totalKeys, checkMedals, exitDev, player: () => player, today: () => S.today, totalDays: daysSoFar, dayTitle,
+    silvana: () => silvana,
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, pinballFlow };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, toast, pinballFlow };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 

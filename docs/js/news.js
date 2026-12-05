@@ -4,6 +4,22 @@
 
 export const CHANGES = [
   {
+    v: '5.10',
+    items: [
+      { id: 'jack', icon: '⭐', title: 'Brincar com o Jack', text: 'Toque no Jack e escolha: varinha de pena, bolinha de lã ou petisco com truque (ele senta, dá a patinha e até rola!). E, se você deitar para uma soneca, ele dá voltinhas, deita juntinho e sonha com estrelas. ⭐', go: 'jack', goLabel: '⭐ Brincar agora' },
+      { id: 'barraca', icon: '☕', title: 'Barraca de chá', text: 'A barraca da vovó abriu de verdade! A família faz o pedido em desenhos e você monta: copo, chá e extras. Depois é só segurar o bule e soltar na faixa dourada, sem derramar! Se tocar o 🛎️, leve a bandeja até o cliente. ⭐', go: 'barraca', goLabel: '☕ Abrir a barraca' },
+      { id: 'radio', icon: '📻', title: 'Rádio Biricutico FM', text: 'O tio Lucas agora tem uma rádio! De vez em quando ele anuncia as notícias da família, chama clientes para a sua barraca... e, quando a família grava uma vinheta, ela toca no ar! 🎶' },
+      { id: 'fantasma', icon: '👻', title: 'Um fantasma na casa da vó?', text: 'Dizem que, depois que você me acha, a luz da casa da vovó pisca e aparece um fantasma de óculos e chinelo... Será que você tem coragem de tocar nele? 🦀🕯️' },
+    ],
+    parents: [
+      '👻 O <b>susto do vô Camargo</b> só acontece na casa da vó, <b>depois</b> que ela achou a Charllotte do dia e tirou a foto, e só uma vez por dia. A luz cai para uma penumbra (nunca fica escuro) e, se ela não tocar no fantasma, o vô tira o lençol sozinho depois de uns 30 segundos.',
+      '📻 A rádio do tio Lucas aparece no alto da tela mais ou menos a cada 2 minutos, só na casa da vó, e nunca na hora de achar a Charllotte ou de tirar a foto. Com “Ler em voz alta” ligado, os anúncios são lidos.',
+      '☕ Na barraca de chá não tem relógio nem erro: quanto mais parecido com o pedido, mais estrelinhas. Depois de montar, ela enche segurando o bule e ganha mais uma estrelinha se parar na faixa dourada sem derramar (derramar não tira nada). Às vezes o cliente pede para levar: ela leva a bandeja girando o celular como um volante ou segurando as mãozinhas da tela. A cada cliente fica um pouquinho mais difícil.',
+      '🎙️ Na Área dos pais tem <b>Vinhetas da rádio</b>: escreva a frase, grave a voz (até 12 segundos) e guarde. A voz fica só neste celular e vai junto na cópia do progresso. A rádio do tio Lucas toca uma vinheta a cada 3 anúncios e sempre no programa do microfone.',
+      '⭐ O Jack só brinca no cômodo em que ela está, por poucos segundos, e nunca para na frente do esconderijo do dia. São 4 medalhas novas: Barraca de chá, Melhor amiga do Jack, Soneca com o Jack e Caça-fantasmas.',
+    ],
+  },
+  {
     v: '5.9',
     items: [
       { id: 'silvana', icon: '🏡', title: 'Casa da vó Silvana', text: 'Junte 20 chaves douradas e a vovó abre o portão lá em Piratininga! Tem piscina, o churrasco do vô Camargo, a tia Mari e o tio Lucas com o microfone. 🎤', go: 'silvana', goLabel: '🏡 Quero ir' },
