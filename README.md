@@ -252,7 +252,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 - **Personagens próprios**: em vez de personagens com direitos autorais, o jogo cria os seus, como o Ossinho.
 - **Não quebrar o progresso salvo**: a criança joga todo dia, e cada versão precisa ler o que as anteriores gravaram.
 - **A caça é o centro**: brincadeira nova é bem-vinda, mas não pode atrapalhar procurar e fotografar a Charllotte.
-- **Textos simples, em português**, para quem tem 8 anos. Botões grandes, e sempre deitado.
+- **Textos simples, em português**, para crianças. Botões grandes, e sempre deitado.
 - **Gentileza**: as missões são sempre carinhosas e nunca obrigatórias. O Jack é tratado com muito carinho: ele mora no céu estrelado.
 
 ## Histórico de versões
@@ -277,7 +277,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 
 ## Créditos
 
-- Ideia, testes e muito amor: a família. A melhor testadora tem 8 anos. 💖
+- Ideia, testes e muito amor: a família. A melhor testadora do mundo. 💖
 - A Charllotte do jogo é inspirada na elfa de pano da família. O Ossinho e todos os desenhos são originais.
 - Músicas de Natal de domínio público.
 - Fontes [Fredoka](https://fonts.google.com/specimen/Fredoka) e [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) (Google Fonts, licença SIL Open Font).
