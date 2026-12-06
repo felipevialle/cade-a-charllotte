@@ -14,7 +14,8 @@ import { openPianoLesson, LESSONS } from './piano.js';
 import { openPinball } from './pinball.js';
 import { conferirOntologia } from './ontologia.js';
 import { missionFor, MISSIONS } from './missions.js';
-import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, pineBirdSpots, BIRD_PERCH } from './xmas.js';
+import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, DEFAULT_TREE, pineBirdSpots, BIRD_PERCH } from './xmas.js';
+import { initNatal, setClock, CLOCKS, NATAL_SPOTS } from './natal.js';
 import { openSnowGame, snowmanSVG } from './boneco.js';
 import { openDecorMode, decorLayerInner, DECOR_SPECIALS } from './decor.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
@@ -37,7 +38,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.11';
+export const APP_VERSION = '5.12';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -173,6 +174,13 @@ function hideoutFor(d) {
   if (pick && pick[0] === 's' && SILVANA_HIDEOUTS[+pick.slice(1)]) return SILVANA_HIDEOUTS[+pick.slice(1)];
   if (pick && pick[0] === 'i' && INSIDE_HIDEOUTS[+pick.slice(1)]) return INSIDE_HIDEOUTS[+pick.slice(1)];
   if (pick && pick[0] === 'h' && HARD_HIDEOUTS[+pick.slice(1)]) return HARD_HIDEOUTS[+pick.slice(1)];
+  // v5.12: n24/n25 = esconderijo da véspera e do Natal pela data de verdade (nb = o reserva); n23... = o que ficou para trás
+  if (pick && pick[0] === 'n') {
+    const bk = pick[1] === 'b';
+    const i = +pick.slice(bk ? 2 : 1);
+    const H = bk ? BACKUPS[i] : HIDEOUTS[i];
+    if (H) return H;
+  }
   if (d >= TOTAL_DAYS) return REMIX_POOL[pick && pick[0] === 'r' ? +pick.slice(1) : d % REMIX_POOL.length];
   return pick === 'backup' && BACKUPS[d] ? BACKUPS[d] : HIDEOUTS[d];
 }
@@ -201,11 +209,16 @@ const LEVEL = () => LEVELS[state.level] || LEVELS.medio;
 // o tamanho dela (e das falsas) muda com o nível
 const tuneHideout = (h) => (h && !h.ctr && LEVEL().size !== 1 ? { ...h, s: +(h.s * LEVEL().size).toFixed(3) } : h);
 let acts = null; // brincadeiras do balão (initActs, mais abaixo)
+let natal = null; // v5.12: Noite de Natal nas datas de verdade (initNatal, mais abaixo)
 function show(id) {
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('hidden', el.id !== id));
   if (cats) { if (id === 'game') cats.start(); else cats.stop(); }
   if (player) { if (id === 'game') player.start(); else player.stop(); }
   if (beach) { if (id === 'game') beach.start(); else beach.stop(); }
+  if (natal) {
+    if (id === 'game') natal.start(); else natal.stop();
+    if (id === 'home') natal.homeStart($('#home')); else natal.homeStop($('#home'));
+  }
   if (id !== 'game') closeBubble();
 }
 
@@ -335,6 +348,7 @@ function dayLetterBody(d) {
   if (d >= HIDDEN_KEY_FROM && !state.keyFound[keyOf(d)]) {
     body += '<p class="warn">🗝️ Psiu: hoje eu também escondi uma <b>chave dourada</b> pela casa!</p>';
   }
+  if (d === S.today && natal) body += natal.letterLine();
   if (d === S.today && features().has('prints')) {
     body += '<p class="warn">✨ Apareceram umas <b>pegadinhas brilhantes</b> pela casa... elas vão até o seu quarto. De quem será?</p>';
   }
@@ -438,6 +452,13 @@ async function runGo(go) {
     if (!roomOpen(6)) { toast('🎰 O pinball está no sótão. Continue me procurando que o sótão abre logo! 🔑', 3400); return; }
     if (G.room !== 6) { goRoom(6); await wait(800); }
     pinballFlow();
+    return;
+  }
+  // v5.12: onde ficam o pratinho e os presentes de Natal (onde a família está)
+  if (go === 'natal') {
+    const loc = NATAL_SPOTS[state.where] ? state.where : 'casa';
+    if (G.loc !== loc) { await travelTo(loc); if (G.loc !== loc) return; await wait(600); }
+    if (G.room !== NATAL_SPOTS[loc].room) goRoom(NATAL_SPOTS[loc].room);
     return;
   }
   if (go === 'japa') {
@@ -608,6 +629,11 @@ function renderHome() {
     st.innerHTML = `<b>${dayTitle(d)}</b><br>${d === 0 ? 'A Charllotte chegou! Vamos procurar?' : 'Onde será que ela se escondeu hoje?'}`;
     btn.textContent = 'Procurar a Charllotte!';
   }
+  // v5.12: contagem para o Natal e os presentes do Papai Noel
+  const nl = natal ? natal.homeLine() : '';
+  if (nl) st.innerHTML = `${nl}<br>${st.innerHTML}`;
+  const nx = natal ? natal.homeExtra() : '';
+  if (nx) extra.push(nx);
   const late = range(d).filter((i) => !isFound(i)).length;
   if (late) extra.push(`Tem ${late} ${late === 1 ? 'esconderijo atrasado' : 'esconderijos atrasados'} no álbum!`);
   extra.push(`🗝️ Você tem ${totalKeys()} ${totalKeys() === 1 ? 'chave dourada' : 'chaves douradas'}`);
@@ -1013,6 +1039,8 @@ function buildScene(d) {
       if (sl) sl.innerHTML = placeCharacter(o, 'dbg');
     });
   }
+  // v5.12: o pratinho do Papai Noel e os presentes da manhã de Natal
+  if (natal) natal.setup();
   if (DEBUG && params.has('all')) {
     HIDEOUTS.forEach((o, i) => {
       if (i === d) return;
@@ -1255,6 +1283,28 @@ async function startDay(d) {
   if (go) setTimeout(() => runGo(go), 1000);
 }
 
+// v5.12: o dia da caça na data de verdade
+const dayOnDate = (d, m, dd) => { const t = dateOfDay(state.startDate || isoOf(effDay()), d); return t.getMonth() === m && t.getDate() === dd; };
+const XMAS_EVE = TOTAL_DAYS - 2; // 24: a luneta ("Amanhã é Natal!")
+const XMAS_DAY = TOTAL_DAYS - 1; // 25: os presentes ("FELIZ NATAL!")
+function natalHideout(d) {
+  if (dayOnDate(d, 11, 24)) return XMAS_EVE;
+  if (dayOnDate(d, 11, 25)) return XMAS_DAY;
+  // quem começou depois de 30/11: os esconderijos 24 e 25 já saíram nas datas certas,
+  // então esses dias (depois do Natal) usam o esconderijo que ficou para trás
+  if (d === XMAS_EVE || d === XMAS_DAY) {
+    const y = +(state.seasonId || effDay().getFullYear());
+    const eve = adventureIndex(state.startDate || isoOf(effDay()), new Date(y, 11, 24, 12));
+    if (d > eve + 1) {
+      const left = [eve, eve + 1].filter((i) => i >= 0 && i < XMAS_EVE);
+      if (left.length) return left[Math.min(d - XMAS_EVE, left.length - 1)];
+    }
+  }
+  return null;
+}
+// a carta especial de Natal vem depois da foto do esconderijo de Natal (ou do dia 25 de verdade, se a família viajou)
+const goodbyeDay = (d) => hideoutFor(d) === HIDEOUTS[XMAS_DAY] || dayOnDate(d, 11, 25);
+
 function ensurePick(d) {
   const k = keyOf(d);
   const where = state.where || 'casa';
@@ -1267,6 +1317,15 @@ function ensurePick(d) {
     : pk[0] === 'p' ? 'praia' : pk[0] === 'l' ? 'lucia' : pk[0] === 's' ? 'silvana' : 'casa');
   if (cur && !isFound(d) && pickLoc(cur) !== whereLoc) delete state.pick[k];
   if (state.pick[k]) return;
+  // v5.12: nos dias 24 e 25/12 de verdade, em casa, o esconderijo é o da véspera (luneta) e o de Natal (presentes)
+  if (whereLoc === 'casa') {
+    const ni = natalHideout(d);
+    if (ni !== null) {
+      state.pick[k] = roomOpen(HIDEOUTS[ni].room) || !BACKUPS[ni] ? `n${ni}` : `nb${ni}`;
+      save();
+      return;
+    }
+  }
   // médio e difícil: alguns dias ela se esconde DENTRO de um móvel (gaveta, armário...)
   const L = LEVEL();
   if (L.inside && d >= 2 && d % L.inside === 0) {
@@ -1345,6 +1404,7 @@ function enterGame(d, already) {
   armHint(LEVEL().wait);
   if (!already) G.hintTimer = setTimeout(() => { if (!G.found) $('#btn-hint').classList.add('pulse'); }, Math.max(50, LEVEL().wait + 5) * 1000);
   showTravelTip();
+  if (natal) natal.onEnter();
   if (!state.catsIntro) {
     state.catsIntro = true;
     save();
@@ -1524,6 +1584,7 @@ function handleTap(target, cx, cy) {
   if (pk) return onPianoKey(pk, cx, cy);
   const wg = target.closest('.wgift');
   if (wg && !G.camera) { onWrappedGift(wg, cx, cy); return null; }
+  if (natal && target.closest('.nt-layer') && natal.tap(target, cx, cy)) return null;
   const pianoEl = target.closest('.piano');
   if (pianoEl) {
     const pt = clientToSvg(cx, cy);
@@ -1588,8 +1649,9 @@ function handleTap(target, cx, cy) {
       else {
         const pt = clientToSvg(cx, cy);
         bubbleAt([{ id: 'decorate', icon: '🎄', label: 'Enfeitar', nv: isNew('arvore') }, { id: 'wrap', icon: '🎁', label: 'Presente', nv: isNew('presente') },
-          { id: 'song', icon: G.treeSong ? '🔇' : '🎶', label: G.treeSong ? 'Parar' : 'Música' }], pt.x, pt.y - 20, (id) => {
-          if (id === 'decorate') treeFlow(); else if (id === 'wrap') wrapFlow(); else toggleTreeSong(t, cx, cy);
+          { id: 'song', icon: G.treeSong ? '🔇' : '🎶', label: G.treeSong ? 'Parar' : 'Música' },
+          ...(natal && natal.canPlateHere() ? [{ id: 'plate', icon: '🍪', label: 'Pratinho' }] : [])], pt.x, pt.y - 20, (id) => {
+          if (id === 'decorate') treeFlow(); else if (id === 'wrap') wrapFlow(); else if (id === 'plate') natal.plateFlow(); else toggleTreeSong(t, cx, cy);
         });
       }
     } else if (name === 'pine' && !G.camera && G.loc === 'casa') {
@@ -1984,7 +2046,7 @@ async function treeFlow() {
   markNew('arvore');
   if (G.loc !== 'casa') { toast('🎄 A árvore de Natal fica na sala da nossa casa!'); return; }
   await walkToTree();
-  const res = await openTreeEditor({ tree: state.tree, sfx: (n) => play(n) });
+  const res = await openTreeEditor({ tree: state.tree, sfx: (n) => play(n), jackStar: !!state.unlocks.estrelaJack || devAll() });
   if (!res) return;
   if (res === 'reset') delete state.tree; else state.tree = res;
   state.stats.tree = (state.stats.tree || 0) + 1;
@@ -2102,7 +2164,8 @@ async function pineFlow() {
   markNew('pinheiro');
   if (!yardReady('🌲 O pinheiro')) return;
   await walkInYard(300, -1);
-  const res = await openTreeEditor({ tree: state.pine, kind: 'quintal', sfx: (n) => play(n) });
+  // a Estrela do Jack (presente do Natal) também pode ir na ponta do pinheiro, debaixo do céu estrelado
+  const res = await openTreeEditor({ tree: state.pine, kind: 'quintal', sfx: (n) => play(n), jackStar: !!state.unlocks.estrelaJack || devAll() });
   if (!res) return;
   if (res === 'reset') delete state.pine; else state.pine = res;
   state.stats.pine = (state.stats.pine || 0) + 1;
@@ -2280,6 +2343,9 @@ async function decorFlow() {
     // v5.11: enfeite de pinball
     pinOrn: () => devAll() || !!state.pinball.orn,
     pinHint: () => `🎰 Faça ${PIN_ORN_SCORE.toLocaleString('pt-BR')} pontos numa partida de pinball do sótão para ganhar este enfeite!`,
+    // v5.12: enfeite de trenó (presente do Papai Noel)
+    trenoOrn: () => devAll() || !!state.unlocks.enfeiteTreno,
+    trenoHint: () => '🎅 Este enfeite chega de presente do Papai Noel, na manhã de Natal!',
     clientToSvg, play, toast, render: (i) => renderDecor(i),
   });
   G.decorating = false;
@@ -2718,6 +2784,11 @@ function tapToy(name) {
   handleTap(el.querySelector('path, rect, circle, ellipse') || el, b.x + b.width / 2, b.y + b.height / 2);
 }
 function roomActions(room) {
+  const list = baseRoomActions(room);
+  const nt = natal && natal.ctxAction(room);
+  return nt ? [nt, ...list] : list;
+}
+function baseRoomActions(room) {
   const A = (id, icon, label, run) => ({ id, icon, label, run });
   const sp = (name) => () => { const s = spotFor(name, room); if (s) goSpot(s); };
   const toyA = (name) => () => tapToy(name);
@@ -3683,7 +3754,7 @@ async function openCloset(who = 'eu', { create = false, cat: cat0 = null } = {})
     if (g.type === 'color') return `<button class="cl-sw ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" style="background:${it.c}" aria-label="${it.name}"></button>`;
     if (g.type === 'hair') return `<button class="cl-hair ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" aria-label="${it.name}">${headThumb(look, it.id)}</button>`;
     const icon = !has ? '🔒' : it.icon || (it.c ? `<i class="cl-dot" style="background:${it.c}"></i>` : '✨');
-    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : '<em>🎁 Novidade</em>'}</button>`;
+    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : '🎁 Novidade'}</em>`}</button>`;
   };
   const renderOpts = () => {
     if (tab === 'ch') {
@@ -3793,6 +3864,8 @@ const MEDALS = [
   { id: 'pinball', icon: '🎰', name: 'Pinball de Natal', desc: 'Jogar uma partida inteira de pinball no sótão', ok: () => (state.pinball.plays || 0) >= 1 },
   { id: 'pinFoto', icon: '🖼️', name: 'Foto no pinball', desc: 'Achar e fotografar a Charllotte na mesa de pinball', ok: () => (state.pinball.fotos || 0) >= 1 },
   { id: 'pinNevasca', icon: '❄️', name: 'Nevasca de bolinhas', desc: 'Acender as letras N-A-T-A-L no pinball', ok: () => (state.pinball.nevascas || 0) >= 1 },
+  // v5.12: noite de Natal
+  { id: 'treno', icon: '🛷', name: 'Vi o Papai Noel!', desc: 'Tocar no trenó do Papai Noel na noite de Natal', ok: () => (state.stats.sleighs || 0) >= 1 },
   // v5.13: o boneco de neve e o pinheiro do quintal
   { id: 'boneco', icon: '☃️', name: 'Boneco de neve', desc: 'Montar o seu boneco de neve no quintal', ok: () => (state.stats.snowBuilds || 0) >= 1 },
   { id: 'pinheiro', icon: '🌲', name: 'Pinheiro enfeitado', desc: 'Enfeitar o pinheiro do quintal', ok: () => (state.stats.pine || 0) >= 1 },
@@ -4201,6 +4274,25 @@ silvana = initSilvana({
   ],
 });
 
+// ---------------- NOITE DE NATAL (v5.12) ----------------
+// a data de teste: ?natal=d23|d24|n24|m25 (com ?debug ou no modo dev)
+if ((DEBUG || DEV_MODE) && CLOCKS[params.get('natal')]) setClock(params.get('natal'));
+natal = initNatal({
+  get state() { return state; }, save, play, toast, nome, svg, stage, RW, get G() { return G; },
+  quiet: quietTime, photoToday: () => isFound(S.today), jackHere: () => features().has('jack'),
+  svgToClient, clientToSvg, burst, floatLabel, playerNear, player: () => player, look: myLook,
+  speak: (t, kind) => { if (state.readAloud !== false) speak(t, kind); },
+  bumpStat, openLetter, letterHTML,
+  setTreeTop: (id) => {
+    state.tree = { ...JSON.parse(JSON.stringify(state.tree || DEFAULT_TREE)), top: id };
+    refreshXmas();
+  },
+  // depois de trocar a data no modo dev: monta a cena de novo (ou a tela inicial)
+  refresh: () => {
+    if (!$('#game').classList.contains('hidden')) { natal.stop(); rebuildScene(); natal.start(); } else if (!$('#home').classList.contains('hidden')) renderHome();
+  },
+});
+
 // a rádio e o fantasma (v5.10) nunca entram na hora de achar a Charllotte nem na hora da foto
 function quietTime() {
   if (G.camera || G.busy) return true;
@@ -4373,7 +4465,8 @@ async function saveFlow(blob, stars) {
   exitCamera();
   $('#btn-camera').textContent = '📸 Tirar outra foto';
   $('#btn-camera').classList.remove('pop');
-  if (G.day === TOTAL_DAYS - 1) {
+  if (natal) natal.onPhoto();
+  if (goodbyeDay(G.day)) {
     await showGoodbye();
     renderAlbum();
     return;
@@ -4663,7 +4756,7 @@ async function renderAlbum() {
   $('#album-progress').textContent = `📷 ${foundCount()} · ⭐ ${unlockedStickers().length} · 🗝️ ${totalKeys()}`;
   $('#album-footer').innerHTML = `<button class="big-btn blue" id="btn-album-real">📷 ${hasReal('real', S.today) ? 'Trocar a de verdade' : 'Charllotte de verdade'}</button>` +
     (foundCount() ? '<button class="big-btn green" id="btn-album-all">💾 Baixar o álbum completo</button>' : '') +
-    (isFound(TOTAL_DAYS - 1) ? '<button class="big-btn red" id="btn-goodbye">💌 Ler a carta de Natal</button>' : '');
+    (range(daysSoFar()).some((d) => isFound(d) && goodbyeDay(d)) ? '<button class="big-btn red" id="btn-goodbye">💌 Ler a carta de Natal</button>' : '');
   $('#btn-album-real').addEventListener('click', async () => { play('tap'); if (await realPhotoFlow(S.today, 'real')) renderAlbum(); });
   const all = $('#btn-album-all');
   if (all) all.addEventListener('click', () => { play('tap'); downloadAlbum(); });
@@ -4849,11 +4942,13 @@ if (DEV_MODE) {
   initDev({
     G, get state() { return state; }, save, play, toast, enterGame, isFound, travelTo, goRoom, handleTap, completeMission, missionDone, updateMissionBtn,
     updateKeysChip, totalKeys, checkMedals, exitDev, player: () => player, today: () => S.today, totalDays: daysSoFar, dayTitle,
-    silvana: () => silvana, snowFlow, pineFlow, birdVisit, birdSpots: () => pineBirdSpots(state.pine).length,
+    silvana: () => silvana,
+    natal: () => natal, natalClocks: CLOCKS, natalDay: (d) => (dayOnDate(d, 11, 24) ? '🌙' : dayOnDate(d, 11, 25) ? '🎄' : ''),
+    snowFlow, pineFlow, birdVisit, birdSpots: () => pineBirdSpots(state.pine).length,
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 

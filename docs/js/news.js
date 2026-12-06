@@ -4,6 +4,21 @@
 
 export const CHANGES = [
   {
+    v: '5.12',
+    items: [
+      { id: 'noiteNatal', icon: '🛷', title: 'Noite de Natal', text: 'Na noite do dia 24, depois das 6 da tarde, olhe lá no alto: o trenó do Papai Noel vai cruzar o céu de todos os lugares! Toque nele para ouvir um “Ho ho ho!” e ganhar uma medalha. 🎅' },
+      { id: 'jackCeu', icon: '⭐', title: 'O Jack no céu', text: 'Nessa noite, o Jack vai estar sentadinho numa estrela grande, dando tchauzinho. Foi ele que mostrou o caminho da nossa casa para o Papai Noel! 💛' },
+      { id: 'pratinho', icon: '🍪', title: 'Pratinho para o Papai Noel', text: 'Nos dias 23 e 24, toque em você pertinho da árvore e deixe biscoitos, leite e uma cenoura para as renas. Será que ele vai comer tudo? 🥕' },
+      { id: 'presentesNatal', icon: '🎁', title: 'Presentes no dia 25', text: 'Na manhã de Natal, aparecem presentes embaixo da árvore e uma cartinha minha! Tem um que veio lá do céu... Shhh, é surpresa! 🤫' },
+    ],
+    parents: [
+      '📅 Tudo segue o <b>relógio do celular</b>. O pratinho aparece nos dias 23 e 24; a noite de Natal vai das <b>18h do dia 24 às 6h do dia 25</b>; os presentes aparecem a partir das 6h do dia 25 e esperam até ela abrir (até o fim de janeiro).',
+      '🛷 O trenó passa quando ela entra no jogo e depois mais ou menos a cada 1 minuto e meio, sempre no alto da tela. Ele nunca passa na frente do esconderijo nem com a câmera aberta. Antes de ela achar a Charllotte do dia só aparecem estrelinhas no alto; depois da foto, a noite fica azulada.',
+      '🎄 Nos dias 24 e 25 de verdade, com a família em casa, a Charllotte se esconde na luneta (véspera) e nos presentes (Natal). Os presentes do Papai Noel aparecem onde a família está (“Onde a família está?”): embaixo da árvore em casa, ou na sala dos outros lugares.',
+      '🎁 São 3 presentes: um <b>pijama de estrelinhas com touca de dormir</b> (provador), a <b>Estrela do Jack</b> para o alto da árvore e um <b>enfeite de trenó</b> para o modo decorar. No 🛠️ Modo dev tem a seção “🎅 Noite de Natal” para testar antes da data.',
+    ],
+  },
+  {
     v: '5.11',
     items: [
       { id: 'pinball', icon: '🎰', title: 'Pinball de Natal', text: 'Apareceu uma máquina de pinball no sótão! Quando você me acha, ganha 3 fichas. E lá dentro da mesa eu me escondo de novo: acerte o meu esconderijo com a bolinha e tire a foto pela câmera! 📸', go: 'pinball', goLabel: '🎰 Jogar agora' },

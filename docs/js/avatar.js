@@ -81,6 +81,8 @@ export const DRESSES = [
   { id: 'elfa', name: 'Roupa de elfa', icon: '🧝‍♀️', free: true, c: '#D9263D', sh: '#A9182C', sleeve: 'long', kind: 'dress' },
   { id: 'vestidoArcoIris', name: 'Vestido arco-íris', icon: '🌈', nov: 'fofos', c: '#FF7A9A', sh: '#E25F80', sleeve: 'short', kind: 'dress' },
   { id: 'pijamaNatal', name: 'Pijama de Natal', icon: '🎅', nov: 'inverno', c: '#D23A3A', sh: '#AB2B2B', sleeve: 'long', kind: 'suit' },
+  // v5.12: presente do Papai Noel na manhã de Natal (state.unlocks.natal)
+  { id: 'pijamaEstrelas', name: 'Pijama de estrelinhas', icon: '⭐', unlock: 'natal', c: '#2D4290', sh: '#213273', sleeve: 'long', kind: 'suit' },
   { id: 'esqueleto', name: 'Fantasia de esqueleto', icon: '💀', nov: 'halloween', c: '#2A2533', sh: '#1A1620', sleeve: 'long', kind: 'suit' },
   // praia
   { id: 'maio', name: 'Maiô de bolinhas', icon: '🩱', free: true, c: '#FF7F6B', sh: '#E5604D', sleeve: 'none', kind: 'swim' },
@@ -141,6 +143,7 @@ export const HEADWEAR = [
   { id: 'lacoPresente', name: 'Laço de presente', icon: '🎁', nov: 'bow' },
   { id: 'fone', name: 'Fone de ouvido', icon: '🎧', unlock: 'fone' },
   { id: 'palha', name: 'Chapéu de palha', icon: '👒', unlock: 'palha' },
+  { id: 'touca', name: 'Touca de dormir', icon: '🌙', unlock: 'natal' },
 ];
 export const EARS = [
   { id: 'normal', name: 'Orelhas normais', icon: '👂', free: true },
@@ -414,6 +417,12 @@ function headwear(id) {
       R(-52, -184, 6, 18, '#FF6FA3', 3) + R(46, -184, 6, 18, '#FF6FA3', 3);
     case 'palha': return E(0, -206, 70, 15, '#E8C77A') + E(0, -209, 62, 11, '#F2D58F') + P('M-34 -208 C-34 -246 34 -246 34 -208 Z', '#F2D58F') +
       R(-35, -218, 70, 9, '#2B2B33', 3) + L('M-60 -204 Q0 -196 60 -204', '#D9B460', 1.6, 'opacity=".8"') + L('M-22 -236 Q0 -242 22 -236', '#D9B460', 1.4, 'opacity=".7"');
+    // v5.12: touca de dormir de estrelinhas, caída para o lado, com uma estrela na ponta
+    case 'touca': return P('M46 -196 C40 -238 -30 -252 -54 -226 C-66 -212 -76 -194 -80 -168 L-67 -178 C-58 -200 -44 -214 -24 -218 Z', '#2D4290') +
+      P('M30 -226 C10 -240 -24 -244 -44 -226 C-30 -234 0 -234 30 -226 Z', '#3D55A8', 'opacity=".7"') +
+      P(star(-8, -228, 4.4, 1.9), '#FFD23F') + P(star(16, -216, 3.4, 1.5), '#FFD23F') + P(star(-38, -216, 3.2, 1.4), '#FFD23F') + P(star(-62, -196, 2.8, 1.2), '#FFD23F') +
+      P('M-48 -200 C-30 -214 30 -214 48 -200 L48 -188 C30 -200 -30 -200 -48 -188 Z', '#EEF2FF') +
+      P(star(-80, -164, 11, 5), '#FFD23F', 'stroke="#F2A900" stroke-width="1.8" stroke-linejoin="round"');
     case 'lacoPresente': return `<g transform="translate(0 -226)">${P('M0 0 C-30 -24 -40 4 -32 12 C-24 18 -8 8 0 0 Z', '#D9263D')}${P('M0 0 C30 -24 40 4 32 12 C24 18 8 8 0 0 Z', '#D9263D')}${P('M-4 2 L-14 22 L-6 20 Z M4 2 L14 22 L6 20 Z', '#B01E31')}${C(0, 1, 7, '#F2C14E')}</g>`;
     default: return '';
   }
@@ -519,6 +528,7 @@ function sleeveSVG(item, skin, side) {
   if (item.id === 'blusaVermelha') s += P(`M-8 ${len - 2} Q-4 ${len + 3} 0 ${len - 2} Q4 ${len + 3} 8 ${len - 2} L8 ${len - 4} L-8 ${len - 4} Z`, item.sh);
   if (item.id === 'esqueleto') s += L(`M0 2 L0 ${len - 6}`, '#F4F1EA', 4) + C(0, 2, 3, '#F4F1EA');
   if (item.id === 'pijamaNatal') for (let y = 4; y < len; y += 12) s += R(-8, y, 16, 2.5, '#2FA35F');
+  if (item.id === 'pijamaEstrelas') s += P(star(-1, 10, 3.4, 1.5), '#FFD23F') + P(star(2, 28, 2.8, 1.2), '#FFD23F') + R(-8, len - 4, 16, 6, '#D9263D', 3) + L(`M-5 ${len - 1} L5 ${len - 1}`, '#FFFFFF', 1.6);
   if (item.id === 'elfa' || item.id === 'vestidoNatal') s += R(-8.5, len - 5, 17, 7, '#FFFFFF', 3.5);
   s += C(0, 50, 7.8, skin.c) + C(-2.4, 47, 2.6, skin.sh, 'opacity=".6"');
   return s;
@@ -535,6 +545,7 @@ function legSVG(look, b, shoes, skin, sit) {
     if (b.kind === 'shorts') s += R(-9, -3, 18, 26, b.c, 6) + R(2, -2, 7, 24, b.sh, 3, 'opacity=".5"');
     if (b.id === 'esqueleto') s += L('M0 4 L0 30 M0 40 L0 64', '#F4F1EA', 4) + C(0, 35, 4, '#F4F1EA');
     if (b.id === 'pijamaNatal') for (let y = 6; y < 66; y += 14) s += R(-8, y, 16, 3, '#2FA35F');
+    if (b.id === 'pijamaEstrelas') s += P(star(-2, 14, 3.4, 1.5), '#FFD23F') + P(star(2, 38, 2.8, 1.2), '#FFD23F') + C(-3, 52, 1.3, '#FFF4B0') + R(-8, 62, 16, 6, '#D9263D', 3) + L('M-5 65 L5 65', '#FFFFFF', 1.6);
     if (b.id === 'jeans') s += L('M-3 6 L-3 66', b.sh, 1.2, 'opacity=".7"');
   } else {
     s += R(-9, -4, 18, 24, legCol, 9) + R(-8, 12, 16, 46, legCol, 8) + R(1, 14, 7, 42, legSh, 3.5, 'opacity=".45"') + E(0, 16, 9, 6, legSh, 'opacity=".35"');
@@ -580,6 +591,10 @@ function dressSVG(d, skin) {
     if (d.id === 'pijamaNatal') {
       for (let y = -120; y < -76; y += 12) s += R(-26, y, 52, 3, '#2FA35F', 0, 'opacity=".9"');
       s += L('M0 -128 L0 -76', '#FFFFFF', 2) + C(4, -116, 2, '#FFFFFF') + C(4, -104, 2, '#FFFFFF') + C(4, -92, 2, '#FFFFFF') + P(star(-13, -106, 5, 2.2), '#FFD23F');
+    } else if (d.id === 'pijamaEstrelas') {
+      [[-14, -116, 4.2], [11, -112, 3.6], [-5, -96, 3.2], [15, -90, 4], [-17, -84, 3.2], [3, -124, 2.8]].forEach(([x, y, k]) => { s += P(star(x, y, k, k * 0.44), '#FFD23F'); });
+      s += P('M11 -126 A5 5 0 1 0 17 -118 A4 4 0 1 1 11 -126 Z', '#FFF4B0') + L('M0 -128 L0 -76', '#213273', 1.6) +
+        C(0, -116, 1.8, '#FFD23F') + C(0, -104, 1.8, '#FFD23F') + C(0, -92, 1.8, '#FFD23F') + R(-25, -80, 50, 6, '#D9263D', 3);
     } else {
       // costelinhas do esqueleto
       s += L('M0 -128 L0 -80', '#F4F1EA', 4) + [-122, -114, -106, -98].map((y) => L(`M-15 ${y + 3} Q0 ${y - 4} 15 ${y + 3}`, '#F4F1EA', 3.4)).join('') +

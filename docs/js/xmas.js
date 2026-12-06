@@ -1,5 +1,6 @@
 // v5.8: enfeitar a árvore de Natal da sala e embrulhar presentes (que ela entrega para quem quiser).
 // Sem import de art.js (o art.js é que usa este arquivo para desenhar a árvore e os pacotes).
+import { jackStarSVG } from './natal-art.js';
 
 const r = (x, y, w, h, fill, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
 const c = (cx, cy, rr, fill, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${fill}" ${extra}/>`;
@@ -109,6 +110,8 @@ export const TOPS = {
   bow: { name: 'Laço', svg: `<g transform="${T(CX, 48)} scale(2.2)">${ORN.bow({ x: 0, y: 0 })}</g>` },
   heart: { name: 'Coração', svg: `<g transform="${T(CX, 44)} scale(2.3)">${ORN.heart({ x: 0, y: 0 })}</g>` },
   flake: { name: 'Floco de neve', svg: `<g transform="${T(CX, 44)} scale(2.3)">${ORN.flake({ x: 0, y: 0 })}</g>` },
+  // v5.12: presente do Jack na manhã de Natal (só aparece no editor depois de ganhar)
+  jack: { name: 'Estrela do Jack', gift: true, svg: jackStarSVG(CX, 48, 28) },
 };
 
 const layerSVG = (top, bot, hw) =>
@@ -161,8 +164,8 @@ const MAX_ORN = 40;
 const clone = (t) => JSON.parse(JSON.stringify(t));
 
 // editor da árvore; devolve a árvore nova, 'reset' (voltar à original) ou null (cancelou)
-// kind: 'sala' (árvore de Natal) ou 'quintal' (pinheiro lá fora, com a aba "Lá fora")
-export function openTreeEditor({ tree, sfx = () => {}, kind = 'sala' } = {}) {
+// kind: 'sala' (árvore de Natal) ou 'quintal' (pinheiro lá fora, com a aba "Lá fora"); jackStar: já ganhou a Estrela do Jack (5.12)
+export function openTreeEditor({ tree, sfx = () => {}, kind = 'sala', jackStar = false } = {}) {
   return new Promise((resolve) => {
     const sh = SHAPES[kind] || SHAPES.sala;
     const t = clone(tree || sh.def);
@@ -208,7 +211,7 @@ export function openTreeEditor({ tree, sfx = () => {}, kind = 'sala' } = {}) {
       } else if (tab === 'lights') {
         box.innerHTML = Object.entries(LIGHTS).map(([id, L]) => `<button class="te-it wide ${t.lights === id ? 'on' : ''}" data-lights="${id}"><span class="te-dots">${(L.cols.length ? L.cols : ['#555']).slice(0, 4).map((col) => `<i style="background:${col}"></i>`).join('')}</span><small>${L.name}</small></button>`).join('');
       } else {
-        box.innerHTML = Object.entries(TOPS).map(([id, T0]) => `<button class="te-it ${t.top === id ? 'on' : ''}" data-top="${id}">${prev(T0.svg, `${CX - 32} ${id === 'angel' ? 6 : 12} 64 64`)}<small>${T0.name}</small></button>`).join('');
+        box.innerHTML = Object.entries(TOPS).filter(([id, T0]) => !T0.gift || jackStar || t.top === id).map(([id, T0]) => `<button class="te-it ${t.top === id ? 'on' : ''}" data-top="${id}">${prev(T0.svg, id === 'jack' ? `${CX - 38} 14 76 76` : `${CX - 32} ${id === 'angel' ? 6 : 12} 64 64`)}<small>${T0.name}</small></button>`).join('');
       }
       box.querySelectorAll('.te-it').forEach((b) => b.addEventListener('click', () => {
         sfx('tap');
@@ -456,15 +459,16 @@ export function openGiftWrap({ recipients, from = '', sfx = () => {} } = {}) {
 }
 
 // abrir o presente: o papel rasga em 3 toques e o presente aparece
-export function openGiftReveal({ gift, face = '', name = '', line = '', handoff = '', sky = false, sfx = () => {} } = {}) {
+// v5.12: title, pop (desenho que sai da caixa), popText e ok servem para os presentes do Papai Noel
+export function openGiftReveal({ gift, face = '', name = '', line = '', handoff = '', sky = false, sfx = () => {}, title = '', pop = '', popText = '', ok = '💖 De nada!' } = {}) {
   return new Promise((resolve) => {
     const it = GIFT_ITEMS.find((i) => i.id === gift.item) || GIFT_ITEMS[0];
     const el = document.createElement('div');
     el.className = `trip giftreveal${sky ? ' sky' : ''}`;
-    el.innerHTML = `<div class="gr-top">${handoff ? `<p class="gr-hand">${handoff}</p>` : ''}<h2>🎁 Para: ${name}</h2></div>
+    el.innerHTML = `<div class="gr-top">${handoff ? `<p class="gr-hand">${handoff}</p>` : ''}<h2>${title || `🎁 Para: ${name}`}</h2></div>
       <div class="gr-stage"><svg class="gr-svg" viewBox="-110 -180 220 200">${giftDefs('gpr')}<g class="gr-box">${giftSVG(gift, 0, 0, { pre: 'gpr' })}</g><g class="gr-out"></g></svg>
         <p class="gr-tap">👆 Toque no presente para abrir!</p></div>
-      <div class="gr-end hidden"><div class="gr-face">${face}</div><div class="gr-say">${line}</div><button class="big-btn red gr-ok">💖 De nada!</button></div>`;
+      <div class="gr-end hidden"><div class="gr-face">${face}</div><div class="gr-say">${line}</div><button class="big-btn red gr-ok">${ok}</button></div>`;
     document.getElementById('app').appendChild(el);
     const $ = (s) => el.querySelector(s);
     let taps = 0;
@@ -484,8 +488,8 @@ export function openGiftReveal({ gift, face = '', name = '', line = '', handoff 
       if (taps === 3) {
         boxEl.innerHTML = giftSVG({ ...gift, paper: null, item: null }, 0, 0, { pre: 'gpr' });
         boxEl.style.opacity = '1';
-        $('.gr-out').insertAdjacentHTML('beforeend', `<g class="gr-pop">${tx(0, -110, it.icon, 70, emojiFont)}</g>`);
-        $('.gr-tap').textContent = `${/s$/.test(it.a || '') ? 'Eram' : 'Era'} ${it.a || 'um'} ${it.name.toLowerCase()}! 🎉`;
+        $('.gr-out').insertAdjacentHTML('beforeend', `<g class="gr-pop">${pop || tx(0, -110, it.icon, 70, emojiFont)}</g>`);
+        $('.gr-tap').textContent = popText || `${/s$/.test(it.a || '') ? 'Eram' : 'Era'} ${it.a || 'um'} ${it.name.toLowerCase()}! 🎉`;
         setTimeout(() => { $('.gr-end').classList.remove('hidden'); sfx('reward'); }, 900);
       }
     });

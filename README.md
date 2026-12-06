@@ -90,7 +90,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 
 - **Balão de ações**: toque na criança para abrir. Cada cômodo tem as suas: lareira, biscoitos, bolhas de sabão, banho, historinha, ioga, boneco de neve, anjo de neve, castelo de areia, pipa...
 - **🎹 Piano "toque junto"**: a tecla certa acende e espera, sem pressa. Tem Brilha, Brilha, Estrelinha, Jingle Bells e The First Noel.
-- **🎄 Enfeitar a árvore**: bolinhas, enfeites, a cor do pisca-pisca e a ponteira (estrela, anjinho, laço, coração ou floco de neve).
+- **🎄 Enfeitar a árvore**: bolinhas, enfeites, a cor do pisca-pisca e a ponteira (estrela, anjinho, laço, coração ou floco de neve; a Estrela do Jack chega no Natal).
 - **🎁 Embrulhar presentes**: escolher o presente, a caixa, o papel, passar o durex e a fita. Depois é só entregar:
   - para o papai, a mamãe e as avós, passando o celular para eles abrirem (na casa dela, a vó Silvana recebe ali mesmo);
   - para a turma da Lúcia, o vô Camargo, o tio Lucas, a tia Mari, as gatinhas, o Jack (o pacote sobe para o céu estrelado ⭐) ou o Ossinho, dentro do jogo.
@@ -102,6 +102,11 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **apagão**: a luz da mesa cai, o caranguejo da vela ilumina o caminho e aparece um fantasma de óculos e chinelo... é o vô Camargo!;
   - **ajuda invisível**: quando ela perde muitas bolinhas, a mesa fica mais gentil sem avisar; quando ela fica craque, a ajuda diminui. Em celular lento, alguns brilhos desligam sozinhos;
   - recorde, 3 medalhas e, com 10.000 pontos numa partida, o **enfeite de pinball** para o modo decorar.
+- **🎅 Noite de Natal**, nas datas de verdade (quem manda é o relógio do celular):
+  - **dias 23 e 24**: no balão, perto da árvore, ela deixa um **pratinho** com biscoitos, leite e uma cenoura para as renas (nos outros lugares, na sala);
+  - **noite do dia 24** (das 18h às 6h): o **trenó do Papai Noel** cruza o céu de todos os lugares, ao entrar e mais ou menos a cada 1 minuto e meio, e o **Jack acena** sentadinho numa estrela grande. Tocar no trenó dá "Ho ho ho!" e a medalha 🛷 Vi o Papai Noel!; tocar no Jack, ele ronrona. O trenó só passa no alto, nunca na frente do esconderijo nem com a câmera aberta. Antes de achar a Charllotte só aparecem estrelinhas no alto; depois da foto, a noite fica azulada;
+  - **manhã do dia 25**: o pratinho vazio (com farelos, a cenoura mordida e um bilhete), **3 presentes** onde a família está, abertos rasgando o papel (um pijama de estrelinhas com touca de dormir, a **Estrela do Jack**, uma estrela com orelhinhas para o alto da árvore, e um **enfeite de trenó** para o modo decorar), e uma **cartinha da Charllotte**. Os presentes esperam até ela abrir (até o fim de janeiro);
+  - nos dias 24 e 25 de verdade, com a família em casa, a Charllotte se esconde na luneta (véspera) e nos presentes (Natal).
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
   - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
@@ -132,7 +137,7 @@ Na tela inicial, **toque 5 vezes no título "Cadê a Charllotte?"** e responda u
 | 💾 Cópia do progresso | **Salvar uma cópia** baixa um arquivo `.json` com tudo, inclusive as fotos e as vinhetas da rádio. **Restaurar cópia** leva o jogo para outro celular |
 | 📮 Carta do Papai Noel | Mostra a carta da criança; a resposta escrita aqui aparece no dia 24/12 |
 | 🎙️ Vinhetas da rádio | Escreva a frase, grave a voz no celular (até 12 segundos, no máximo 12 vinhetas) e guarde. A Rádio Biricutico FM do tio Lucas toca uma delas de vez em quando. A voz fica só neste celular (junto das fotos) e vai na cópia do progresso |
-| 🛠️ Modo dev | Para os pais testarem tudo sem juntar chaves nem cumprir missões. Usa um **progresso de teste separado** (começa como cópia do de verdade), com uma faixa listrada no alto e o botão **🛠️ MODO DEV**, que abre o painel: ir direto para qualquer lugar e cômodo, ver as viagens (a ponte sempre com baleia), trocar o dia, achar a Charllotte, cumprir a missão, ganhar chaves, ligar ou desligar os cadeados e testar a rádio, a barraca de chá, o fantasma e as brincadeiras do Jack. Ao sair, o progresso de verdade volta igualzinho |
+| 🛠️ Modo dev | Para os pais testarem tudo sem juntar chaves nem cumprir missões. Usa um **progresso de teste separado** (começa como cópia do de verdade), com uma faixa listrada no alto e o botão **🛠️ MODO DEV**, que abre o painel: ir direto para qualquer lugar e cômodo, ver as viagens (a ponte sempre com baleia), trocar o dia, achar a Charllotte, cumprir a missão, ganhar chaves, ligar ou desligar os cadeados e testar a rádio, a barraca de chá, o fantasma e as brincadeiras do Jack. Na seção **🎅 Noite de Natal** dá para fingir o dia 23, o dia 24, a noite do 24 ou a manhã do 25, chamar o trenó na hora e repor o pratinho e os presentes. Ao sair, o progresso de verdade volta igualzinho |
 | Apagar tudo | Para recomeçar (no modo dev, só zera o progresso de teste) |
 
 > 💡 Vale salvar uma cópia de vez em quando. Limpar os dados do navegador apaga o progresso, e com a cópia dá para recuperar.
@@ -213,6 +218,8 @@ docs/                    ← publicado pelo GitHub Pages
     ├── piano.js         piano "toque junto"
     ├── xmas.js          enfeitar a árvore e embrulhar e abrir presentes
     ├── decor.js         modo decorar
+    ├── natal.js         Noite de Natal: pratinho, trenó, Jack na estrela, presentes e cartinha do dia 25
+    ├── natal-art.js     desenhos do Natal (trenó com renas, estrela do Jack, pratinho, envelope, enfeite)
     ├── pinball.js       minijogo de pinball de Natal (mesa em pé, física, rampa do trenó, apagão)
     ├── pinball-cab.js   a máquina de pinball do sótão e o enfeite de pinball
     ├── ontologia.js     quem é quem no jogo (lugares, família, bordões), usado pelo pinball e conferido no debug
@@ -248,6 +255,7 @@ Junte na URL, por exemplo `http://127.0.0.1:8765/?debug&day=5&room=3`:
 | `&all` | Mostra todos os esconderijos ao mesmo tempo |
 | `&extra` | Mostra os esconderijos reserva |
 | `&locks` | Mantém os cadeados mesmo no modo debug |
+| `&natal=X` | Finge a data do Natal (com `?debug` ou `?dev`): `d23` dia 23, `d24` dia 24, `n24` noite do 24, `m25` manhã do 25 |
 
 Com `?debug` ou no modo dev, o pinball tem fichas sem fim.
 
@@ -295,6 +303,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.10 | 05/12/2026 | Brincadeiras e soneca com o Jack, barraca de chá com pedidos (encher sem derramar e levar a bandeja), Rádio Biricutico FM do tio Lucas com vinhetas gravadas pela família e o susto do fantasma do vô Camargo |
 | 5.11 | 05/12/2026 | Pinball de Natal no sótão: mesa em pé com neve, luzes e sombras, a Charllotte escondida na mesa, rampa do trenó, nevasca de bolinhas, a família toda na mesa e o apagão com o fantasma do vô |
 | 5.11.1 | 06/12/2026 | Dicas do pinball num carrossel (arrastar ou setas, jogar desde a primeira dica) e a Charllotte nos cartões da mesa |
+| 5.12 | 06/12/2026 | Noite de Natal nas datas de verdade: pratinho para o Papai Noel, trenó cruzando o céu com o Jack acenando da estrela e, no dia 25, presentes (pijama de estrelinhas, Estrela do Jack e enfeite de trenó) com uma cartinha da Charllotte |
 
 ## Créditos
 
