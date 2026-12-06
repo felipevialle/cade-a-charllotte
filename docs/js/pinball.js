@@ -604,6 +604,16 @@ body.pb-open #rotate{display:none!important}
 .pb-card .big-btn{margin:8px 0 0}
 .pb-card .pb-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .pb-card .pb-row .big-btn{width:auto;flex:1 1 120px}
+.pb-car{display:flex;align-items:center;gap:2px;margin:0 -8px}
+.pb-view{flex:1;min-width:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.pb-track{display:flex;transition:transform .32s ease}
+.pb-slide{flex:0 0 100%;padding:0 4px;box-sizing:border-box}
+.pb-arw{flex:0 0 36px;height:36px;border-radius:50%;border:0;padding:0;background:#FFE7B8;color:#C8102E;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.pb-arw.off{visibility:hidden}
+.pb-dots{display:flex;justify-content:center;gap:2px;margin:6px 0 0}
+.pb-dot{width:24px;height:24px;border:0;padding:0;border-radius:50%;background:radial-gradient(circle,#E3CFA8 0 4.5px,transparent 5px)}
+.pb-dot.on{background:radial-gradient(circle,#C8102E 0 6px,transparent 6.5px)}
+@media (prefers-reduced-motion:reduce){.pb-track{transition:none}}
 .pb-coins{font-size:22px;letter-spacing:2px}
 `;
 
@@ -665,11 +675,13 @@ export function openPinball(opts) {
     let rotPref = !isTouch ? 0 : typeNow() === 'landscape-secondary' ? 90 : -90;
     let scale = 1;
     let lite = false; // celular lento: o jogo desliga os brilhos sozinho (sem avisar)
+    let curRot = 0; // quanto a mesa está girada agora (0, -90 ou 90)
     function layout() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const land = vw > vh;
       const rot = land ? rotPref : 0;
+      curRot = rot;
       const sw = rot ? vh : vw;
       const sh = rot ? vw : vh;
       stage.style.width = `${sw}px`;
@@ -1729,26 +1741,65 @@ export function openPinball(opts) {
           <button class="big-btn grey pb-x">⬅️ Sair</button>`, { '.pb-x': close });
         return;
       }
-      showCard(`${face('lucas')}<h2>🎰 Pinball de Natal</h2><p>Fichas de hoje:</p><div class="pb-coins">${coins()}</div>${rec}
+      showCard(`${face('charllotte')}<h2>🎰 Pinball de Natal</h2><p>Fichas de hoje:</p><div class="pb-coins">${coins()}</div>${rec}
         <button class="big-btn pb-go">▶️ Jogar (usa 1 ficha)</button>
         <div class="pb-row"><button class="big-btn blue pb-how">❓ Como joga</button><button class="big-btn grey pb-x">⬅️ Sair</button></div>`,
-      { '.pb-go': () => (data.tut ? startGame() : tutorial(0, startGame)), '.pb-how': () => tutorial(0, showStart), '.pb-x': close });
+      { '.pb-go': () => (data.tut ? startGame() : tutorial(startGame, true)), '.pb-how': () => tutorial(showStart, false), '.pb-x': close });
     }
+    // "Como joga" em carrossel: um cartão só, ela passa as dicas no ritmo dela (arrastando, nas setas ou nas bolinhas)
+    // e pode começar a jogar desde a primeira dica
     const TUT = [
-      ['charllotte', 'Toque do lado ESQUERDO da tela para o flipper da esquerda, e do lado DIREITO para o da direita! 👈👉'],
-      ['charllotte', 'Para lançar a bolinha, segure o botão vermelho "Puxe e solte" e solte!'],
+      ['charllotte', 'Toque do lado ESQUERDO da tela para o flipper da esquerda, e do lado DIREITO para o da direita! 👈👉 Para lançar a bolinha, segure o botão vermelho "Puxe e solte" e solte!'],
       ['charllotte', 'Eu vou me esconder na mesa! Procure o meu gorrinho vermelho, acerte onde eu estiver e depois mire na câmera 📸!'],
       ['jack', 'E se a bolinha cair, eu pego lá do céu estrelado e devolvo! ⭐'],
-      ['lucas', 'Acenda as letras N-A-T-A-L para soltar a nevasca de bolinhas! A rampa do trenó 🛷 traz uma letra de presente. E se a luz apagar... cuidado com o fantasma! 👻'],
+      ['charllotte', 'Acenda as letras N-A-T-A-L para soltar a nevasca de bolinhas! A rampa do trenó 🛷 traz uma letra de presente. E se a luz apagar... cuidado com o fantasma! 👻'],
     ];
-    function tutorial(i, done) {
-      if (i >= TUT.length) { data.tut = true; persist(); done(); return; }
-      const [id, text] = TUT[i];
-      if (speak && id === 'charllotte') speak(text);
-      showCard(`${face(id)}<p>${text}</p><button class="big-btn pb-next">${i < TUT.length - 1 ? 'Próximo ➡️' : 'Vamos jogar! 🎉'}</button>`, { '.pb-next': () => tutorial(i + 1, done) });
+    function tutorial(done, first) {
+      let i = 0;
+      showCard(`<div class="pb-car">
+          <button class="pb-arw prev" aria-label="Dica anterior">◀</button>
+          <div class="pb-view"><div class="pb-track">${TUT.map(([id, text]) => `<div class="pb-slide">${face(id)}<p>${text}</p></div>`).join('')}</div></div>
+          <button class="pb-arw next" aria-label="Próxima dica">▶</button>
+        </div>
+        <div class="pb-dots">${TUT.map((_, k) => `<button class="pb-dot" aria-label="Dica ${k + 1}"></button>`).join('')}</div>
+        <button class="big-btn pb-done">${first ? 'Vamos jogar! 🎉' : 'Entendi! 👍'}</button>`,
+      { '.pb-done': () => { data.tut = true; persist(); done(); } });
+      const track = card.querySelector('.pb-track');
+      const prev = card.querySelector('.pb-arw.prev');
+      const next = card.querySelector('.pb-arw.next');
+      const dots = [...card.querySelectorAll('.pb-dot')];
+      function go(k, quiet) {
+        k = Math.max(0, Math.min(TUT.length - 1, k));
+        if (k === i && !quiet) return;
+        i = k;
+        track.style.transform = `translateX(${-100 * i}%)`;
+        prev.classList.toggle('off', i === 0);
+        next.classList.toggle('off', i === TUT.length - 1);
+        dots.forEach((d, n) => d.classList.toggle('on', n === i));
+        if (!quiet) play('tap');
+        const [id, text] = TUT[i];
+        if (speak && id === 'charllotte') speak(text);
+      }
+      prev.addEventListener('click', () => go(i - 1));
+      next.addEventListener('click', () => go(i + 1));
+      dots.forEach((d, n) => d.addEventListener('click', () => go(n)));
+      // arrastar para o lado: com o celular deitado a mesa fica girada, então o "lado" é o do cartão, não o da tela
+      const view = card.querySelector('.pb-view');
+      let sx = null;
+      let sy = 0;
+      view.addEventListener('pointerdown', (ev) => { sx = ev.clientX; sy = ev.clientY; });
+      view.addEventListener('pointerup', (ev) => {
+        if (sx == null) return;
+        const a = (curRot * Math.PI) / 180;
+        const dx = (ev.clientX - sx) * Math.cos(a) + (ev.clientY - sy) * Math.sin(a);
+        sx = null;
+        if (Math.abs(dx) > 36) go(i + (dx < 0 ? 1 : -1));
+      });
+      view.addEventListener('pointercancel', () => { sx = null; });
+      go(0, true);
     }
     function showPause(fromBtn) {
-      showCard(`${face('lucas')}<h2>⏸️ Pausado</h2><p>${fromBtn ? 'Quer mesmo sair? A ficha desta partida já foi usada.' : 'Calma aí que eu vou pegar um biricutico!'}</p>
+      showCard(`${face('charllotte')}<h2>⏸️ Pausado</h2><p>${fromBtn ? 'Quer mesmo sair? A ficha desta partida já foi usada.' : 'Pausinha! Eu fico aqui escondidinha esperando você. 🤫'}</p>
         <div class="pb-row"><button class="big-btn pb-cont">▶️ Continuar</button>${fromBtn ? '<button class="big-btn grey pb-x">Sair</button>' : ''}</div>`,
       { '.pb-cont': () => { paused = false; last = 0; hideCard(); }, '.pb-x': () => { endGame(true); close(); } });
     }
@@ -1821,7 +1872,7 @@ export function openPinball(opts) {
       if (sum.calm) lines.push(`💤 Ninou o Tomás ${sum.calm}x`);
       const f = fichas();
       setTimeout(() => {
-        showCard(`${face(sum.record ? 'charllotte' : 'lucas')}<h2>${sum.record ? '🏆 Novo recorde!' : '🎉 Fim de partida!'}</h2>
+        showCard(`${face('charllotte')}<h2>${sum.record ? '🏆 Novo recorde!' : '🎉 Fim de partida!'}</h2>
           <p style="font-size:26px;font-weight:700;color:#C8102E">${fmt(sum.score)}</p>
           ${lines.length ? `<p>${lines.join('<br>')}</p>` : '<p>Que partida! Na próxima, procure o meu gorrinho na mesa! 🎅</p>'}
           <div class="pb-row">${f > 0 ? `<button class="big-btn pb-again">🔁 De novo (${f === Infinity ? '∞' : f} 🪙)</button>` : ''}<button class="big-btn grey pb-x">⬅️ Sair</button></div>

@@ -294,6 +294,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.9 | 03/12/2026 | Casa da vó Silvana em Piratininga (com a Torta Que Não Deu Certo e as poções da tia Mari), viagem pela Ponte Rio-Niterói com golfinhos e baleia, carro novo e modo dev para os pais |
 | 5.10 | 05/12/2026 | Brincadeiras e soneca com o Jack, barraca de chá com pedidos (encher sem derramar e levar a bandeja), Rádio Biricutico FM do tio Lucas com vinhetas gravadas pela família e o susto do fantasma do vô Camargo |
 | 5.11 | 05/12/2026 | Pinball de Natal no sótão: mesa em pé com neve, luzes e sombras, a Charllotte escondida na mesa, rampa do trenó, nevasca de bolinhas, a família toda na mesa e o apagão com o fantasma do vô |
+| 5.11.1 | 06/12/2026 | Dicas do pinball num carrossel (arrastar ou setas, jogar desde a primeira dica) e a Charllotte nos cartões da mesa |
 
 ## Créditos
 
