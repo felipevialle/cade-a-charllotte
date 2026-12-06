@@ -102,6 +102,11 @@ export function initDev(api) {
             <button class="dev-chip big" data-act="ghost">👻 Fantasma</button>
             <button class="dev-chip big" data-act="jack">⭐ Jack</button>
           </div></div>
+          <div class="dev-sec"><h3>❄️ Quintal da 5.13</h3><p>Vão direto para o quintal.</p><div class="dev-row">
+            <button class="dev-chip big" data-act="snowman">☃️ Boneco</button>
+            <button class="dev-chip big" data-act="pine">🌲 Pinheiro</button>
+            <button class="dev-chip big" data-act="bird">🐦 Passarinho</button>
+          </div></div>
           <div class="dev-sec"><h3>🔓 Liberar tudo</h3><p>Desligue para testar os cadeados, as chaves e a cartinha da vó.</p><div class="dev-row">
             <button class="dev-chip big${st.unlockAll ? ' on' : ''}" data-act="unlock">${st.unlockAll ? '🔓 Tudo liberado' : '🔒 Com cadeados'}</button>
           </div></div>
@@ -217,6 +222,23 @@ export function initDev(api) {
         api.handleTap(el, r.x + r.width / 2, r.y + r.height / 2);
         break;
       }
+      // 5.13: boneco de neve, pinheiro e o passarinho (só vem com comedouro ou pinha no pinheiro)
+      case 'snowman':
+        await goTo(5);
+        await wait(500);
+        api.snowFlow();
+        break;
+      case 'pine':
+        await goTo(5);
+        await wait(500);
+        api.pineFlow();
+        break;
+      case 'bird':
+        await goTo(5);
+        await wait(700);
+        if (!api.birdSpots()) api.toast('🐦 Coloque um comedouro ou uma pinha no pinheiro (aba 🌲 Lá fora) primeiro!', 3400);
+        else if (!api.birdVisit()) api.toast('🐦 Agora não dá: tente de novo daqui a pouquinho.');
+        break;
       case 'keys':
         st.devKeys = (st.devKeys || 0) + 5;
         api.save();
