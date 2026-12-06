@@ -38,7 +38,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.12';
+export const APP_VERSION = '5.13';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
