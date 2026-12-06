@@ -4,6 +4,21 @@
 
 export const CHANGES = [
   {
+    v: '5.11',
+    items: [
+      { id: 'pinball', icon: '🎰', title: 'Pinball de Natal', text: 'Apareceu uma máquina de pinball no sótão! Quando você me acha, ganha 3 fichas. E lá dentro da mesa eu me escondo de novo: acerte o meu esconderijo com a bolinha e tire a foto pela câmera! 📸', go: 'pinball', goLabel: '🎰 Jogar agora' },
+      { id: 'treno', icon: '🛷', title: 'Trenó e nevasca', text: 'Mande a bolinha para a rampa e ela dá uma volta de trenó por cima da mesa! Acenda as letras N-A-T-A-L e cai uma nevasca de bolinhas. ❄️' },
+      { id: 'turma', icon: '👻', title: 'A família toda na mesa', text: 'A vovó, a tia Mari, o tio Lucas, a Jéssica, o Márcio com a plaquinha “DUVIDO!”, o Ossinho... E, quando a luz apaga, aparece um fantasma de chinelo e um caranguejo com vela. Quem será? 🦀🕯️' },
+      { id: 'enfeitePin', icon: '🏆', title: 'Recorde e enfeite', text: 'Faça 10.000 pontos numa partida e ganhe o enfeite de pinball para o modo decorar. Ainda tem 3 medalhas novas! 🏅' },
+    ],
+    parents: [
+      '🪙 O pinball liga depois que ela acha a Charllotte do dia: são <b>3 fichas por dia</b>, que não acumulam. Achar e fotografar continua sendo a primeira coisa do dia.',
+      '📱 A mesa de pinball fica <b>em pé</b>: a tela gira sozinha quando dá, ou ela toca no botão 🔄. Ao sair, o jogo volta a ficar deitado.',
+      '🤝 A mesa tem uma ajuda invisível: quando ela perde muitas bolinhas, a bolinha cai mais devagar, ela tem mais tempo para recuperar a bolinha que escapou e o esconderijo brilha mais cedo. Quando ela fica craque, a ajuda diminui sozinha.',
+      '🐢 Em celular mais lento, a mesa desliga sozinha alguns brilhos e o tremor, para não travar.',
+    ],
+  },
+  {
     v: '5.10',
     items: [
       { id: 'jack', icon: '⭐', title: 'Brincar com o Jack', text: 'Toque no Jack e escolha: varinha de pena, bolinha de lã ou petisco com truque (ele senta, dá a patinha e até rola!). E, se você deitar para uma soneca, ele dá voltinhas, deita juntinho e sonha com estrelas. ⭐', go: 'jack', goLabel: '⭐ Brincar agora' },

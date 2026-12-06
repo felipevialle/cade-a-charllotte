@@ -66,7 +66,7 @@ Toque em **✈️ Viajar** para abrir o mapa.
 
 | Lugar | Cômodos | Como chega |
 |---|---|---|
-| 🏠 **Nossa casa** | Sala, cozinha, banheiro, quarto, escritório, quintal (abre com 6 chaves) e sótão (abre com 15 chaves) | É onde tudo começa |
+| 🏠 **Nossa casa** | Sala, cozinha, banheiro, quarto, escritório, quintal (abre com 6 chaves) e sótão (abre com 15 chaves, e tem a máquina de pinball) | É onde tudo começa |
 | 🏖️ **Casa de Praia** (Frade, Angra dos Reis) | Quarto, suíte, sala, gramado com marina e churrasqueira, piscina com a Sorveteria Rochinha e praia | Viagem de carro, com túnel na serra |
 | 🏢 **Casa da Lúcia** (Botafogo, Rio) | Portaria com lago de carpas, sala, quarto da Lúcia e quarto do bebê Tomás | Minijogo de bike: incline o celular para desviar |
 | 🏡 **Casa da vó Silvana** (Piratininga, Niterói) | Varanda com jardim, sala com escada caracol, churrasqueira com a barraca de chá e piscina | Carro pela Ponte Rio-Niterói no pôr do sol, com golfinhos e, às vezes, uma baleia. Abre com 20 chaves |
@@ -96,6 +96,12 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - para a turma da Lúcia, o vô Camargo, o tio Lucas, a tia Mari, as gatinhas, o Jack (o pacote sobe para o céu estrelado ⭐) ou o Ossinho, dentro do jogo.
 - **🎨 Modo decorar**: guirlandas, meias, bonecos de neve, pisca-pisca e bandeirinhas em qualquer cômodo, de qualquer lugar. Só entram enfeites: os móveis nunca mudam de lugar. Cada missão cumprida dá um enfeite especial.
 - **⭐ Brincar com o Jack**: tocar nele abre as brincadeiras (pena, bolinha e petisco com truque). Ele só brinca no cômodo em que ela está, por poucos segundos, e nunca fica na frente do esconderijo.
+- **🎰 Pinball de Natal** no sótão: a máquina liga quando ela acha a Charllotte do dia, com 3 fichas por dia. A mesa fica em pé (o celular gira sozinho ou com o botão 🔄) e tem neve, luzes e sombras, como uma mesa de verdade vista de cima. A missão principal é achar a Charllotte escondida na mesa (chaminé, presente, boneco de neve ou árvore) e fotografar com a câmera. E mais:
+  - **🛷 rampa do trenó**: a bolinha dá uma volta de trenó por cima da mesa e acende a próxima letra de N-A-T-A-L. Com as cinco letras, cai uma **nevasca de bolinhas**;
+  - **a família na mesa**: a vó Silvana e a torta, a tia Mari e o caldeirão, o tio Lucas narrando, a Jéssica, o Ossinho, o bebê Tomás e o Márcio com a plaquinha "DUVIDO!" andando pela mesa. O Jack ajuda lá do céu estrelado;
+  - **apagão**: a luz da mesa cai, o caranguejo da vela ilumina o caminho e aparece um fantasma de óculos e chinelo... é o vô Camargo!;
+  - **ajuda invisível**: quando ela perde muitas bolinhas, a mesa fica mais gentil sem avisar; quando ela fica craque, a ajuda diminui. Em celular lento, alguns brilhos desligam sozinhos;
+  - recorde, 3 medalhas e, com 10.000 pontos numa partida, o **enfeite de pinball** para o modo decorar.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
   - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
@@ -207,6 +213,9 @@ docs/                    ← publicado pelo GitHub Pages
     ├── piano.js         piano "toque junto"
     ├── xmas.js          enfeitar a árvore e embrulhar e abrir presentes
     ├── decor.js         modo decorar
+    ├── pinball.js       minijogo de pinball de Natal (mesa em pé, física, rampa do trenó, apagão)
+    ├── pinball-cab.js   a máquina de pinball do sótão e o enfeite de pinball
+    ├── ontologia.js     quem é quem no jogo (lugares, família, bordões), usado pelo pinball e conferido no debug
     ├── missions.js      missões do mundo real
     ├── news.js          cartinhas "Chegou coisa nova!" de cada versão
     ├── photo.js         foto polaroide a partir da cena
@@ -239,6 +248,8 @@ Junte na URL, por exemplo `http://127.0.0.1:8765/?debug&day=5&room=3`:
 | `&all` | Mostra todos os esconderijos ao mesmo tempo |
 | `&extra` | Mostra os esconderijos reserva |
 | `&locks` | Mantém os cadeados mesmo no modo debug |
+
+Com `?debug` ou no modo dev, o pinball tem fichas sem fim.
 
 > ⚠️ O progresso de teste fica no `localStorage` do endereço usado. `127.0.0.1` e `localhost` guardam progressos separados.
 
@@ -282,6 +293,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.8 | 02/12/2026 | Enfeitar a árvore, embrulhar e entregar presentes, e modo decorar |
 | 5.9 | 03/12/2026 | Casa da vó Silvana em Piratininga (com a Torta Que Não Deu Certo e as poções da tia Mari), viagem pela Ponte Rio-Niterói com golfinhos e baleia, carro novo e modo dev para os pais |
 | 5.10 | 05/12/2026 | Brincadeiras e soneca com o Jack, barraca de chá com pedidos (encher sem derramar e levar a bandeja), Rádio Biricutico FM do tio Lucas com vinhetas gravadas pela família e o susto do fantasma do vô Camargo |
+| 5.11 | 05/12/2026 | Pinball de Natal no sótão: mesa em pé com neve, luzes e sombras, a Charllotte escondida na mesa, rampa do trenó, nevasca de bolinhas, a família toda na mesa e o apagão com o fantasma do vô |
 
 ## Créditos
 

@@ -9,7 +9,7 @@
 import { CATS, catPortrait } from './cats.js';
 import { ossinhoPortrait } from './ossinho.js';
 import { charllotte } from './charllotte.js';
-import { svPortrait } from './silvana.js';
+import { svPortrait, ghostFeetSVG, ghostSheetSVG } from './silvana.js';
 import { adultSVG } from './lucia.js';
 import { avatarPortrait } from './avatar.js';
 import { treeParts } from './xmas.js';
@@ -192,30 +192,13 @@ const portraitFor = {
   charllotte: () => box('-56 -176 112 120', charllotte({ body: false, arms: 'wave', mouth: 'open', eyes: 'happy' })),
   jack: () => catPortrait(CAT('jack')),
   ossinho: () => ossinhoPortrait().replace('viewBox="-130 -410 260 430"', 'viewBox="-80 -300 160 160"'),
-  ghost: () => box('-72 -374 144 150', vovoSheet()),
+  ghost: () => box('-72 -374 144 150', ghostSheetSVG()),
   tomas: () => box('-24 -24 48 48', babySVG()),
 };
 
-// O fantasma é o vô Camargo de lençol, com o MESMO desenho do susto na casa da vó (v5.10, ghostSVG em silvana.js):
+// O fantasma é o vô Camargo de lençol, com o MESMO desenho do susto na casa da vó (ghostFeetSVG/ghostSheetSVG de silvana.js):
 // os óculos fininhos dele ficam por cima do lençol e as pernas com o chinelo aparecem embaixo.
-// Coordenadas do desenho da família (chão em y = 0, topo em y = -362).
-// Cópia porque esta versão começou antes da 5.10: depois de juntar as duas, trocar por import de silvana.js.
-const GH_SHEET = 'M0 -362 C-34 -362 -50 -338 -50 -300 L-52 -246 Q-84 -238 -100 -206 Q-96 -194 -84 -200 Q-70 -212 -56 -214 L-64 -56 Q-51 -44 -38 -56 Q-26 -44 -13 -56 Q0 -44 13 -56 Q26 -44 38 -56 Q51 -44 64 -56 L56 -214 Q70 -212 84 -200 Q96 -194 100 -206 Q84 -238 52 -246 L50 -300 C50 -338 34 -362 0 -362 Z';
-const VOVO_SKIN = '#F1C7A5';
-const VOVO_SHOES = '#22324E';
-function vovoFeet() {
-  const foot = (x) => r(x - 7, -66, 14, 60, VOVO_SKIN, 6) + e(x + 5, -4, 20, 5.5, VOVO_SHOES) + e(x + 17, -9, 6, 4.2, VOVO_SKIN) + line(`M${x - 2} -6 L${x + 9} -13 L${x + 17} -7`, '#7FA3D9', 2.6);
-  return foot(-20) + foot(20);
-}
-function vovoSheet() {
-  const GL = '#4A4A52';
-  return e(0, -210, 124, 174, '#FFFFFF', 'opacity=".16"') +
-    p(GH_SHEET, '#FFFFFF', 'stroke="#CFCBE0" stroke-width="3" stroke-linejoin="round"') +
-    line('M-28 -236 Q-24 -150 -36 -66 M0 -246 Q5 -150 -2 -62 M28 -236 Q24 -150 36 -66', '#E4E0EE', 3) +
-    e(-13, -318, 6.5, 8, '#2B2436') + e(13, -318, 6.5, 8, '#2B2436') + e(0, -289, 7, 9, '#2B2436') +
-    c(-13, -318, 10.5, 'none', `stroke="${GL}" stroke-width="2"`) + c(13, -318, 10.5, 'none', `stroke="${GL}" stroke-width="2"`) +
-    line('M-2.5 -320 Q0 -322 2.5 -320 M-23.5 -320 L-41 -325 M23.5 -320 L41 -325', GL, 2);
-}
+// Coordenadas do desenho da família: chão em y = 0, topo em y = -362.
 function babySVG() {
   return e(0, 8, 16, 13, '#BFE3F7') + c(0, -6, 11, '#FFDCC8') + p('M-11 -8 Q0 -22 11 -8 Q6 -14 0 -14 Q-6 -14 -11 -8 Z', '#E8C98E') +
     line('M-5 -6 Q-3 -8 -1 -6 M1 -6 Q3 -8 5 -6', '#5A3A2A', 1.4) + c(0, -1, 3, '#7FC8F8') + c(0, -1, 1.4, '#FFFFFF');
@@ -244,10 +227,10 @@ function ghostSpriteSVG() {
   const at = 'translate(0 37) scale(.21)';
   return `<svg viewBox="-34 -44 68 84" width="68" height="84" aria-hidden="true">
     ${e(12, 37, 20, 4.5, SH, op(0.22))}
-    <g transform="${at}">${vovoFeet()}</g>
+    <g transform="${at}">${ghostFeetSVG()}</g>
     <g class="pb-vovo"><svg x="-26" y="-42" width="52" height="56" viewBox="-62 -384 124 132">${svPortrait('camargo')}</svg>
       ${p('M-26 12 Q-10 2 6 12 Q18 4 26 12 L22 26 L-22 26 Z', '#FFFFFF', 'stroke="#CFCBE0" stroke-width="1"')}</g>
-    <g class="pb-sheet"><g transform="${at}">${vovoSheet()}</g></g>
+    <g class="pb-sheet"><g transform="${at}">${ghostSheetSVG()}</g></g>
   </svg>`;
 }
 
@@ -1616,6 +1599,7 @@ export function openPinball(opts) {
     let perfN = 0;
     let slowWins = 0;
     function frame(ts) {
+      if (closed) return; // trava: depois de sair, a mesa para mesmo se sobrar um quadro na fila
       raf = requestAnimationFrame(frame);
       const raw = Math.max(0, (ts - (last || ts)) / 1000);
       const dt = Math.min(0.034, raw);

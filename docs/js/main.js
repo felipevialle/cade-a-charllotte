@@ -36,7 +36,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.10';
+export const APP_VERSION = '5.11';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -418,6 +418,14 @@ async function runGo(go) {
     const ch = LOCATIONS.silvana.first + 2;
     if (G.room !== ch) { goRoom(ch); await wait(700); }
     if (silvana) silvana.ctx('cha');
+    return;
+  }
+  // v5.11: o pinball do sótão (se a máquina ainda estiver desligada, o próprio pinballFlow avisa)
+  if (go === 'pinball') {
+    if (G.loc !== 'casa') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
+    if (!roomOpen(6)) { toast('🎰 O pinball está no sótão. Continue me procurando que o sótão abre logo! 🔑', 3400); return; }
+    if (G.room !== 6) { goRoom(6); await wait(800); }
+    pinballFlow();
     return;
   }
   if (go === 'japa') {

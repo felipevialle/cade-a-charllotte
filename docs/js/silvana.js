@@ -297,16 +297,20 @@ const CHEESE_TOOL = '<g transform="translate(-2 0)">' + line('M0 10 L0 -30', '#C
 // ---------- susto do vô Camargo (v5.10): o fantasma de lençol e o caranguejo da vela colada ----------
 // o lençol cobre o vô inteiro, mas os óculos fininhos dele ficam por cima e o chinelo aparece embaixo
 const SHEET = 'M0 -362 C-34 -362 -50 -338 -50 -300 L-52 -246 Q-84 -238 -100 -206 Q-96 -194 -84 -200 Q-70 -212 -56 -214 L-64 -56 Q-51 -44 -38 -56 Q-26 -44 -13 -56 Q0 -44 13 -56 Q26 -44 38 -56 Q51 -44 64 -56 L56 -214 Q70 -212 84 -200 Q96 -194 100 -206 Q84 -238 52 -246 L50 -300 C50 -338 34 -362 0 -362 Z';
-function ghostSVG() {
-  const L = LOOKS.camargo;
+// separado em pernas e lençol porque o pinball do sótão (5.11) usa o mesmo fantasma, com o lençol voando sozinho
+const ghostFoot = (x) => r(x - 7, -66, 14, 60, SKIN, 6) + e(x + 5, -4, 20, 5.5, LOOKS.camargo.shoes) + e(x + 17, -9, 6, 4.2, SKIN) + line(`M${x - 2} -6 L${x + 9} -13 L${x + 17} -7`, '#7FA3D9', 2.6);
+export const ghostFeetSVG = () => ghostFoot(-20) + ghostFoot(20);
+export function ghostSheetSVG() {
   const GL = '#4A4A52';
-  const foot = (x) => r(x - 7, -66, 14, 60, SKIN, 6) + e(x + 5, -4, 20, 5.5, L.shoes) + e(x + 17, -9, 6, 4.2, SKIN) + line(`M${x - 2} -6 L${x + 9} -13 L${x + 17} -7`, '#7FA3D9', 2.6);
-  return `<g class="gh-feet">${foot(-20)}${foot(20)}</g><g class="gh-sheet">${e(0, -210, 124, 174, '#FFFFFF', 'opacity=".16"')}`
+  return e(0, -210, 124, 174, '#FFFFFF', 'opacity=".16"')
     + p(SHEET, '#FFFFFF', 'stroke="#CFCBE0" stroke-width="3" stroke-linejoin="round"')
     + line('M-28 -236 Q-24 -150 -36 -66 M0 -246 Q5 -150 -2 -62 M28 -236 Q24 -150 36 -66', '#E4E0EE', 3)
     + e(-13, -318, 6.5, 8, '#2B2436') + e(13, -318, 6.5, 8, '#2B2436') + e(0, -289, 7, 9, '#2B2436')
     + c(-13, -318, 10.5, 'none', `stroke="${GL}" stroke-width="2"`) + c(13, -318, 10.5, 'none', `stroke="${GL}" stroke-width="2"`)
-    + line('M-2.5 -320 Q0 -322 2.5 -320 M-23.5 -320 L-41 -325 M23.5 -320 L41 -325', GL, 2) + '</g>';
+    + line('M-2.5 -320 Q0 -322 2.5 -320 M-23.5 -320 L-41 -325 M23.5 -320 L41 -325', GL, 2);
+}
+function ghostSVG() {
+  return `<g class="gh-feet">${ghostFeetSVG()}</g><g class="gh-sheet">${ghostSheetSVG()}</g>`;
 }
 // o caranguejo anda de lado, com a vela colada nas costas (a cera escorrendo e a chaminha tremendo)
 const crabLeg = ([sd, k]) => line(`M${sd * 20} ${-10 + k * 6} Q${sd * 38} ${-18 + k * 6} ${sd * 44} ${-1 + k * 5}`, '#C2411F', 4.2);
