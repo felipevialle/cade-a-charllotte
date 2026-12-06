@@ -1,5 +1,5 @@
 // Service worker: funciona offline e busca a versão nova quando há internet.
-const CACHE = 'charllotte-v5.11.1';
+const CACHE = 'charllotte-v5.12';
 const CORE = [
   './',
   'index.html',
@@ -41,6 +41,8 @@ const CORE = [
   'js/pinball.js',
   'js/pinball-cab.js',
   'js/ontologia.js',
+  'js/natal.js',
+  'js/natal-art.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

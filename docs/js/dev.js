@@ -78,7 +78,7 @@ export function initDev(api) {
       return `<div class="dev-loc"><b>${L.name}</b>${rooms.join('')}</div>`;
     }).join('');
     const days = Array.from({ length: api.totalDays() }, (_, d) =>
-      `<button class="dev-chip${d === cur ? ' on' : ''}${api.isFound(d) ? ' found' : ''}" data-day="${d}" title="${api.dayTitle(d)}">${d + 1}${api.isFound(d) ? '✓' : ''}</button>`).join('');
+      `<button class="dev-chip${d === cur ? ' on' : ''}${api.isFound(d) ? ' found' : ''}" data-day="${d}" title="${api.dayTitle(d)}">${d + 1}${api.isFound(d) ? '✓' : ''}${api.natalDay ? api.natalDay(d) : ''}</button>`).join('');
     panel = document.createElement('div');
     panel.className = 'dev-panel';
     panel.innerHTML = `<div class="dev-card">
@@ -102,6 +102,13 @@ export function initDev(api) {
             <button class="dev-chip big" data-act="ghost">👻 Fantasma</button>
             <button class="dev-chip big" data-act="jack">⭐ Jack</button>
           </div></div>
+          <div class="dev-sec"><h3>🎅 Noite de Natal</h3><p>Troca só a data do Natal (a caça continua no dia escolhido acima; 🌙 = dia 24 e 🎄 = dia 25 de verdade).</p><div class="dev-row">
+            ${Object.entries(api.natalClocks || {}).map(([id, C]) => `<button class="dev-chip${api.natal().clockId() === id ? ' on' : ''}" data-natal="${id}">${C.label}</button>`).join('')}
+            <button class="dev-chip${api.natal().clockId() ? '' : ' on'}" data-natal="real">🕰️ Data real</button>
+          </div><div class="dev-row" style="margin-top:4px">
+            <button class="dev-chip big" data-act="sleigh">🛷 Trenó agora</button>
+            <button class="dev-chip big" data-act="natalReset">♻️ Repor pratinho e presentes</button>
+          </div></div>
           <div class="dev-sec"><h3>🔓 Liberar tudo</h3><p>Desligue para testar os cadeados, as chaves e a cartinha da vó.</p><div class="dev-row">
             <button class="dev-chip big${st.unlockAll ? ' on' : ''}" data-act="unlock">${st.unlockAll ? '🔓 Tudo liberado' : '🔒 Com cadeados'}</button>
           </div></div>
@@ -117,6 +124,7 @@ export function initDev(api) {
       if (b.dataset.room) goTo(+b.dataset.room);
       else if (b.dataset.trip) trip(b.dataset.trip);
       else if (b.dataset.day) { close(); api.enterGame(+b.dataset.day, api.isFound(+b.dataset.day)); }
+      else if (b.dataset.natal) { close(); api.natal().devClock(b.dataset.natal === 'real' ? null : b.dataset.natal); }
       else act(b.dataset.act);
     });
   }
@@ -217,6 +225,15 @@ export function initDev(api) {
         api.handleTap(el, r.x + r.width / 2, r.y + r.height / 2);
         break;
       }
+      case 'sleigh':
+        close();
+        ensureGame();
+        api.natal().devSleigh();
+        break;
+      case 'natalReset':
+        close();
+        api.natal().devReset();
+        break;
       case 'keys':
         st.devKeys = (st.devKeys || 0) + 5;
         api.save();

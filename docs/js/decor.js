@@ -1,6 +1,7 @@
 // v5.8: modo decorar. Ela coloca enfeites em qualquer cômodo de qualquer lugar (nunca mexe nos móveis).
 // Cada enfeite fica salvo em state.decor[cômodo] = [{ id, x, y, s, r }] (coordenadas do cômodo).
 import { pinballOrnSVG } from './pinball-cab.js';
+import { trenoOrnSVG } from './natal-art.js';
 
 const r = (x, y, w, h, fill, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
 const c = (cx, cy, rr, fill, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${fill}" ${extra}/>`;
@@ -94,7 +95,9 @@ export const DECOR_SPECIALS = ['🦌', '🎅', '🍭', '🐍', '🧸', '🦄', '
 }));
 // v5.11: o enfeite de pinball (como o enfeite de árvore da máquina): ganha com 10.000 pontos no pinball do sótão
 export const DECOR_PIN = { id: 'spPin', name: 'Pinball', special: true, pin: true, hit: 40, svg: pinballOrnSVG() };
-const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN];
+// v5.12: o enfeite de trenó, presente do Papai Noel na manhã de Natal
+export const DECOR_TRENO = { id: 'spTreno', name: 'Trenó', special: true, xmas: true, wide: true, hit: 44, svg: trenoOrnSVG() };
+const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO];
 const byId = (id) => ALL.find((d) => d.id === id);
 export const MAX_DECOR = 20;
 
@@ -148,14 +151,17 @@ export function openDecorMode(api) {
     function drawTray() {
       ui.querySelectorAll('.dc-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
       const n = api.specials();
-      const items = tab === 'orn' ? DECOR_ITEMS : [...DECOR_SPECIALS, DECOR_PIN];
-      $('.dc-items').innerHTML = items.map((d, i) => {
-        const locked = d.special && (d.pin ? !(api.pinOrn && api.pinOrn()) : i >= n);
+      const trenoOk = !!(api.trenoOrn && api.trenoOrn());
+      // o trenó de Natal, quando liberado, vem primeiro (o índice das missões continua o mesmo)
+      const items = (tab === 'orn' ? DECOR_ITEMS : [...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO]).map((d, i) => [d, i]);
+      if (tab !== 'orn' && trenoOk) items.unshift(items.pop());
+      $('.dc-items').innerHTML = items.map(([d, i]) => {
+        const locked = d.special && (d.pin ? !(api.pinOrn && api.pinOrn()) : d.xmas ? !trenoOk : i >= n);
         const vb = d.wide ? '-90 -45 180 90' : '-45 -45 90 90';
-        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.pin ? '🎰 Pinball' : `Missão ${i + 1}`) : d.name}</small></button>`;
+        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.pin ? '🎰 Pinball' : d.xmas ? '🎅 Natal' : `Missão ${i + 1}`) : d.name}</small></button>`;
       }).join('');
       $('.dc-items').querySelectorAll('.dc-it').forEach((b) => b.addEventListener('click', () => {
-        if (b.classList.contains('locked')) { api.play('locked'); api.toast(b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : api.specialHint(), 3800); return; }
+        if (b.classList.contains('locked')) { api.play('locked'); api.toast(b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : b.dataset.id === DECOR_TRENO.id && api.trenoHint ? api.trenoHint() : api.specialHint(), 3800); return; }
         add(b.dataset.id);
       }));
     }
