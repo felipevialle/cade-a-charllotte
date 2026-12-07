@@ -16,7 +16,7 @@ import { conferirOntologia } from './ontologia.js';
 import { missionFor, MISSIONS } from './missions.js';
 import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, DEFAULT_TREE } from './xmas.js';
 import { initNatal, setClock, CLOCKS, NATAL_SPOTS } from './natal.js';
-import { openDecorMode, decorLayerInner, DECOR_SPECIALS } from './decor.js';
+import { openDecorMode, decorLayerInner, DECOR_SPECIALS, DECOR_PRIZES } from './decor.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait, depthSort } from './cats.js';
 import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty, avatarSVG } from './avatar.js';
@@ -34,7 +34,7 @@ import { INSIDE_HIDEOUTS } from './inside-hideouts.js';
 import { CHANGES, pendingChanges, newsBody, newsParents, cmpVersion } from './news.js';
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
-import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
+import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
 export const APP_VERSION = '5.12';
@@ -87,6 +87,10 @@ state.nov = state.nov || {};
 state.jackPhotos = state.jackPhotos || [];
 // v5.11: pinball (recorde, fichas do dia, ajuda automática): state.pinball começa vazio
 ['stats', 'medals', 'postcards', 'unlocks', 'pinball'].forEach((k) => { state[k] = state[k] || {}; });
+// v5.13: state.tried = o que ela já fez pelo menos uma vez ('sing:jingle', 'face:laugh'...); state.hintDay = o último dia em que usou a dica
+state.tried = state.tried || {};
+// v5.13: state.medalLv = nível das medalhas que sobem (2 prata, 3 ouro; sem registro = bronze)
+state.medalLv = state.medalLv || {};
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const paragraphs = (t) => String(t).split(/\n\s*\n/).map((x) => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
@@ -1265,6 +1269,8 @@ async function startDay(d) {
     const g = await showNews(pendingChanges(state.seenVersion));
     if (g) go = g;
   }
+  // v5.13: medalhas que ela já tinha conquistado chegam numa festa só, antes do bilhete
+  await medalParty();
   const already = isFound(d);
   if (!already) await showLetter(d);
   enterGame(d, already);
@@ -1461,6 +1467,7 @@ $('#btn-hint').addEventListener('click', async () => {
   }
   if (G.hint === 0) {
     G.hint = 1;
+    if (state.hintDay !== keyOf(G.day)) { state.hintDay = keyOf(G.day); save(); }
     if (!L.wait) showTrail();
     else armHint(L.gap);
     const rb = $('#roombar').querySelector(`[data-room="${h.room}"]`);
@@ -1638,7 +1645,8 @@ function handleTap(target, cx, cy) {
     if (lucia && G.loc === 'lucia' && lucia.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
     if (silvana && G.loc === 'silvana' && silvana.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
     if (name === 'ossbust') onOssBust(t);
-    if (name === 'kidmedals') openMedals();
+    if (name === 'kidmedals') openMedals(G.medalTab && pageOf({ pg: G.medalTab }).board === 1 ? G.medalTab : 'caca');
+    if (name === 'kidmedals2') openMedals(G.medalTab && pageOf({ pg: G.medalTab }).board === 2 ? G.medalTab : 'natal');
     if (name === 'fan') { t.classList.toggle('spin'); t.classList.toggle('lamp-on'); }
     if (name === 'deskfan') t.classList.toggle('spin');
     if (name === 'soundbox') toggleSoundbox(t, cx, cy);
@@ -1800,6 +1808,9 @@ function onFound(cx, cy) {
   if (newSticker) {
     const before = totalKeys();
     state.stk[k] = true;
+    // v5.13: medalhas Olho de águia (sem a dica 💡) e Rapidinha (menos de 1 minuto)
+    if (state.hintDay !== k) state.stats.noHint = (state.stats.noHint || 0) + 1;
+    if (performance.now() - (G.t0 || 0) < 60000) state.stats.fastFinds = (state.stats.fastFinds || 0) + 1;
     save();
     afterKeys(before, cx, cy);
   }
@@ -2134,6 +2145,9 @@ async function decorFlow() {
     // v5.12: enfeite de trenó (presente do Papai Noel)
     trenoOrn: () => devAll() || !!state.unlocks.enfeiteTreno,
     trenoHint: () => '🎅 Este enfeite chega de presente do Papai Noel, na manhã de Natal!',
+    // v5.13: enfeites que a Charllotte dá a cada 5 medalhas
+    prizeOrn: (d) => devAll() || !!state.unlocks[`premio${d.prize}`],
+    prizeHint: (d) => `🏅 Junte ${d.prize} medalhas e a Charllotte te dá este enfeite! Você já tem ${earnedCount()}.`,
     clientToSvg, play, toast, render: (i) => renderDecor(i),
   });
   G.decorating = false;
@@ -2180,6 +2194,7 @@ function onOssinho(el) {
   if (!G.found && Math.random() < 0.3) text = `Psiu! Acho que vi a Charllotte ${ROOMS[h.room].prep}!`;
   speechAt(`Ossinho: ${text}`, 7 * RW + 866, 452 - 0.5 * 250, 44);
   speak(text, 'oss');
+  bumpStat('ossinho');
 }
 
 function onCat(id) {
@@ -2715,6 +2730,12 @@ function bubbleAction(id) {
       const secs = playSong(id);
       floatLabel(`🎶 ${SONG_BOOK[id].name}`, hc.x, hc.y - 30);
       player.doAct('dance', { dur: Math.min(secs, 12) });
+      // v5.13 (surpresa "Dança dos ossinhos"): na Vila, o Ossinho dança junto
+      if (G.room === 7) {
+        const oss = svg.querySelector('.ossinho');
+        for (let i = 0; i < 8; i++) setTimeout(() => oss && boing(oss), i * 700);
+        bumpStat('ossDance');
+      }
       const notes = ['♪', '♫', '♬'];
       for (let i = 0; i < Math.floor(Math.min(secs, 12) / 0.7); i++) {
         setTimeout(() => { if (player && player.act === 'dance') { const p2 = headClient(); floatLabel(notes[i % 3], p2.x + (Math.random() - 0.5) * 80, p2.y); } }, i * 700);
@@ -2765,8 +2786,13 @@ function bubbleAction(id) {
       openBubble('faces');
       return null;
     default:
-      if (id.startsWith('sing:')) { if (acts) acts.sing(id.slice(5)); return null; }
-      if (id.startsWith('face:')) { if (acts) acts.face(id.slice(5)); return null; }
+      if (id.startsWith('sing:')) { if (acts) { acts.sing(id.slice(5)); markTried(id); } return null; }
+      if (id.startsWith('face:')) {
+        if (acts) { acts.face(id.slice(5)); markTried(id); }
+        // v5.13 (surpresa "Saúde!"): espirro com uma gatinha pertinho
+        if (id === 'face:sneeze' && cats && player && cats.list().some((c) => !c.away && Math.abs(c.x - player.x) < 260 && Math.floor(c.x / RW) === G.room)) setTimeout(() => bumpStat('sneezeCat'), 1800);
+        return null;
+      }
       if (id.startsWith('ctx:')) {
         const a = (G.ctx || []).find((x) => `ctx:${x.id}` === id);
         if (a) { play('tap'); a.run(); }
@@ -3123,6 +3149,7 @@ function startSpot(spot, el) {
       if (spot.key === 'ossinho@7') {
         const oss = svg.querySelector('.ossinho');
         for (let i = 0; i < 8; i++) setTimeout(() => oss && boing(oss), i * 700);
+        bumpStat('ossDance');
       }
       break;
     }
@@ -3542,7 +3569,7 @@ async function openCloset(who = 'eu', { create = false, cat: cat0 = null } = {})
     if (g.type === 'color') return `<button class="cl-sw ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" style="background:${it.c}" aria-label="${it.name}"></button>`;
     if (g.type === 'hair') return `<button class="cl-hair ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" aria-label="${it.name}">${headThumb(look, it.id)}</button>`;
     const icon = !has ? '🔒' : it.icon || (it.c ? `<i class="cl-dot" style="background:${it.c}"></i>` : '✨');
-    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : '🎁 Novidade'}</em>`}</button>`;
+    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : /^premio\d+$/.test(it.unlock || '') ? `🏅 ${it.unlock.slice(6)} medalhas` : '🎁 Novidade'}</em>`}</button>`;
   };
   const renderOpts = () => {
     if (tab === 'ch') {
@@ -3620,96 +3647,314 @@ const OFFICE = 4;
 const offX = (x) => OFFICE * RW + x;
 
 // ---- medalhas da criança (ficam penduradas no escritório, ao lado das do pai) ----
-const MEDALS = [
-  { id: 'primeira', icon: '⭐', name: 'Primeira descoberta', desc: 'Achar a Charllotte pela primeira vez', ok: () => foundCount() >= 1 },
-  { id: 'detetive', icon: '🔍', name: 'Detetive', desc: 'Achar a Charllotte 5 vezes', ok: () => foundCount() >= 5 },
-  { id: 'superDetetive', icon: '🕵️', name: 'Super detetive', desc: 'Achar a Charllotte 10 vezes', ok: () => foundCount() >= 10 },
-  { id: 'fotografa', icon: '📸', name: 'Fotógrafa', desc: 'Tirar uma foto perfeita (3 estrelas)', ok: () => Object.values(state.found).some((f) => f && f.stars >= 3) },
-  { id: 'arrumada', icon: '🧹', name: 'Casa arrumada', desc: 'Arrumar a bagunça 3 vezes', ok: () => Object.values(state.messDone).filter(Boolean).length >= 3 },
-  { id: 'chaveiro', icon: '🗝️', name: 'Chaveiro', desc: 'Juntar 10 chaves douradas', ok: () => totalKeys() >= 10 },
-  { id: 'gatas', icon: '🐱', name: 'Amiga das gatas', desc: 'Fazer 15 carinhos nas gatas', ok: () => (state.stats.pets || 0) >= 15 },
-  { id: 'artista', icon: '🎨', name: 'Artista', desc: 'Desenhar no quadro branco', ok: () => (state.stats.drawings || 0) >= 1 },
-  { id: 'viajante', icon: '✈️', name: 'Viajante', desc: 'Ganhar os 7 cartões-postais', ok: () => PLACES.every((pl) => state.postcards[pl.id]) },
-  { id: 'soneca', icon: '😴', name: 'Soneca', desc: 'Dormir com uma gatinha na cama', ok: () => (state.stats.naps || 0) >= 1 },
-  { id: 'capivara', icon: '🐾', name: 'Amiga das capivaras', desc: 'Fazer 5 carinhos nas capivaras da praia', ok: () => (state.stats.capy || 0) >= 5 },
-  { id: 'ciclista', icon: '🚲', name: 'Ciclista', desc: `Pegar ${BIKE_MEDAL_STARS} estrelinhas numa viagem de bike`, ok: () => (state.stats.bikeBest || 0) >= BIKE_MEDAL_STARS },
-  { id: 'baba', icon: '👶', name: 'Babá do Tomás', desc: 'Acalmar o Tomás 5 vezes', ok: () => (state.stats.calmTomas || 0) >= 5 },
-  { id: 'hashi', icon: '🥢', name: 'Mestre do hashi', desc: 'Pegar todas as peças no desafio do hashi', ok: () => (state.stats.hashiMaster || 0) >= 1 },
-  { id: 'pianista', icon: '🎹', name: 'Pianista', desc: 'Tocar uma música inteira no piano do quarto', ok: () => Object.keys(state.pianoDone || {}).length >= 1 },
-  { id: 'missoes', icon: '🎯', name: 'Elfa ajudante', desc: 'Cumprir 5 missões secretas', ok: () => Object.keys(state.missions || {}).length >= 5 },
-  { id: 'arvore', icon: '🎄', name: 'Árvore linda', desc: 'Enfeitar a árvore de Natal da sala', ok: () => (state.stats.tree || 0) >= 1 },
-  { id: 'noel', icon: '🎁', name: 'Ajudante do Noel', desc: 'Embrulhar e entregar 3 presentes', ok: () => (state.giftsGiven || []).length >= 3 },
-  { id: 'decoradora', icon: '🎨', name: 'Decoradora', desc: 'Colocar 10 enfeites no modo decorar', ok: () => (state.stats.decorPlaced || 0) >= 10 },
-  { id: 'baleia', icon: '🐋', name: 'Vi uma baleia!', desc: 'Tocar na baleia jubarte da ponte Rio-Niterói', ok: () => (state.stats.whales || 0) >= 1 },
-  { id: 'golfinhos', icon: '🐬', name: 'Amiga dos golfinhos', desc: 'Contar 10 golfinhos pela janela do carro', ok: () => (state.stats.dolphins || 0) >= 10 },
-  { id: 'bruxinha', icon: '🧪', name: 'Bruxinha', desc: 'Fazer 3 poções com a tia Mari', ok: () => (state.stats.pocoes || 0) >= 3 },
-  // v5.10: o Jack aparece com o desenho do jogo (cat), nunca emoji
-  { id: 'barraca', icon: '☕', name: 'Barraca de chá', desc: 'Servir chá para a família toda na casa da vó Silvana', ok: () => (state.stats.teaRounds || 0) >= 1 },
-  { id: 'amigaJack', cat: 'jack', icon: '⭐', name: 'Melhor amiga do Jack', desc: 'Brincar 10 vezes com o Jack (pena, bolinha ou petisco)', ok: () => (state.stats.jackPlays || 0) >= 10 },
-  { id: 'sonecaJack', cat: 'jack', pose: 'sleep', icon: '⭐', name: 'Soneca com o Jack', desc: 'Tirar uma soneca com o Jack', ok: () => (state.stats.jackNaps || 0) >= 1 },
-  { id: 'fantasma', icon: '👻', name: 'Caça-fantasmas', desc: 'Descobrir quem é o fantasma da casa da vó', ok: () => (state.stats.ghosts || 0) >= 1 },
-  // v5.11: pinball do sótão
-  { id: 'pinball', icon: '🎰', name: 'Pinball de Natal', desc: 'Jogar uma partida inteira de pinball no sótão', ok: () => (state.pinball.plays || 0) >= 1 },
-  { id: 'pinFoto', icon: '🖼️', name: 'Foto no pinball', desc: 'Achar e fotografar a Charllotte na mesa de pinball', ok: () => (state.pinball.fotos || 0) >= 1 },
-  { id: 'pinNevasca', icon: '❄️', name: 'Nevasca de bolinhas', desc: 'Acender as letras N-A-T-A-L no pinball', ok: () => (state.pinball.nevascas || 0) >= 1 },
-  // v5.12: noite de Natal
-  { id: 'treno', icon: '🛷', name: 'Vi o Papai Noel!', desc: 'Tocar no trenó do Papai Noel na noite de Natal', ok: () => (state.stats.sleighs || 0) >= 1 },
+// v5.13: o livrinho de medalhas tem uma página por lugar. Cada página fica num quadro do escritório:
+// o 1º ("MINHAS MEDALHAS", o de sempre) e o 2º ("AVENTURAS", na parede entre o armário e o quadro de viagens).
+const MEDAL_PAGES = [
+  { id: 'caca', icon: '🔍', name: 'Caça', board: 1 },
+  { id: 'casa', icon: '🏠', name: 'Casa', board: 1 },
+  { id: 'natal', icon: '🎄', name: 'Natal', board: 2 },
+  { id: 'praia', icon: '🏖️', name: 'Praia', board: 2 },
+  { id: 'lucia', icon: '🏢', name: 'Lúcia', board: 2 },
+  { id: 'vo', icon: '🏡', name: 'Vó', board: 2 },
+  { id: 'vila', icon: '🎃', name: 'Vila', board: 2 },
+  { id: 'surpresa', icon: '❓', name: 'Surpresas', board: 2 },
 ];
-// ícone da medalha em HTML (o Jack é o desenho do jogo, com a coleira de estrela)
-const medalIcon = (m) => (m.cat ? `<span class="gw-cat md-cat">${catPortrait(CATS.find((c) => c.id === m.cat), m.pose)}</span>` : m.icon);
+const pageOf = (m) => MEDAL_PAGES.find((p) => p.id === m.pg) || MEDAL_PAGES[1];
+// n() conta o que ela já fez e goal é a meta (dá a barrinha "7/10"). un = como a Charllotte conta o que falta
+// ("faltam 2 conchas"); nudge: false = ela não lembra dessa depois da foto (só anda um dia de cada vez).
+const medalGoal = (n, g) => ({ n, goal: g, ok: () => n() >= g });
+const statN = (name) => () => state.stats[name] || 0;
+const pinN = (name) => () => state.pinball[name] || 0;
+const threeStars = () => Object.values(state.found).filter((f) => f && f.stars >= 3).length;
+const triedN = (kind, list) => () => list.filter((x) => state.tried[`${kind}:${x.id}`]).length;
+const medalCount = () => MEDALS.filter((m) => m.id !== 'colecionadora' && state.medals[m.id]).length;
+const MEDALS = [
+  // 🔍 caça (o centro do jogo)
+  { id: 'primeira', icon: '⭐', name: 'Primeira descoberta', desc: 'Achar a Charllotte pela primeira vez', pg: 'caca', ...medalGoal(foundCount, 1) },
+  { id: 'detetive', icon: '🔍', name: 'Detetive', desc: 'Achar a Charllotte 5 vezes', pg: 'caca', ...medalGoal(foundCount, 5), un: ['vez', 'vezes'], nudge: false },
+  { id: 'superDetetive', icon: '🕵️', name: 'Super detetive', desc: 'Achar a Charllotte 10 vezes', pg: 'caca', ...medalGoal(foundCount, 10), un: ['vez', 'vezes'], nudge: false },
+  { id: 'natalInteiro', icon: '📅', name: 'Natal inteirinho', desc: `Achar a Charllotte nos ${TOTAL_DAYS} dias (os atrasados também valem)`, pg: 'caca', ...medalGoal(() => range(TOTAL_DAYS).filter(isFound).length, TOTAL_DAYS), un: ['dia', 'dias'], nudge: false },
+  { id: 'olhoAguia', icon: '🦅', name: 'Olho de águia', desc: 'Achar a Charllotte 5 vezes sem usar a dica 💡', pg: 'caca', ...medalGoal(statN('noHint'), 5), un: ['vez', 'vezes'], nudge: false },
+  { id: 'rapidinha', icon: '⚡', name: 'Rapidinha', desc: 'Achar a Charllotte em menos de 1 minuto', pg: 'caca', ...medalGoal(statN('fastFinds'), 1) },
+  { id: 'fotografa', icon: '📸', name: 'Fotógrafa', desc: 'Tirar uma foto perfeita (3 estrelas)', pg: 'caca', ...medalGoal(threeStars, 1) },
+  { id: 'fotoEstrela', icon: '🌟', name: 'Fotógrafa estrela', desc: 'Tirar 5 fotos perfeitas (3 estrelas)', pg: 'caca', ...medalGoal(threeStars, 5), lv: [5, 12, 20], un: ['foto perfeita', 'fotos perfeitas'], nudge: false },
+  { id: 'chaveiro', icon: '🗝️', name: 'Chaveiro', desc: 'Juntar 10 chaves douradas', pg: 'caca', ...medalGoal(totalKeys, 10), lv: [10, 25, 45], un: ['chave', 'chaves'] },
+  { id: 'cacaChaves', icon: '🔑', name: 'Caçadora de chaves', desc: 'Achar a chave dourada escondida 5 vezes', pg: 'caca', ...medalGoal(() => Object.values(state.keyFound).filter(Boolean).length, 5), un: ['chave escondida', 'chaves escondidas'], nudge: false },
+  { id: 'missoes', icon: '🎯', name: 'Elfa ajudante', desc: 'Cumprir 5 missões secretas', pg: 'caca', ...medalGoal(() => Object.keys(state.missions || {}).length, 5), un: ['missão', 'missões'], nudge: false },
+  { id: 'colecionadora', icon: '🏆', name: 'Colecionadora', desc: 'Juntar 10 medalhas', pg: 'caca', ...medalGoal(medalCount, 10), lv: [10, 25, 40], un: ['medalha', 'medalhas'] },
+  // 🏠 casa (o Jack aparece com o desenho do jogo, nunca emoji)
+  { id: 'arrumada', icon: '🧹', name: 'Casa arrumada', desc: 'Arrumar a bagunça 3 vezes', pg: 'casa', ...medalGoal(() => Object.values(state.messDone).filter(Boolean).length, 3), un: ['vez', 'vezes'], nudge: false },
+  { id: 'gatas', cats: ['cereja', 'amora'], icon: '🐱', name: 'Amiga das gatas', desc: 'Fazer 15 carinhos nas gatas', pg: 'casa', ...medalGoal(statN('pets'), 15), lv: [15, 40, 80], un: ['carinho', 'carinhos'] },
+  { id: 'soneca', icon: '😴', name: 'Soneca', desc: 'Dormir com uma gatinha na cama', pg: 'casa', ...medalGoal(statN('naps'), 1) },
+  { id: 'amigaJack', cat: 'jack', icon: '⭐', name: 'Melhor amiga do Jack', desc: 'Brincar 10 vezes com o Jack (pena, bolinha ou petisco)', pg: 'casa', ...medalGoal(statN('jackPlays'), 10), lv: [10, 25, 50], un: ['brincadeira', 'brincadeiras'] },
+  { id: 'sonecaJack', cat: 'jack', pose: 'sleep', icon: '⭐', name: 'Soneca com o Jack', desc: 'Tirar uma soneca com o Jack', pg: 'casa', ...medalGoal(statN('jackNaps'), 1) },
+  { id: 'confeiteira', icon: '🍪', name: 'Confeiteira', desc: 'Fazer biscoitos 5 vezes na cozinha', pg: 'casa', ...medalGoal(statN('cookies'), 5), un: ['fornada', 'fornadas'] },
+  { id: 'historia', icon: '📖', name: 'Hora da história', desc: 'Ouvir 3 historinhas antes de dormir', pg: 'casa', ...medalGoal(statN('stories'), 3), un: ['historinha', 'historinhas'] },
+  { id: 'pianista', icon: '🎹', name: 'Pianista', desc: 'Tocar uma música inteira no piano do quarto', pg: 'casa', ...medalGoal(() => Object.keys(state.pianoDone || {}).length, 1) },
+  { id: 'cantora', icon: '🎤', name: 'Cantora', desc: `Cantar as ${SING_SONGS.length} músicas de Natal`, pg: 'casa', ...medalGoal(triedN('sing', SING_SONGS), SING_SONGS.length), un: ['música', 'músicas'] },
+  { id: 'careteira', icon: '😜', name: 'Careteira', desc: `Fazer as ${FACES.length} caretas`, pg: 'casa', ...medalGoal(triedN('face', FACES), FACES.length), un: ['careta', 'caretas'] },
+  { id: 'acrobata', icon: '🤸', name: 'Acrobata', desc: 'Fazer 10 estrelas ou cambalhotas', pg: 'casa', ...medalGoal(statN('acro'), 10), un: ['acrobacia', 'acrobacias'] },
+  { id: 'artista', icon: '🎨', name: 'Artista', desc: 'Desenhar no quadro branco', pg: 'casa', ...medalGoal(statN('drawings'), 1) },
+  { id: 'viajante', icon: '✈️', name: 'Viajante', desc: 'Ganhar os 7 cartões-postais', pg: 'casa', ...medalGoal(() => PLACES.filter((pl) => state.postcards[pl.id]).length, PLACES.length), un: ['cartão-postal', 'cartões-postais'] },
+  { id: 'bau', icon: '🧳', name: 'Tesouros do baú', desc: 'Achar 5 tesouros no baú do sótão', pg: 'casa', ...medalGoal(statN('trunk'), 5), un: ['tesouro', 'tesouros'] },
+  { id: 'pinball', icon: '🎰', name: 'Pinball de Natal', desc: 'Jogar uma partida inteira de pinball no sótão', pg: 'casa', ...medalGoal(pinN('plays'), 1) },
+  { id: 'pinFoto', icon: '🖼️', name: 'Foto no pinball', desc: 'Achar e fotografar a Charllotte na mesa de pinball', pg: 'casa', ...medalGoal(pinN('fotos'), 1) },
+  { id: 'pinNevasca', icon: '❄️', name: 'Nevasca de bolinhas', desc: 'Acender as letras N-A-T-A-L no pinball', pg: 'casa', ...medalGoal(pinN('nevascas'), 1) },
+  // 🎄 natal
+  { id: 'arvore', icon: '🎄', name: 'Árvore linda', desc: 'Enfeitar a árvore de Natal da sala', pg: 'natal', ...medalGoal(statN('tree'), 1) },
+  { id: 'noel', icon: '🎁', name: 'Ajudante do Noel', desc: 'Embrulhar e entregar 3 presentes', pg: 'natal', ...medalGoal(() => (state.giftsGiven || []).length, 3), un: ['presente', 'presentes'] },
+  { id: 'decoradora', icon: '🎨', name: 'Decoradora', desc: 'Colocar 10 enfeites no modo decorar', pg: 'natal', ...medalGoal(statN('decorPlaced'), 10), lv: [10, 30, 60], un: ['enfeite', 'enfeites'] },
+  { id: 'treno', icon: '🛷', name: 'Vi o Papai Noel!', desc: 'Tocar no trenó do Papai Noel na noite de Natal', pg: 'natal', ...medalGoal(statN('sleighs'), 1) },
+  // 🏖️ praia
+  { id: 'capivara', icon: '🐾', name: 'Amiga das capivaras', desc: 'Fazer 5 carinhos nas capivaras da praia', pg: 'praia', ...medalGoal(statN('capy'), 5), un: ['carinho', 'carinhos'] },
+  { id: 'capiEstrada', icon: '🚗', name: 'Capivaras na estrada', desc: 'Contar 10 capivaras na viagem de carro para a praia', pg: 'praia', ...medalGoal(statN('roadCapy'), 10), un: ['capivara', 'capivaras'] },
+  { id: 'conchas', icon: '🐚', name: 'Caça-conchas', desc: 'Achar 10 conchas na areia', pg: 'praia', ...medalGoal(statN('shells'), 10), un: ['concha', 'conchas'] },
+  { id: 'castelo', icon: '🏰', name: 'Castelo de areia', desc: 'Construir 3 castelos de areia', pg: 'praia', ...medalGoal(statN('castles'), 3), un: ['castelo', 'castelos'] },
+  { id: 'argolas', icon: '🛟', name: 'Mergulhadora', desc: 'Pegar as 5 argolas no fundo da piscina da praia', pg: 'praia', ...medalGoal(statN('rings'), 1) },
+  { id: 'sorvete', icon: '🍦', name: 'Sorveteria', desc: 'Montar 3 sorvetes', pg: 'praia', ...medalGoal(statN('icecream'), 3), un: ['sorvete', 'sorvetes'] },
+  { id: 'binoculo', icon: '🔭', name: 'Eu vejo, eu vejo', desc: 'Achar tudo pelo binóculo da Casa de Praia', pg: 'praia', ...medalGoal(statN('binoculars'), 1) },
+  // 🏢 casa da Lúcia
+  { id: 'ciclista', icon: '🚲', name: 'Ciclista', desc: `Pegar ${BIKE_MEDAL_STARS} estrelinhas numa viagem de bike`, pg: 'lucia', ...medalGoal(statN('bikeBest'), BIKE_MEDAL_STARS), un: ['estrelinha', 'estrelinhas'], nudge: false },
+  { id: 'baba', icon: '👶', name: 'Babá do Tomás', desc: 'Acalmar o Tomás 5 vezes', pg: 'lucia', ...medalGoal(statN('calmTomas'), 5), un: ['vez', 'vezes'] },
+  { id: 'hashi', icon: '🥢', name: 'Mestre do hashi', desc: 'Pegar todas as peças no desafio do hashi', pg: 'lucia', ...medalGoal(statN('hashiMaster'), 1) },
+  // 🏡 casa da vó Silvana
+  { id: 'baleia', icon: '🐋', name: 'Vi uma baleia!', desc: 'Tocar na baleia jubarte da ponte Rio-Niterói', pg: 'vo', ...medalGoal(statN('whales'), 1) },
+  { id: 'golfinhos', icon: '🐬', name: 'Amiga dos golfinhos', desc: 'Contar 10 golfinhos pela janela do carro', pg: 'vo', ...medalGoal(statN('dolphins'), 10), un: ['golfinho', 'golfinhos'] },
+  { id: 'torta', icon: '🥧', name: 'Provadora de tortas', desc: 'Provar 3 tortas da vó Silvana', pg: 'vo', ...medalGoal(statN('tortas'), 3), un: ['torta', 'tortas'] },
+  { id: 'jardineira', icon: '🌿', name: 'Jardineira', desc: 'Regar as plantas da vó 3 vezes', pg: 'vo', ...medalGoal(statN('plantas'), 3), un: ['vez', 'vezes'] },
+  { id: 'churrasco', icon: '🧀', name: 'Churrasco do vô', desc: 'Ganhar um queijo coalho no churrasco do vô', pg: 'vo', ...medalGoal(statN('queijo'), 1) },
+  { id: 'barraca', icon: '☕', name: 'Barraca de chá', desc: 'Servir chá para a família toda na casa da vó Silvana', pg: 'vo', ...medalGoal(statN('teaRounds'), 1) },
+  { id: 'bruxinha', icon: '🧪', name: 'Bruxinha', desc: 'Fazer 3 poções com a tia Mari', pg: 'vo', ...medalGoal(statN('pocoes'), 3), un: ['poção', 'poções'] },
+  { id: 'tchibum', icon: '🏊', name: 'Tchibum!', desc: 'Pular 3 vezes na piscina da vó', pg: 'vo', ...medalGoal(statN('svSwims'), 3), un: ['pulo', 'pulos'] },
+  { id: 'fantasma', icon: '👻', name: 'Caça-fantasmas', desc: 'Descobrir quem é o fantasma da casa da vó', pg: 'vo', ...medalGoal(statN('ghosts'), 1) },
+  // 🎃 vila (o Ossinho aparece com o desenho do jogo, nunca emoji)
+  { id: 'abobora', icon: '🎃', name: 'Escultora de abóboras', desc: 'Fazer 3 caras de abóbora na Vila', pg: 'vila', ...medalGoal(statN('pumpkins'), 3), un: ['abóbora', 'abóboras'] },
+  { id: 'ossinho', oss: true, icon: '⭐', name: 'Papo com o Ossinho', desc: 'Conversar 10 vezes com o Ossinho', pg: 'vila', ...medalGoal(statN('ossinho'), 10), un: ['conversa', 'conversas'] },
+  // ❓ surpresas: até ela conquistar, o livrinho só mostra a dica da Charllotte
+  { id: 'deuCerto', icon: '🍰', name: 'Deu certo!', desc: 'A torta da vó Silvana deu certo!', hint: 'A torta da vó quase nunca dá certo... mas um dia ela vai dar!', secret: true, pg: 'surpresa', ...medalGoal(statN('tortaCerta'), 1) },
+  { id: 'saude', icon: '🤧', name: 'Saúde!', desc: 'Espirrar pertinho de uma gatinha', hint: 'Atchim! O que será que as gatas acham de um espirro bem pertinho delas?', secret: true, pg: 'surpresa', ...medalGoal(statN('sneezeCat'), 1) },
+  { id: 'dancaOss', icon: '💃', name: 'Dança dos ossinhos', desc: 'Dançar com o Ossinho na Vila', hint: 'O Ossinho tem os ossos mais dançantes da Vila...', secret: true, pg: 'surpresa', ...medalGoal(statN('ossDance'), 1) },
+  { id: 'oiJack', cat: 'jack', icon: '⭐', name: 'Oi, Jack!', desc: 'Achar o Jack brilhando no céu estrelado', hint: 'Numa noite bem estrelada, olhe para o céu... tem alguém brilhando lá em cima.', secret: true, pg: 'surpresa', ...medalGoal(statN('jackStars'), 1) },
+  { id: 'abracos', icon: '🤗', name: 'Abraço de família', desc: 'Dar um abraço na casa da Lúcia e na casa da vó Silvana', hint: 'Abraço de família vale ouro... já abraçou todo mundo?', secret: true, pg: 'surpresa', ...medalGoal(() => (state.stats.hugLucia ? 1 : 0) + (state.stats.hugVo ? 1 : 0), 2), nudge: false },
+];
+// níveis: bronze (o 1º, quando ganha), prata e ouro. A medalha nunca desce de nível.
+const LV = [null, { name: 'bronze', icon: '🥉', col: '#CD7F32', dark: '#9C5A1E' }, { name: 'prata', icon: '🥈', col: '#C0C6CF', dark: '#8E96A3' }, { name: 'ouro', icon: '🥇', col: '#F2C14E', dark: '#C99400' }];
+const medalLevel = (m) => (!state.medals[m.id] ? 0 : !m.lv ? 1 : state.medalLv[m.id] || 1);
+const lvTag = (m) => (m.lv ? ` ${LV[medalLevel(m) || 1].icon}` : '');
+const earnedCount = () => MEDALS.filter((m) => state.medals[m.id]).length;
+// presentes da Charllotte a cada 5 medalhas (roupa no provador ou enfeite do modo decorar): state.unlocks.premio5, premio10...
+const MEDAL_PRIZES = [
+  { at: 5, icon: '🏅', name: 'Medalhão', decor: 'mdMedalhao' },
+  { at: 10, icon: '🌟', name: 'Tiara de estrelas' },
+  { at: 15, icon: '🏆', name: 'Troféu', decor: 'mdTrofeu' },
+  { at: 20, icon: '✨', name: 'Óculos dourados' },
+  { at: 25, icon: '🎗️', name: 'Fita de campeã', decor: 'mdFita' },
+  { at: 30, icon: '🌿', name: 'Coroa de louros' },
+  { at: 35, icon: '🥇', name: 'Pódio', decor: 'mdPodio' },
+  { at: 40, icon: '🏅', name: 'Pulseira de medalhinhas' },
+].map((pz) => ({ ...pz, key: `premio${pz.at}`, where: pz.decor ? 'É um enfeite novo do modo decorar 🎨' : 'Já está no provador 👗' }));
+// o desenho do presente (o enfeite de verdade; a roupa fica com o emoji)
+const prizeIcon = (pz) => {
+  const d = pz.decor && DECOR_PRIZES.find((x) => x.id === pz.decor);
+  return d ? `<svg class="mdp-svg" viewBox="${d.wide ? '-90 -45 180 90' : '-45 -45 90 90'}" aria-hidden="true">${d.svg}</svg>` : pz.icon;
+};
+// ícone da medalha em HTML (o Jack e o Ossinho são os desenhos do jogo; o Jack com a coleira de estrela)
+const OSS_MEDAL_VB = '-70 -72 140 170';
+// a Cereja e a Amora juntinhas (retratos do jogo lado a lado, a Amora na frente)
+const catsPairSVG = (ids) => `<svg viewBox="-70 -100 140 104" aria-hidden="true">${ids.map((id, i) => catPortrait(CATS.find((c) => c.id === id)).replace('<svg ', `<svg x="${i ? -20 : -70}" y="-100" width="90" height="104" `)).join('')}</svg>`;
+const medalIcon = (m) => (m.cats ? `<span class="gw-cat md-cat md-cats">${catsPairSVG(m.cats)}</span>`
+  : m.cat ? `<span class="gw-cat md-cat">${catPortrait(CATS.find((c) => c.id === m.cat), m.pose)}</span>`
+  : m.oss ? `<span class="gw-cat md-cat"><svg viewBox="${OSS_MEDAL_VB}" aria-hidden="true">${ossinhoHead()}</svg></span>` : m.icon);
+// o texto das falas (sem desenho): o nome com o emoji, quando tem
+const medalLabel = (m) => (m.cat || m.cats || m.oss ? m.name : `${m.icon} ${m.name}`);
 
 function bumpStat(name) {
   state.stats[name] = (state.stats[name] || 0) + 1;
   save();
   checkMedals();
 }
-
-function checkMedals() {
-  const fresh = MEDALS.filter((m) => !state.medals[m.id] && m.ok());
-  if (!fresh.length) return;
-  fresh.forEach((m) => { state.medals[m.id] = Date.now(); });
-  state.unlocks.medal = true;
+// coisas que ela fez pelo menos uma vez (cada música cantada, cada careta...)
+function markTried(key) {
+  if (state.tried[key]) return;
+  state.tried[key] = 1;
   save();
-  renderKidMedals();
-  fresh.forEach((m, i) => setTimeout(() => {
-    play('reward');
-    toast(`🏅 Nova medalha: <b>${medalIcon(m)} ${m.name}</b>!<br>Ela está pendurada no escritório.`, 3800);
-  }, 2400 + i * 4000));
+  checkMedals();
 }
 
+// marca as medalhas que ela já conquistou e ainda não estavam penduradas (a Colecionadora conta as outras, por isso 2 voltas),
+// sobe o nível das que têm bronze/prata/ouro e entrega os presentes de cada 5 medalhas. Devolve null se nada mudou.
+function awardMedals() {
+  const fresh = [];
+  const ups = [];
+  const prizes = [];
+  for (let pass = 0; pass < 2; pass++) {
+    MEDALS.forEach((m) => {
+      if (!state.medals[m.id] && m.ok()) { state.medals[m.id] = Date.now(); fresh.push(m); }
+    });
+  }
+  MEDALS.forEach((m) => {
+    if (!m.lv || !state.medals[m.id]) return;
+    const n = m.n();
+    const lv = m.lv.filter((t) => n >= t).length;
+    if (lv > (state.medalLv[m.id] || 1)) {
+      state.medalLv[m.id] = lv;
+      if (!fresh.includes(m)) ups.push(m);
+    }
+  });
+  const count = earnedCount();
+  MEDAL_PRIZES.forEach((pz) => {
+    if (count >= pz.at && !state.unlocks[pz.key]) { state.unlocks[pz.key] = true; prizes.push(pz); }
+  });
+  if (!fresh.length && !ups.length && !prizes.length) return null;
+  if (fresh.length) state.unlocks.medal = true;
+  save();
+  renderKidMedals();
+  return { fresh, ups, prizes };
+}
+const upLine = (m) => `${LV[medalLevel(m)].icon} A medalha <b>${medalIcon(m)} ${m.name}</b> virou de <b>${LV[medalLevel(m)].name}</b>!`;
+const prizeLine = (pz) => `🎁 ${pz.at} medalhas! A Charllotte te deu um presente: <b>${pz.icon} ${pz.name}</b><br>${pz.where}`;
+
+// no meio da brincadeira: um aviso para cada novidade (mais de 2 medalhas de uma vez viram um aviso só)
+function checkMedals() {
+  const res = awardMedals();
+  if (!res) return;
+  const msgs = [];
+  if (res.fresh.length > 2) msgs.push(['reward', `🏅 <b>${res.fresh.length} medalhas novas!</b> ${res.fresh.map(medalIcon).join(' ')}<br>Elas estão penduradas no escritório.`]);
+  else res.fresh.forEach((m) => msgs.push(['reward', `🏅 Nova medalha: <b>${medalIcon(m)} ${m.name}</b>${lvTag(m)}!<br>Ela está pendurada no escritório.`]));
+  res.ups.forEach((m) => msgs.push(['reward', upLine(m)]));
+  res.prizes.forEach((pz) => msgs.push(['gift', prizeLine(pz)]));
+  msgs.forEach(([sfx, html], i) => setTimeout(() => { play(sfx); toast(html, 3800); }, 2400 + i * 4000));
+}
+
+// v5.13: antes do bilhete do dia, o que ela já tinha conquistado (a Charllotte estava contando) chega numa festa só
+async function medalParty() {
+  const res = awardMedals();
+  if (!res) return;
+  const { fresh, ups, prizes } = res;
+  play('reward');
+  const one = fresh.length === 1;
+  const title = fresh.length ? (one ? 'Chegou uma medalha nova!' : `Chegaram ${fresh.length} medalhas!`) : 'Novidades nas suas medalhas!';
+  const card = (icon, name, sub = '', cls = '') => `<div class="mdp ${cls}"><span class="md-i">${icon}</span><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const lvSub = (m) => `${LV[medalLevel(m)].icon} ${LV[medalLevel(m)].name}`;
+  const a = await openModal(`<div class="medals md-party"><h2>🏅 ${title}</h2>
+    <p>${fresh.length ? (one ? 'Eu fiquei contando tudo o que você fez... e olha o que você ganhou!' : 'Eu fiquei contando tudo o que você já fez... e olha quantas medalhas você ganhou!') : 'Olha só o que aconteceu com as suas medalhas!'}</p>
+    ${fresh.length || ups.length ? `<div class="mdp-list">${fresh.map((m) => card(medalIcon(m), m.name, m.lv ? lvSub(m) : '')).join('')}${ups.map((m) => card(medalIcon(m), m.name, `virou de ${lvSub(m)}!`, 'up')).join('')}</div>` : ''}
+    ${prizes.length ? `<p class="mdp-gift">🎁 ${fresh.length || ups.length ? 'E por' : 'Por'} juntar medalhas, eu te dei ${prizes.length === 1 ? 'um presente' : `${prizes.length} presentes`}:</p>
+    <div class="mdp-list">${prizes.map((pz) => card(prizeIcon(pz), pz.name, pz.decor ? '🎨 modo decorar' : '👗 provador', 'prize')).join('')}</div>` : ''}
+    <p class="small">${fresh.length || ups.length ? `${fresh.length === 1 && !ups.length ? 'Ela já está pendurada' : 'Elas já estão penduradas'} no escritório. 🏠` : 'Os presentes já estão esperando por você. 💛'}</p>
+    <div class="row"><button class="big-btn grey" data-answer="book">📖 Ver minhas medalhas</button><button class="big-btn red" data-answer="ok">Oba!</button></div></div>`, 'wide');
+  const last = fresh[fresh.length - 1] || ups[ups.length - 1];
+  if (a === 'book') await openMedals(last ? pageOf(last).id : undefined);
+}
+
+// v5.13: depois da foto do dia, às vezes a Charllotte conta quanto falta para uma medalha (uma vez por dia)
+function medalNudge() {
+  const k = keyOf(G.day);
+  if (G.nudgeDay === k) return;
+  G.nudgeDay = k;
+  if (Math.random() < 0.4) return;
+  const near = [];
+  MEDALS.forEach((m) => {
+    if (!m.un || m.nudge === false || m.secret) return;
+    const lv = medalLevel(m);
+    const n = m.n();
+    if (!lv && m.goal > 1) near.push({ m, n, goal: m.goal, base: 0, end: '' });
+    else if (lv && m.lv && lv < 3) near.push({ m, n, goal: m.lv[lv], base: m.lv[lv - 1], end: ` virar de ${LV[lv + 1].name}` });
+  });
+  const list = near.filter((x) => x.n > x.base && x.n < x.goal && x.goal - x.n <= Math.max(2, Math.ceil((x.goal - x.base) * 0.3)))
+    .sort((x, y) => (x.goal - x.n) / (x.goal - x.base) - (y.goal - y.n) / (y.goal - y.base));
+  if (!list.length) return;
+  const { m, n, goal: g, end } = list[Math.floor(Math.random() * Math.min(2, list.length))];
+  const left = g - n;
+  const line = `Psiu! ${left === 1 ? 'Falta' : 'Faltam'} só ${left} ${m.un[left === 1 ? 0 : 1]} para a medalha ${medalLabel(m)}${end}!`;
+  speech(line);
+  if (state.readAloud !== false) speak(line);
+}
+
+// ---- os dois quadros do escritório ----
+// 1º quadro: 4 fileiras, 6 a 9 por fileira (cada vez um pouquinho menores). 2º quadro: estreito e alto, 5 por fileira.
+const MEDAL_BOARDS = [
+  { board: 1, sel: '.kid-medals', x0: 520, y0: 160, w: 77, rows: 4, minPer: 6, rowH: 33, rib: 1 },
+  { board: 2, sel: '.kid-medals2', x0: 197, y0: 82, w: 50, rows: 7, minPer: 5, rowH: 28.5, rib: 0.86 },
+];
 function renderKidMedals() {
-  const g = svg.querySelector('.kid-medals');
-  if (!g) return;
   const cols = ['#2E5BD6', '#E0213B', '#1FA35A', '#FFD23F', '#A882E8'];
-  // sempre em 4 fileiras: até 24 medalhas, 6 por fileira; até 28, 7; com mais, 8 (cada vez um pouquinho menores)
-  const per = MEDALS.length > 28 ? 8 : MEDALS.length > 24 ? 7 : 6;
-  const k = { 6: 1, 7: 0.86, 8: 0.74 }[per];
-  const gap = { 6: 14.5, 7: 12.6, 8: 11 }[per];
-  g.innerHTML = MEDALS.map((m, i) => {
-    const x = 520 + (i % per) * gap;
-    const y = 160 + Math.floor(i / per) * 33;
-    const got = state.medals[m.id];
-    return `<circle cx="${x}" cy="${y}" r="1.6" fill="#8C5A3C"/>` + (got ? `<g class="kid-medal"><path d="M${x - 4} ${y} L${x} ${y + 16} L${x + 4} ${y} Z" fill="${cols[i % 5]}"/>
-      <circle cx="${x}" cy="${y + 22}" r="${7.5 * k}" fill="#F2C14E" stroke="#C99400" stroke-width="1.2"/>${m.cat ? medalCatSVG(m, x, y + 22, k) : `<text x="${x}" y="${y + 25.2}" font-size="${8 * k}" text-anchor="middle">${m.icon}</text>`}</g>` : '');
-  }).join('');
+  MEDAL_BOARDS.forEach((B) => {
+    const g = svg.querySelector(B.sel);
+    if (!g) return;
+    const list = MEDALS.filter((m) => pageOf(m).board === B.board);
+    const per = Math.max(B.minPer, Math.ceil(list.length / B.rows));
+    const gap = Math.min(14.5, B.w / (per - 1));
+    const k = Math.min(1, gap / 14.5);
+    const rh = B.rowH * (Math.ceil(list.length / per) > B.rows ? B.rows / Math.ceil(list.length / per) : 1);
+    g.innerHTML = list.map((m, i) => {
+      const x = B.x0 + (i % per) * gap;
+      const y = B.y0 + Math.floor(i / per) * rh;
+      const got = state.medals[m.id];
+      const my = y + 22 * B.rib;
+      return `<circle cx="${x}" cy="${y}" r="1.6" fill="#8C5A3C"/>` + (got ? `<g class="kid-medal"><path d="M${x - 4 * B.rib} ${y} L${x} ${y + 16 * B.rib} L${x + 4 * B.rib} ${y} Z" fill="${cols[i % 5]}"/>
+      <circle cx="${x}" cy="${my}" r="${7.5 * k}" fill="${LV[m.lv ? medalLevel(m) : 3].col}" stroke="${LV[m.lv ? medalLevel(m) : 3].dark}" stroke-width="1.2"/>${m.cat || m.cats ? medalCatSVG(m, x, my, k) : m.oss ? medalOssSVG(x, my, k) : `<text x="${x}" y="${my + 3.2 * k}" font-size="${8 * k}" text-anchor="middle">${m.icon}</text>`}</g>` : '');
+    }).join('');
+  });
 }
 
 // o Jack dentro da medalha pendurada no escritório (SVG dentro do SVG da casa)
 function medalCatSVG(m, cx, cy, k = 1) {
+  if (m.cats) return catsPairSVG(m.cats).replace('<svg ', `<svg x="${cx - 7 * k}" y="${cy - 5.7 * k}" width="${14 * k}" height="${10.4 * k}" pointer-events="none" `);
   const w = (m.pose === 'sleep' ? 13 : 11) * k;
   const h = (m.pose === 'sleep' ? 9 : 13) * k;
   return catPortrait(CATS.find((c) => c.id === m.cat), m.pose).replace('<svg ', `<svg x="${cx - w / 2}" y="${cy - h / 2 - 0.5}" width="${w}" height="${h}" pointer-events="none" `);
 }
+// a carinha do Ossinho dentro da medalha
+function medalOssSVG(cx, cy, k = 1) {
+  return `<g transform="translate(${cx} ${cy - 0.8 * k}) scale(${0.058 * k})" pointer-events="none">${ossinhoHead()}</g>`;
+}
 
-function openMedals() {
-  const n = MEDALS.filter((m) => state.medals[m.id]).length;
-  return openModal(`<div class="medals"><h2>🏅 Medalhas de ${esc(nome())} <span class="pill">${n}/${MEDALS.length}</span></h2>
-    <div class="md-grid">${MEDALS.map((m) => {
-      const got = state.medals[m.id];
-      return `<div class="md ${got ? 'got' : ''}"><span class="md-i">${got ? medalIcon(m) : '🔒'}</span><b>${m.name}</b><small>${m.desc}</small></div>`;
-    }).join('')}</div>
-    <p class="small">Com a primeira medalha, você pode usar uma medalha de ouro no provador 👗</p>
+// ---- livrinho de medalhas: uma página por lugar, com a barrinha do quanto falta ----
+function openMedals(pg) {
+  const total = MEDALS.filter((m) => state.medals[m.id]).length;
+  let tab = MEDAL_PAGES.some((p) => p.id === pg) ? pg : G.medalTab || MEDAL_PAGES[0].id;
+  const tabsHTML = () => MEDAL_PAGES.map((p) => {
+    const list = MEDALS.filter((m) => m.pg === p.id);
+    const got = list.filter((m) => state.medals[m.id]).length;
+    return `<button class="mb-tab ${p.id === tab ? 'on' : ''} ${got === list.length ? 'full' : ''}" data-pg="${p.id}"><span>${p.icon}</span><b>${p.name}</b><small>${got === list.length ? '⭐' : `${got}/${list.length}`}</small></button>`;
+  }).join('');
+  const barHTML = (n, g) => `<i class="md-bar"><i style="width:${Math.round((Math.min(n, g) / g) * 100)}%"></i></i><em>${Math.min(n, g)}/${g}</em>`;
+  const card = (m) => {
+    const got = state.medals[m.id];
+    if (m.secret && !got) return `<div class="md secret"><span class="md-i">❓</span><b>Surpresa!</b><small>${m.hint}</small></div>`;
+    const lv = medalLevel(m);
+    let extra = '';
+    if (!got && m.goal > 1) extra = barHTML(m.n(), m.goal);
+    else if (got && m.lv) {
+      extra = `<em class="md-lv lv${lv}">${LV[lv].icon} ${LV[lv].name}</em>`;
+      if (lv < 3) extra += barHTML(m.n(), m.lv[lv]);
+    }
+    return `<div class="md ${got ? 'got' : ''} ${got && m.lv ? `lv${lv}` : ''}"><span class="md-i">${got ? medalIcon(m) : '🔒'}</span><b>${m.name}</b><small>${m.desc}</small>${extra}</div>`;
+  };
+  const count = earnedCount();
+  const nextPrize = MEDAL_PRIZES.find((pz) => !state.unlocks[pz.key]);
+  const footer = !count ? 'Com a primeira medalha, você pode usar uma medalha de ouro no provador 👗'
+    : nextPrize ? `🎁 Com <b>${nextPrize.at} medalhas</b>, a Charllotte te dá: <b>${nextPrize.icon} ${nextPrize.name}</b> (${nextPrize.at - count === 1 ? 'falta 1' : `faltam ${nextPrize.at - count}`})`
+      : '🎁 Você já ganhou todos os presentes das medalhas! 🌟';
+  const gridHTML = () => MEDALS.filter((m) => m.pg === tab).map(card).join('');
+  const pr = openModal(`<div class="medals mbook"><h2>🏅 Medalhas de ${esc(nome())} <span class="pill">${total}/${MEDALS.length}</span></h2>
+    <div class="mb-tabs">${tabsHTML()}</div>
+    <div class="md-grid">${gridHTML()}</div>
+    <p class="small mb-foot">${footer}</p>
     <button class="big-btn red" data-answer="ok">Fechar</button></div>`, 'wide');
+  const root = $('#modal-card');
+  const bindTabs = () => root.querySelectorAll('.mb-tab').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.pg === tab) return;
+    play('page');
+    tab = b.dataset.pg;
+    G.medalTab = tab;
+    root.querySelector('.mb-tabs').innerHTML = tabsHTML();
+    root.querySelector('.md-grid').innerHTML = gridHTML();
+    bindTabs();
+  }));
+  bindTabs();
+  return pr;
 }
 
 // ---- quadro branco: a Charllotte deixa a pista do dia; a criança desenha ----
@@ -4033,7 +4278,7 @@ acts = initActs({
 });
 lucia = initLucia({
   svg, state, save, get G() { return G; }, player: () => player, play, playSong, stopSong, floatLabel, burst, toast, speechAt, svgToClient, clientToSvg,
-  actorsLayer, headClient, checkMedals, closeBubble, bubbleAt, openCloset, openModal, addOverlaySVG, isNew, markNew,
+  actorsLayer, headClient, checkMedals, bumpStat, closeBubble, bubbleAt, openCloset, openModal, addOverlaySVG, isNew, markNew,
   giftFor: (who) => giftIndexFor(who) >= 0, deliverGift: (who) => deliverGift(who),
   flash: () => { const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); },
   goSpot: (name, room) => { const s = spotFor(name, room); if (s) goSpot(s); },
@@ -4272,6 +4517,7 @@ async function saveFlow(blob, stars) {
   // a missão secreta do dia aparece uma vez, logo depois da primeira foto guardada
   if (missionOpen(G.day) && !(state.missionSeen || {})[k]) await showMission(G.day, true);
   if (next === 'album') renderAlbum();
+  else setTimeout(() => { if (!G.camera && $('#modal').classList.contains('hidden') && !$('#game').classList.contains('hidden')) medalNudge(); }, 2200);
 }
 
 // ---------------- missões do mundo real (v5.7) ----------------
@@ -4732,7 +4978,7 @@ if (DEV_MODE) {
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, toast, pinballFlow };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 

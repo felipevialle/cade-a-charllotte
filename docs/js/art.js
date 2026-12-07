@@ -794,6 +794,9 @@ function escritorio(F) {
   // ---- medalhas da criança (preenchidas pelo jogo) ----
   const kidMedals = toy('kidmedals', r(516, 150, 84, 10, '#B9814E', 4) + c(520, 155, 4, '#8C5A3C') + c(596, 155, 4, '#8C5A3C') +
     txt(558, 146, 'MINHAS MEDALHAS', 8, '#8C5A3C') + `<g class="kid-medals"></g>` + r(512, 140, 92, 150, '#fff', 0, 'fill-opacity="0"'), 'jingle');
+  // v5.13: o 2º quadro (Natal e viagens), na parede entre o armário e o quadro de viagens, acima da caixa
+  const kidMedals2 = toy('kidmedals2', r(192, 66, 60, 8, '#B9814E', 4) + c(196, 70, 3, '#8C5A3C') + c(248, 70, 3, '#8C5A3C') +
+    txt(222, 61, 'AVENTURAS', 8, '#8C5A3C') + `<g class="kid-medals2"></g>` + r(188, 50, 68, 236, '#fff', 0, 'fill-opacity="0"'), 'jingle');
 
   // ---- prateleira "Alegrias" ----
   let guides = '';
@@ -872,7 +875,7 @@ function escritorio(F) {
   const chairs = toy('chairA', officeChair(842)) + toy('chairB', officeChair(1012));
 
   return base('#F6F3EE', '', tileFloor('#EFE6D6', '#E7DCC9')) +
-    cabinet + yoga + box + travelPainting() + slot('paintingTop') + cart + kidMedals + slot('futon') + futon +
+    cabinet + yoga + kidMedals2 + box + travelPainting() + slot('paintingTop') + cart + kidMedals + slot('futon') + futon +
     shelf + frames + board + kidDrawing + phones + sw + win +
     desk(762, 926) + desk(932, 1096) + slot('monitorBack') + monA + monB + deskStuff + yellowLamp + slot('yellowLamp') + chairs + ceilingFan;
 }

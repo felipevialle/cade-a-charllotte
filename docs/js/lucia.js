@@ -521,6 +521,7 @@ export function initLucia(api) {
           api.play('purr');
           burstAt((pl.x + n.x) / 2, n.y - 200, ['💛', '💖', '✨'], 10);
           say(n, id === 'lucia' ? 'Que abraço gostoso! 💛' : 'Abraço de urso! 🐻');
+          if (api.bumpStat) api.bumpStat('hugLucia'); // v5.13: medalha surpresa "Abraço de família"
         });
         break;
       case 'cake':
