@@ -74,6 +74,14 @@ export function ossinhoPortrait() {
   return `<svg viewBox="-130 -410 260 430" aria-hidden="true">${ossinhoSVG()}</svg>`;
 }
 
+// v5.14: enfeite do modo decorar (presente do Ossinho no dia 25): a carinha dele com gancho dourado (caixa -45..45)
+export function ossOrnSVG() {
+  return `<path d="M0 -44 Q-7 -50 0 -54 Q7 -50 0 -44" fill="none" stroke="#C99400" stroke-width="2.4"/>` +
+    `<rect x="-7" y="-44" width="14" height="9" rx="2.5" fill="#F2C14E" stroke="#C99400" stroke-width="1.4"/>` +
+    `<g transform="translate(0 -2) scale(.5)">${ossinhoHead()}</g>` +
+    `<path d="M-30 -30 l3 -7 l3 7 l-7 -4 h8 Z M30 -26 l2.4 -5.6 l2.4 5.6 l-5.6 -3.2 h6.4 Z" fill="#FFD23F"/>`;
+}
+
 // só a carinha (o enfeite da prateleira do escritório), centro do crânio em (0,0)
 export function ossinhoHead() {
   return `<g transform="translate(-150 -158)">

@@ -10,6 +10,7 @@ import { CATS, catPortrait } from './cats.js';
 import { giftSVG, giftDefs, openGiftReveal } from './xmas.js';
 import { sleighSVG, skyStarSVG, plateSVG, envelopeSVG, jackStarSVG, trenoOrnSVG, starD } from './natal-art.js';
 import { avatarSVG } from './avatar.js';
+import { ossinhoPortrait, ossOrnSVG } from './ossinho.js';
 
 const JACK = CATS.find((k) => k.special);
 const DAY_STARTS_AT = 6; // o dia do jogo vira às 6h
@@ -62,8 +63,10 @@ const PRESENTS = [
   { id: 'papai', unlock: 'natal', g: { box: 'quad', paper: 'red', ribbon: '#F2C14E' } },
   { id: 'jack', unlock: 'estrelaJack', g: { box: 'alta', paper: 'blue', ribbon: '#F2C14E' }, sky: true },
   { id: 'treno', unlock: 'enfeiteTreno', g: { box: 'comp', paper: 'green', ribbon: '#E0213B' } },
+  // v5.14: o presente do Ossinho (só se a Vila das Abóboras já abriu)
+  { id: 'ossinho', unlock: 'enfeiteOssinho', g: { box: 'quad', paper: 'purple', ribbon: '#FF8C1A' }, oss: true },
 ];
-const SLOTS = { papai: [-70, 2, 0.62], jack: [0, 8, 0.7], treno: [76, 4, 0.58] };
+const SLOTS = { papai: [-70, 2, 0.62], jack: [0, 8, 0.7], treno: [76, 4, 0.58], ossinho: [-150, 10, 0.55] };
 
 const CSS = `
 .nt-sky{position:absolute;left:0;right:0;top:0;height:34%;z-index:2;pointer-events:none;animation:ntin 1.2s ease-out}
@@ -127,7 +130,8 @@ export function initNatal(api) {
   }
   const phase = () => natalPhase();
   const presentsOn = () => ['d25', 'after'].includes(phase());
-  const pending = () => (presentsOn() ? PRESENTS.filter((P) => !(N().opened || {})[P.id]) : []);
+  const gifts = () => PRESENTS.filter((P) => !P.oss || (api.vilaOpen && api.vilaOpen()));
+  const pending = () => (presentsOn() ? gifts().filter((P) => !(N().opened || {})[P.id]) : []);
   const letterWaiting = () => presentsOn() && !N().letter;
   const giftsLoc = () => (NATAL_SPOTS[st().where] ? st().where : 'casa');
   const plateTime = () => ['d23', 'd24', 'n24'].includes(phase());
@@ -183,6 +187,7 @@ export function initNatal(api) {
   }
   const santaFace = '<span style="font-size:40px">🎅</span>';
   const jackFace = `<span class="gw-cat" style="font-size:40px">${catPortrait(JACK)}</span>`;
+  const ossFace = `<span class="gw-cat" style="font-size:40px">${ossinhoPortrait()}</span>`;
   function revealFor(P) {
     const nome = api.nome();
     if (P.id === 'papai') {
@@ -200,6 +205,14 @@ export function initNatal(api) {
         pop: `<g transform="translate(0 -128) scale(1.7)">${jackStarSVG(0, 0)}</g>`,
         popText: 'A Estrela do Jack, com orelhinhas! ✨',
         line: `Jack: Miau! ⭐ É uma estrela igualzinha a mim! Ela já está no topo da árvore${giftsLoc() === 'casa' ? '' : ' de casa'}, para eu ficar pertinho de você toda noite. 💛`,
+      };
+    }
+    if (P.id === 'ossinho') {
+      return {
+        title: '🎃 Do Ossinho, lá da Vila das Abóboras!', face: ossFace, ok: 'Obrigada, Ossinho! 🎃',
+        pop: `<g transform="translate(0 -112) scale(1.5)">${ossOrnSVG()}</g>`,
+        popText: 'Um enfeite com a carinha do Ossinho! ✨',
+        line: `Ossinho: Feliz Natal, ${nome}! Fiz este enfeite na minha oficina, com muito carinho, igualzinho você me ensinou! Ele está no 🎨 modo decorar, na aba ⭐.`,
       };
     }
     return {
@@ -234,7 +247,7 @@ export function initNatal(api) {
     const plate = n.plate ? '<p>Ele comeu todos os biscoitos, tomou o leite e as renas adoraram a cenoura! 🥕</p>' : '';
     return `<p>Ontem à noite eu fiquei acordadinha e vi tudo: o trenó do Papai Noel passou bem pertinho da nossa casa! 🛷</p>${plate}
       <p>O Jack ajudou lá do céu estrelado: ele brilhou bem forte para mostrar o caminho. ⭐</p>
-      <p>Os presentes ${where} são para você. E um deles veio lá do céu, do Jack!</p>
+      <p>Os presentes ${where} são para você. E um deles veio lá do céu, do Jack!${gifts().some((P) => P.oss) ? ' E outro veio lá da Vila das Abóboras, do Ossinho! 🎃' : ''}</p>
       <p>E sabe o melhor? Eu continuo morando aqui com você. Amanhã de manhã tem esconderijo novo! 😉</p>`;
   }
   async function readLetter() {
@@ -532,7 +545,8 @@ export function initNatal(api) {
   function devReset() {
     const s = st();
     s.natal = { y: String(natalYear()) };
-    ['natal', 'estrelaJack', 'enfeiteTreno'].forEach((k) => { delete s.unlocks[k]; });
+    ['natal', 'estrelaJack', 'enfeiteTreno', 'enfeiteOssinho'].forEach((k) => { delete s.unlocks[k]; });
+    if (s.vila) delete s.vila.visitY;
     api.save();
     api.refresh();
     api.toast('♻️ Pratinho, presentes e cartinha de Natal voltaram ao começo.', 3000);

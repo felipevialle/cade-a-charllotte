@@ -74,7 +74,9 @@ export function initDev(api) {
     const cur = inGame() ? G().day : api.today();
     const locs = Object.values(LOCATIONS).map((L) => {
       const rooms = [];
-      for (let i = L.first; i <= L.last; i++) rooms.push(`<button class="dev-chip${inGame() && G().room === i ? ' on' : ''}" data-room="${i}">${ROOMS[i].icon} ${ROOMS[i].short || ROOMS[i].name}</button>`);
+      // a Vila tem lugares soltos (escolhidos no mapa): L.rooms
+      const list = L.rooms || Array.from({ length: L.last - L.first + 1 }, (_, k) => L.first + k);
+      for (const i of list) rooms.push(`<button class="dev-chip${inGame() && G().room === i ? ' on' : ''}" data-room="${i}">${ROOMS[i].icon} ${ROOMS[i].short || ROOMS[i].name}</button>`);
       return `<div class="dev-loc"><b>${L.name}</b>${rooms.join('')}</div>`;
     }).join('');
     const days = Array.from({ length: api.totalDays() }, (_, d) =>
@@ -107,7 +109,13 @@ export function initDev(api) {
             <button class="dev-chip${api.natal().clockId() ? '' : ' on'}" data-natal="real">🕰️ Data real</button>
           </div><div class="dev-row" style="margin-top:4px">
             <button class="dev-chip big" data-act="sleigh">🛷 Trenó agora</button>
+            <button class="dev-chip big" data-act="ossvisit">🎃 Visita do Ossinho</button>
             <button class="dev-chip big" data-act="natalReset">♻️ Repor pratinho e presentes</button>
+          </div></div>
+          <div class="dev-sec"><h3>🎃 Vila das Abóboras</h3><p>Aulas do Ossinho: ${(st.vila && st.vila.lessons ? st.vila.lessons.length : 0)}/8.</p><div class="dev-row">
+            <button class="dev-chip big" data-act="vmap">🗺️ Mapa</button>
+            <button class="dev-chip big" data-act="vlesson">📚 Aula agora</button>
+            <button class="dev-chip big" data-act="vreset">♻️ Zerar a Vila</button>
           </div></div>
           <div class="dev-sec"><h3>🔓 Liberar tudo</h3><p>Desligue para testar os cadeados, as chaves e a cartinha da vó.</p><div class="dev-row">
             <button class="dev-chip big${st.unlockAll ? ' on' : ''}" data-act="unlock">${st.unlockAll ? '🔓 Tudo liberado' : '🔒 Com cadeados'}</button>
@@ -134,6 +142,12 @@ export function initDev(api) {
     close();
     ensureGame();
     const loc = locOf(i);
+    // Vila: vai direto para o lugar, sem o mapa de cima
+    if (loc === 'vila') {
+      if (G().loc !== 'vila') await api.travelTo('vila', { skip: true, vroom: i });
+      else if (G().room !== i) api.enterVilaRoom(i);
+      return;
+    }
     if (loc !== G().loc) await api.travelTo(loc, { skip: true });
     const p = api.player();
     if (p) { if (p.mode === 'act') p.endAct(); p.teleport(i * RW + 220, 478); }
@@ -161,7 +175,8 @@ export function initDev(api) {
     if (!g.h) return;
     if (find && g.found) { api.toast('📸 Hoje ela já foi achada! Escolha outro dia no painel.', 3000); return; }
     const loc = locOf(g.h.room);
-    if (loc !== g.loc) await api.travelTo(loc, { skip: true });
+    if (loc !== g.loc) await api.travelTo(loc, { skip: true, vroom: loc === 'vila' ? g.h.room : undefined });
+    else if (loc === 'vila' && g.room !== g.h.room) api.enterVilaRoom(g.h.room);
     // a criança sai da frente do esconderijo
     const p = api.player();
     const hx = g.h.room * RW + g.h.x;
@@ -225,6 +240,39 @@ export function initDev(api) {
         api.handleTap(el, r.x + r.width / 2, r.y + r.height / 2);
         break;
       }
+      case 'vmap':
+        close();
+        ensureGame();
+        if (G().loc !== 'vila') await api.travelTo('vila', { skip: true });
+        else api.vila().openMap();
+        break;
+      case 'vlesson': {
+        close();
+        ensureGame();
+        const v = api.vila();
+        if (!v.lessons.some((L) => !v.st().lessons.includes(L.id))) { api.toast('🎓 O Ossinho já aprendeu as 8 aulas. Use ♻️ Zerar a Vila.'); break; }
+        v.st().lessonDay = '';
+        api.save();
+        const room = v.ossRoom();
+        if (G().loc !== 'vila') await api.travelTo('vila', { skip: true, vroom: room });
+        else if (G().room !== room) api.enterVilaRoom(room);
+        await wait(400);
+        v.lessonFlow();
+        break;
+      }
+      case 'vreset':
+        close();
+        st.vila = {};
+        api.save();
+        api.toast('♻️ A Vila voltou ao começo (aulas, brinquedos, xilofone e mapa).');
+        break;
+      case 'ossvisit':
+        close();
+        ensureGame();
+        if (G().loc !== 'casa') await api.travelTo('casa', { skip: true });
+        await wait(400);
+        api.vila().visit();
+        break;
       case 'sleigh':
         close();
         ensureGame();

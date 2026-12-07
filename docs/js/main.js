@@ -1,7 +1,7 @@
 import { houseSVG, trailSVG, ROOMS, RW, RH, MESS, messSVG, lockedOverlay, KEY_SPOTS, keySVG, rng, starPath, PLACES, LOCATIONS, locOf } from './art.js';
 import { charllotte, VARIANTS } from './charllotte.js';
 import {
-  HIDEOUTS, BACKUPS, TOTAL_DAYS, REMIX_POOL, effDay, isoOf, adventureIndex, dateOfDay, dateLabel, dayTitle, GREETINGS,
+  HIDEOUTS, BACKUPS, TOTAL_DAYS, REMIX_POOL, VILA_HIDEOUTS, effDay, isoOf, adventureIndex, dateOfDay, dateLabel, dayTitle, GREETINGS,
   BASE_STICKERS, DAY_STICKERS, BONUS_STICKERS, DECOY_INFO, decoyCount, messFor, localFace,
   SANTA_REPLY_DAY, defaultSantaReply, KEY_RULES, HIDDEN_KEY_FROM, ROOM_OPEN_TEXT,
   noveltyFor, STICKER_PACKS, JACK_LETTER, NOVELTIES, WARDROBE, EXTRA_HIDEOUTS, HARD_HIDEOUTS, isHardDay, BEACH_HIDEOUTS,
@@ -35,6 +35,8 @@ import { CHANGES, pendingChanges, newsBody, newsParents, cmpVersion } from './ne
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
+import { initVila } from './vila.js';
+import { OSS_AT, VILA_MORE_HIDEOUTS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
 export const APP_VERSION = '5.12';
@@ -87,6 +89,8 @@ state.nov = state.nov || {};
 state.jackPhotos = state.jackPhotos || [];
 // v5.11: pinball (recorde, fichas do dia, ajuda automática): state.pinball começa vazio
 ['stats', 'medals', 'postcards', 'unlocks', 'pinball'].forEach((k) => { state[k] = state[k] || {}; });
+// v5.14: Vila das Abóboras (aulas do Ossinho, brinquedos, xilofone...): state.vila começa vazio (vila.js completa o resto)
+state.vila = state.vila || {};
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const paragraphs = (t) => String(t).split(/\n\s*\n/).map((x) => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
@@ -111,21 +115,32 @@ const totalKeys = () => range(daysSoFar()).reduce((s, d) => s + keysForDay(d), 0
 const devAll = () => DEV_MODE && !!state.unlockAll;
 
 const openedKey = (i) => `${S.year}-${ROOMS[i].id}`;
+const freeAll = () => !!state.unlockAll || (DEBUG && !params.has('locks'));
+// v5.14: a Oficina e o Morro Caracol da Vila abrem com as aulas de Natal do Ossinho (não com chaves)
+const vilaLessons = () => ((state.vila && state.vila.lessons) || []).length;
 function roomOpen(i) {
-  if (!ROOMS[i].cost || state.unlockAll || (DEBUG && !params.has('locks'))) return true;
+  if (ROOMS[i].lesson) return roomOpen(7) && (freeAll() || vilaLessons() >= ROOMS[i].lesson);
+  if (!ROOMS[i].cost || freeAll()) return true;
   return !!state.opened[openedKey(i)];
 }
 // cada lugar (nossa casa, Casa de Praia...) é uma faixa de cômodos
-const LOC = () => LOCATIONS[G.loc] || LOCATIONS.casa;
-function maxOpenRoom(loc = G.loc) {
+// na Vila os lugares não ficam lado a lado: a faixa é só o lugar escolhido no mapa (G.vroom)
+function locRange(loc) {
   const L = LOCATIONS[loc] || LOCATIONS.casa;
+  if (!L.rooms) return L;
+  const v = L.rooms.includes(G.vroom) ? G.vroom : L.start;
+  return { ...L, first: v, last: v, start: v };
+}
+const LOC = () => locRange(G.loc);
+function maxOpenRoom(loc = G.loc) {
+  const L = locRange(loc);
   let m = L.first;
   for (let i = L.first; i <= L.last; i++) { if (roomOpen(i)) m = i; else break; }
   return m;
 }
 // dá para ir até a porta trancada logo depois do último cômodo aberto
 const maxNavRoom = () => Math.min(LOC().last, maxOpenRoom() + 1);
-const roomReady = (i) => !roomOpen(i) && i === maxOpenRoom(locOf(i)) + 1 &&
+const roomReady = (i) => !ROOMS[i].lesson && !roomOpen(i) && i === maxOpenRoom(locOf(i)) + 1 &&
   (ROOMS[i].pumpkinKey ? !!state.pumpkinKey : totalKeys() >= ROOMS[i].cost);
 
 // ---- novidade do dia 🎁 ----
@@ -142,6 +157,9 @@ function features() {
   F.gifts = state.gifts || [];
   // v5.11: a máquina de pinball do sótão acende depois que ela acha a Charllotte do dia
   if (pinballLit()) F.add('pinballOn');
+  // v5.14: o que o Ossinho já aprendeu (cada aula deixa um enfeite na Vila) e os brinquedos da prateleira da Oficina
+  F.vilaL = new Set((state.vila && state.vila.lessons) || []);
+  F.vilaToys = (state.vila && state.vila.toys) || [];
   return F;
 }
 function pendingGifts() {
@@ -170,6 +188,8 @@ function hideoutFor(d) {
   if (pick && pick[0] === 's' && SILVANA_HIDEOUTS[+pick.slice(1)]) return SILVANA_HIDEOUTS[+pick.slice(1)];
   if (pick && pick[0] === 'i' && INSIDE_HIDEOUTS[+pick.slice(1)]) return INSIDE_HIDEOUTS[+pick.slice(1)];
   if (pick && pick[0] === 'h' && HARD_HIDEOUTS[+pick.slice(1)]) return HARD_HIDEOUTS[+pick.slice(1)];
+  // v5.14: v = um esconderijo da Vila das Abóboras (Praça, Oficina ou Morro Caracol)
+  if (pick && pick[0] === 'v' && VILA_ALL[+pick.slice(1)]) return VILA_ALL[+pick.slice(1)];
   // v5.12: n24/n25 = esconderijo da véspera e do Natal pela data de verdade (nb = o reserva); n23... = o que ficou para trás
   if (pick && pick[0] === 'n') {
     const bk = pick[1] === 'b';
@@ -185,6 +205,13 @@ function vibrate(ms) {
   try { navigator.vibrate && navigator.vibrate(ms); } catch { /* */ }
 }
 
+// v5.14: os esconderijos da Vila (os 2 antigos da Praça + os da Oficina e do Morro). Só cresce no fim.
+const VILA_ALL = [...VILA_HIDEOUTS, ...VILA_MORE_HIDEOUTS];
+// dias em que ela atravessa o portal para se esconder na Vila (Dia 21, 23 e 24), se a Vila já estiver aberta
+const VILA_DAYS = [20, 22, 23];
+// onde ela aparece ao entrar em cada lugar da Vila (longe dos esconderijos de baixo)
+const VILA_LAND = { 7: 220, 22: 200, 23: 600 };
+let vila = null; // v5.14: mapa e brincadeiras da Vila das Abóboras (initVila, mais abaixo)
 let cats = null;
 let beach = null; // brincadeiras da Casa de Praia (initBeach, mais abaixo)
 let lucia = null; // moradores da casa da Lúcia (initLucia, mais abaixo)
@@ -817,9 +844,14 @@ let vb = { x: 0, y: 0, w: RW, h: RH };
 let anim = 0;
 
 function buildRoombar() {
-  $('#roombar').innerHTML = ROOMS.map((r, i) => (locOf(i) !== G.loc ? '' :
-    `<button class="room-btn" data-room="${i}" aria-label="${r.name}"><span class="ri">${r.icon}</span><span class="rn">${r.short || r.name}</span></button>`)).join('');
-  $('#roombar').querySelectorAll('.room-btn').forEach((b) =>
+  // na Vila: o lugar onde ela está e o botão do mapa de cima (os lugares se escolhem no mapa)
+  const inVila = G.loc === 'vila';
+  $('#roombar').innerHTML = ROOMS.map((r, i) => (locOf(i) !== G.loc || (inVila && i !== G.room) ? '' :
+    `<button class="room-btn" data-room="${i}" aria-label="${r.name}"><span class="ri">${r.icon}</span><span class="rn">${r.short || r.name}</span></button>`)).join('') +
+    (inVila ? '<button class="room-btn vmap-btn" data-vmap="1" aria-label="Mapa da Vila"><span class="ri">🗺️</span><span class="rn">Mapa</span></button>' : '');
+  const mb = $('#roombar').querySelector('[data-vmap]');
+  if (mb) mb.addEventListener('click', () => { play('tap'); if (vila && !G.camera) vila.openMap(); });
+  $('#roombar').querySelectorAll('.room-btn[data-room]').forEach((b) =>
     b.addEventListener('click', () => {
       const i = +b.dataset.room;
       if (!roomOpen(i) && i > maxNavRoom()) {
@@ -833,7 +865,7 @@ function buildRoombar() {
 }
 
 function updateRoombar() {
-  $('#roombar').querySelectorAll('.room-btn').forEach((b) => {
+  $('#roombar').querySelectorAll('.room-btn[data-room]').forEach((b) => {
     const i = +b.dataset.room;
     b.classList.toggle('active', i === G.room);
     const ready = roomReady(i);
@@ -915,6 +947,16 @@ function buildScene(d) {
   svg.innerHTML = houseSVG(F);
   // só o lugar onde a criança está aparece
   svg.querySelectorAll('[data-loc]').forEach((g) => g.setAttribute('display', g.dataset.loc === G.loc ? 'inline' : 'none'));
+  // v5.14: na Vila só o lugar escolhido no mapa aparece (os outros ficam do lado, mas escondidos)
+  if (G.loc === 'vila') {
+    LOCATIONS.vila.rooms.forEach((i) => {
+      const show = i === G.room ? 'inline' : 'none';
+      const rm = svg.querySelector(`[data-room="${i}"]`);
+      if (rm) rm.setAttribute('display', show);
+      const fr = svg.querySelector(`[data-vframe="${i}"]`);
+      if (fr) fr.setAttribute('display', show);
+    });
+  }
   renderAllDecor();
   const roomEl = (i) => svg.querySelector(`[data-room="${i}"]`);
   const hLoc = locOf(h.room);
@@ -993,7 +1035,12 @@ function buildScene(d) {
 
   // as gatinhas
   if (cats) cats.stop();
-  roomEl(7).querySelector('[data-slot="ossinho"]').innerHTML = `<g class="ossinho" transform="translate(866 452) scale(.5)">${ossinhoSVG()}</g>`;
+  // v5.14: o Ossinho fica onde vai ser a aula do dia (Praça, Oficina ou Morro); com aula esperando, um "!" em cima dele
+  const ossR = vila ? vila.ossRoom() : 7;
+  const [ox, oy] = OSS_AT[ossR] || OSS_AT[7];
+  const ossAlert = vila && vila.lessonReady() ? `<g class="oss-alert" transform="translate(${ox + 34} ${oy - 168})"><g class="oss-alert-in"><circle r="17" fill="#FFD23F" stroke="#3A2858" stroke-width="3"/><text y="8" text-anchor="middle" font-size="24" font-weight="900" fill="#3A2858">!</text></g></g>` : '';
+  const ossSlot = roomEl(ossR) && roomEl(ossR).querySelector('[data-slot="ossinho"]');
+  if (ossSlot) ossSlot.innerHTML = `<g class="ossinho" transform="translate(${ox} ${oy}) scale(.5)">${ossinhoSVG()}</g>${ossAlert}`;
   const atBeach = G.loc === 'praia';
   const bx = LOCATIONS.praia.first * RW;
   // na casa da vó as gatas ficam na varanda, na sala e na churrasqueira (na piscina não); dormem no cesto da sala
@@ -1006,7 +1053,7 @@ function buildScene(d) {
     bounds: () => (atBeach ? [bx, bx + 3 * RW] : atVo ? [vx, vx + 3 * RW] : [LOC().first * RW, (maxOpenRoom() + 1) * RW]),
     starts: atBeach ? [[bx + 2 * RW + 300, 474], [bx + 2 * RW + 560, 508], [bx + RW + 330, 490]]
       : atVo ? [[vx + 640, 492], [vx + RW + 300, 506], [vx + 2 * RW + 640, 500]]
-        : G.loc === 'vila' ? [[7 * RW + 300, 486], [7 * RW + 720, 506], [7 * RW + 460, 496]] : [[250, 474], [790, 508], [RW + 330, 490]],
+        : G.loc === 'vila' ? [[G.room * RW + 300, 486], [G.room * RW + 720, 506], [G.room * RW + 460, 496]] : [[250, 474], [790, 508], [RW + 330, 490]],
     nooks: atBeach || atVo ? [] : [{ x: 4 * RW + 220, y: 350, z: 404 }],
     // na casa da Lúcia não tem gatas: o Tomás ainda não pode ter contato com animais
     away: G.loc === 'lucia',
@@ -1019,6 +1066,7 @@ function buildScene(d) {
   if (acts) acts.setup();
   if (lucia) lucia.setup();
   if (silvana) silvana.setup();
+  if (vila) vila.setup();
 
   if (DEBUG && params.has('open')) svg.querySelectorAll('.ctr').forEach((el) => el.classList.add('open'));
   if (DEBUG && params.has('extra')) {
@@ -1302,7 +1350,7 @@ function ensurePick(d) {
   const want = POOLS[where] ? POOLS[where][0] : null;
   const whereLoc = POOLS[where] ? where : 'casa';
   const pickLoc = (pk) => (pk[0] === 'i' && INSIDE_HIDEOUTS[+pk.slice(1)] ? locOf(INSIDE_HIDEOUTS[+pk.slice(1)].room)
-    : pk[0] === 'p' ? 'praia' : pk[0] === 'l' ? 'lucia' : pk[0] === 's' ? 'silvana' : 'casa');
+    : pk[0] === 'p' ? 'praia' : pk[0] === 'l' ? 'lucia' : pk[0] === 's' ? 'silvana' : 'casa'); // v (Vila) conta como casa: o portal sai de lá
   if (cur && !isFound(d) && pickLoc(cur) !== whereLoc) delete state.pick[k];
   if (state.pick[k]) return;
   // v5.12: nos dias 24 e 25/12 de verdade, em casa, o esconderijo é o da véspera (luneta) e o de Natal (presentes)
@@ -1310,6 +1358,21 @@ function ensurePick(d) {
     const ni = natalHideout(d);
     if (ni !== null) {
       state.pick[k] = roomOpen(HIDEOUTS[ni].room) || !BACKUPS[ni] ? `n${ni}` : `nb${ni}`;
+      save();
+      return;
+    }
+  }
+  // v5.14: nos Dias 21, 23 e 24 ela atravessa o portal de abóbora (se a Vila já abriu; senão, o esconderijo de sempre)
+  if (whereLoc === 'casa' && VILA_DAYS.includes(d) && roomOpen(7)) {
+    const used = new Set(Object.values(state.pick).filter((x) => x && x[0] === 'v'));
+    let options = VILA_ALL.map((h, i) => i).filter((i) => roomOpen(VILA_ALL[i].room) && !used.has(`v${i}`));
+    if (!options.length) options = VILA_ALL.map((h, i) => i).filter((i) => roomOpen(VILA_ALL[i].room));
+    if (options.length) {
+      // prefere os lugares novos (Oficina e Morro) quando já estão abertos
+      const fresh = options.filter((i) => VILA_ALL[i].room !== 7);
+      const pool = fresh.length ? fresh : options;
+      const rnd = rng(d * 641 + 13);
+      state.pick[k] = `v${pool[Math.floor(rnd() * pool.length)]}`;
       save();
       return;
     }
@@ -1375,6 +1438,7 @@ function enterGame(d, already) {
   if (DEBUG && params.has('room')) G.loc = locOf(+params.get('room'));
   else G.loc = !already ? locOf(G.h.room) : (state.loc || locOf(G.h.room));
   if (!(DEBUG && params.has('room')) && G.loc === 'vila' && (!already || !roomOpen(7))) G.loc = 'casa';
+  G.vroom = DEBUG && params.has('room') && LOCATIONS.vila.rooms.includes(+params.get('room')) ? +params.get('room') : 7;
   G.room = DEBUG && params.has('room') ? +params.get('room') : LOC().start;
   G.playerPos = { x: G.room * RW + 220, y: 478 };
   buildRoombar();
@@ -1393,6 +1457,7 @@ function enterGame(d, already) {
   if (!already) G.hintTimer = setTimeout(() => { if (!G.found) $('#btn-hint').classList.add('pulse'); }, Math.max(50, LEVEL().wait + 5) * 1000);
   showTravelTip();
   if (natal) natal.onEnter();
+  if (vila) vila.maybeVisit(4500);
   if (!state.catsIntro) {
     state.catsIntro = true;
     save();
@@ -1466,7 +1531,8 @@ $('#btn-hint').addEventListener('click', async () => {
     const rb = $('#roombar').querySelector(`[data-room="${h.room}"]`);
     if (rb) rb.classList.add('hinted');
     const away = locOf(h.room) !== G.loc;
-    await openModal(`<div class="hint-card"><div class="hint-icon">💡</div><div><h2>Dica</h2><p>Estou <b>${ROOMS[h.room].prep}</b>!</p>${away ? `<p>✈️ Toque em <b>Viajar</b> para ir até ${{ praia: 'a Casa de Praia', vila: 'a Vila das Abóboras', casa: 'a nossa casa', lucia: 'a casa da Lúcia', silvana: 'a casa da vó Silvana' }[locOf(h.room)]}!</p>` : ''}
+    const vmap = !away && G.loc === 'vila' && h.room !== G.room;
+    await openModal(`<div class="hint-card"><div class="hint-icon">💡</div><div><h2>Dica</h2><p>Estou <b>${ROOMS[h.room].prep}</b>!</p>${vmap ? '<p>🗺️ Toque em <b>Mapa</b>: o lugar certo vai brilhar!</p>' : ''}${away ? `<p>✈️ Toque em <b>Viajar</b> para ir até ${{ praia: 'a Casa de Praia', vila: 'a Vila das Abóboras', casa: 'a nossa casa', lucia: 'a casa da Lúcia', silvana: 'a casa da vó Silvana' }[locOf(h.room)]}!</p>` : ''}
       <p class="small">Lembre: às vezes eu me escondo <b>dentro</b> das coisas. Toque nos móveis para abrir!</p>
       <button class="big-btn red" data-answer="ok">Entendi!</button></div></div>`);
   } else {
@@ -1543,6 +1609,8 @@ function handleTap(target, cx, cy) {
   const under = document.elementsFromPoint(cx, cy);
   const pri = under.find((n) => n.closest && n.closest('.charllotte, .decoy, .gkey, .mess'));
   if (pri && !target.closest('.charllotte, .decoy, .gkey, .mess')) target = pri;
+  // v5.14: o Ossinho visitando a casa na noite de Natal (um toque = ele segue o passeio)
+  if (vila && target.closest('.oss-visit')) { vila.visitTap(); return null; }
   const exitEl = target.closest('.exit');
   if (exitEl) return onExit(+exitEl.dataset.go);
   if (target.closest('.player')) return onPlayerTap();
@@ -1592,6 +1660,8 @@ function handleTap(target, cx, cy) {
   if (mess) { const pt = clientToSvg(cx, cy); playerNear(pt.x, pt.y); return onMess(mess, cx, cy); }
   // Casa de Praia: capivaras, conchas, caranguejo, piscina, churrasco...
   if (acts && acts.tap(target, cx, cy)) return null;
+  // Vila das Abóboras: enfeites que os morceguinhos esconderam e a Lanterninha
+  if (vila && G.loc === 'vila' && !G.camera && vila.tap(target, cx, cy)) return null;
   if (beach && G.loc === 'praia' && !G.camera && beach.tap(target, cx, cy)) { thermo(cx, cy); return null; }
   // casa da Lúcia: os moradores e o Tomás
   if (lucia && G.loc === 'lucia' && !G.camera && lucia.tap(target, cx, cy)) { thermo(cx, cy); return null; }
@@ -1633,10 +1703,11 @@ function handleTap(target, cx, cy) {
         });
       }
     } else if (t.classList.contains('lights-on') || ['lights', 'tent', 'pine'].includes(name)) t.classList.toggle('lights-on');
-    if (['lamp', 'attic-lamp', 'abajur', 'yellowlamp', 'sconceA', 'sconceB', 'lampS', 'pendant'].includes(name)) t.classList.toggle('lamp-on');
+    if (['lamp', 'attic-lamp', 'abajur', 'yellowlamp', 'sconceA', 'sconceB', 'lampS', 'pendant', 'ofLamp'].includes(name)) t.classList.toggle('lamp-on');
     if (beach && G.loc === 'praia' && beach.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
     if (lucia && G.loc === 'lucia' && lucia.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
     if (silvana && G.loc === 'silvana' && silvana.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
+    if (vila && G.loc === 'vila' && !G.camera && vila.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
     if (name === 'ossbust') onOssBust(t);
     if (name === 'kidmedals') openMedals();
     if (name === 'fan') { t.classList.toggle('spin'); t.classList.toggle('lamp-on'); }
@@ -2134,6 +2205,9 @@ async function decorFlow() {
     // v5.12: enfeite de trenó (presente do Papai Noel)
     trenoOrn: () => devAll() || !!state.unlocks.enfeiteTreno,
     trenoHint: () => '🎅 Este enfeite chega de presente do Papai Noel, na manhã de Natal!',
+    // v5.14: enfeite do Ossinho (presente dele na manhã de Natal, se a Vila já abriu)
+    ossOrn: () => devAll() || !!state.unlocks.enfeiteOssinho,
+    ossHint: () => '🎃 Este enfeite é um presente do Ossinho, na manhã de Natal!',
     clientToSvg, play, toast, render: (i) => renderDecor(i),
   });
   G.decorating = false;
@@ -2175,10 +2249,13 @@ function onOssinho(el) {
   play('bones');
   vibrate(15);
   if (giftIndexFor('ossinho') >= 0 && !G.camera) { setTimeout(() => deliverGift('ossinho'), 600); return; }
+  // v5.14: aula de Natal esperando
+  if (vila && !G.camera && vila.lessonReady() && vila.ossRoom() === G.room) { setTimeout(() => vila.lessonFlow(), 350); return; }
   const h = G.h;
   let text = OSSINHO_LINES[Math.floor(Math.random() * OSSINHO_LINES.length)];
   if (!G.found && Math.random() < 0.3) text = `Psiu! Acho que vi a Charllotte ${ROOMS[h.room].prep}!`;
-  speechAt(`Ossinho: ${text}`, 7 * RW + 866, 452 - 0.5 * 250, 44);
+  const [ox, oy] = OSS_AT[G.room] || OSS_AT[7];
+  speechAt(`Ossinho: ${text}`, G.room * RW + ox, oy - 0.5 * 250, 44);
   speak(text, 'oss');
 }
 
@@ -2572,7 +2649,7 @@ function tapToy(name) {
   handleTap(el.querySelector('path, rect, circle, ellipse') || el, b.x + b.width / 2, b.y + b.height / 2);
 }
 function roomActions(room) {
-  const list = baseRoomActions(room);
+  const list = vila && locOf(room) === 'vila' ? vila.actions(room) : baseRoomActions(room);
   const nt = natal && natal.ctxAction(room);
   return nt ? [nt, ...list] : list;
 }
@@ -3401,6 +3478,7 @@ async function travelTo(loc, opts = {}) {
   if (beach) beach.stop();
   if (lucia) lucia.stop();
   if (silvana) silvana.teardown();
+  if (vila) vila.stop();
   stopSong();
   // para a Vila (ou saindo dela) é por mágica: portal de abóbora. Entre a nossa casa e a da Lúcia, de bike.
   // Para a praia (e voltando dela), de carro.
@@ -3433,8 +3511,10 @@ async function travelTo(loc, opts = {}) {
   G.loc = loc;
   state.loc = loc;
   save();
+  // v5.14: na Vila ela chega no mapa de cima, no portal (o cenário de trás é a Praça)
+  G.vroom = loc === 'vila' && opts.vroom ? opts.vroom : 7;
   G.room = LOC().start;
-  G.playerPos = loc === 'vila' ? { x: 7 * RW + 535, y: 486 } : { x: G.room * RW + 220, y: 478 };
+  G.playerPos = loc === 'vila' ? { x: G.room * RW + VILA_LAND[G.room], y: 486 } : { x: G.room * RW + 220, y: 478 };
   buildRoombar();
   buildScene(G.day);
   if (G.found) {
@@ -3452,20 +3532,43 @@ async function travelTo(loc, opts = {}) {
     closePortal();
     const pt = svgToClient(player.x, player.y - 120);
     burst(pt.x, pt.y, ['✨', '🎃', '⭐', '🦇'], 16);
-    if (loc === 'vila') {
-      const pk = svg.querySelector('[data-ctr="bigPumpkin"]');
-      if (pk) { pk.classList.add('open'); setTimeout(() => { if (!pk.querySelector('.charllotte')) pk.classList.remove('open'); }, 1600); }
-      player.doAct('jump');
-      setTimeout(() => { speechAt('Ossinho: Bem-vinda à Vila das Abóboras! 🎃', 7 * RW + 866, 452 - 0.5 * 250, 44); speak('Bem-vinda à Vila das Abóboras!', 'oss'); play('bones'); }, 900);
-    } else {
-      player.doAct('twirl');
-    }
+    if (loc !== 'vila') player.doAct('twirl');
   }
+  // v5.14: o mapa de cima da Vila abre na chegada (no modo dev, goTo de um lugar da Vila vai direto)
+  if (loc === 'vila' && vila && !opts.vroom) vila.openMap({ arrive: true });
   const h = G.h;
-  if (!G.found && locOf(h.room) === loc) setTimeout(() => toast('👀 Hmm... acho que a Charllotte está por aqui!', 3000), 900);
+  if (loc === 'vila') { /* o aviso "ela está por aqui" vem quando ela entra no lugar certo (vila.js) */ } else if (!G.found && locOf(h.room) === loc) setTimeout(() => toast('👀 Hmm... acho que a Charllotte está por aqui!', 3000), 900);
   else if (loc === 'lucia') setTimeout(() => toast('🏢 Chegamos! Toque no 🛗 elevador para subir até a casa da Lúcia.', 3200), 900);
   else if (loc === 'silvana') setTimeout(() => toast('🏡 Chegamos na casa da vó Silvana! A vovó está na sala esperando você. 💚', 3400), 900);
+  if (vila && loc === 'casa') vila.maybeVisit(4000);
   checkMedals();
+}
+
+// v5.14: na Vila das Abóboras ela troca de lugar pelo mapa de cima (cada lugar é um cenário sozinho)
+function enterVilaRoom(i) {
+  if (G.loc !== 'vila' || !LOCATIONS.vila.rooms.includes(i)) return;
+  closeBubble();
+  clearSpeech();
+  if (player && player.mode === 'act') player.endAct();
+  dropHeld();
+  if (cats) cats.stop();
+  if (player) player.stop();
+  if (vila) vila.stop();
+  G.vroom = i;
+  G.room = i;
+  G.playerPos = { x: i * RW + VILA_LAND[i], y: 486 };
+  buildScene(G.day);
+  if (G.found) {
+    G.ch.classList.add('found');
+    const box = G.ch.closest('.ctr');
+    if (box) box.classList.add('open');
+  }
+  buildRoombar();
+  updateRoombar();
+  goRoom(i, false);
+  requestAnimationFrame(() => goRoom(i, false));
+  cats.start();
+  player.start();
 }
 
 // ---- elevador do prédio da Lúcia (entre a portaria e a sala) ----
@@ -4059,12 +4162,38 @@ silvana = initSilvana({
   ],
 });
 
+// ---------------- VILA DAS ABÓBORAS (v5.14) ----------------
+vila = initVila({
+  svg, get state() { return state; }, save, get G() { return G; }, player: () => player, play, toast, floatLabel, burst, openModal, closeModal,
+  svgToClient, speechAt, clearSpeech, closeBubble, bumpStat, checkMedals, rebuildScene, actorsLayer, depthSort, headClient, hideX,
+  addOverlay, addOverlaySVG, letterHTML, nome, look: myLook, openTravel, enterVilaRoom, roomOpen,
+  speak: (t, kind) => { if (state.readAloud !== false) speak(t, kind); },
+  free: freeAll,
+  todayKey: () => keyOf(S.today),
+  // as 3 aboborinhas de cada lugar do mapa: já achou a Charllotte ali? já achou a chave dourada escondida ali?
+  marksOf: (room) => {
+    const days = range(daysSoFar());
+    const found = days.some((d) => isFound(d) && state.pick[keyOf(d)] && hideoutFor(d).room === room);
+    const key = days.some((d) => { const k = keyOf(d); const sp = KEY_SPOTS[state.keySpot[k]]; return !!state.keyFound[k] && !!sp && sp.room === room; });
+    return [found, key];
+  },
+  carvePumpkin: () => acts && acts.carvePumpkin(),
+  tapOssinho: () => {
+    const o = svg.querySelector(`[data-room="${G.room}"] .ossinho`);
+    if (o) { const b = o.getBoundingClientRect(); handleTap(o, b.x + b.width / 2, b.y + b.height / 2); }
+  },
+  goSpot: (name, room) => { const sp = spotFor(name, room); if (sp) goSpot(sp); },
+  // visita do Ossinho na noite de Natal
+  goRoom, cats: () => cats, photoToday: () => isFound(S.today), jackHere: () => features().has('jack'), quiet: quietTime,
+});
+
 // ---------------- NOITE DE NATAL (v5.12) ----------------
 // a data de teste: ?natal=d23|d24|n24|m25 (com ?debug ou no modo dev)
 if ((DEBUG || DEV_MODE) && CLOCKS[params.get('natal')]) setClock(params.get('natal'));
 natal = initNatal({
   get state() { return state; }, save, play, toast, nome, svg, stage, RW, get G() { return G; },
   quiet: quietTime, photoToday: () => isFound(S.today), jackHere: () => features().has('jack'),
+  vilaOpen: () => roomOpen(7),
   svgToClient, clientToSvg, burst, floatLabel, playerNear, player: () => player, look: myLook,
   speak: (t, kind) => { if (state.readAloud !== false) speak(t, kind); },
   bumpStat, openLetter, letterHTML,
@@ -4080,7 +4209,7 @@ natal = initNatal({
 
 // a rádio e o fantasma (v5.10) nunca entram na hora de achar a Charllotte nem na hora da foto
 function quietTime() {
-  if (G.camera || G.busy) return true;
+  if (G.camera || G.busy || (vila && vila.visiting)) return true;
   if (G.foundAt && Date.now() - G.foundAt < 9000) return true;
   return !!document.querySelector('.trip:not(.bye), #modal.show, .decor-mode');
 }
@@ -4251,6 +4380,7 @@ async function saveFlow(blob, stars) {
   $('#btn-camera').textContent = '📸 Tirar outra foto';
   $('#btn-camera').classList.remove('pop');
   if (natal) natal.onPhoto();
+  if (vila) vila.maybeVisit(3000);
   if (goodbyeDay(G.day)) {
     await showGoodbye();
     renderAlbum();
@@ -4728,11 +4858,12 @@ if (DEV_MODE) {
     G, get state() { return state; }, save, play, toast, enterGame, isFound, travelTo, goRoom, handleTap, completeMission, missionDone, updateMissionBtn,
     updateKeysChip, totalKeys, checkMedals, exitDev, player: () => player, today: () => S.today, totalDays: daysSoFar, dayTitle,
     silvana: () => silvana,
+    vila: () => vila, enterVilaRoom,
     natal: () => natal, natalClocks: CLOCKS, natalDay: (d) => (dayOnDate(d, 11, 24) ? '🌙' : dayOnDate(d, 11, 25) ? '🎄' : ''),
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, toast, pinballFlow };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get vila() { return vila; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, toast, pinballFlow };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 

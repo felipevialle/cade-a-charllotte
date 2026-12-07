@@ -199,6 +199,14 @@ export function playNote(freq, start = 0, dur = 0.5) {
   try { bell(freq, start, dur, 0.13); } catch { /* sem som */ }
 }
 
+// v5.14: xilofone de ossinhos (som de madeira oca, curtinho)
+export function playXylo(freq, start = 0, dur = 0.5) {
+  try {
+    tone(freq * 2, start, Math.min(0.7, dur + 0.15), { type: 'triangle', gain: 0.16 });
+    tone(freq * 8, start, 0.06, { type: 'sine', gain: 0.05 });
+  } catch { /* sem som */ }
+}
+
 // nome da nota (C4, Fs4, Bb4...) → frequência
 export function freqOf(name) {
   const m = /^([A-G])(s|b)?(\d)$/.exec(name);

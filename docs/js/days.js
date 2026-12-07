@@ -17,6 +17,7 @@ const tinsel = `<path d="M730 300 Q750 270 772 292 Q794 270 816 300" fill="none"
 
 import { BEACH_IN_HIDEOUTS } from './beach-in.js';
 import { BEACH_OUT_HIDEOUTS } from './beach-out.js';
+import { VILA_MORE_HIDEOUTS } from './vila-rooms.js';
 
 // esconderijos da Casa de Praia (quando os pais marcam que a família está lá)
 export const BEACH_HIDEOUTS = [...BEACH_IN_HIDEOUTS, ...BEACH_OUT_HIDEOUTS];
@@ -242,7 +243,7 @@ export const ROOM_OPEN_TEXT = {
   vila: '<p>Você abriu a <b>VILA DAS ABÓBORAS</b>! 🎃</p><p>Lá mora o <b>Ossinho</b>, um esqueletinho que nunca viu um Natal e quer muito aprender. Vamos ensinar tudo para ele?</p>',
 };
 
-// esconderijos da Vila das Abóboras (aparecem na aventura sem fim, depois do dia 26)
+// esconderijos da Vila das Abóboras (na Praça; os da Oficina e do Morro estão em vila-rooms.js)
 export const VILA_HIDEOUTS = [
   {
     room: 7, slot: 'crookedTree', x: 452, y: 196, s: 0.34, pose: { arms: 'wave', legs: 'dangle', mouth: 'open' },
@@ -348,7 +349,8 @@ export const HARD_HIDEOUTS = [
     letter: 'Charada: no seu quarto, me escondi numa fileira colorida de livros. Olhe beeem!', riddle: 'Charada: perto de um ventiladorzinho e de uma luminária azul, tem uma fileira de histórias em pé, de todas as cores. Virei uma delas! 📚', caption: 'Entre os livros do quarto', found: 'Achou! Eu estava lendo um livro de elfos!' },
 ];
 
-export const REMIX_POOL = [...HIDEOUTS.slice(0, TOTAL_DAYS - 1), ...Object.values(BACKUPS), ...VILA_HIDEOUTS, ...EXTRA_HIDEOUTS, ...HARD_HIDEOUTS];
+// v5.14: os esconderijos novos da Vila entram no FIM (os índices salvos r0, r1... não mudam)
+export const REMIX_POOL = [...HIDEOUTS.slice(0, TOTAL_DAYS - 1), ...Object.values(BACKUPS), ...VILA_HIDEOUTS, ...EXTRA_HIDEOUTS, ...HARD_HIDEOUTS, ...VILA_MORE_HIDEOUTS];
 // dias da aventura que usam um esconderijo difícil (Dia 4, 6, 8... até o Dia 22)
 export const isHardDay = (d) => d >= 3 && d <= 21 && d % 2 === 1;
 

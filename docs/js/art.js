@@ -9,6 +9,7 @@ import { luciaRooms, LUCIA_CSS, LUCIA_KEYS, LUCIA_MESS } from './lucia-rooms.js'
 import { silvanaRooms, SILVANA_CSS, SILVANA_KEYS, SILVANA_MESS } from './silvana-rooms.js';
 import { treeParts, giftPileSVG } from './xmas.js';
 import { pinballCabSVG } from './pinball-cab.js';
+import { vilaRooms, vilaPracaDecor, VILA_CSS, VILA_KEYS } from './vila-rooms.js';
 
 export const RW = 1100;
 export const RH = 540;
@@ -23,7 +24,7 @@ export const ROOMS = [
   { id: 'escritorio', name: 'Escritório', art: 'o', prep: 'no escritório', icon: '💻', cost: 0, short: 'Escritório' },
   { id: 'quintal', name: 'Quintal', art: 'o', prep: 'no quintal', icon: '☃️', cost: 6 },
   { id: 'sotao', name: 'Sótão', art: 'o', prep: 'no sótão', icon: '🏚️', cost: 15 },
-  { id: 'vila', loc: 'vila', name: 'Vila das Abóboras', art: 'a', prep: 'na Vila das Abóboras', icon: '🎃', cost: 25, pumpkinKey: true, short: 'Vila' },
+  { id: 'vila', loc: 'vila', name: 'Vila das Abóboras', art: 'a', prep: 'na praça da Vila das Abóboras', icon: '🎃', cost: 25, pumpkinKey: true, short: 'Vila' },
   // Casa de Praia (Frade, Angra dos Reis)
   { id: 'pQuarto', loc: 'praia', name: 'Quarto', art: 'o', prep: 'no seu quarto da Casa de Praia', icon: '🛏️', cost: 0 },
   { id: 'pSuite', loc: 'praia', name: 'Suíte', art: 'a', prep: 'na suíte da Casa de Praia', icon: '👒', cost: 0 },
@@ -41,13 +42,17 @@ export const ROOMS = [
   { id: 'sSala', loc: 'silvana', name: 'Sala', art: 'a', prep: 'na sala da vó Silvana', icon: '🌀', cost: 0 },
   { id: 'sChurras', loc: 'silvana', name: 'Churrasqueira', art: 'a', prep: 'na churrasqueira da vó Silvana', icon: '☕', cost: 0, short: 'Churrasco' },
   { id: 'sPiscina', loc: 'silvana', name: 'Piscina', art: 'a', prep: 'na piscina da vó Silvana', icon: '🏊', cost: 0 },
+  // Vila das Abóboras, os lugares novos do mapa (v5.14): abrem com as aulas de Natal do Ossinho (lesson = quantas aulas)
+  { id: 'vOficina', loc: 'vila', name: 'Oficina do Ossinho', art: 'a', prep: 'na oficina do Ossinho, na Vila das Abóboras', icon: '🛠️', cost: 0, lesson: 1, short: 'Oficina' },
+  { id: 'vMorro', loc: 'vila', name: 'Morro Caracol', art: 'o', prep: 'no Morro Caracol, na Vila das Abóboras', icon: '⛰️', cost: 0, lesson: 5, short: 'Morro' },
 ];
 
 // lugares que dá para visitar (cada um é uma faixa de cômodos lado a lado)
 export const LOCATIONS = {
   casa: { id: 'casa', name: 'Nossa casa', first: 0, last: 6, start: 0 },
   // a Vila das Abóboras é um lugar mágico: só se chega pelo portal de abóbora
-  vila: { id: 'vila', name: 'Vila das Abóboras', first: 7, last: 7, start: 7 },
+  // rooms: os lugares da Vila não ficam lado a lado; ela escolhe no mapa de cima (vila.js)
+  vila: { id: 'vila', name: 'Vila das Abóboras', first: 7, last: 7, start: 7, rooms: [7, 22, 23] },
   praia: { id: 'praia', name: 'Casa de Praia', first: 8, last: 13, start: 10 },
   // chega de bike na portaria (com o laguinho de carpas) e sobe de elevador
   lucia: { id: 'lucia', name: 'Casa da Lúcia', first: 14, last: 17, start: 14 },
@@ -1051,7 +1056,8 @@ function bat(x, y, s, col) {
     ${r(-8, 6, 16, 5, col, 2.5)}${r(4, 8, 4, 9, col, 2)}</g>`, 'squeak');
 }
 
-function vila() {
+function vila(F = new Set()) {
+  const D = vilaPracaDecor(KIT, F);
   const rnd = rng(613);
   let stars = '';
   for (let i = 0; i < 46; i++) stars += c(Math.round(rnd() * 1100), Math.round(rnd() * 230), (0.8 + rnd() * 1.8).toFixed(1), '#FFF6C9', `opacity="${(0.5 + rnd() * 0.5).toFixed(2)}"`);
@@ -1083,13 +1089,14 @@ function vila() {
   return r(0, -900, RW, 1240, '#2E2347') + stars + c(930, 92, 46, '#FFF3C4') + c(914, 80, 8, '#F0E2A8') + c(944, 104, 6, '#F0E2A8') +
     p('M0 252 Q150 192 300 232 Q470 172 640 222 Q820 182 1100 222 L1100 340 L0 340 Z', '#3B2E5A') +
     p('M120 214 Q150 200 180 210 M440 190 Q470 178 500 188 M860 196 Q890 186 920 194', 'none', 'stroke="#E8E6F5" stroke-width="6" stroke-linecap="round"') +
-    house(110, 120, 120, 30, '#4A3A6E') + house(590, 80, 70, 20, '#3F315F') + house(810, 130, 150, 36, '#4A3A6E') +
+    house(110, 120, 120, 30, '#4A3A6E') + house(590, 80, 70, 20, '#3F315F') + house(810, 130, 150, 36, '#4A3A6E') + D.back +
     line('M230 236 Q420 280 590 262', '#1E1830', 2) + bulbsOnCurve([230, 236], [420, 280], [590, 262], 0.08, 4) +
     r(0, 330, RW, 1200, '#E6E3F4') + p('M0 334 Q120 322 240 334 Q360 322 480 334 Q600 322 720 334 Q840 322 960 334 Q1030 326 1100 334 L1100 346 L0 346 Z', '#E6E3F4') +
     p('M380 540 Q440 450 560 430 Q700 410 820 470 Q900 510 960 540 Z', '#D4CFEA') +
-    tree + bat(250, 150, 0.9, '#2FA35F') + bat(760, 120, 0.75, '#D9263D') + bat(990, 170, 0.8, '#F2C14E') +
+    tree + D.tree + bat(250, 150, 0.9, '#2FA35F') + bat(760, 120, 0.75, '#D9263D') + bat(990, 170, 0.8, '#F2C14E') +
     smallPumpkin(90, 452, 1.1) + smallPumpkin(270, 470, 0.9) + smallPumpkin(990, 474, 1) +
-    cauldron + bigPumpkin + lamp + slot('ossinho') +
+    cauldron + bigPumpkin + lamp + D.lamp + slot('ossinho') + D.sky +
+    `<g class="vorn-ok" data-vorn="7"></g>` +
     flakes(0, 0, RW, 560, 22, 77, true);
 }
 
@@ -1156,7 +1163,7 @@ export const KEY_SPOTS = [
   { room: 4, x: 120, y: 330, ctr: 'cabinet' }, { room: 4, x: 400, y: 340, ctr: 'backpack' }, { room: 4, x: 220, y: 384, ctr: 'box' },
   { room: 4, x: 846, y: 104, rot: -10 }, { room: 4, x: 520, y: 404, rot: 0 }, { room: 4, x: 1010, y: 402, rot: 0 },
   // Casa de Praia (sempre no fim da lista: os índices salvos não mudam)
-  ...BEACH_IN_KEYS, ...BEACH_OUT_KEYS, ...LUCIA_KEYS, ...SILVANA_KEYS,
+  ...BEACH_IN_KEYS, ...BEACH_OUT_KEYS, ...LUCIA_KEYS, ...SILVANA_KEYS, ...VILA_KEYS,
 ];
 
 export const SCENE_CSS = `
@@ -1266,20 +1273,20 @@ export function houseSVG(F = new Set()) {
   </defs>`;
   const wrap = (s, i) => `<g data-room="${i}" transform="translate(${i * RW} 0)">${s}<g class="decor-layer" data-decor="${i}"></g><g class="keys" data-keys="${i}"></g><g class="messes" data-mess="${i}"></g><g class="trail" data-trail="${i}"></g><g class="lockslot" data-lockslot="${i}"></g></g>`;
   const home = [sala(F), cozinha(), banheiro(), quarto(F), escritorio(F), quintal(F), sotao(F)].map((s, i) => wrap(s, i)).join('');
-  const vilaRoom = wrap(vila(), 7);
+  const vilaRoom = wrap(vila(F), 7) + vilaRooms(KIT, F).map((s, k) => wrap(s, 22 + k)).join('');
   const beach = [...beachInside(KIT, F), ...beachOutside(KIT, F)].map((s, k) => wrap(s, LOCATIONS.praia.first + k)).join('');
   const luciaHouse = luciaRooms(KIT, F).map((s, k) => wrap(s, LOCATIONS.lucia.first + k)).join('');
   const silvanaHouse = silvanaRooms(KIT, F).map((s, k) => wrap(s, LOCATIONS.silvana.first + k)).join('');
-  return `<style>${SCENE_CSS}${CAT_CSS}${BEACH_IN_CSS}${BEACH_OUT_CSS}${LUCIA_CSS}${SILVANA_CSS}</style>${defs}${outside()}` +
+  return `<style>${SCENE_CSS}${CAT_CSS}${BEACH_IN_CSS}${BEACH_OUT_CSS}${LUCIA_CSS}${SILVANA_CSS}${VILA_CSS}</style>${defs}${outside()}` +
     `<g data-loc="casa">${home}</g><g data-loc="vila">${vilaRoom}</g><g data-loc="praia">${beach}</g><g data-loc="lucia">${luciaHouse}</g><g data-loc="silvana">${silvanaHouse}</g><g id="cats"></g>` +
-    `<g data-loc="casa">${frame(0, 7)}</g><g data-loc="vila">${frame(7, 1, '#4A3470', '#3A2858', '#F3E1CF', '#E2C8AF', '#B9A3D6')}</g>` +
+    `<g data-loc="casa">${frame(0, 7)}</g><g data-loc="vila">${[7, 22, 23].map((i) => `<g data-vframe="${i}">${frame(i, 1, '#4A3470', '#3A2858', '#F3E1CF', '#E2C8AF', '#B9A3D6')}</g>`).join('')}</g>` +
     `<g data-loc="praia">${frame(8, 6, '#8A929C', '#737B86', '#F4F1EC', '#E2DDD5', '#C9C2B6')}</g>` +
     `<g data-loc="lucia">${frame(14, 4, '#56657A', '#46536A', '#F4F1EC', '#E2DDD5', '#C9C2B6')}</g>` +
     `<g data-loc="silvana">${frame(18, 4, '#B8603A', '#9C4E2E', '#F6EEDF', '#E6D8C2', '#CDB99C')}</g>`;
 }
 
 // kit de desenho para os cômodos que moram em outros arquivos (Casa de Praia)
-export const KIT = { r, c, e, p, line, txt, slot, ctr, inside, door, toy, base, woodFloor, tileFloor, plant, rug, rng, starPath, sparkle, RW, RH, FLOOR };
+export const KIT = { r, c, e, p, line, txt, slot, ctr, inside, door, toy, base, woodFloor, tileFloor, plant, rug, rng, starPath, sparkle, bulbs: bulbsOnCurve, RW, RH, FLOOR };
 
 // ---------- pistas no chão ----------
 const TRAIL_KINDS = ['boots', 'glitter', 'candy', 'snow', 'cookie'];

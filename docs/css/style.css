@@ -962,3 +962,107 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .ts-level i { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 30%; transform: translateX(-50%); border-radius: 11px; background: #BFE8C9; }
 .ts-level b { position: absolute; top: 5px; left: calc(50% + var(--t) * 40% - 10px); width: 20px; height: 20px; border-radius: 50%; background: #5DB37E; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
 .ts-level.bad b { background: #FF5C7A; }
+
+/* ---------- v5.14: mapa de cima da Vila das Abóboras ---------- */
+.trip.vmap{background:#241B3A;display:flex;flex-direction:column;animation:vmIn .45s ease}
+@keyframes vmIn{from{opacity:0}to{opacity:1}}
+.vmap .vm-top{position:absolute;top:var(--st);left:var(--sl);right:var(--sr);display:flex;align-items:center;justify-content:space-between;padding:8px 12px;z-index:2;pointer-events:none}
+.vmap .vm-top>*{pointer-events:auto}
+.vmap .vm-top h2{margin:0;color:#FFF4C2;font-size:clamp(16px,2.6vw,24px);text-shadow:0 2px 0 #2B2340}
+.vmap .vm-pad{width:44px}
+.vmap .vm-svg{flex:1;width:100%;height:100%;min-height:0}
+.vmap .vm-world{transition:transform .48s ease-in,opacity .48s ease-in}
+.vmap .vm-world.vm-zooming{transition:transform .48s ease-in-out,opacity .48s ease-in-out}
+.vmap .vm-node{cursor:pointer}
+.vmap .vm-node.locked{cursor:default}
+.vmap .vm-hint{animation:kglow .7s ease-in-out infinite alternate}
+.vmap .vm-dot.vm-new{opacity:0;animation:vmPop .35s cubic-bezier(.34,1.6,.64,1) forwards}
+@keyframes vmPop{from{opacity:0;transform:scale(0)}to{opacity:1}}
+.vmap .vm-dot{transform-box:fill-box}
+.vmap .vm-newnode{animation:boing .6s ease 2.4s 2;transform-box:fill-box;transform-origin:50% 50%}
+.vmap .vm-tw{animation:tw 1.3s ease-in-out infinite alternate}
+.vmap .vm-swirl{transform-box:fill-box;transform-origin:50% 50%;animation:fanrot 2.4s linear infinite}
+.vmap .vm-alert{animation:boing 1s ease infinite;transform-box:fill-box;transform-origin:50% 100%}
+.vmap .vm-card{position:absolute;left:50%;bottom:calc(var(--sb) + 8px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);border-radius:18px;padding:8px 14px;box-shadow:0 4px 0 rgba(0,0,0,.25);max-width:92%}
+.vmap .vm-say{color:#3B2A4A;font-size:15px;line-height:1.25}
+.vmap .vm-say small{color:#6B5A80}
+.vmap .vm-btns:empty{display:none}
+.vmap .vm-btns .big-btn{white-space:nowrap;padding:10px 18px;font-size:17px}
+
+/* v5.14: Vila das Abóboras: botão do mapa, "!" do Ossinho, aulas de Natal, caderno e xilofone de ossinhos */
+.room-btn.vmap-btn { background: #4A3470; color: #FFD23F; box-shadow: 0 4px 0 #2E2048; }
+.oss-alert { pointer-events: none; }
+.oss-alert-in { animation: ossAlert .7s ease-in-out infinite alternate; }
+@keyframes ossAlert { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+.modal-card.vl-modal { max-width: 780px; }
+.vl-card { display: flex; gap: 14px; align-items: center; }
+.vl-oss { flex: 0 0 116px; }
+.vl-oss svg { width: 100%; height: auto; display: block; }
+.vl-body { flex: 1; text-align: center; min-width: 0; }
+.vl-body h2 { margin: 0 0 6px; color: #5B3B8C; font-size: 20px; }
+.vl-say { margin: 0 0 6px; font-size: 16px; background: #F3EAFB; border-radius: 14px; padding: 8px 12px; }
+.vl-q { margin: 0 0 8px; font-weight: 700; font-size: 17px; }
+.vl-opts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+.vl-opt { border: 0; background: #fff; border-radius: 18px; width: 150px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 5px 0 rgba(0,0,0,.12), inset 0 0 0 3px #E6D8F5; color: var(--ink); font: 600 14px 'Fredoka', sans-serif; touch-action: manipulation; }
+.vl-opt span { font-size: 40px; line-height: 1; }
+.vl-opt:active { transform: scale(.96); }
+.vl-opt.no { opacity: .55; }
+.vl-opt.ok { background: #DFF5E3; box-shadow: 0 5px 0 rgba(0,0,0,.12), inset 0 0 0 3px #3FB56A; animation: vlOk .6s ease; }
+.vl-opt.shake { animation: pnshake .4s ease; }
+@keyframes vlOk { 40% { transform: scale(1.12); } }
+.vl-later { margin: 0 auto; width: auto; display: inline-block; padding: 6px 22px; font-size: 14px; }
+.vl-book { text-align: center; }
+.vl-book h2 { margin: 0 0 8px; color: #5B3B8C; }
+.vl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+.vl-page { background: #F5EFE6; border-radius: 12px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: #9A8C80; line-height: 1.15; }
+.vl-page span { font-size: 28px; line-height: 1.1; }
+.vl-page.ok { background: #FFF6D8; color: var(--ink); box-shadow: inset 0 0 0 2px #F2C14E; }
+@media (max-height: 460px) {
+  .vl-oss { flex-basis: 84px; }
+  .vl-body h2 { font-size: 17px; margin-bottom: 4px; }
+  .vl-say { font-size: 14px; padding: 6px 10px; }
+  .vl-q { font-size: 15px; margin-bottom: 6px; }
+  .vl-opt { width: 124px; padding: 6px 4px; }
+  .vl-opt span { font-size: 30px; }
+  .vl-page { padding: 4px 2px; }
+  .vl-page span { font-size: 22px; }
+}
+/* xilofone de ossinhos: o mesmo "toque junto" do piano, com teclas de osso e a banda dos morceguinhos */
+.trip.pianolesson.xylo { background: radial-gradient(circle at 50% 18%, #5B4486, #241A3A 75%); }
+.xylo .pn-top h2 { color: #FFD23F; }
+.xylo .pn-count { background: #FFD23F; color: #3A2858; }
+.xylo .pn-pick p, .xylo .pn-say { color: #F3E1CF; }
+.xylo .pn-song { background: #F3E1CF; }
+.xylo .pn-dots i { background: #5A4680; }
+.xylo .pn-keys { align-items: center; gap: 10px; padding: 0 6px; }
+.xylo .pn-key { border-radius: 14px; background: linear-gradient(90deg, #E6DCCA, #FFFDF6 45%, #E2D6C2); box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 -10px 0 var(--kc); color: #3A2858; text-shadow: none; overflow: visible; }
+.xylo .pn-key::before, .xylo .pn-key::after { content: ''; position: absolute; left: -6px; right: -6px; height: 18px; border-radius: 10px; background: #FFFDF6; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+.xylo .pn-key::before { top: -6px; }
+.xylo .pn-key::after { bottom: -6px; background: var(--kc); }
+.xylo .pn-key b { position: relative; z-index: 1; margin-bottom: 8px; }
+.xylo .pn-key .pn-arrow { z-index: 2; top: -30px; }
+.xylo .pn-key:nth-child(1) { height: 100%; }
+.xylo .pn-key:nth-child(2) { height: 95%; }
+.xylo .pn-key:nth-child(3) { height: 90%; }
+.xylo .pn-key:nth-child(4) { height: 85%; }
+.xylo .pn-key:nth-child(5) { height: 80%; }
+.xylo .pn-key:nth-child(6) { height: 75%; }
+.xylo .pn-key:nth-child(7) { height: 70%; }
+.xylo .pn-key:nth-child(8) { height: 65%; }
+.xb-band { display: flex; gap: 12px; align-items: flex-end; justify-content: center; height: 46px; font-size: 26px; line-height: 1; }
+.xb-band span { display: inline-block; transition: transform .12s ease; }
+.xb-band span.hop { transform: translateY(-10px) scale(1.15); }
+.xb-oss svg { width: 40px; height: 47px; display: block; }
+@media (max-height: 460px) {
+  .xb-band { height: 32px; font-size: 20px; }
+  .xb-oss svg { width: 28px; height: 33px; }
+}
+/* v5.14: o portal de abóbora da visita do Ossinho na noite de Natal */
+.ov-portal .ovp { transform-box: fill-box; transform-origin: 50% 50%; animation: ovpIn .6s cubic-bezier(.34,1.56,.64,1) both; }
+.ov-portal.bye .ovp { animation: ovpOut .7s ease-in forwards; }
+.ov-portal .ovp-spin, .ov-portal .ovp-spin2 { transform-box: fill-box; transform-origin: 50% 50%; animation: ovpSpin 1.6s linear infinite; }
+.ov-portal .ovp-spin2 { animation-duration: 1.1s; animation-direction: reverse; }
+@keyframes ovpIn { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes ovpOut { to { transform: scale(0); opacity: 0; } }
+@keyframes ovpSpin { to { transform: rotate(360deg); } }
+.oss-visit { cursor: pointer; transition: opacity .35s ease; }

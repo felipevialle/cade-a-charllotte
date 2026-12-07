@@ -35,12 +35,14 @@ const seqOf = (song) => song.notes.trim().split(/\s+/).map((tok) => {
 
 // abre o piano grande; done = { [id]: true } das músicas que ela já tocou inteiras
 // devolve a lista das músicas que ela terminou nesta vez
-export function openPianoLesson({ done = {}, onKey = () => {}, sfx = () => {} } = {}) {
+// v5.14: o mesmo "toque junto" vira o xilofone de ossinhos do Coreto da Vila (title, cls, voice = som da tecla, band = enfeite no topo)
+export function openPianoLesson({ done = {}, onKey = () => {}, sfx = () => {}, title = '🎹 Aprender música', cls = '', voice = null, band = '', onWin = () => {} } = {}) {
+  const note = voice || playNote;
   return new Promise((resolve) => {
     const finished = [];
     const el = document.createElement('div');
-    el.className = 'trip pianolesson';
-    el.innerHTML = `<div class="pn-top"><button class="round-btn pn-close" aria-label="Fechar">✖️</button><h2 class="pn-title">🎹 Aprender música</h2><span class="pn-count"></span></div>
+    el.className = `trip pianolesson ${cls}`;
+    el.innerHTML = `<div class="pn-top"><button class="round-btn pn-close" aria-label="Fechar">✖️</button><h2 class="pn-title">${title}</h2><span class="pn-count"></span></div>${band}
       <div class="pn-pick"></div>
       <div class="pn-play hidden">
         <div class="pn-dots"></div>
@@ -65,7 +67,7 @@ export function openPianoLesson({ done = {}, onKey = () => {}, sfx = () => {} } 
     function renderPick() {
       stopDemo();
       song = null;
-      $('.pn-title').textContent = '🎹 Aprender música';
+      $('.pn-title').textContent = title;
       $('.pn-count').textContent = '';
       $('.pn-play').classList.add('hidden');
       const pick = $('.pn-pick');
@@ -101,7 +103,7 @@ export function openPianoLesson({ done = {}, onKey = () => {}, sfx = () => {} } 
       let t = 0;
       seq.forEach((n) => {
         const at = t;
-        demo.push(setTimeout(() => { playNote(PIANO[n.k], 0, Math.max(0.25, n.dur * 1.4)); flash(n.k, Math.max(140, n.dur * 800)); }, at * 1000));
+        demo.push(setTimeout(() => { note(PIANO[n.k], 0, Math.max(0.25, n.dur * 1.4)); flash(n.k, Math.max(140, n.dur * 800)); }, at * 1000));
         t += n.dur;
       });
       demo.push(setTimeout(stopDemo, t * 1000 + 300));
@@ -109,7 +111,7 @@ export function openPianoLesson({ done = {}, onKey = () => {}, sfx = () => {} } 
 
     function press(i) {
       stopDemo();
-      playNote(PIANO[i], 0, 0.6);
+      note(PIANO[i], 0, 0.6);
       flash(i);
       onKey(i);
       if (!song || finishedNow) return;
@@ -132,6 +134,7 @@ export function openPianoLesson({ done = {}, onKey = () => {}, sfx = () => {} } 
       finishedNow = true;
       keys.forEach((k) => k.classList.remove('next'));
       if (!finished.includes(song.id)) finished.push(song.id);
+      onWin(song.id);
       sfx('reward');
       say(`🎉 Você tocou ${song.name} inteirinha! Ouça como ficou...`);
       setTimeout(() => { if (song && finishedNow) listen(); }, 900);

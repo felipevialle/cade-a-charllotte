@@ -121,6 +121,11 @@ export const SPOTS = {
   'telescope@6': { act: 'look', stand: [700, 456], face: -1 },
   'mirror@6': { act: 'closet', stand: [948, 462] },
   'ossinho@7': { act: 'dance', stand: [770, 476], face: 1 },
+  // v5.14: Oficina do Ossinho e Morro Caracol (Vila das Abóboras)
+  'ossinho@22': { act: 'dance', stand: [710, 480], face: 1 },
+  'ossinho@23': { act: 'dance', stand: [750, 484], face: 1 },
+  'ofFire@22': { act: 'warm', stand: [960, 490] },
+  'moSnowman@23': { act: 'hug', stand: [930, 482], face: 1 },
   // Casa de Praia (bsleep e sunbathe são da beach.js)
   'bedA@8': { act: 'bsleep', stand: [470, 452], lie: [506, 294], z: 320, s: 0.8, cover: [400, 272, 128, 44], catAt: [712, 288], blanket: 'A' },
   'bedB@8': { act: 'bsleep', stand: [850, 452], lie: [886, 294], z: 320, s: 0.8, cover: [780, 272, 128, 44], catAt: [520, 288], blanket: 'B' },

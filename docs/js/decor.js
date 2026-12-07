@@ -2,6 +2,7 @@
 // Cada enfeite fica salvo em state.decor[cômodo] = [{ id, x, y, s, r }] (coordenadas do cômodo).
 import { pinballOrnSVG } from './pinball-cab.js';
 import { trenoOrnSVG } from './natal-art.js';
+import { ossOrnSVG } from './ossinho.js';
 
 const r = (x, y, w, h, fill, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
 const c = (cx, cy, rr, fill, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${fill}" ${extra}/>`;
@@ -97,7 +98,9 @@ export const DECOR_SPECIALS = ['🦌', '🎅', '🍭', '🐍', '🧸', '🦄', '
 export const DECOR_PIN = { id: 'spPin', name: 'Pinball', special: true, pin: true, hit: 40, svg: pinballOrnSVG() };
 // v5.12: o enfeite de trenó, presente do Papai Noel na manhã de Natal
 export const DECOR_TRENO = { id: 'spTreno', name: 'Trenó', special: true, xmas: true, wide: true, hit: 44, svg: trenoOrnSVG() };
-const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO];
+// v5.14: o enfeite do Ossinho, presente dele na manhã de Natal (se a Vila já abriu)
+export const DECOR_OSS = { id: 'spOss', name: 'Ossinho', special: true, oss: true, hit: 40, svg: ossOrnSVG() };
+const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO, DECOR_OSS];
 const byId = (id) => ALL.find((d) => d.id === id);
 export const MAX_DECOR = 20;
 
@@ -152,16 +155,21 @@ export function openDecorMode(api) {
       ui.querySelectorAll('.dc-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
       const n = api.specials();
       const trenoOk = !!(api.trenoOrn && api.trenoOrn());
-      // o trenó de Natal, quando liberado, vem primeiro (o índice das missões continua o mesmo)
-      const items = (tab === 'orn' ? DECOR_ITEMS : [...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO]).map((d, i) => [d, i]);
-      if (tab !== 'orn' && trenoOk) items.unshift(items.pop());
+      const ossOk = !!(api.ossOrn && api.ossOrn());
+      // os presentes de Natal (trenó e Ossinho), quando liberados, vêm primeiro (o índice das missões continua o mesmo)
+      const items = (tab === 'orn' ? DECOR_ITEMS : [...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO, DECOR_OSS]).map((d, i) => [d, i]);
+      if (tab !== 'orn') {
+        const front = items.filter(([d]) => (d.xmas && trenoOk) || (d.oss && ossOk));
+        const rest = items.filter((it) => !front.includes(it));
+        items.splice(0, items.length, ...front, ...rest);
+      }
       $('.dc-items').innerHTML = items.map(([d, i]) => {
-        const locked = d.special && (d.pin ? !(api.pinOrn && api.pinOrn()) : d.xmas ? !trenoOk : i >= n);
+        const locked = d.special && (d.pin ? !(api.pinOrn && api.pinOrn()) : d.xmas ? !trenoOk : d.oss ? !ossOk : i >= n);
         const vb = d.wide ? '-90 -45 180 90' : '-45 -45 90 90';
-        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.pin ? '🎰 Pinball' : d.xmas ? '🎅 Natal' : `Missão ${i + 1}`) : d.name}</small></button>`;
+        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.pin ? '🎰 Pinball' : d.xmas ? '🎅 Natal' : d.oss ? '🎃 Natal' : `Missão ${i + 1}`) : d.name}</small></button>`;
       }).join('');
       $('.dc-items').querySelectorAll('.dc-it').forEach((b) => b.addEventListener('click', () => {
-        if (b.classList.contains('locked')) { api.play('locked'); api.toast(b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : b.dataset.id === DECOR_TRENO.id && api.trenoHint ? api.trenoHint() : api.specialHint(), 3800); return; }
+        if (b.classList.contains('locked')) { api.play('locked'); api.toast(b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : b.dataset.id === DECOR_TRENO.id && api.trenoHint ? api.trenoHint() : b.dataset.id === DECOR_OSS.id && api.ossHint ? api.ossHint() : api.specialHint(), 3800); return; }
         add(b.dataset.id);
       }));
     }
