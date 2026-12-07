@@ -4,6 +4,51 @@
 
 export const CHANGES = [
   {
+    v: '5.15',
+    items: [
+      { id: 'vilaMapa', icon: '🗺️', title: 'O mapa da Vila das Abóboras', text: 'A Vila das Abóboras cresceu! Agora o portal chega num mapa visto lá do alto: toque num lugar, ande pela trilha de estrelas e toque em “Entrar”. Tem a Oficina do Ossinho, o Coreto e o Morro Caracol para descobrir! 🎃', go: 'vila', goLabel: '🗺️ Ir para a Vila' },
+      { id: 'vilaAulas', icon: '🎓', title: 'Aulas de Natal com o Ossinho', text: 'O Ossinho quer aprender o Natal, mas faz tudo meio errado... Uma vez por dia, ajude ele a escolher o jeito certo! Cada aula deixa um enfeite na Vila e abre um caminho novo no mapa. Quando aparecer um “!”, tem aula esperando você. 🎄' },
+      { id: 'vilaBrincar', icon: '🛝', title: 'Brinquedos, escorregador e xilofone', text: 'Na Oficina tem uma máquina de fazer brinquedos, no Morro Caracol tem um escorregador em espiral e no Coreto dá para tocar o xilofone de ossinhos com a banda dos morceguinhos. E, nos dias 21, 23 e 24, eu posso me esconder lá na Vila! 🦇' },
+      { id: 'ossVisita', icon: '🌀', title: 'Um segredo para a noite de Natal', text: 'Psiu... Na noite do dia 24, depois da nossa foto, alguém pode atravessar um portal para conhecer a nossa casa! E na manhã de Natal tem mais um presentinho embaixo da árvore. 🎁' },
+    ],
+    parents: [
+      '🗺️ A <b>Vila das Abóboras</b> (abre com a chave de abóbora, depois de 25 chaves douradas) agora chega num <b>mapa visto de cima</b>. São 4 lugares: a Praça de sempre, a Oficina do Ossinho, o Coreto (xilofone de ossinhos) e o Morro Caracol (escorregador em espiral). O botão 🗺️ Mapa volta para o mapa, e o Portal volta para casa.',
+      '🎓 São <b>8 aulas de Natal</b> com o Ossinho, no máximo uma por dia: ele faz algo de Natal errado e ela escolhe a figura certa entre três. Errar não tem problema, ele ri e ela tenta de novo. A aula 1 abre a Oficina, a 3 o Coreto e a 5 o Morro. Cada aula deixa um enfeite na Vila, e a 8ª traz um diploma em cartinha.',
+      '🔎 Nos <b>dias 21, 23 e 24 da caça</b>, se a Vila já estiver aberta, a Charllotte se esconde lá (8 esconderijos novos na Oficina e no Morro, e mais chaves douradas). Se a Vila ainda estiver fechada, ela se esconde nos lugares de sempre. A dica 💡 faz brilhar no mapa o lugar certo. Às vezes os morceguinhos escondem 3 enfeites do Ossinho pela Vila, mas nunca enquanto ela procura a Charllotte lá.',
+      '🎄 Na <b>noite de 24/12</b>, em casa e depois da foto do dia, abre um portal na sala e o Ossinho passeia pela casa: árvore, presentes, pratinho do Papai Noel, as gatas, o boneco de neve e uma lembrança carinhosa do Jack no céu estrelado. Ele nunca fica na frente da Charllotte. Na <b>manhã de 25</b> aparece um 4º presente, roxo, do Ossinho: um enfeite com a carinha dele no modo decorar (aba ⭐). Tudo isso só se a Vila já estiver aberta.',
+    ],
+  },
+  {
+    v: '5.14',
+    items: [
+      { id: 'livroMedalhas', icon: '📖', title: 'Livro de medalhas', text: 'Agora são 61 medalhas! Toque nos quadros do escritório e abra o livro: cada lugar tem a sua página, e uma barrinha mostra quanto falta para cada uma. Tem até um quadro novo na parede, o “Aventuras”! 🏅', go: 'medalhas', goLabel: '📖 Ver minhas medalhas' },
+      { id: 'niveis', icon: '🥇', title: 'Bronze, prata e ouro', text: 'Algumas medalhas crescem junto com você: começam de bronze, viram de prata e, se você continuar, ficam de ouro! E, quando faltar pouquinho para uma medalha, eu te conto depois da foto. 🤫' },
+      { id: 'surpresas', icon: '❓', title: 'Medalhas surpresa', text: 'Escondi 5 medalhas que só aparecem quando você faz uma coisa especial. Deixei uma dica em cada uma... Será que você descobre todas? 🕵️', go: 'surpresas', goLabel: '❓ Ver as dicas' },
+      { id: 'premios', icon: '🎁', title: 'Presente a cada 5 medalhas', text: 'A cada 5 medalhas eu te dou um presente: medalhão, tiara de estrelas, troféu, óculos dourados e muito mais! Uns vão para o provador e outros para o modo decorar. 👗🎨' },
+    ],
+    parents: [
+      '🏅 São <b>61 medalhas</b> em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas). O livro abre tocando nos quadros do escritório: o de sempre (“Minhas medalhas”) e o novo (“Aventuras”), na parede da esquerda. As medalhas que ela já tinha merecido chegam todas juntas, num cartão só, no começo do dia.',
+      '🥉 Seis medalhas têm <b>bronze, prata e ouro</b>: fotos de 3 estrelas, chaves, coleção de medalhas, carinhos nas gatas, brincadeiras com o Jack e enfeites. O nível só sobe e nenhuma medalha se perde. Depois da foto do dia, às vezes a Charllotte avisa que falta pouco para uma medalha (no máximo uma vez por dia).',
+      '❓ As 5 surpresas mostram só uma dica até ela conseguir. Para os pais: acertar a torta da vó, espirrar perto de uma gata, dançar com o Ossinho na Vila, achar o Jack no céu estrelado e dar um abraço na casa da Lúcia e na casa da vó.',
+      '🎁 Os presentes vão até 40 medalhas: Medalhão (5), Tiara de estrelas (10), Troféu (15), Óculos dourados (20), Fita de campeã (25), Coroa de louros (30), Pódio (35) e Pulseira de medalhinhas (40). Os de 5, 15, 25 e 35 ficam no modo decorar (aba ⭐); os outros, no provador. As chaves douradas continuam só para abrir os cômodos.',
+    ],
+  },
+  {
+    v: '5.13',
+    items: [
+      { id: 'boneco', icon: '☃️', title: 'O seu boneco de neve', text: 'O boneco do quintal agora é seu! Role as bolas de neve com o dedo até ficarem grandonas, empilhe e escolha chapéu, cachecol, nariz, carinha, braços e mais. Quando fica pronto, ele pisca, dá tchauzinho e até pula! E ainda dá para dar um abraço nele. 🤗', go: 'boneco', goLabel: '☃️ Montar agora' },
+      { id: 'pinheiro', icon: '🌲', title: 'Pinheiro do quintal', text: 'O pinheiro lá fora também pode ser enfeitado! Tem bolinhas, pisca-pisca e a aba “🌲 Lá fora”, com comedouro, pinha, laço grandão, pingentes de gelo e um bonequinho de neve. ❄️', go: 'pinheiro', goLabel: '🌲 Enfeitar agora' },
+      { id: 'passarinho', icon: '🐦', title: 'Visita do passarinho', text: 'Pendure um comedouro ou uma pinha no pinheiro e fique olhando: o passarinho vermelho vem voando para bicar! Shhh, devagarinho... 🤫' },
+      { id: 'elfa', icon: '🪄', title: 'Gorro de elfa e varinha', text: 'Com as missões secretas, o seu boneco ganha um gorro de elfa igualzinho ao meu e uma varinha mágica! E tem 2 medalhas novas. 🏅' },
+    ],
+    parents: [
+      '☃️ O boneco grande do quintal agora é dela: ela pode <b>montar do começo</b> (rolar 3 bolas, empilhar e vestir) ou <b>só trocar a roupa</b>. Fica guardado até ela montar de novo. O corpo do boneco não muda de tamanho, porque <b>atrás do boneco de neve</b> continua sendo esconderijo; nos dias em que a Charllotte está lá, o boneco não pula. O boneco antigo, que se montava com 5 toques, virou este minijogo.',
+      '🌲 O pinheiro usa o mesmo editor da árvore da sala, mas é guardado separado. A Estrela do Jack (presente do dia 25) também pode ir no alto do pinheiro.',
+      '🐦 Com um comedouro ou uma pinha no pinheiro, o passarinho vem mais ou menos a cada meio minuto, só quando ela está no quintal, e nunca pousa perto da Charllotte.',
+      '⭐ O gorro de elfa chega com 3 enfeites especiais e a varinha com 6 (as missões secretas, ou as Charllottes achadas quando as missões estão desligadas). As medalhas novas são <b>Boneco de neve</b> e <b>Pinheiro enfeitado</b>.',
+    ],
+  },
+  {
     v: '5.12',
     items: [
       { id: 'noiteNatal', icon: '🛷', title: 'Noite de Natal', text: 'Na noite do dia 24, depois das 6 da tarde, olhe lá no alto: o trenó do Papai Noel vai cruzar o céu de todos os lugares! Toque nele para ouvir um “Ho ho ho!” e ganhar uma medalha. 🎅' },

@@ -1,4 +1,4 @@
-// Mapa de cima da Vila das Abóboras (v5.14): a ilha mágica vista lá do alto, flutuando nas nuvens.
+// Mapa de cima da Vila das Abóboras (v5.15): a ilha mágica vista lá do alto, flutuando nas nuvens.
 // Ela toca num lugar, o avatar anda pela trilha de estrelinhas até lá e aparece "Entrar". Aí a câmera mergulha no lugar.
 // Desenho próprio do jogo (ilha roxa de noite nas nuvens). Só o jeito de andar pelo mapa lembra os jogos de "mapa do mundo".
 import { avatarSVG } from './avatar.js';

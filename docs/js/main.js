@@ -14,9 +14,10 @@ import { openPianoLesson, LESSONS } from './piano.js';
 import { openPinball } from './pinball.js';
 import { conferirOntologia } from './ontologia.js';
 import { missionFor, MISSIONS } from './missions.js';
-import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, DEFAULT_TREE } from './xmas.js';
+import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, DEFAULT_TREE, pineBirdSpots, BIRD_PERCH } from './xmas.js';
 import { initNatal, setClock, CLOCKS, NATAL_SPOTS } from './natal.js';
-import { openDecorMode, decorLayerInner, DECOR_SPECIALS } from './decor.js';
+import { openSnowGame, snowmanSVG } from './boneco.js';
+import { openDecorMode, decorLayerInner, DECOR_SPECIALS, DECOR_PRIZES } from './decor.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait, depthSort } from './cats.js';
 import { avatarPortrait, headThumb, normalizeLook, CLOSET, avItemsForNovelty, avatarSVG } from './avatar.js';
@@ -34,12 +35,12 @@ import { INSIDE_HIDEOUTS } from './inside-hideouts.js';
 import { CHANGES, pendingChanges, newsBody, newsParents, cmpVersion } from './news.js';
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
-import { ossinhoSVG, ossinhoPortrait, OSSINHO_LINES } from './ossinho.js';
+import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES } from './ossinho.js';
 import { initVila } from './vila.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.12';
+export const APP_VERSION = '5.15';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -89,7 +90,11 @@ state.nov = state.nov || {};
 state.jackPhotos = state.jackPhotos || [];
 // v5.11: pinball (recorde, fichas do dia, ajuda automática): state.pinball começa vazio
 ['stats', 'medals', 'postcards', 'unlocks', 'pinball'].forEach((k) => { state[k] = state[k] || {}; });
-// v5.14: Vila das Abóboras (aulas do Ossinho, brinquedos, xilofone...): state.vila começa vazio (vila.js completa o resto)
+// v5.13: state.tried = o que ela já fez pelo menos uma vez ('sing:jingle', 'face:laugh'...); state.hintDay = o último dia em que usou a dica
+state.tried = state.tried || {};
+// v5.13: state.medalLv = nível das medalhas que sobem (2 prata, 3 ouro; sem registro = bronze)
+state.medalLv = state.medalLv || {};
+// v5.15: Vila das Abóboras (aulas do Ossinho, brinquedos, xilofone...): state.vila começa vazio (vila.js completa o resto)
 state.vila = state.vila || {};
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -116,7 +121,7 @@ const devAll = () => DEV_MODE && !!state.unlockAll;
 
 const openedKey = (i) => `${S.year}-${ROOMS[i].id}`;
 const freeAll = () => !!state.unlockAll || (DEBUG && !params.has('locks'));
-// v5.14: a Oficina e o Morro Caracol da Vila abrem com as aulas de Natal do Ossinho (não com chaves)
+// v5.15: a Oficina e o Morro Caracol da Vila abrem com as aulas de Natal do Ossinho (não com chaves)
 const vilaLessons = () => ((state.vila && state.vila.lessons) || []).length;
 function roomOpen(i) {
   if (ROOMS[i].lesson) return roomOpen(7) && (freeAll() || vilaLessons() >= ROOMS[i].lesson);
@@ -155,9 +160,12 @@ function features() {
   // a árvore que ela enfeitou e os presentes embrulhados (v5.8)
   F.tree = state.tree || null;
   F.gifts = state.gifts || [];
+  // v5.13: o pinheiro do quintal enfeitado e o boneco de neve dela
+  F.pine = state.pine || null;
+  F.snowman = state.snowman || null;
   // v5.11: a máquina de pinball do sótão acende depois que ela acha a Charllotte do dia
   if (pinballLit()) F.add('pinballOn');
-  // v5.14: o que o Ossinho já aprendeu (cada aula deixa um enfeite na Vila) e os brinquedos da prateleira da Oficina
+  // v5.15: o que o Ossinho já aprendeu (cada aula deixa um enfeite na Vila) e os brinquedos da prateleira da Oficina
   F.vilaL = new Set((state.vila && state.vila.lessons) || []);
   F.vilaToys = (state.vila && state.vila.toys) || [];
   return F;
@@ -188,7 +196,7 @@ function hideoutFor(d) {
   if (pick && pick[0] === 's' && SILVANA_HIDEOUTS[+pick.slice(1)]) return SILVANA_HIDEOUTS[+pick.slice(1)];
   if (pick && pick[0] === 'i' && INSIDE_HIDEOUTS[+pick.slice(1)]) return INSIDE_HIDEOUTS[+pick.slice(1)];
   if (pick && pick[0] === 'h' && HARD_HIDEOUTS[+pick.slice(1)]) return HARD_HIDEOUTS[+pick.slice(1)];
-  // v5.14: v = um esconderijo da Vila das Abóboras (Praça, Oficina ou Morro Caracol)
+  // v5.15: v = um esconderijo da Vila das Abóboras (Praça, Oficina ou Morro Caracol)
   if (pick && pick[0] === 'v' && VILA_ALL[+pick.slice(1)]) return VILA_ALL[+pick.slice(1)];
   // v5.12: n24/n25 = esconderijo da véspera e do Natal pela data de verdade (nb = o reserva); n23... = o que ficou para trás
   if (pick && pick[0] === 'n') {
@@ -205,13 +213,13 @@ function vibrate(ms) {
   try { navigator.vibrate && navigator.vibrate(ms); } catch { /* */ }
 }
 
-// v5.14: os esconderijos da Vila (os 2 antigos da Praça + os da Oficina e do Morro). Só cresce no fim.
+// v5.15: os esconderijos da Vila (os 2 antigos da Praça + os da Oficina e do Morro). Só cresce no fim.
 const VILA_ALL = [...VILA_HIDEOUTS, ...VILA_MORE_HIDEOUTS];
 // dias em que ela atravessa o portal para se esconder na Vila (Dia 21, 23 e 24), se a Vila já estiver aberta
 const VILA_DAYS = [20, 22, 23];
 // onde ela aparece ao entrar em cada lugar da Vila (longe dos esconderijos de baixo)
 const VILA_LAND = { 7: 220, 22: 200, 23: 600 };
-let vila = null; // v5.14: mapa e brincadeiras da Vila das Abóboras (initVila, mais abaixo)
+let vila = null; // v5.15: mapa e brincadeiras da Vila das Abóboras (initVila, mais abaixo)
 let cats = null;
 let beach = null; // brincadeiras da Casa de Praia (initBeach, mais abaixo)
 let lucia = null; // moradores da casa da Lúcia (initLucia, mais abaixo)
@@ -428,7 +436,28 @@ async function runGo(go) {
     if (go === 'arvore') treeFlow(); else wrapFlow();
     return;
   }
+  if (go === 'boneco' || go === 'pinheiro') {
+    if (G.loc !== 'casa') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
+    if (!roomOpen(YARD)) { toast('☃️ O quintal abre com 6 chaves douradas. Continue me procurando! 🔑', 3400); return; }
+    if (G.room !== YARD) goRoom(YARD);
+    await wait(700);
+    if (go === 'boneco') snowFlow(); else pineFlow();
+    return;
+  }
   if (go === 'decor') { await wait(300); decorFlow(); return; }
+  // v5.14: o livro de medalhas (em casa, passa no escritório para ela ver os quadros atrás do livro)
+  if (go === 'medalhas' || go === 'surpresas') {
+    if (G.loc === 'casa' && roomOpen(OFFICE) && G.room !== OFFICE) { goRoom(OFFICE); await wait(800); }
+    openMedals(go === 'surpresas' ? 'surpresa' : 'caca');
+    return;
+  }
+  // v5.15: a Vila das Abóboras (chega no mapa de cima). Ainda fechada: abre o mapa de viagem para ver o que falta
+  if (go === 'vila') {
+    if (G.loc === 'vila') { if (vila) vila.openMap(); return; }
+    if (!roomOpen(7)) { openTravel(); return; }
+    travelTo('vila');
+    return;
+  }
   if (go === 'bubble') { setTimeout(() => { if (player) { play('tap'); openBubble(1); } }, 300); return; }
   if (go === 'lucia') { if (G.loc !== 'lucia') travelTo('lucia'); else toast('🏢 Você já está na casa da Lúcia!', 2200); return; }
   if (go === 'silvana') {
@@ -494,7 +523,7 @@ function markNew(key) {
   save();
 }
 const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake', 'decor'];
-const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'barraca', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball' };
+const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'barraca', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball', 'ctx:boneco': 'boneco', 'ctx:pinheiro': 'pinheiro' };
 const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : CTX_NEW[id] || null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');
 
@@ -947,7 +976,7 @@ function buildScene(d) {
   svg.innerHTML = houseSVG(F);
   // só o lugar onde a criança está aparece
   svg.querySelectorAll('[data-loc]').forEach((g) => g.setAttribute('display', g.dataset.loc === G.loc ? 'inline' : 'none'));
-  // v5.14: na Vila só o lugar escolhido no mapa aparece (os outros ficam do lado, mas escondidos)
+  // v5.15: na Vila só o lugar escolhido no mapa aparece (os outros ficam do lado, mas escondidos)
   if (G.loc === 'vila') {
     LOCATIONS.vila.rooms.forEach((i) => {
       const show = i === G.room ? 'inline' : 'none';
@@ -1035,7 +1064,7 @@ function buildScene(d) {
 
   // as gatinhas
   if (cats) cats.stop();
-  // v5.14: o Ossinho fica onde vai ser a aula do dia (Praça, Oficina ou Morro); com aula esperando, um "!" em cima dele
+  // v5.15: o Ossinho fica onde vai ser a aula do dia (Praça, Oficina ou Morro); com aula esperando, um "!" em cima dele
   const ossR = vila ? vila.ossRoom() : 7;
   const [ox, oy] = OSS_AT[ossR] || OSS_AT[7];
   const ossAlert = vila && vila.lessonReady() ? `<g class="oss-alert" transform="translate(${ox + 34} ${oy - 168})"><g class="oss-alert-in"><circle r="17" fill="#FFD23F" stroke="#3A2858" stroke-width="3"/><text y="8" text-anchor="middle" font-size="24" font-weight="900" fill="#3A2858">!</text></g></g>` : '';
@@ -1313,6 +1342,8 @@ async function startDay(d) {
     const g = await showNews(pendingChanges(state.seenVersion));
     if (g) go = g;
   }
+  // v5.13: medalhas que ela já tinha conquistado chegam numa festa só, antes do bilhete
+  await medalParty();
   const already = isFound(d);
   if (!already) await showLetter(d);
   enterGame(d, already);
@@ -1362,7 +1393,7 @@ function ensurePick(d) {
       return;
     }
   }
-  // v5.14: nos Dias 21, 23 e 24 ela atravessa o portal de abóbora (se a Vila já abriu; senão, o esconderijo de sempre)
+  // v5.15: nos Dias 21, 23 e 24 ela atravessa o portal de abóbora (se a Vila já abriu; senão, o esconderijo de sempre)
   if (whereLoc === 'casa' && VILA_DAYS.includes(d) && roomOpen(7)) {
     const used = new Set(Object.values(state.pick).filter((x) => x && x[0] === 'v'));
     let options = VILA_ALL.map((h, i) => i).filter((i) => roomOpen(VILA_ALL[i].room) && !used.has(`v${i}`));
@@ -1526,6 +1557,7 @@ $('#btn-hint').addEventListener('click', async () => {
   }
   if (G.hint === 0) {
     G.hint = 1;
+    if (state.hintDay !== keyOf(G.day)) { state.hintDay = keyOf(G.day); save(); }
     if (!L.wait) showTrail();
     else armHint(L.gap);
     const rb = $('#roombar').querySelector(`[data-room="${h.room}"]`);
@@ -1609,7 +1641,7 @@ function handleTap(target, cx, cy) {
   const under = document.elementsFromPoint(cx, cy);
   const pri = under.find((n) => n.closest && n.closest('.charllotte, .decoy, .gkey, .mess'));
   if (pri && !target.closest('.charllotte, .decoy, .gkey, .mess')) target = pri;
-  // v5.14: o Ossinho visitando a casa na noite de Natal (um toque = ele segue o passeio)
+  // v5.15: o Ossinho visitando a casa na noite de Natal (um toque = ele segue o passeio)
   if (vila && target.closest('.oss-visit')) { vila.visitTap(); return null; }
   const exitEl = target.closest('.exit');
   if (exitEl) return onExit(+exitEl.dataset.go);
@@ -1691,6 +1723,16 @@ function handleTap(target, cx, cy) {
     boing(t);
     const name = t.dataset.toy;
     if (name === 'pinball' && !G.camera) { play('beep'); pinballFlow(); return null; }
+    // v5.13: o boneco de neve dela (montar/vestir ou dar um abraço)
+    if (name === 'snowman' && !G.camera && G.loc === 'casa') {
+      const pt = clientToSvg(cx, cy);
+      play(t.dataset.sfx);
+      bubbleAt([{ id: 'build', icon: '☃️', label: 'Montar', nv: isNew('boneco') }, { id: 'hug', icon: '🤗', label: 'Abraço' }], pt.x, pt.y - 20, (id) => {
+        if (id === 'build') snowFlow(); else { const sp = spotFor('snowman', G.room); if (sp) goSpot(sp, t); }
+      });
+      thermo(cx, cy);
+      return null;
+    }
     if (name === 'tree') {
       // v5.8: enfeitar, embrulhar presente ou a música de sempre (luzes + O Pinheirinho)
       if (G.camera || G.loc !== 'casa') toggleTreeSong(t, cx, cy);
@@ -1702,6 +1744,13 @@ function handleTap(target, cx, cy) {
           if (id === 'decorate') treeFlow(); else if (id === 'wrap') wrapFlow(); else if (id === 'plate') natal.plateFlow(); else toggleTreeSong(t, cx, cy);
         });
       }
+    } else if (name === 'pine' && !G.camera && G.loc === 'casa') {
+      // v5.13: o pinheiro do quintal (enfeitar ou acender/apagar o pisca-pisca)
+      const pt = clientToSvg(cx, cy);
+      const on = t.classList.contains('lights-on');
+      bubbleAt([{ id: 'decorate', icon: '🌲', label: 'Enfeitar', nv: isNew('pinheiro') }, { id: 'lights', icon: on ? '🌑' : '💡', label: on ? 'Apagar' : 'Acender' }], pt.x, pt.y - 20, (id) => {
+        if (id === 'decorate') pineFlow(); else t.classList.toggle('lights-on');
+      });
     } else if (t.classList.contains('lights-on') || ['lights', 'tent', 'pine'].includes(name)) t.classList.toggle('lights-on');
     if (['lamp', 'attic-lamp', 'abajur', 'yellowlamp', 'sconceA', 'sconceB', 'lampS', 'pendant', 'ofLamp'].includes(name)) t.classList.toggle('lamp-on');
     if (beach && G.loc === 'praia' && beach.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
@@ -1709,7 +1758,8 @@ function handleTap(target, cx, cy) {
     if (silvana && G.loc === 'silvana' && silvana.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
     if (vila && G.loc === 'vila' && !G.camera && vila.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
     if (name === 'ossbust') onOssBust(t);
-    if (name === 'kidmedals') openMedals();
+    if (name === 'kidmedals') openMedals(G.medalTab && pageOf({ pg: G.medalTab }).board === 1 ? G.medalTab : 'caca');
+    if (name === 'kidmedals2') openMedals(G.medalTab && pageOf({ pg: G.medalTab }).board === 2 ? G.medalTab : 'natal');
     if (name === 'fan') { t.classList.toggle('spin'); t.classList.toggle('lamp-on'); }
     if (name === 'deskfan') t.classList.toggle('spin');
     if (name === 'soundbox') toggleSoundbox(t, cx, cy);
@@ -1871,6 +1921,9 @@ function onFound(cx, cy) {
   if (newSticker) {
     const before = totalKeys();
     state.stk[k] = true;
+    // v5.13: medalhas Olho de águia (sem a dica 💡) e Rapidinha (menos de 1 minuto)
+    if (state.hintDay !== k) state.stats.noHint = (state.stats.noHint || 0) + 1;
+    if (performance.now() - (G.t0 || 0) < 60000) state.stats.fastFinds = (state.stats.fastFinds || 0) + 1;
     save();
     afterKeys(before, cx, cy);
   }
@@ -2104,6 +2157,189 @@ async function treeFlow() {
   play('sparkle');
   if (player) { const hc = headClient(); floatLabel('Ficou linda! 🎄', hc.x, hc.y - 20); }
 }
+// ---- v5.13: o boneco de neve e o pinheiro do quintal ----
+const YARD = 5;
+const yardRoom = () => svg.querySelector(`[data-room="${YARD}"]`);
+// troca o boneco e os enfeites do pinheiro no quintal (sem refazer a cena)
+function refreshYard() {
+  const room = yardRoom();
+  if (!room) return;
+  const sm = room.querySelector('[data-toy="snowman"]');
+  if (sm) sm.innerHTML = snowmanSVG(state.snowman);
+  const pine = room.querySelector('[data-toy="pine"]');
+  if (!pine) return;
+  const parts = treeParts(state.pine, 'quintal');
+  const deco = pine.querySelector('.tree-deco');
+  if (deco) deco.innerHTML = parts.deco;
+  const top = pine.querySelector('.tree-top');
+  if (top) top.innerHTML = parts.top;
+}
+function yardReady(what) {
+  if (G.loc !== 'casa') { toast(`${what} fica no quintal da nossa casa!`, 2600); return false; }
+  if (!roomOpen(YARD)) { toast('☃️ O quintal abre com 6 chaves douradas. Continue me procurando! 🔑', 3400); return false; }
+  if (G.room !== YARD) goRoom(YARD);
+  return true;
+}
+// ela anda até um lugar do quintal (se estiver lá)
+function walkInYard(x, face) {
+  return new Promise((res) => {
+    if (!player || G.loc !== 'casa' || Math.floor(player.x / RW) !== YARD) { res(); return; }
+    const go = () => { player.face(face); res(); };
+    if (Math.abs(player.x - (YARD * RW + x)) > 40 || Math.abs(player.y - 472) > 30) player.walkTo(YARD * RW + x, 472, go); else go();
+  });
+}
+// a Charllotte comenta: do esconderijo, se já foi achada aqui; senão, num bilhetinho (para não entregar onde está)
+function charllotteSays(line) {
+  if (G.found && G.h && G.h.room === G.room && G.ch && !G.camera) speech(line);
+  else toast(`🧝‍♀️ <b>Charllotte:</b> ${line}`, 3800);
+}
+const SNOW_LINES = [
+  'Que boneco mais lindo! Ele piscou para mim! ☃️',
+  'Lá no Polo Norte os bonecos de neve também ganham vida no Natal! ❄️',
+  'Uau! Esse boneco ficou com a sua cara! ✨',
+  'Toque nele e dê um abraço bem gelado! 🤗',
+];
+async function snowFlow() {
+  markNew('boneco');
+  if (!yardReady('☃️ O boneco de neve')) return;
+  // ela fica do lado esquerdo do boneco (do lado direito, atrás dele, é esconderijo)
+  await walkInYard(226, 1);
+  const res = await openSnowGame({
+    snowman: state.snowman || null, look: myLook(), sfx: (n) => play(n), specials: specialsUnlocked(),
+    specialHow: missionsOn() ? 'cumprir mais missões secretas' : 'achar a Charllotte mais vezes',
+  });
+  if (!res) return;
+  const newMedal = res.built && !state.medals.boneco;
+  state.snowman = res.sm;
+  state.stats.snowDress = (state.stats.snowDress || 0) + 1;
+  if (res.built) state.stats.snowBuilds = (state.stats.snowBuilds || 0) + 1;
+  save();
+  refreshYard();
+  checkMedals();
+  // se ganhou a medalha agora, a Charllotte comenta depois do aviso da medalha
+  setTimeout(() => snowAlive(newMedal ? 6400 : 1600), 450);
+}
+// ☃️ o boneco ganha vida por um instante: pisca, dá oi com o braço e um pulinho
+// (sem pulinho quando a Charllotte do dia está escondida atrás dele, para não tampar nada)
+function snowAlive(talkIn = 1600) {
+  const room = yardRoom();
+  const t = room && room.querySelector('[data-toy="snowman"]');
+  if (!t || G.loc !== 'casa' || G.room !== YARD) return;
+  const eo = t.querySelector('.sm-eo');
+  const es = t.querySelector('.sm-es');
+  const arm = t.querySelector('.sm-armL');
+  const hop = t.querySelector('.sm-hop');
+  const behind = G.h && G.h.room === YARD && G.h.slot === 'snowman';
+  const blink = (ms) => setTimeout(() => {
+    if (!eo || !es) return;
+    eo.setAttribute('display', 'none');
+    es.setAttribute('display', 'inline');
+    setTimeout(() => { eo.removeAttribute('display'); es.setAttribute('display', 'none'); }, 220);
+  }, ms);
+  blink(0);
+  blink(520);
+  play('boing');
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = (now - t0) / 1900;
+    if (k >= 1 || !t.isConnected) { if (arm) arm.removeAttribute('transform'); if (hop) hop.removeAttribute('transform'); return; }
+    const env = Math.sin(Math.PI * k);
+    if (arm) arm.setAttribute('transform', `rotate(${(24 * env + Math.sin(k * Math.PI * 6) * 20 * env).toFixed(1)} 296 300)`);
+    if (hop && !behind && k > 0.55) hop.setAttribute('transform', `translate(0 ${(-Math.abs(Math.sin(((k - 0.55) / 0.45) * Math.PI * 2)) * 12).toFixed(1)})`);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  const b = t.getBoundingClientRect();
+  burst(b.x + b.width / 2, b.y + b.height * 0.25, ['❄️', '✨', '⭐', '☃️'], 14);
+  setTimeout(() => play('sparkle'), 300);
+  if (player) { const hc = headClient(); floatLabel('Ele ganhou vida! ☃️', hc.x, hc.y - 20); }
+  setTimeout(() => charllotteSays(SNOW_LINES[Math.floor(Math.random() * SNOW_LINES.length)]), talkIn);
+}
+async function pineFlow() {
+  markNew('pinheiro');
+  if (!yardReady('🌲 O pinheiro')) return;
+  await walkInYard(300, -1);
+  // a Estrela do Jack (presente do Natal) também pode ir na ponta do pinheiro, debaixo do céu estrelado
+  const res = await openTreeEditor({ tree: state.pine, kind: 'quintal', sfx: (n) => play(n), jackStar: !!state.unlocks.estrelaJack || devAll() });
+  if (!res) return;
+  if (res === 'reset') delete state.pine; else state.pine = res;
+  state.stats.pine = (state.stats.pine || 0) + 1;
+  save();
+  refreshYard();
+  checkMedals();
+  const room = yardRoom();
+  const t = room && room.querySelector('[data-toy="pine"]');
+  if (t) {
+    t.classList.add('lights-on');
+    const b = t.getBoundingClientRect();
+    burst(b.x + b.width / 2, b.y + b.height / 3, ['✨', '⭐', '🌲', '❄️'], 16);
+  }
+  play('sparkle');
+  if (player) { const hc = headClient(); floatLabel('Ficou lindo! 🌲', hc.x, hc.y - 20); }
+  // com comedouro ou pinha, o passarinho já vem conhecer
+  if (pineBirdSpots(state.pine).length) { birdNext = 0; setTimeout(() => birdVisit(), 1800); }
+}
+
+// 🐦 com comedouro ou pinha no pinheiro, o passarinho da casinha voa até lá, belisca e volta
+// (nunca pousa na frente da Charllotte nem das falsas)
+let birdBusy = false;
+let birdNext = 0;
+const BIRD_HOME = [572, 204];
+function birdVisit() {
+  if (birdBusy || G.loc !== 'casa' || G.room !== YARD || G.camera || document.hidden || document.querySelector('.trip')) return false;
+  const room = yardRoom();
+  const bird = room && room.querySelector('[data-toy="bird"] .bird-fly');
+  if (!bird || !$('#game') || !$('#game').offsetParent) return false;
+  const near = [...room.querySelectorAll('.charllotte, .decoy')].map((n) => n.getBoundingClientRect()).filter((b) => b.width);
+  const spots = pineBirdSpots(state.pine).map((o) => ({ x: o.x + BIRD_PERCH[o.k][0], y: o.y + BIRD_PERCH[o.k][1] })).filter((s) => {
+    const c = svgToClient(YARD * RW + s.x, s.y);
+    return !near.some((b) => c.x > b.left - 34 && c.x < b.right + 34 && c.y > b.top - 34 && c.y < b.bottom + 34);
+  });
+  if (!spots.length) return false;
+  const s = spots[Math.floor(Math.random() * spots.length)];
+  const [HX, HY] = BIRD_HOME;
+  const dx = s.x - HX;
+  const dy = s.y - HY;
+  const face = dx < 0 ? -1 : 1;
+  const at = (x, y, sx, sy = 1, extra = '') => `translate(${x.toFixed(1)} ${y.toFixed(1)}) translate(${HX} ${HY}) scale(${sx} ${sy}) translate(${-HX} ${-HY})${extra}`;
+  const finish = () => { bird.removeAttribute('transform'); birdBusy = false; birdNext = performance.now() + 22000 + Math.random() * 16000; };
+  const fly = (from, to, sx, done) => {
+    const t0 = performance.now();
+    const step = (now) => {
+      if (!bird.isConnected) { birdBusy = false; return; }
+      const k = Math.min(1, (now - t0) / 1500);
+      const q = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
+      const flap = k < 1 ? 1 + Math.sin(now / 32) * 0.2 : 1;
+      bird.setAttribute('transform', at(from[0] + (to[0] - from[0]) * q, from[1] + (to[1] - from[1]) * q - Math.sin(Math.PI * k) * 60, sx, flap.toFixed(2)));
+      if (k < 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  };
+  birdBusy = true;
+  play('tweet');
+  fly([0, 0], [dx, dy], face, () => {
+    play('tweet');
+    // belisca as sementes umas vezes
+    let n = 0;
+    const peck = setInterval(() => {
+      n += 1;
+      if (!bird.isConnected) { clearInterval(peck); birdBusy = false; return; }
+      bird.setAttribute('transform', at(dx, dy, face, 1, n % 2 ? ` rotate(22 ${HX} ${HY + 9})` : ''));
+      if (n === 5) play('tweet');
+      if (n >= 12) {
+        clearInterval(peck);
+        if (G.room !== YARD || G.loc !== 'casa') { finish(); return; }
+        fly([dx, dy], [0, 0], -face, finish);
+      }
+    }, 600);
+  });
+  return true;
+}
+setInterval(() => {
+  if (!state || !pineBirdSpots(state.pine).length || performance.now() < birdNext) return;
+  if (!birdVisit()) birdNext = performance.now() + 4000;
+}, 3000);
+
 async function wrapFlow() {
   markNew('presente');
   if (G.loc !== 'casa') { toast('🎁 Os presentes ficam debaixo da árvore, na sala da nossa casa!'); return; }
@@ -2205,7 +2441,10 @@ async function decorFlow() {
     // v5.12: enfeite de trenó (presente do Papai Noel)
     trenoOrn: () => devAll() || !!state.unlocks.enfeiteTreno,
     trenoHint: () => '🎅 Este enfeite chega de presente do Papai Noel, na manhã de Natal!',
-    // v5.14: enfeite do Ossinho (presente dele na manhã de Natal, se a Vila já abriu)
+    // v5.13: enfeites que a Charllotte dá a cada 5 medalhas
+    prizeOrn: (d) => devAll() || !!state.unlocks[`premio${d.prize}`],
+    prizeHint: (d) => `🏅 Junte ${d.prize} medalhas e a Charllotte te dá este enfeite! Você já tem ${earnedCount()}.`,
+    // v5.15: enfeite do Ossinho (presente dele na manhã de Natal, se a Vila já abriu)
     ossOrn: () => devAll() || !!state.unlocks.enfeiteOssinho,
     ossHint: () => '🎃 Este enfeite é um presente do Ossinho, na manhã de Natal!',
     clientToSvg, play, toast, render: (i) => renderDecor(i),
@@ -2249,7 +2488,7 @@ function onOssinho(el) {
   play('bones');
   vibrate(15);
   if (giftIndexFor('ossinho') >= 0 && !G.camera) { setTimeout(() => deliverGift('ossinho'), 600); return; }
-  // v5.14: aula de Natal esperando
+  // v5.15: aula de Natal esperando
   if (vila && !G.camera && vila.lessonReady() && vila.ossRoom() === G.room) { setTimeout(() => vila.lessonFlow(), 350); return; }
   const h = G.h;
   let text = OSSINHO_LINES[Math.floor(Math.random() * OSSINHO_LINES.length)];
@@ -2257,6 +2496,7 @@ function onOssinho(el) {
   const [ox, oy] = OSS_AT[G.room] || OSS_AT[7];
   speechAt(`Ossinho: ${text}`, G.room * RW + ox, oy - 0.5 * 250, 44);
   speak(text, 'oss');
+  bumpStat('ossinho');
 }
 
 function onCat(id) {
@@ -2669,7 +2909,7 @@ function baseRoomActions(room) {
       A('desenhar', '🖍️', 'Desenhar', sp('desk')), A('ninar', '🎵', 'Ninar', toyA('soundbox'))];
     case 4: return [A('polo', '📞', 'Polo Norte', sp('monitorA')), A('ioga', '🧘', 'Ioga', sp('yoga')), A('musica', '🎧', 'Música', sp('headphones')),
       A('quadro', '✏️', 'Quadro', sp('whiteboard')), A('cadeira', '🪑', 'Cadeira', sp('chairA')), A('guias', '📚', 'Guias', sp('guides'))];
-    case 5: return [A('boneco', '☃️', 'Boneco', ac('snowman')), A('anjo', '👼', 'Anjo', ac('snowAngel')), A('treno', '🛷', 'Trenó', sp('sled'))];
+    case 5: return [A('boneco', '☃️', 'Boneco', () => snowFlow()), A('pinheiro', '🌲', 'Pinheiro', () => pineFlow()), A('anjo', '👼', 'Anjo', ac('snowAngel')), A('treno', '🛷', 'Trenó', sp('sled'))];
     case 6: return [A('pinball', '🎰', 'Pinball', () => pinballFlow()), A('bau', '🧳', 'Baú', ac('trunk')), A('telescopio', '🔭', 'Telescópio', sp('telescope')), A('cavalinho', '🐴', 'Cavalinho', sp('horse'))];
     case 7: return [A('abobora', '🎃', 'Abóbora', ac('carvePumpkin')), A('ossinho', '💀', 'Ossinho', () => {
       const o = svg.querySelector('.ossinho');
@@ -2792,6 +3032,12 @@ function bubbleAction(id) {
       const secs = playSong(id);
       floatLabel(`🎶 ${SONG_BOOK[id].name}`, hc.x, hc.y - 30);
       player.doAct('dance', { dur: Math.min(secs, 12) });
+      // v5.13 (surpresa "Dança dos ossinhos"): na Vila, o Ossinho dança junto (v5.15: no cômodo da Vila em que ele está)
+      if (locOf(G.room) === 'vila' && vila && vila.ossRoom() === G.room) {
+        const oss = svg.querySelector('.ossinho');
+        for (let i = 0; i < 8; i++) setTimeout(() => oss && boing(oss), i * 700);
+        bumpStat('ossDance');
+      }
       const notes = ['♪', '♫', '♬'];
       for (let i = 0; i < Math.floor(Math.min(secs, 12) / 0.7); i++) {
         setTimeout(() => { if (player && player.act === 'dance') { const p2 = headClient(); floatLabel(notes[i % 3], p2.x + (Math.random() - 0.5) * 80, p2.y); } }, i * 700);
@@ -2842,8 +3088,13 @@ function bubbleAction(id) {
       openBubble('faces');
       return null;
     default:
-      if (id.startsWith('sing:')) { if (acts) acts.sing(id.slice(5)); return null; }
-      if (id.startsWith('face:')) { if (acts) acts.face(id.slice(5)); return null; }
+      if (id.startsWith('sing:')) { if (acts) { acts.sing(id.slice(5)); markTried(id); } return null; }
+      if (id.startsWith('face:')) {
+        if (acts) { acts.face(id.slice(5)); markTried(id); }
+        // v5.13 (surpresa "Saúde!"): espirro com uma gatinha pertinho
+        if (id === 'face:sneeze' && cats && player && cats.list().some((c) => !c.away && Math.abs(c.x - player.x) < 260 && Math.floor(c.x / RW) === G.room)) setTimeout(() => bumpStat('sneezeCat'), 1800);
+        return null;
+      }
       if (id.startsWith('ctx:')) {
         const a = (G.ctx || []).find((x) => `ctx:${x.id}` === id);
         if (a) { play('tap'); a.run(); }
@@ -3197,9 +3448,10 @@ function startSpot(spot, el) {
     case 'dance': {
       const secs = spot.key === 'musicbox@0' ? songLength('joy') : playSong(spot.key.startsWith('ossinho') ? 'carol' : null);
       player.doAct('dance', { dur: Math.min(secs, 12), face: spot.face });
-      if (spot.key === 'ossinho@7') {
+      if (spot.key.startsWith('ossinho@')) {
         const oss = svg.querySelector('.ossinho');
         for (let i = 0; i < 8; i++) setTimeout(() => oss && boing(oss), i * 700);
+        bumpStat('ossDance');
       }
       break;
     }
@@ -3511,7 +3763,7 @@ async function travelTo(loc, opts = {}) {
   G.loc = loc;
   state.loc = loc;
   save();
-  // v5.14: na Vila ela chega no mapa de cima, no portal (o cenário de trás é a Praça)
+  // v5.15: na Vila ela chega no mapa de cima, no portal (o cenário de trás é a Praça)
   G.vroom = loc === 'vila' && opts.vroom ? opts.vroom : 7;
   G.room = LOC().start;
   G.playerPos = loc === 'vila' ? { x: G.room * RW + VILA_LAND[G.room], y: 486 } : { x: G.room * RW + 220, y: 478 };
@@ -3534,7 +3786,7 @@ async function travelTo(loc, opts = {}) {
     burst(pt.x, pt.y, ['✨', '🎃', '⭐', '🦇'], 16);
     if (loc !== 'vila') player.doAct('twirl');
   }
-  // v5.14: o mapa de cima da Vila abre na chegada (no modo dev, goTo de um lugar da Vila vai direto)
+  // v5.15: o mapa de cima da Vila abre na chegada (no modo dev, goTo de um lugar da Vila vai direto)
   if (loc === 'vila' && vila && !opts.vroom) vila.openMap({ arrive: true });
   const h = G.h;
   if (loc === 'vila') { /* o aviso "ela está por aqui" vem quando ela entra no lugar certo (vila.js) */ } else if (!G.found && locOf(h.room) === loc) setTimeout(() => toast('👀 Hmm... acho que a Charllotte está por aqui!', 3000), 900);
@@ -3544,7 +3796,7 @@ async function travelTo(loc, opts = {}) {
   checkMedals();
 }
 
-// v5.14: na Vila das Abóboras ela troca de lugar pelo mapa de cima (cada lugar é um cenário sozinho)
+// v5.15: na Vila das Abóboras ela troca de lugar pelo mapa de cima (cada lugar é um cenário sozinho)
 function enterVilaRoom(i) {
   if (G.loc !== 'vila' || !LOCATIONS.vila.rooms.includes(i)) return;
   closeBubble();
@@ -3645,7 +3897,7 @@ async function openCloset(who = 'eu', { create = false, cat: cat0 = null } = {})
     if (g.type === 'color') return `<button class="cl-sw ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" style="background:${it.c}" aria-label="${it.name}"></button>`;
     if (g.type === 'hair') return `<button class="cl-hair ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" aria-label="${it.name}">${headThumb(look, it.id)}</button>`;
     const icon = !has ? '🔒' : it.icon || (it.c ? `<i class="cl-dot" style="background:${it.c}"></i>` : '✨');
-    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : '🎁 Novidade'}</em>`}</button>`;
+    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : /^premio\d+$/.test(it.unlock || '') ? `🏅 ${it.unlock.slice(6)} medalhas` : '🎁 Novidade'}</em>`}</button>`;
   };
   const renderOpts = () => {
     if (tab === 'ch') {
@@ -3723,96 +3975,317 @@ const OFFICE = 4;
 const offX = (x) => OFFICE * RW + x;
 
 // ---- medalhas da criança (ficam penduradas no escritório, ao lado das do pai) ----
-const MEDALS = [
-  { id: 'primeira', icon: '⭐', name: 'Primeira descoberta', desc: 'Achar a Charllotte pela primeira vez', ok: () => foundCount() >= 1 },
-  { id: 'detetive', icon: '🔍', name: 'Detetive', desc: 'Achar a Charllotte 5 vezes', ok: () => foundCount() >= 5 },
-  { id: 'superDetetive', icon: '🕵️', name: 'Super detetive', desc: 'Achar a Charllotte 10 vezes', ok: () => foundCount() >= 10 },
-  { id: 'fotografa', icon: '📸', name: 'Fotógrafa', desc: 'Tirar uma foto perfeita (3 estrelas)', ok: () => Object.values(state.found).some((f) => f && f.stars >= 3) },
-  { id: 'arrumada', icon: '🧹', name: 'Casa arrumada', desc: 'Arrumar a bagunça 3 vezes', ok: () => Object.values(state.messDone).filter(Boolean).length >= 3 },
-  { id: 'chaveiro', icon: '🗝️', name: 'Chaveiro', desc: 'Juntar 10 chaves douradas', ok: () => totalKeys() >= 10 },
-  { id: 'gatas', icon: '🐱', name: 'Amiga das gatas', desc: 'Fazer 15 carinhos nas gatas', ok: () => (state.stats.pets || 0) >= 15 },
-  { id: 'artista', icon: '🎨', name: 'Artista', desc: 'Desenhar no quadro branco', ok: () => (state.stats.drawings || 0) >= 1 },
-  { id: 'viajante', icon: '✈️', name: 'Viajante', desc: 'Ganhar os 7 cartões-postais', ok: () => PLACES.every((pl) => state.postcards[pl.id]) },
-  { id: 'soneca', icon: '😴', name: 'Soneca', desc: 'Dormir com uma gatinha na cama', ok: () => (state.stats.naps || 0) >= 1 },
-  { id: 'capivara', icon: '🐾', name: 'Amiga das capivaras', desc: 'Fazer 5 carinhos nas capivaras da praia', ok: () => (state.stats.capy || 0) >= 5 },
-  { id: 'ciclista', icon: '🚲', name: 'Ciclista', desc: `Pegar ${BIKE_MEDAL_STARS} estrelinhas numa viagem de bike`, ok: () => (state.stats.bikeBest || 0) >= BIKE_MEDAL_STARS },
-  { id: 'baba', icon: '👶', name: 'Babá do Tomás', desc: 'Acalmar o Tomás 5 vezes', ok: () => (state.stats.calmTomas || 0) >= 5 },
-  { id: 'hashi', icon: '🥢', name: 'Mestre do hashi', desc: 'Pegar todas as peças no desafio do hashi', ok: () => (state.stats.hashiMaster || 0) >= 1 },
-  { id: 'pianista', icon: '🎹', name: 'Pianista', desc: 'Tocar uma música inteira no piano do quarto', ok: () => Object.keys(state.pianoDone || {}).length >= 1 },
-  { id: 'missoes', icon: '🎯', name: 'Elfa ajudante', desc: 'Cumprir 5 missões secretas', ok: () => Object.keys(state.missions || {}).length >= 5 },
-  { id: 'arvore', icon: '🎄', name: 'Árvore linda', desc: 'Enfeitar a árvore de Natal da sala', ok: () => (state.stats.tree || 0) >= 1 },
-  { id: 'noel', icon: '🎁', name: 'Ajudante do Noel', desc: 'Embrulhar e entregar 3 presentes', ok: () => (state.giftsGiven || []).length >= 3 },
-  { id: 'decoradora', icon: '🎨', name: 'Decoradora', desc: 'Colocar 10 enfeites no modo decorar', ok: () => (state.stats.decorPlaced || 0) >= 10 },
-  { id: 'baleia', icon: '🐋', name: 'Vi uma baleia!', desc: 'Tocar na baleia jubarte da ponte Rio-Niterói', ok: () => (state.stats.whales || 0) >= 1 },
-  { id: 'golfinhos', icon: '🐬', name: 'Amiga dos golfinhos', desc: 'Contar 10 golfinhos pela janela do carro', ok: () => (state.stats.dolphins || 0) >= 10 },
-  { id: 'bruxinha', icon: '🧪', name: 'Bruxinha', desc: 'Fazer 3 poções com a tia Mari', ok: () => (state.stats.pocoes || 0) >= 3 },
-  // v5.10: o Jack aparece com o desenho do jogo (cat), nunca emoji
-  { id: 'barraca', icon: '☕', name: 'Barraca de chá', desc: 'Servir chá para a família toda na casa da vó Silvana', ok: () => (state.stats.teaRounds || 0) >= 1 },
-  { id: 'amigaJack', cat: 'jack', icon: '⭐', name: 'Melhor amiga do Jack', desc: 'Brincar 10 vezes com o Jack (pena, bolinha ou petisco)', ok: () => (state.stats.jackPlays || 0) >= 10 },
-  { id: 'sonecaJack', cat: 'jack', pose: 'sleep', icon: '⭐', name: 'Soneca com o Jack', desc: 'Tirar uma soneca com o Jack', ok: () => (state.stats.jackNaps || 0) >= 1 },
-  { id: 'fantasma', icon: '👻', name: 'Caça-fantasmas', desc: 'Descobrir quem é o fantasma da casa da vó', ok: () => (state.stats.ghosts || 0) >= 1 },
-  // v5.11: pinball do sótão
-  { id: 'pinball', icon: '🎰', name: 'Pinball de Natal', desc: 'Jogar uma partida inteira de pinball no sótão', ok: () => (state.pinball.plays || 0) >= 1 },
-  { id: 'pinFoto', icon: '🖼️', name: 'Foto no pinball', desc: 'Achar e fotografar a Charllotte na mesa de pinball', ok: () => (state.pinball.fotos || 0) >= 1 },
-  { id: 'pinNevasca', icon: '❄️', name: 'Nevasca de bolinhas', desc: 'Acender as letras N-A-T-A-L no pinball', ok: () => (state.pinball.nevascas || 0) >= 1 },
-  // v5.12: noite de Natal
-  { id: 'treno', icon: '🛷', name: 'Vi o Papai Noel!', desc: 'Tocar no trenó do Papai Noel na noite de Natal', ok: () => (state.stats.sleighs || 0) >= 1 },
+// v5.13: o livrinho de medalhas tem uma página por lugar. Cada página fica num quadro do escritório:
+// o 1º ("MINHAS MEDALHAS", o de sempre) e o 2º ("AVENTURAS", na parede entre o armário e o quadro de viagens).
+const MEDAL_PAGES = [
+  { id: 'caca', icon: '🔍', name: 'Caça', board: 1 },
+  { id: 'casa', icon: '🏠', name: 'Casa', board: 1 },
+  { id: 'natal', icon: '🎄', name: 'Natal', board: 2 },
+  { id: 'praia', icon: '🏖️', name: 'Praia', board: 2 },
+  { id: 'lucia', icon: '🏢', name: 'Lúcia', board: 2 },
+  { id: 'vo', icon: '🏡', name: 'Vó', board: 2 },
+  { id: 'vila', icon: '🎃', name: 'Vila', board: 2 },
+  { id: 'surpresa', icon: '❓', name: 'Surpresas', board: 2 },
 ];
-// ícone da medalha em HTML (o Jack é o desenho do jogo, com a coleira de estrela)
-const medalIcon = (m) => (m.cat ? `<span class="gw-cat md-cat">${catPortrait(CATS.find((c) => c.id === m.cat), m.pose)}</span>` : m.icon);
+const pageOf = (m) => MEDAL_PAGES.find((p) => p.id === m.pg) || MEDAL_PAGES[1];
+// n() conta o que ela já fez e goal é a meta (dá a barrinha "7/10"). un = como a Charllotte conta o que falta
+// ("faltam 2 conchas"); nudge: false = ela não lembra dessa depois da foto (só anda um dia de cada vez).
+const medalGoal = (n, g) => ({ n, goal: g, ok: () => n() >= g });
+const statN = (name) => () => state.stats[name] || 0;
+const pinN = (name) => () => state.pinball[name] || 0;
+const threeStars = () => Object.values(state.found).filter((f) => f && f.stars >= 3).length;
+const triedN = (kind, list) => () => list.filter((x) => state.tried[`${kind}:${x.id}`]).length;
+const medalCount = () => MEDALS.filter((m) => m.id !== 'colecionadora' && state.medals[m.id]).length;
+const MEDALS = [
+  // 🔍 caça (o centro do jogo)
+  { id: 'primeira', icon: '⭐', name: 'Primeira descoberta', desc: 'Achar a Charllotte pela primeira vez', pg: 'caca', ...medalGoal(foundCount, 1) },
+  { id: 'detetive', icon: '🔍', name: 'Detetive', desc: 'Achar a Charllotte 5 vezes', pg: 'caca', ...medalGoal(foundCount, 5), un: ['vez', 'vezes'], nudge: false },
+  { id: 'superDetetive', icon: '🕵️', name: 'Super detetive', desc: 'Achar a Charllotte 10 vezes', pg: 'caca', ...medalGoal(foundCount, 10), un: ['vez', 'vezes'], nudge: false },
+  { id: 'natalInteiro', icon: '📅', name: 'Natal inteirinho', desc: `Achar a Charllotte nos ${TOTAL_DAYS} dias (os atrasados também valem)`, pg: 'caca', ...medalGoal(() => range(TOTAL_DAYS).filter(isFound).length, TOTAL_DAYS), un: ['dia', 'dias'], nudge: false },
+  { id: 'olhoAguia', icon: '🦅', name: 'Olho de águia', desc: 'Achar a Charllotte 5 vezes sem usar a dica 💡', pg: 'caca', ...medalGoal(statN('noHint'), 5), un: ['vez', 'vezes'], nudge: false },
+  { id: 'rapidinha', icon: '⚡', name: 'Rapidinha', desc: 'Achar a Charllotte em menos de 1 minuto', pg: 'caca', ...medalGoal(statN('fastFinds'), 1) },
+  { id: 'fotografa', icon: '📸', name: 'Fotógrafa', desc: 'Tirar uma foto perfeita (3 estrelas)', pg: 'caca', ...medalGoal(threeStars, 1) },
+  { id: 'fotoEstrela', icon: '🌟', name: 'Fotógrafa estrela', desc: 'Tirar 5 fotos perfeitas (3 estrelas)', pg: 'caca', ...medalGoal(threeStars, 5), lv: [5, 12, 20], un: ['foto perfeita', 'fotos perfeitas'], nudge: false },
+  { id: 'chaveiro', icon: '🗝️', name: 'Chaveiro', desc: 'Juntar 10 chaves douradas', pg: 'caca', ...medalGoal(totalKeys, 10), lv: [10, 25, 45], un: ['chave', 'chaves'] },
+  { id: 'cacaChaves', icon: '🔑', name: 'Caçadora de chaves', desc: 'Achar a chave dourada escondida 5 vezes', pg: 'caca', ...medalGoal(() => Object.values(state.keyFound).filter(Boolean).length, 5), un: ['chave escondida', 'chaves escondidas'], nudge: false },
+  { id: 'missoes', icon: '🎯', name: 'Elfa ajudante', desc: 'Cumprir 5 missões secretas', pg: 'caca', ...medalGoal(() => Object.keys(state.missions || {}).length, 5), un: ['missão', 'missões'], nudge: false },
+  { id: 'colecionadora', icon: '🏆', name: 'Colecionadora', desc: 'Juntar 10 medalhas', pg: 'caca', ...medalGoal(medalCount, 10), lv: [10, 25, 40], un: ['medalha', 'medalhas'] },
+  // 🏠 casa (o Jack aparece com o desenho do jogo, nunca emoji)
+  { id: 'arrumada', icon: '🧹', name: 'Casa arrumada', desc: 'Arrumar a bagunça 3 vezes', pg: 'casa', ...medalGoal(() => Object.values(state.messDone).filter(Boolean).length, 3), un: ['vez', 'vezes'], nudge: false },
+  { id: 'gatas', cats: ['cereja', 'amora'], icon: '🐱', name: 'Amiga das gatas', desc: 'Fazer 15 carinhos nas gatas', pg: 'casa', ...medalGoal(statN('pets'), 15), lv: [15, 40, 80], un: ['carinho', 'carinhos'] },
+  { id: 'soneca', icon: '😴', name: 'Soneca', desc: 'Dormir com uma gatinha na cama', pg: 'casa', ...medalGoal(statN('naps'), 1) },
+  { id: 'amigaJack', cat: 'jack', icon: '⭐', name: 'Melhor amiga do Jack', desc: 'Brincar 10 vezes com o Jack (pena, bolinha ou petisco)', pg: 'casa', ...medalGoal(statN('jackPlays'), 10), lv: [10, 25, 50], un: ['brincadeira', 'brincadeiras'] },
+  { id: 'sonecaJack', cat: 'jack', pose: 'sleep', icon: '⭐', name: 'Soneca com o Jack', desc: 'Tirar uma soneca com o Jack', pg: 'casa', ...medalGoal(statN('jackNaps'), 1) },
+  { id: 'confeiteira', icon: '🍪', name: 'Confeiteira', desc: 'Fazer biscoitos 5 vezes na cozinha', pg: 'casa', ...medalGoal(statN('cookies'), 5), un: ['fornada', 'fornadas'] },
+  { id: 'historia', icon: '📖', name: 'Hora da história', desc: 'Ouvir 3 historinhas antes de dormir', pg: 'casa', ...medalGoal(statN('stories'), 3), un: ['historinha', 'historinhas'] },
+  { id: 'pianista', icon: '🎹', name: 'Pianista', desc: 'Tocar uma música inteira no piano do quarto', pg: 'casa', ...medalGoal(() => Object.keys(state.pianoDone || {}).length, 1) },
+  { id: 'cantora', icon: '🎤', name: 'Cantora', desc: `Cantar as ${SING_SONGS.length} músicas de Natal`, pg: 'casa', ...medalGoal(triedN('sing', SING_SONGS), SING_SONGS.length), un: ['música', 'músicas'] },
+  { id: 'careteira', icon: '😜', name: 'Careteira', desc: `Fazer as ${FACES.length} caretas`, pg: 'casa', ...medalGoal(triedN('face', FACES), FACES.length), un: ['careta', 'caretas'] },
+  { id: 'acrobata', icon: '🤸', name: 'Acrobata', desc: 'Fazer 10 estrelas ou cambalhotas', pg: 'casa', ...medalGoal(statN('acro'), 10), un: ['acrobacia', 'acrobacias'] },
+  { id: 'artista', icon: '🎨', name: 'Artista', desc: 'Desenhar no quadro branco', pg: 'casa', ...medalGoal(statN('drawings'), 1) },
+  { id: 'viajante', icon: '✈️', name: 'Viajante', desc: 'Ganhar os 7 cartões-postais', pg: 'casa', ...medalGoal(() => PLACES.filter((pl) => state.postcards[pl.id]).length, PLACES.length), un: ['cartão-postal', 'cartões-postais'] },
+  { id: 'bau', icon: '🧳', name: 'Tesouros do baú', desc: 'Achar 5 tesouros no baú do sótão', pg: 'casa', ...medalGoal(statN('trunk'), 5), un: ['tesouro', 'tesouros'] },
+  { id: 'pinball', icon: '🎰', name: 'Pinball de Natal', desc: 'Jogar uma partida inteira de pinball no sótão', pg: 'casa', ...medalGoal(pinN('plays'), 1) },
+  { id: 'pinFoto', icon: '🖼️', name: 'Foto no pinball', desc: 'Achar e fotografar a Charllotte na mesa de pinball', pg: 'casa', ...medalGoal(pinN('fotos'), 1) },
+  { id: 'pinNevasca', icon: '❄️', name: 'Nevasca de bolinhas', desc: 'Acender as letras N-A-T-A-L no pinball', pg: 'casa', ...medalGoal(pinN('nevascas'), 1) },
+  // 🎄 natal
+  { id: 'arvore', icon: '🎄', name: 'Árvore linda', desc: 'Enfeitar a árvore de Natal da sala', pg: 'natal', ...medalGoal(statN('tree'), 1) },
+  { id: 'noel', icon: '🎁', name: 'Ajudante do Noel', desc: 'Embrulhar e entregar 3 presentes', pg: 'natal', ...medalGoal(() => (state.giftsGiven || []).length, 3), un: ['presente', 'presentes'] },
+  { id: 'decoradora', icon: '🎨', name: 'Decoradora', desc: 'Colocar 10 enfeites no modo decorar', pg: 'natal', ...medalGoal(statN('decorPlaced'), 10), lv: [10, 30, 60], un: ['enfeite', 'enfeites'] },
+  { id: 'treno', icon: '🛷', name: 'Vi o Papai Noel!', desc: 'Tocar no trenó do Papai Noel na noite de Natal', pg: 'natal', ...medalGoal(statN('sleighs'), 1) },
+  // v5.13: o boneco de neve e o pinheiro do quintal
+  { id: 'boneco', icon: '☃️', name: 'Boneco de neve', desc: 'Montar o seu boneco de neve no quintal', pg: 'natal', ...medalGoal(statN('snowBuilds'), 1) },
+  { id: 'pinheiro', icon: '🌲', name: 'Pinheiro enfeitado', desc: 'Enfeitar o pinheiro do quintal', pg: 'natal', ...medalGoal(statN('pine'), 1) },
+  // 🏖️ praia
+  { id: 'capivara', icon: '🐾', name: 'Amiga das capivaras', desc: 'Fazer 5 carinhos nas capivaras da praia', pg: 'praia', ...medalGoal(statN('capy'), 5), un: ['carinho', 'carinhos'] },
+  { id: 'capiEstrada', icon: '🚗', name: 'Capivaras na estrada', desc: 'Contar 10 capivaras na viagem de carro para a praia', pg: 'praia', ...medalGoal(statN('roadCapy'), 10), un: ['capivara', 'capivaras'] },
+  { id: 'conchas', icon: '🐚', name: 'Caça-conchas', desc: 'Achar 10 conchas na areia', pg: 'praia', ...medalGoal(statN('shells'), 10), un: ['concha', 'conchas'] },
+  { id: 'castelo', icon: '🏰', name: 'Castelo de areia', desc: 'Construir 3 castelos de areia', pg: 'praia', ...medalGoal(statN('castles'), 3), un: ['castelo', 'castelos'] },
+  { id: 'argolas', icon: '🛟', name: 'Mergulhadora', desc: 'Pegar as 5 argolas no fundo da piscina da praia', pg: 'praia', ...medalGoal(statN('rings'), 1) },
+  { id: 'sorvete', icon: '🍦', name: 'Sorveteria', desc: 'Montar 3 sorvetes', pg: 'praia', ...medalGoal(statN('icecream'), 3), un: ['sorvete', 'sorvetes'] },
+  { id: 'binoculo', icon: '🔭', name: 'Eu vejo, eu vejo', desc: 'Achar tudo pelo binóculo da Casa de Praia', pg: 'praia', ...medalGoal(statN('binoculars'), 1) },
+  // 🏢 casa da Lúcia
+  { id: 'ciclista', icon: '🚲', name: 'Ciclista', desc: `Pegar ${BIKE_MEDAL_STARS} estrelinhas numa viagem de bike`, pg: 'lucia', ...medalGoal(statN('bikeBest'), BIKE_MEDAL_STARS), un: ['estrelinha', 'estrelinhas'], nudge: false },
+  { id: 'baba', icon: '👶', name: 'Babá do Tomás', desc: 'Acalmar o Tomás 5 vezes', pg: 'lucia', ...medalGoal(statN('calmTomas'), 5), un: ['vez', 'vezes'] },
+  { id: 'hashi', icon: '🥢', name: 'Mestre do hashi', desc: 'Pegar todas as peças no desafio do hashi', pg: 'lucia', ...medalGoal(statN('hashiMaster'), 1) },
+  // 🏡 casa da vó Silvana
+  { id: 'baleia', icon: '🐋', name: 'Vi uma baleia!', desc: 'Tocar na baleia jubarte da ponte Rio-Niterói', pg: 'vo', ...medalGoal(statN('whales'), 1) },
+  { id: 'golfinhos', icon: '🐬', name: 'Amiga dos golfinhos', desc: 'Contar 10 golfinhos pela janela do carro', pg: 'vo', ...medalGoal(statN('dolphins'), 10), un: ['golfinho', 'golfinhos'] },
+  { id: 'torta', icon: '🥧', name: 'Provadora de tortas', desc: 'Provar 3 tortas da vó Silvana', pg: 'vo', ...medalGoal(statN('tortas'), 3), un: ['torta', 'tortas'] },
+  { id: 'jardineira', icon: '🌿', name: 'Jardineira', desc: 'Regar as plantas da vó 3 vezes', pg: 'vo', ...medalGoal(statN('plantas'), 3), un: ['vez', 'vezes'] },
+  { id: 'churrasco', icon: '🧀', name: 'Churrasco do vô', desc: 'Ganhar um queijo coalho no churrasco do vô', pg: 'vo', ...medalGoal(statN('queijo'), 1) },
+  { id: 'barraca', icon: '☕', name: 'Barraca de chá', desc: 'Servir chá para a família toda na casa da vó Silvana', pg: 'vo', ...medalGoal(statN('teaRounds'), 1) },
+  { id: 'bruxinha', icon: '🧪', name: 'Bruxinha', desc: 'Fazer 3 poções com a tia Mari', pg: 'vo', ...medalGoal(statN('pocoes'), 3), un: ['poção', 'poções'] },
+  { id: 'tchibum', icon: '🏊', name: 'Tchibum!', desc: 'Pular 3 vezes na piscina da vó', pg: 'vo', ...medalGoal(statN('svSwims'), 3), un: ['pulo', 'pulos'] },
+  { id: 'fantasma', icon: '👻', name: 'Caça-fantasmas', desc: 'Descobrir quem é o fantasma da casa da vó', pg: 'vo', ...medalGoal(statN('ghosts'), 1) },
+  // 🎃 vila (o Ossinho aparece com o desenho do jogo, nunca emoji)
+  { id: 'abobora', icon: '🎃', name: 'Escultora de abóboras', desc: 'Fazer 3 caras de abóbora na Vila', pg: 'vila', ...medalGoal(statN('pumpkins'), 3), un: ['abóbora', 'abóboras'] },
+  { id: 'ossinho', oss: true, icon: '⭐', name: 'Papo com o Ossinho', desc: 'Conversar 10 vezes com o Ossinho', pg: 'vila', ...medalGoal(statN('ossinho'), 10), un: ['conversa', 'conversas'] },
+  // ❓ surpresas: até ela conquistar, o livrinho só mostra a dica da Charllotte
+  { id: 'deuCerto', icon: '🍰', name: 'Deu certo!', desc: 'A torta da vó Silvana deu certo!', hint: 'A torta da vó quase nunca dá certo... mas um dia ela vai dar!', secret: true, pg: 'surpresa', ...medalGoal(statN('tortaCerta'), 1) },
+  { id: 'saude', icon: '🤧', name: 'Saúde!', desc: 'Espirrar pertinho de uma gatinha', hint: 'Atchim! O que será que as gatas acham de um espirro bem pertinho delas?', secret: true, pg: 'surpresa', ...medalGoal(statN('sneezeCat'), 1) },
+  { id: 'dancaOss', icon: '💃', name: 'Dança dos ossinhos', desc: 'Dançar com o Ossinho na Vila', hint: 'O Ossinho tem os ossos mais dançantes da Vila...', secret: true, pg: 'surpresa', ...medalGoal(statN('ossDance'), 1) },
+  { id: 'oiJack', cat: 'jack', icon: '⭐', name: 'Oi, Jack!', desc: 'Achar o Jack brilhando no céu estrelado', hint: 'Numa noite bem estrelada, olhe para o céu... tem alguém brilhando lá em cima.', secret: true, pg: 'surpresa', ...medalGoal(statN('jackStars'), 1) },
+  { id: 'abracos', icon: '🤗', name: 'Abraço de família', desc: 'Dar um abraço na casa da Lúcia e na casa da vó Silvana', hint: 'Abraço de família vale ouro... já abraçou todo mundo?', secret: true, pg: 'surpresa', ...medalGoal(() => (state.stats.hugLucia ? 1 : 0) + (state.stats.hugVo ? 1 : 0), 2), nudge: false },
+];
+// níveis: bronze (o 1º, quando ganha), prata e ouro. A medalha nunca desce de nível.
+const LV = [null, { name: 'bronze', icon: '🥉', col: '#CD7F32', dark: '#9C5A1E' }, { name: 'prata', icon: '🥈', col: '#C0C6CF', dark: '#8E96A3' }, { name: 'ouro', icon: '🥇', col: '#F2C14E', dark: '#C99400' }];
+const medalLevel = (m) => (!state.medals[m.id] ? 0 : !m.lv ? 1 : state.medalLv[m.id] || 1);
+const lvTag = (m) => (m.lv ? ` ${LV[medalLevel(m) || 1].icon}` : '');
+const earnedCount = () => MEDALS.filter((m) => state.medals[m.id]).length;
+// presentes da Charllotte a cada 5 medalhas (roupa no provador ou enfeite do modo decorar): state.unlocks.premio5, premio10...
+const MEDAL_PRIZES = [
+  { at: 5, icon: '🏅', name: 'Medalhão', decor: 'mdMedalhao' },
+  { at: 10, icon: '🌟', name: 'Tiara de estrelas' },
+  { at: 15, icon: '🏆', name: 'Troféu', decor: 'mdTrofeu' },
+  { at: 20, icon: '✨', name: 'Óculos dourados' },
+  { at: 25, icon: '🎗️', name: 'Fita de campeã', decor: 'mdFita' },
+  { at: 30, icon: '🌿', name: 'Coroa de louros' },
+  { at: 35, icon: '🥇', name: 'Pódio', decor: 'mdPodio' },
+  { at: 40, icon: '🏅', name: 'Pulseira de medalhinhas' },
+].map((pz) => ({ ...pz, key: `premio${pz.at}`, where: pz.decor ? 'É um enfeite novo do modo decorar 🎨' : 'Já está no provador 👗' }));
+// o desenho do presente (o enfeite de verdade; a roupa fica com o emoji)
+const prizeIcon = (pz) => {
+  const d = pz.decor && DECOR_PRIZES.find((x) => x.id === pz.decor);
+  return d ? `<svg class="mdp-svg" viewBox="${d.wide ? '-90 -45 180 90' : '-45 -45 90 90'}" aria-hidden="true">${d.svg}</svg>` : pz.icon;
+};
+// ícone da medalha em HTML (o Jack e o Ossinho são os desenhos do jogo; o Jack com a coleira de estrela)
+const OSS_MEDAL_VB = '-70 -72 140 170';
+// a Cereja e a Amora juntinhas (retratos do jogo lado a lado, a Amora na frente)
+const catsPairSVG = (ids) => `<svg viewBox="-70 -100 140 104" aria-hidden="true">${ids.map((id, i) => catPortrait(CATS.find((c) => c.id === id)).replace('<svg ', `<svg x="${i ? -20 : -70}" y="-100" width="90" height="104" `)).join('')}</svg>`;
+const medalIcon = (m) => (m.cats ? `<span class="gw-cat md-cat md-cats">${catsPairSVG(m.cats)}</span>`
+  : m.cat ? `<span class="gw-cat md-cat">${catPortrait(CATS.find((c) => c.id === m.cat), m.pose)}</span>`
+  : m.oss ? `<span class="gw-cat md-cat"><svg viewBox="${OSS_MEDAL_VB}" aria-hidden="true">${ossinhoHead()}</svg></span>` : m.icon);
+// o texto das falas (sem desenho): o nome com o emoji, quando tem
+const medalLabel = (m) => (m.cat || m.cats || m.oss ? m.name : `${m.icon} ${m.name}`);
 
 function bumpStat(name) {
   state.stats[name] = (state.stats[name] || 0) + 1;
   save();
   checkMedals();
 }
-
-function checkMedals() {
-  const fresh = MEDALS.filter((m) => !state.medals[m.id] && m.ok());
-  if (!fresh.length) return;
-  fresh.forEach((m) => { state.medals[m.id] = Date.now(); });
-  state.unlocks.medal = true;
+// coisas que ela fez pelo menos uma vez (cada música cantada, cada careta...)
+function markTried(key) {
+  if (state.tried[key]) return;
+  state.tried[key] = 1;
   save();
-  renderKidMedals();
-  fresh.forEach((m, i) => setTimeout(() => {
-    play('reward');
-    toast(`🏅 Nova medalha: <b>${medalIcon(m)} ${m.name}</b>!<br>Ela está pendurada no escritório.`, 3800);
-  }, 2400 + i * 4000));
+  checkMedals();
 }
 
+// marca as medalhas que ela já conquistou e ainda não estavam penduradas (a Colecionadora conta as outras, por isso 2 voltas),
+// sobe o nível das que têm bronze/prata/ouro e entrega os presentes de cada 5 medalhas. Devolve null se nada mudou.
+function awardMedals() {
+  const fresh = [];
+  const ups = [];
+  const prizes = [];
+  for (let pass = 0; pass < 2; pass++) {
+    MEDALS.forEach((m) => {
+      if (!state.medals[m.id] && m.ok()) { state.medals[m.id] = Date.now(); fresh.push(m); }
+    });
+  }
+  MEDALS.forEach((m) => {
+    if (!m.lv || !state.medals[m.id]) return;
+    const n = m.n();
+    const lv = m.lv.filter((t) => n >= t).length;
+    if (lv > (state.medalLv[m.id] || 1)) {
+      state.medalLv[m.id] = lv;
+      if (!fresh.includes(m)) ups.push(m);
+    }
+  });
+  const count = earnedCount();
+  MEDAL_PRIZES.forEach((pz) => {
+    if (count >= pz.at && !state.unlocks[pz.key]) { state.unlocks[pz.key] = true; prizes.push(pz); }
+  });
+  if (!fresh.length && !ups.length && !prizes.length) return null;
+  if (fresh.length) state.unlocks.medal = true;
+  save();
+  renderKidMedals();
+  return { fresh, ups, prizes };
+}
+const upLine = (m) => `${LV[medalLevel(m)].icon} A medalha <b>${medalIcon(m)} ${m.name}</b> virou de <b>${LV[medalLevel(m)].name}</b>!`;
+const prizeLine = (pz) => `🎁 ${pz.at} medalhas! A Charllotte te deu um presente: <b>${pz.icon} ${pz.name}</b><br>${pz.where}`;
+
+// no meio da brincadeira: um aviso para cada novidade (mais de 2 medalhas de uma vez viram um aviso só)
+function checkMedals() {
+  const res = awardMedals();
+  if (!res) return;
+  const msgs = [];
+  if (res.fresh.length > 2) msgs.push(['reward', `🏅 <b>${res.fresh.length} medalhas novas!</b> ${res.fresh.map(medalIcon).join(' ')}<br>Elas estão penduradas no escritório.`]);
+  else res.fresh.forEach((m) => msgs.push(['reward', `🏅 Nova medalha: <b>${medalIcon(m)} ${m.name}</b>${lvTag(m)}!<br>Ela está pendurada no escritório.`]));
+  res.ups.forEach((m) => msgs.push(['reward', upLine(m)]));
+  res.prizes.forEach((pz) => msgs.push(['gift', prizeLine(pz)]));
+  msgs.forEach(([sfx, html], i) => setTimeout(() => { play(sfx); toast(html, 3800); }, 2400 + i * 4000));
+}
+
+// v5.13: antes do bilhete do dia, o que ela já tinha conquistado (a Charllotte estava contando) chega numa festa só
+async function medalParty() {
+  const res = awardMedals();
+  if (!res) return;
+  const { fresh, ups, prizes } = res;
+  play('reward');
+  const one = fresh.length === 1;
+  const title = fresh.length ? (one ? 'Chegou uma medalha nova!' : `Chegaram ${fresh.length} medalhas!`) : 'Novidades nas suas medalhas!';
+  const card = (icon, name, sub = '', cls = '') => `<div class="mdp ${cls}"><span class="md-i">${icon}</span><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const lvSub = (m) => `${LV[medalLevel(m)].icon} ${LV[medalLevel(m)].name}`;
+  const a = await openModal(`<div class="medals md-party"><h2>🏅 ${title}</h2>
+    <p>${fresh.length ? (one ? 'Eu fiquei contando tudo o que você fez... e olha o que você ganhou!' : 'Eu fiquei contando tudo o que você já fez... e olha quantas medalhas você ganhou!') : 'Olha só o que aconteceu com as suas medalhas!'}</p>
+    ${fresh.length || ups.length ? `<div class="mdp-list">${fresh.map((m) => card(medalIcon(m), m.name, m.lv ? lvSub(m) : '')).join('')}${ups.map((m) => card(medalIcon(m), m.name, `virou de ${lvSub(m)}!`, 'up')).join('')}</div>` : ''}
+    ${prizes.length ? `<p class="mdp-gift">🎁 ${fresh.length || ups.length ? 'E por' : 'Por'} juntar medalhas, eu te dei ${prizes.length === 1 ? 'um presente' : `${prizes.length} presentes`}:</p>
+    <div class="mdp-list">${prizes.map((pz) => card(prizeIcon(pz), pz.name, pz.decor ? '🎨 modo decorar' : '👗 provador', 'prize')).join('')}</div>` : ''}
+    <p class="small">${fresh.length || ups.length ? `${fresh.length === 1 && !ups.length ? 'Ela já está pendurada' : 'Elas já estão penduradas'} no escritório. 🏠` : 'Os presentes já estão esperando por você. 💛'}</p>
+    <div class="row"><button class="big-btn grey" data-answer="book">📖 Ver minhas medalhas</button><button class="big-btn red" data-answer="ok">Oba!</button></div></div>`, 'wide');
+  const last = fresh[fresh.length - 1] || ups[ups.length - 1];
+  if (a === 'book') await openMedals(last ? pageOf(last).id : undefined);
+}
+
+// v5.13: depois da foto do dia, às vezes a Charllotte conta quanto falta para uma medalha (uma vez por dia)
+function medalNudge() {
+  const k = keyOf(G.day);
+  if (G.nudgeDay === k) return;
+  G.nudgeDay = k;
+  if (Math.random() < 0.4) return;
+  const near = [];
+  MEDALS.forEach((m) => {
+    if (!m.un || m.nudge === false || m.secret) return;
+    const lv = medalLevel(m);
+    const n = m.n();
+    if (!lv && m.goal > 1) near.push({ m, n, goal: m.goal, base: 0, end: '' });
+    else if (lv && m.lv && lv < 3) near.push({ m, n, goal: m.lv[lv], base: m.lv[lv - 1], end: ` virar de ${LV[lv + 1].name}` });
+  });
+  const list = near.filter((x) => x.n > x.base && x.n < x.goal && x.goal - x.n <= Math.max(2, Math.ceil((x.goal - x.base) * 0.3)))
+    .sort((x, y) => (x.goal - x.n) / (x.goal - x.base) - (y.goal - y.n) / (y.goal - y.base));
+  if (!list.length) return;
+  const { m, n, goal: g, end } = list[Math.floor(Math.random() * Math.min(2, list.length))];
+  const left = g - n;
+  const line = `Psiu! ${left === 1 ? 'Falta' : 'Faltam'} só ${left} ${m.un[left === 1 ? 0 : 1]} para a medalha ${medalLabel(m)}${end}!`;
+  speech(line);
+  if (state.readAloud !== false) speak(line);
+}
+
+// ---- os dois quadros do escritório ----
+// 1º quadro: 4 fileiras, 6 a 9 por fileira (cada vez um pouquinho menores). 2º quadro: estreito e alto, 5 por fileira.
+const MEDAL_BOARDS = [
+  { board: 1, sel: '.kid-medals', x0: 520, y0: 160, w: 77, rows: 4, minPer: 6, rowH: 33, rib: 1 },
+  { board: 2, sel: '.kid-medals2', x0: 197, y0: 82, w: 50, rows: 7, minPer: 5, rowH: 28.5, rib: 0.86 },
+];
 function renderKidMedals() {
-  const g = svg.querySelector('.kid-medals');
-  if (!g) return;
   const cols = ['#2E5BD6', '#E0213B', '#1FA35A', '#FFD23F', '#A882E8'];
-  // sempre em 4 fileiras: até 24 medalhas, 6 por fileira; até 28, 7; com mais, 8 (cada vez um pouquinho menores)
-  const per = MEDALS.length > 28 ? 8 : MEDALS.length > 24 ? 7 : 6;
-  const k = { 6: 1, 7: 0.86, 8: 0.74 }[per];
-  const gap = { 6: 14.5, 7: 12.6, 8: 11 }[per];
-  g.innerHTML = MEDALS.map((m, i) => {
-    const x = 520 + (i % per) * gap;
-    const y = 160 + Math.floor(i / per) * 33;
-    const got = state.medals[m.id];
-    return `<circle cx="${x}" cy="${y}" r="1.6" fill="#8C5A3C"/>` + (got ? `<g class="kid-medal"><path d="M${x - 4} ${y} L${x} ${y + 16} L${x + 4} ${y} Z" fill="${cols[i % 5]}"/>
-      <circle cx="${x}" cy="${y + 22}" r="${7.5 * k}" fill="#F2C14E" stroke="#C99400" stroke-width="1.2"/>${m.cat ? medalCatSVG(m, x, y + 22, k) : `<text x="${x}" y="${y + 25.2}" font-size="${8 * k}" text-anchor="middle">${m.icon}</text>`}</g>` : '');
-  }).join('');
+  MEDAL_BOARDS.forEach((B) => {
+    const g = svg.querySelector(B.sel);
+    if (!g) return;
+    const list = MEDALS.filter((m) => pageOf(m).board === B.board);
+    const per = Math.max(B.minPer, Math.ceil(list.length / B.rows));
+    const gap = Math.min(14.5, B.w / (per - 1));
+    const k = Math.min(1, gap / 14.5);
+    const rh = B.rowH * (Math.ceil(list.length / per) > B.rows ? B.rows / Math.ceil(list.length / per) : 1);
+    g.innerHTML = list.map((m, i) => {
+      const x = B.x0 + (i % per) * gap;
+      const y = B.y0 + Math.floor(i / per) * rh;
+      const got = state.medals[m.id];
+      const my = y + 22 * B.rib;
+      return `<circle cx="${x}" cy="${y}" r="1.6" fill="#8C5A3C"/>` + (got ? `<g class="kid-medal"><path d="M${x - 4 * B.rib} ${y} L${x} ${y + 16 * B.rib} L${x + 4 * B.rib} ${y} Z" fill="${cols[i % 5]}"/>
+      <circle cx="${x}" cy="${my}" r="${7.5 * k}" fill="${LV[m.lv ? medalLevel(m) : 3].col}" stroke="${LV[m.lv ? medalLevel(m) : 3].dark}" stroke-width="1.2"/>${m.cat || m.cats ? medalCatSVG(m, x, my, k) : m.oss ? medalOssSVG(x, my, k) : `<text x="${x}" y="${my + 3.2 * k}" font-size="${8 * k}" text-anchor="middle">${m.icon}</text>`}</g>` : '');
+    }).join('');
+  });
 }
 
 // o Jack dentro da medalha pendurada no escritório (SVG dentro do SVG da casa)
 function medalCatSVG(m, cx, cy, k = 1) {
+  if (m.cats) return catsPairSVG(m.cats).replace('<svg ', `<svg x="${cx - 7 * k}" y="${cy - 5.7 * k}" width="${14 * k}" height="${10.4 * k}" pointer-events="none" `);
   const w = (m.pose === 'sleep' ? 13 : 11) * k;
   const h = (m.pose === 'sleep' ? 9 : 13) * k;
   return catPortrait(CATS.find((c) => c.id === m.cat), m.pose).replace('<svg ', `<svg x="${cx - w / 2}" y="${cy - h / 2 - 0.5}" width="${w}" height="${h}" pointer-events="none" `);
 }
+// a carinha do Ossinho dentro da medalha
+function medalOssSVG(cx, cy, k = 1) {
+  return `<g transform="translate(${cx} ${cy - 0.8 * k}) scale(${0.058 * k})" pointer-events="none">${ossinhoHead()}</g>`;
+}
 
-function openMedals() {
-  const n = MEDALS.filter((m) => state.medals[m.id]).length;
-  return openModal(`<div class="medals"><h2>🏅 Medalhas de ${esc(nome())} <span class="pill">${n}/${MEDALS.length}</span></h2>
-    <div class="md-grid">${MEDALS.map((m) => {
-      const got = state.medals[m.id];
-      return `<div class="md ${got ? 'got' : ''}"><span class="md-i">${got ? medalIcon(m) : '🔒'}</span><b>${m.name}</b><small>${m.desc}</small></div>`;
-    }).join('')}</div>
-    <p class="small">Com a primeira medalha, você pode usar uma medalha de ouro no provador 👗</p>
+// ---- livrinho de medalhas: uma página por lugar, com a barrinha do quanto falta ----
+function openMedals(pg) {
+  const total = MEDALS.filter((m) => state.medals[m.id]).length;
+  let tab = MEDAL_PAGES.some((p) => p.id === pg) ? pg : G.medalTab || MEDAL_PAGES[0].id;
+  const tabsHTML = () => MEDAL_PAGES.map((p) => {
+    const list = MEDALS.filter((m) => m.pg === p.id);
+    const got = list.filter((m) => state.medals[m.id]).length;
+    return `<button class="mb-tab ${p.id === tab ? 'on' : ''} ${got === list.length ? 'full' : ''}" data-pg="${p.id}"><span>${p.icon}</span><b>${p.name}</b><small>${got === list.length ? '⭐' : `${got}/${list.length}`}</small></button>`;
+  }).join('');
+  const barHTML = (n, g) => `<i class="md-bar"><i style="width:${Math.round((Math.min(n, g) / g) * 100)}%"></i></i><em>${Math.min(n, g)}/${g}</em>`;
+  const card = (m) => {
+    const got = state.medals[m.id];
+    if (m.secret && !got) return `<div class="md secret"><span class="md-i">❓</span><b>Surpresa!</b><small>${m.hint}</small></div>`;
+    const lv = medalLevel(m);
+    let extra = '';
+    if (!got && m.goal > 1) extra = barHTML(m.n(), m.goal);
+    else if (got && m.lv) {
+      extra = `<em class="md-lv lv${lv}">${LV[lv].icon} ${LV[lv].name}</em>`;
+      if (lv < 3) extra += barHTML(m.n(), m.lv[lv]);
+    }
+    return `<div class="md ${got ? 'got' : ''} ${got && m.lv ? `lv${lv}` : ''}"><span class="md-i">${got ? medalIcon(m) : '🔒'}</span><b>${m.name}</b><small>${m.desc}</small>${extra}</div>`;
+  };
+  const count = earnedCount();
+  const nextPrize = MEDAL_PRIZES.find((pz) => !state.unlocks[pz.key]);
+  const footer = !count ? 'Com a primeira medalha, você pode usar uma medalha de ouro no provador 👗'
+    : nextPrize ? `🎁 Com <b>${nextPrize.at} medalhas</b>, a Charllotte te dá: <b>${nextPrize.icon} ${nextPrize.name}</b> (${nextPrize.at - count === 1 ? 'falta 1' : `faltam ${nextPrize.at - count}`})`
+      : '🎁 Você já ganhou todos os presentes das medalhas! 🌟';
+  const gridHTML = () => MEDALS.filter((m) => m.pg === tab).map(card).join('');
+  const pr = openModal(`<div class="medals mbook"><h2>🏅 Medalhas de ${esc(nome())} <span class="pill">${total}/${MEDALS.length}</span></h2>
+    <div class="mb-tabs">${tabsHTML()}</div>
+    <div class="md-grid">${gridHTML()}</div>
+    <p class="small mb-foot">${footer}</p>
     <button class="big-btn red" data-answer="ok">Fechar</button></div>`, 'wide');
+  const root = $('#modal-card');
+  const bindTabs = () => root.querySelectorAll('.mb-tab').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.pg === tab) return;
+    play('page');
+    tab = b.dataset.pg;
+    G.medalTab = tab;
+    root.querySelector('.mb-tabs').innerHTML = tabsHTML();
+    root.querySelector('.md-grid').innerHTML = gridHTML();
+    bindTabs();
+  }));
+  bindTabs();
+  return pr;
 }
 
 // ---- quadro branco: a Charllotte deixa a pista do dia; a criança desenha ----
@@ -4136,7 +4609,7 @@ acts = initActs({
 });
 lucia = initLucia({
   svg, state, save, get G() { return G; }, player: () => player, play, playSong, stopSong, floatLabel, burst, toast, speechAt, svgToClient, clientToSvg,
-  actorsLayer, headClient, checkMedals, closeBubble, bubbleAt, openCloset, openModal, addOverlaySVG, isNew, markNew,
+  actorsLayer, headClient, checkMedals, bumpStat, closeBubble, bubbleAt, openCloset, openModal, addOverlaySVG, isNew, markNew,
   giftFor: (who) => giftIndexFor(who) >= 0, deliverGift: (who) => deliverGift(who),
   flash: () => { const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); },
   goSpot: (name, room) => { const s = spotFor(name, room); if (s) goSpot(s); },
@@ -4162,7 +4635,7 @@ silvana = initSilvana({
   ],
 });
 
-// ---------------- VILA DAS ABÓBORAS (v5.14) ----------------
+// ---------------- VILA DAS ABÓBORAS (v5.15) ----------------
 vila = initVila({
   svg, get state() { return state; }, save, get G() { return G; }, player: () => player, play, toast, floatLabel, burst, openModal, closeModal,
   svgToClient, speechAt, clearSpeech, closeBubble, bumpStat, checkMedals, rebuildScene, actorsLayer, depthSort, headClient, hideX,
@@ -4402,6 +4875,7 @@ async function saveFlow(blob, stars) {
   // a missão secreta do dia aparece uma vez, logo depois da primeira foto guardada
   if (missionOpen(G.day) && !(state.missionSeen || {})[k]) await showMission(G.day, true);
   if (next === 'album') renderAlbum();
+  else setTimeout(() => { if (!G.camera && $('#modal').classList.contains('hidden') && !$('#game').classList.contains('hidden')) medalNudge(); }, 2200);
 }
 
 // ---------------- missões do mundo real (v5.7) ----------------
@@ -4860,10 +5334,11 @@ if (DEV_MODE) {
     silvana: () => silvana,
     vila: () => vila, enterVilaRoom,
     natal: () => natal, natalClocks: CLOCKS, natalDay: (d) => (dayOnDate(d, 11, 24) ? '🌙' : dayOnDate(d, 11, 25) ? '🎄' : ''),
+    snowFlow, pineFlow, birdVisit, birdSpots: () => pineBirdSpots(state.pine).length,
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get vila() { return vila; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, toast, pinballFlow };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get vila() { return vila; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 

@@ -63,7 +63,7 @@ const PRESENTS = [
   { id: 'papai', unlock: 'natal', g: { box: 'quad', paper: 'red', ribbon: '#F2C14E' } },
   { id: 'jack', unlock: 'estrelaJack', g: { box: 'alta', paper: 'blue', ribbon: '#F2C14E' }, sky: true },
   { id: 'treno', unlock: 'enfeiteTreno', g: { box: 'comp', paper: 'green', ribbon: '#E0213B' } },
-  // v5.14: o presente do Ossinho (só se a Vila das Abóboras já abriu)
+  // v5.15: o presente do Ossinho (só se a Vila das Abóboras já abriu)
   { id: 'ossinho', unlock: 'enfeiteOssinho', g: { box: 'quad', paper: 'purple', ribbon: '#FF8C1A' }, oss: true },
 ];
 const SLOTS = { papai: [-70, 2, 0.62], jack: [0, 8, 0.7], treno: [76, 4, 0.58], ossinho: [-150, 10, 0.55] };

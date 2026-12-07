@@ -349,7 +349,7 @@ export const HARD_HIDEOUTS = [
     letter: 'Charada: no seu quarto, me escondi numa fileira colorida de livros. Olhe beeem!', riddle: 'Charada: perto de um ventiladorzinho e de uma luminária azul, tem uma fileira de histórias em pé, de todas as cores. Virei uma delas! 📚', caption: 'Entre os livros do quarto', found: 'Achou! Eu estava lendo um livro de elfos!' },
 ];
 
-// v5.14: os esconderijos novos da Vila entram no FIM (os índices salvos r0, r1... não mudam)
+// v5.15: os esconderijos novos da Vila entram no FIM (os índices salvos r0, r1... não mudam)
 export const REMIX_POOL = [...HIDEOUTS.slice(0, TOTAL_DAYS - 1), ...Object.values(BACKUPS), ...VILA_HIDEOUTS, ...EXTRA_HIDEOUTS, ...HARD_HIDEOUTS, ...VILA_MORE_HIDEOUTS];
 // dias da aventura que usam um esconderijo difícil (Dia 4, 6, 8... até o Dia 22)
 export const isHardDay = (d) => d >= 3 && d <= 21 && d % 2 === 1;

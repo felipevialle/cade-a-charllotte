@@ -98,9 +98,43 @@ export const DECOR_SPECIALS = ['🦌', '🎅', '🍭', '🐍', '🧸', '🦄', '
 export const DECOR_PIN = { id: 'spPin', name: 'Pinball', special: true, pin: true, hit: 40, svg: pinballOrnSVG() };
 // v5.12: o enfeite de trenó, presente do Papai Noel na manhã de Natal
 export const DECOR_TRENO = { id: 'spTreno', name: 'Trenó', special: true, xmas: true, wide: true, hit: 44, svg: trenoOrnSVG() };
-// v5.14: o enfeite do Ossinho, presente dele na manhã de Natal (se a Vila já abriu)
+// v5.13: presentes da Charllotte por juntar medalhas (5, 15, 25 e 35 medalhas); prize = quantas medalhas
+function medalOrn(x, y, rr, col = '#F2C14E', dark = '#C99400', rib = ['#2E5BD6', '#E0213B']) {
+  return p(`M${x - rr * 0.55} ${y - rr * 2.1} L${x - rr * 0.1} ${y - rr * 0.6} L${x + rr * 0.1} ${y - rr * 0.6} L${x - rr * 0.15} ${y - rr * 2.1} Z`, rib[0]) +
+    p(`M${x + rr * 0.55} ${y - rr * 2.1} L${x + rr * 0.1} ${y - rr * 0.6} L${x - rr * 0.1} ${y - rr * 0.6} L${x + rr * 0.15} ${y - rr * 2.1} Z`, rib[1]) +
+    c(x, y, rr, col, `stroke="${dark}" stroke-width="${(rr / 7).toFixed(1)}"`) + p(starPath(x, y, rr * 0.55, rr * 0.23), dark, 'opacity=".55"') + c(x - rr * 0.35, y - rr * 0.35, rr * 0.18, '#fff', 'opacity=".7"');
+}
+function podium() {
+  return r(-36, -4, 24, 30, '#C0C6CF', 3) + r(-12, -18, 24, 44, '#F2C14E', 3) + r(12, 6, 24, 20, '#CD7F32', 3) + r(-38, 24, 76, 6, '#8C5A3C', 2) +
+    `<text x="-24" y="16" font-size="15" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif">2</text>` +
+    `<text x="0" y="6" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif">1</text>` +
+    `<text x="24" y="21" font-size="13" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif">3</text>` +
+    p(starPath(0, -30, 10, 4.2), '#FFD23F', 'stroke="#F2A900" stroke-width="2" stroke-linejoin="round"');
+}
+function medalBunting() {
+  const a = [-80, -16];
+  const b = [0, 10];
+  const d = [80, -16];
+  let s = ln(`M${a} Q${b} ${d}`, '#8C5A3C', 2);
+  const cols = [['#CD7F32', '#9C5A1E'], ['#F2C14E', '#C99400'], ['#C0C6CF', '#8E96A3']];
+  for (let i = 0; i < 6; i++) {
+    const [x, y] = quad(a, b, d, (i + 0.5) / 6);
+    const [col, dark] = cols[i % 3];
+    s += medalOrn(+x.toFixed(1), +(y + 15).toFixed(1), 7, col, dark, i % 2 ? ['#E0213B', '#2E5BD6'] : ['#2FA35F', '#F2C14E']);
+  }
+  return s;
+}
+export const DECOR_PRIZES = [
+  { id: 'mdMedalhao', name: 'Medalhão', prize: 5, special: true, hit: 34, svg: medalOrn(0, 10, 22) },
+  { id: 'mdTrofeu', name: 'Troféu', prize: 15, special: true, hit: 34, svg: p('M-20 -28 L20 -28 Q20 6 0 10 Q-20 6 -20 -28 Z', '#F2C14E', 'stroke="#C99400" stroke-width="2.5"') +
+    ln('M-20 -22 Q-34 -22 -30 -8 Q-27 2 -14 2 M20 -22 Q34 -22 30 -8 Q27 2 14 2', '#E0A21B', 4) + r(-4, 9, 8, 12, '#E0A21B') + r(-15, 20, 30, 10, '#8C5A3C', 3) +
+    r(-9, 23, 18, 4, '#F2C14E', 1) + p(starPath(0, -12, 8, 3.4), '#FFF1B8') + e(-11, -20, 3, 6, '#fff', 'opacity=".5"') },
+  { id: 'mdFita', name: 'Fita de campeã', prize: 25, special: true, wide: true, hit: 60, svg: medalBunting() },
+  { id: 'mdPodio', name: 'Pódio', prize: 35, special: true, hit: 38, svg: podium() },
+];
+// v5.15: o enfeite do Ossinho, presente dele na manhã de Natal (se a Vila já abriu)
 export const DECOR_OSS = { id: 'spOss', name: 'Ossinho', special: true, oss: true, hit: 40, svg: ossOrnSVG() };
-const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO, DECOR_OSS];
+const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO, DECOR_OSS, ...DECOR_PRIZES];
 const byId = (id) => ALL.find((d) => d.id === id);
 export const MAX_DECOR = 20;
 
@@ -156,20 +190,30 @@ export function openDecorMode(api) {
       const n = api.specials();
       const trenoOk = !!(api.trenoOrn && api.trenoOrn());
       const ossOk = !!(api.ossOrn && api.ossOrn());
+      const prizeOk = (d) => !!(api.prizeOrn && api.prizeOrn(d));
       // os presentes de Natal (trenó e Ossinho), quando liberados, vêm primeiro (o índice das missões continua o mesmo)
       const items = (tab === 'orn' ? DECOR_ITEMS : [...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO, DECOR_OSS]).map((d, i) => [d, i]);
       if (tab !== 'orn') {
         const front = items.filter(([d]) => (d.xmas && trenoOk) || (d.oss && ossOk));
         const rest = items.filter((it) => !front.includes(it));
         items.splice(0, items.length, ...front, ...rest);
+        // v5.13: os presentes das medalhas que ela já ganhou vêm primeiro; os que faltam, no fim
+        const got = DECOR_PRIZES.filter(prizeOk);
+        items.unshift(...got.map((d) => [d, -1]));
+        items.push(...DECOR_PRIZES.filter((d) => !prizeOk(d)).map((d) => [d, -1]));
       }
       $('.dc-items').innerHTML = items.map(([d, i]) => {
-        const locked = d.special && (d.pin ? !(api.pinOrn && api.pinOrn()) : d.xmas ? !trenoOk : d.oss ? !ossOk : i >= n);
+        const locked = d.special && (d.prize ? !prizeOk(d) : d.pin ? !(api.pinOrn && api.pinOrn()) : d.xmas ? !trenoOk : d.oss ? !ossOk : i >= n);
         const vb = d.wide ? '-90 -45 180 90' : '-45 -45 90 90';
-        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.pin ? '🎰 Pinball' : d.xmas ? '🎅 Natal' : d.oss ? '🎃 Natal' : `Missão ${i + 1}`) : d.name}</small></button>`;
+        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.prize ? `🏅 ${d.prize} medalhas` : d.pin ? '🎰 Pinball' : d.xmas ? '🎅 Natal' : d.oss ? '🎃 Natal' : `Missão ${i + 1}`) : d.name}</small></button>`;
       }).join('');
       $('.dc-items').querySelectorAll('.dc-it').forEach((b) => b.addEventListener('click', () => {
-        if (b.classList.contains('locked')) { api.play('locked'); api.toast(b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : b.dataset.id === DECOR_TRENO.id && api.trenoHint ? api.trenoHint() : b.dataset.id === DECOR_OSS.id && api.ossHint ? api.ossHint() : api.specialHint(), 3800); return; }
+        if (b.classList.contains('locked')) {
+          api.play('locked');
+          const pz = DECOR_PRIZES.find((d) => d.id === b.dataset.id);
+          api.toast(pz && api.prizeHint ? api.prizeHint(pz) : b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : b.dataset.id === DECOR_TRENO.id && api.trenoHint ? api.trenoHint() : b.dataset.id === DECOR_OSS.id && api.ossHint ? api.ossHint() : api.specialHint(), 3800);
+          return;
+        }
         add(b.dataset.id);
       }));
     }

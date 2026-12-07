@@ -35,7 +35,7 @@ const seqOf = (song) => song.notes.trim().split(/\s+/).map((tok) => {
 
 // abre o piano grande; done = { [id]: true } das músicas que ela já tocou inteiras
 // devolve a lista das músicas que ela terminou nesta vez
-// v5.14: o mesmo "toque junto" vira o xilofone de ossinhos do Coreto da Vila (title, cls, voice = som da tecla, band = enfeite no topo)
+// v5.15: o mesmo "toque junto" vira o xilofone de ossinhos do Coreto da Vila (title, cls, voice = som da tecla, band = enfeite no topo)
 export function openPianoLesson({ done = {}, onKey = () => {}, sfx = () => {}, title = '🎹 Aprender música', cls = '', voice = null, band = '', onWin = () => {} } = {}) {
   const note = voice || playNote;
   return new Promise((resolve) => {

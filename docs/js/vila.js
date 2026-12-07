@@ -1,4 +1,4 @@
-// Vila das Abóboras (v5.14): mapa de cima, aulas de Natal do Ossinho, oficina de brinquedos, Morro Caracol,
+// Vila das Abóboras (v5.15): mapa de cima, aulas de Natal do Ossinho, oficina de brinquedos, Morro Caracol,
 // morceguinhos travessos, a Lanterninha (cobrinha da Vila) e o xilofone de ossinhos do Coreto.
 // Inspirado no CLIMA de um mundo de Halloween descobrindo o Natal. Tudo aqui é original do jogo.
 import { KIT, RW, locOf } from './art.js';
@@ -546,7 +546,7 @@ export function initVila(api) {
     const cat = (api.cats() ? api.cats().list() : []).find((k) => !k.special && k.x < 7 * RW && api.roomOpen(Math.floor(k.x / RW)));
     if (cat) {
       const cx = cat.x - Math.floor(cat.x / RW) * RW;
-      stops.push({ room: Math.floor(cat.x / RW), x: cx > 550 ? cx - 140 : cx + 140, line: `O que é isso?! Um bichinho peludo que faz miau! Oi, ${cat.name || 'gatinha'}! 🐱`, sfx: 'meow' });
+      stops.push({ room: Math.floor(cat.x / RW), x: cx > 550 ? cx - 140 : cx + 140, line: `O que é isso?! Um bichinho peludo que faz miau! Oi, ${cat.name || 'gatinha'}! 💕`, sfx: 'meow' });
     }
     if (api.roomOpen(5)) stops.push({ room: 5, x: 560, line: 'Um boneco de neve! Igual ao que a gente fez lá no Morro Caracol! ⛄' });
     if (api.jackHere()) stops.push({ room: SALA, x: 640, line: 'E olha lá no céu estrelado: aquela estrela que brilha mais forte é o Jack, mostrando o caminho para o Papai Noel! ⭐💛' });

@@ -144,6 +144,9 @@ export const HEADWEAR = [
   { id: 'fone', name: 'Fone de ouvido', icon: '🎧', unlock: 'fone' },
   { id: 'palha', name: 'Chapéu de palha', icon: '👒', unlock: 'palha' },
   { id: 'touca', name: 'Touca de dormir', icon: '🌙', unlock: 'natal' },
+  // v5.13: presentes da Charllotte por juntar medalhas (10 e 30 medalhas)
+  { id: 'tiaraEstrelas', name: 'Tiara de estrelas', icon: '🌟', unlock: 'premio10' },
+  { id: 'louros', name: 'Coroa de louros', icon: '🌿', unlock: 'premio30' },
 ];
 export const EARS = [
   { id: 'normal', name: 'Orelhas normais', icon: '👂', free: true },
@@ -155,6 +158,7 @@ export const GLASSES = [
   { id: 'coracao', name: 'Óculos de coração', icon: '😍', free: true },
   { id: 'estrela', name: 'Óculos de estrela', icon: '🤩', nov: 'glasses' },
   { id: 'sol', name: 'Óculos de sol', icon: '🕶️', free: true },
+  { id: 'dourados', name: 'Óculos dourados', icon: '✨', unlock: 'premio20' }, // v5.13: 20 medalhas
 ];
 export const NECK = [
   { id: 'nenhum', name: 'Nada', icon: '✖️', free: true },
@@ -169,6 +173,7 @@ export const WRIST = [
   { id: 'relogio', name: 'Relógio rosa', icon: '⌚', free: true },
   { id: 'pulseira', name: 'Pulseira de miçangas', icon: '📿', free: true },
   { id: 'boiaBraco', name: 'Boia de braço', icon: '🛟', free: true },
+  { id: 'medalhinhas', name: 'Pulseira de medalhinhas', icon: '🏅', unlock: 'premio40' }, // v5.13: 40 medalhas
 ];
 
 // visual inicial: inspirado nas fotos (cabelo castanho claro comprido, olhos castanhos,
@@ -424,6 +429,36 @@ function headwear(id) {
       P('M-48 -200 C-30 -214 30 -214 48 -200 L48 -188 C30 -200 -30 -200 -48 -188 Z', '#EEF2FF') +
       P(star(-80, -164, 11, 5), '#FFD23F', 'stroke="#F2A900" stroke-width="1.8" stroke-linejoin="round"');
     case 'lacoPresente': return `<g transform="translate(0 -226)">${P('M0 0 C-30 -24 -40 4 -32 12 C-24 18 -8 8 0 0 Z', '#D9263D')}${P('M0 0 C30 -24 40 4 32 12 C24 18 8 8 0 0 Z', '#D9263D')}${P('M-4 2 L-14 22 L-6 20 Z M4 2 L14 22 L6 20 Z', '#B01E31')}${C(0, 1, 7, '#F2C14E')}</g>`;
+    // v5.13: tiara dourada com 3 estrelas (10 medalhas) e coroa de louros dourada (30 medalhas)
+    case 'tiaraEstrelas': return L('M-42 -186 C-38 -222 38 -222 42 -186', '#F2C14E', 5.5) + L('M-36 -203 C-24 -218 24 -218 36 -203', '#FFF1B8', 1.6, 'opacity=".8"') +
+      P(star(-25, -214, 8, 3.4), '#FFD23F', 'stroke="#E0A800" stroke-width="1.4" stroke-linejoin="round"') +
+      P(star(0, -226, 11, 4.6), '#FFD23F', 'stroke="#E0A800" stroke-width="1.6" stroke-linejoin="round"') +
+      P(star(25, -214, 8, 3.4), '#FFD23F', 'stroke="#E0A800" stroke-width="1.4" stroke-linejoin="round"') + C(-3, -230, 2.2, '#FFFFFF', 'opacity=".8"');
+    case 'louros': {
+      // as folhas seguem a curva da tiara (dos dois lados, subindo até o meio), em 2 fileiras
+      const P0 = [-44, -192]; const P1 = [-38, -226]; const P2 = [38, -226]; const P3 = [44, -192];
+      const bz = (u, k) => (1 - u) ** 3 * P0[k] + 3 * (1 - u) ** 2 * u * P1[k] + 3 * (1 - u) * u * u * P2[k] + u ** 3 * P3[k];
+      const dz = (u, k) => 3 * (1 - u) ** 2 * (P1[k] - P0[k]) + 6 * (1 - u) * u * (P2[k] - P1[k]) + 3 * u * u * (P3[k] - P2[k]);
+      let s = L('M-44 -192 C-38 -226 38 -226 44 -192', '#C99400', 2.6);
+      for (let i = 0; i < 5; i++) {
+        const u = 0.06 + i * 0.085;
+        [-1, 1].forEach((side) => {
+          const uu = side < 0 ? u : 1 - u;
+          const tx = dz(uu, 0) * -side; const ty = dz(uu, 1) * -side; // aponta para o meio, no alto
+          const len = Math.hypot(tx, ty);
+          const [ux, uy] = [tx / len, ty / len];
+          const ang = (Math.atan2(uy, ux) * 180) / Math.PI + 90;
+          [-1, 1].forEach((row) => {
+            const off = row * 3.6;
+            const x = bz(uu, 0) - uy * off * -side + ux * 3;
+            const y = bz(uu, 1) + ux * off * -side + uy * 3;
+            const a = ang + row * 22 * -side;
+            s += E(x.toFixed(1), y.toFixed(1), 2.8, 6.4, row > 0 ? '#F2C14E' : '#FFD23F', `transform="rotate(${a.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" stroke="#C99400" stroke-width=".9"`);
+          });
+        });
+      }
+      return s + C(0, -220.5, 3.6, '#E0213B') + C(-1.1, -221.8, 1.2, '#FFFFFF', 'opacity=".7"');
+    }
     default: return '';
   }
 }
@@ -438,6 +473,11 @@ function glassesSVG(id) {
       E(-19, -176, 4, 2.4, '#FFFFFF', 'opacity=".45"') + E(11, -176, 4, 2.4, '#FFFFFF', 'opacity=".45"');
     case 'estrela': return P(star(-15, -173, 15, 7), '#FFD23F', 'opacity=".85" stroke="#E0A800" stroke-width="2"') + P(star(15, -173, 15, 7), '#FFD23F', 'opacity=".85" stroke="#E0A800" stroke-width="2"') +
       L('M-3 -175 L3 -175 M-29 -176 L-38 -178 M29 -176 L38 -178', '#E0A800', 2.4) + C(-15, -173, 4, '#2A1A12') + C(15, -173, 4, '#2A1A12');
+    // v5.13: óculos dourados com brilhinhos (20 medalhas)
+    case 'dourados': return C(-15, -173, 12, '#FFE9A3', 'opacity=".28"') + C(15, -173, 12, '#FFE9A3', 'opacity=".28"') +
+      C(-15, -173, 12, 'none', 'stroke="#E0A800" stroke-width="3"') + C(15, -173, 12, 'none', 'stroke="#E0A800" stroke-width="3"') +
+      L('M-3 -174 Q0 -177 3 -174 M-27 -175 L-38 -178 M27 -175 L38 -178', '#E0A800', 2.6) +
+      P(star(-27, -186, 4.4, 1.6, 4, 0), '#FFFFFF') + P(star(28, -163, 3.4, 1.3, 4, 0), '#FFFFFF');
     default: return '';
   }
 }
@@ -661,7 +701,9 @@ export function avatarSVG(lookIn, { cls = '', hit = true, held = '' } = {}) {
   const legsSit = `<g class="av-sit" display="none">${leg(-1, true)}${leg(1, true)}</g>`;
 
   const watch = look.wrist === 'relogio' ? R(-8.5, 34, 17, 7, '#FF8FB8', 3) + R(-4, 33, 8, 9, '#FFFFFF', 2, 'stroke="#FF8FB8" stroke-width="1.4"')
-    : look.wrist === 'pulseira' ? [-6, -2, 2, 6].map((x, i) => C(x, 38, 2.6, ['#FF6FA3', '#FFD23F', '#5DADE2', '#7BD389'][i])).join('') : '';
+    : look.wrist === 'pulseira' ? [-6, -2, 2, 6].map((x, i) => C(x, 38, 2.6, ['#FF6FA3', '#FFD23F', '#5DADE2', '#7BD389'][i])).join('')
+    // v5.13: pulseira de medalhinhas (40 medalhas)
+    : look.wrist === 'medalhinhas' ? R(-8.5, 35, 17, 4, '#2E5BD6', 2) + [-5, 0, 5].map((x, i) => C(x, 41.5, 2.8, ['#CD7F32', '#F2C14E', '#C0C6CF'][i], 'stroke="#9C7A1E" stroke-width=".6"')).join('') : '';
   const floatie = look.wrist === 'boiaBraco' ? R(-13, 10, 26, 20, '#FF8C1A', 9) + R(-13, 14, 26, 4, '#FFD23F', 2) + R(-13, 22, 26, 4, '#FFD23F', 2) + E(-6, 13, 3, 1.6, '#FFFFFF', 'opacity=".6"') : '';
   const armL = `<g transform="translate(${-SH_X} ${SH_Y})"><g class="av-armL">${sleeveSVG(top, skin, -1)}${watch}${floatie}</g></g>`;
   const armR = `<g transform="translate(${SH_X} ${SH_Y})"><g class="av-armR">${sleeveSVG(top, skin, 1)}${floatie}<g class="av-held" transform="translate(0 50)">${held}</g></g></g>`;

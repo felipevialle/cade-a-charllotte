@@ -199,7 +199,7 @@ export function playNote(freq, start = 0, dur = 0.5) {
   try { bell(freq, start, dur, 0.13); } catch { /* sem som */ }
 }
 
-// v5.14: xilofone de ossinhos (som de madeira oca, curtinho)
+// v5.15: xilofone de ossinhos (som de madeira oca, curtinho)
 export function playXylo(freq, start = 0, dur = 0.5) {
   try {
     tone(freq * 2, start, Math.min(0.7, dur + 0.15), { type: 'triangle', gain: 0.16 });

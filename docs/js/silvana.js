@@ -514,6 +514,7 @@ export function initSilvana(api) {
           api.play('purr');
           burstAt((pl.x + n.x) / 2, n.y - 200, ['💛', '💖', '✨'], 10);
           say(n, { silvana: 'Abraço de vó é o melhor do mundo! 💚', camargo: 'Que abraço apertado! 😄', lucas: 'Abraço de urso! 🐻', mari: 'Big hug! Que abraço gostoso! 💙' }[id]);
+          api.bumpStat('hugVo'); // v5.13: medalha surpresa "Abraço de família"
         });
         break;
       case 'torta': {
@@ -529,6 +530,7 @@ export function initSilvana(api) {
             pl.doAct('munch', { tool: ok ? PIE_SLICE : PIE_SPOON, then: () => sayHead(pickOne(PIE_KID[kind])) });
             [300, 1000, 1700].forEach((ms) => setTimeout(() => api.play('nham'), ms));
             api.bumpStat('tortas');
+            if (ok) api.bumpStat('tortaCerta'); // v5.13: medalha surpresa "Deu certo!"
           });
           say(n, pickOne(PIE_SAY[kind]), 3800);
           api.play(ok ? 'sparkle' : 'boing');

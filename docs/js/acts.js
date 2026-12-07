@@ -1,4 +1,4 @@
-// Brincadeiras do balão (v5.2): biscoitos, bolhas de sabão, historinha, boneco e anjo de neve,
+// Brincadeiras do balão (v5.2): biscoitos, bolhas de sabão, historinha, anjo de neve,
 // baú do sótão, abóbora esculpida, pipa, banho de mar, enterrar na areia e protetor solar.
 // O main.js entrega as ferramentas dele em `api`.
 import { RW, starPath } from './art.js';
@@ -147,19 +147,6 @@ export function carvedPumpkinSVG(cp, s = 1) {
     ${e(-10, -40, 5, 14, '#FFB15C', 'opacity=".5"')}${r(-3.5, -68, 7, 12, '#5B8C4A', 2)}${p('M2 -64 Q14 -72 16 -62 Q8 -66 3 -60 Z', '#6FAE55')}${f}</g>`;
 }
 
-// ---------- boneco de neve em 5 etapas ----------
-function snowmanSVG(stage) {
-  const ball = (cy, rad) => c(0, cy, rad, '#FFFFFF', 'stroke="#D6E8F5" stroke-width="2"') + e(-rad * 0.3, cy - rad * 0.35, rad * 0.35, rad * 0.22, '#EAF6FF');
-  let s = e(0, 2, 36, 7, '#D6E8F5');
-  if (stage >= 1) s += ball(-28, 30);
-  if (stage >= 2) s += ball(-74, 22);
-  if (stage >= 3) s += ball(-108, 16) + c(-5, -111, 2.2, '#2A2A30') + c(5, -111, 2.2, '#2A2A30') + p('M0 -106 L16 -103 L0 -101 Z', '#FF8C42') + [-6, -2, 2, 6].map((x, i) => c(x, -100 + (i === 1 || i === 2 ? 1.6 : 0), 1.2, '#2A2A30')).join('');
-  if (stage >= 4) s += line('M-20 -78 L-44 -94 M-38 -90 L-44 -82', '#8C5A3C', 3.5) + line('M20 -78 L44 -96 M38 -92 L46 -88', '#8C5A3C', 3.5) +
-    c(0, -82, 2.4, '#2A2A30') + c(0, -72, 2.4, '#2A2A30') + c(0, -62, 2.4, '#2A2A30') + p('M-16 -93 Q0 -86 16 -93 L16 -87 Q0 -80 -16 -87 Z', '#D9263D') + r(8, -90, 7, 22, '#D9263D', 3);
-  if (stage >= 5) s += r(-14, -146, 28, 26, '#2A2A30', 3) + r(-20, -124, 40, 6, '#2A2A30', 3) + r(-14, -130, 28, 5, '#D9263D');
-  return s;
-}
-
 function angelSVG() {
   // marca do anjo na neve (deitada, cabeça para a esquerda)
   const col = '#C4DEF3';
@@ -183,7 +170,6 @@ export function initActs(api) {
   const st = () => {
     api.state.acts = api.state.acts || {};
     const a = api.state.acts;
-    a.snowman = a.snowman || {};
     a.angel = a.angel || {};
     return a;
   };
@@ -196,26 +182,18 @@ export function initActs(api) {
   };
   let bubbles = [];
   let bubbleRaf = 0;
-  let snowEl = null;
   let pumpkinEl = null;
 
   // ======================= o que fica na cena =======================
   function setup() {
     bubbles = [];
     cancelAnimationFrame(bubbleRaf);
-    snowEl = null;
     pumpkinEl = null;
     const a = st();
     if (G().loc === 'vila') { if (a.pumpkin) renderPumpkin(); return; }
     if (G().loc !== 'casa') return;
     const k = dayKey();
-    if (a.snowman[k]) renderSnowman(a.snowman[k]);
     if (a.angel[k]) addActor(`<g transform="translate(${X(5, 330)} 500) scale(.82 .5)">${angelSVG()}</g>`, 440, 'act-angel');
-  }
-  function renderSnowman(stage) {
-    const html = `<g transform="translate(${X(5, 820)} 506) scale(.95)">${snowmanSVG(stage)}</g>`;
-    if (snowEl) snowEl.innerHTML = html;
-    else snowEl = addActor(html, 506, 'act-snowman');
   }
   function renderPumpkin() {
     const html = `<g transform="translate(${X(7, 180)} 504) scale(1.15)">${carvedPumpkinSVG(st().pumpkin)}</g>`;
@@ -419,28 +397,7 @@ export function initActs(api) {
     });
   }
 
-  // ======================= 4. boneco e anjo de neve =======================
-  function snowman() {
-    const a = st();
-    const k = dayKey();
-    const n = a.snowman[k] || 0;
-    const pl = P();
-    if (pl.act === 'dig') return;
-    pl.walkTo(X(5, 740), 500, () => {
-      pl.face(1);
-      if (n >= 5) { api.play('sparkle'); burstAt(X(5, 820), 380, ['☃️', '✨', '❄️'], 10); sayHead('Que boneco lindo! ☃️'); return; }
-      pl.doAct('dig', {
-        then: () => {
-          a.snowman[k] = n + 1;
-          api.save();
-          renderSnowman(n + 1);
-          api.play('puff');
-          burstAt(X(5, 820), 450, ['❄️', '✨', '⚪'], 8);
-          if (n + 1 === 5) { api.play('reward'); burstAt(X(5, 820), 360, ['☃️', '🎉', '⭐', '❄️'], 16); sayHead('Boneco de neve pronto! ☃️'); api.bumpStat('snowmen'); } else sayHead(['A barriga!', 'O peito!', 'A cabeça e o nariz de cenoura!', 'Bracinhos, botões e cachecol!'][n]);
-        },
-      });
-    });
-  }
+  // ======================= 4. anjo de neve (o boneco de neve virou minijogo na 5.13: boneco.js) =======================
   function snowAngel() {
     const pl = P();
     const fx = X(5, 330);
@@ -763,5 +720,5 @@ export function initActs(api) {
     return false;
   }
 
-  return { setup, tap, cookies, eatCookie, feedCats, soapBubbles, story, snowman, snowAngel, trunk, carvePumpkin, kite, seaBath, bury, sunscreen, callCats, snakePet, acrobat, acroLabel, sing, face };
+  return { setup, tap, cookies, eatCookie, feedCats, soapBubbles, story, snowAngel, trunk, carvePumpkin, kite, seaBath, bury, sunscreen, callCats, snakePet, acrobat, acroLabel, sing, face };
 }

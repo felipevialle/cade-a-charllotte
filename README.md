@@ -54,7 +54,7 @@ Também dá para ganhar:
 | 🧹 **Bagunça do dia** | Ela deixa umas coisas fora do lugar; arrumar dá chave. |
 | 🎁 **Novidade do dia** | Depois de achar a elfa, abre um presente: um acessório, um bichinho, um cômodo, um pacote de adesivos... |
 | 🎯 **Missão secreta** | Uma tarefa gentil para fazer no mundo de verdade (dar um abraço, fazer um desenho, ajudar a pôr a mesa). Quem confirma é a própria criança. |
-| 🏅 **Medalhas** | Ficam penduradas no escritório, ao lado das medalhas de futebol do papai. |
+| 🏅 **Medalhas** | Ficam penduradas em dois quadros no escritório, ao lado das medalhas de futebol do papai, e num livro com uma página por lugar. A cada 5 medalhas, a Charllotte dá um presente. |
 
 Cuidado com as **Charllottes falsas**: elas têm roupa de outra cor! Se travar, o **💡** dá uma dica. A partir de certo dia, as pegadas no chão só aparecem depois da dica.
 
@@ -70,7 +70,7 @@ Toque em **✈️ Viajar** para abrir o mapa.
 | 🏖️ **Casa de Praia** (Frade, Angra dos Reis) | Quarto, suíte, sala, gramado com marina e churrasqueira, piscina com a Sorveteria Rochinha e praia | Viagem de carro, com túnel na serra |
 | 🏢 **Casa da Lúcia** (Botafogo, Rio) | Portaria com lago de carpas, sala, quarto da Lúcia e quarto do bebê Tomás | Minijogo de bike: incline o celular para desviar |
 | 🏡 **Casa da vó Silvana** (Piratininga, Niterói) | Varanda com jardim, sala com escada caracol, churrasqueira com a barraca de chá e piscina | Carro pela Ponte Rio-Niterói no pôr do sol, com golfinhos e, às vezes, uma baleia. Abre com 20 chaves |
-| 🎃 **Vila das Abóboras** | Uma ilha mágica que flutua nas nuvens | Portal mágico. Abre com 25 chaves e a chave de abóbora do sótão |
+| 🎃 **Vila das Abóboras** | Uma ilha mágica que flutua nas nuvens, escolhida num mapa visto de cima: a Praça, a Oficina do Ossinho, o Coreto e o Morro Caracol (os três abrem com as aulas de Natal do Ossinho) | Portal mágico. Abre com 25 chaves e a chave de abóbora do sótão |
 | 👵 Casa da vó Rosanne | No mapa, ainda trancada | Em breve |
 
 Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se esconde nesse lugar.
@@ -91,6 +91,8 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **Balão de ações**: toque na criança para abrir. Cada cômodo tem as suas: lareira, biscoitos, bolhas de sabão, banho, historinha, ioga, boneco de neve, anjo de neve, castelo de areia, pipa...
 - **🎹 Piano "toque junto"**: a tecla certa acende e espera, sem pressa. Tem Brilha, Brilha, Estrelinha, Jingle Bells e The First Noel.
 - **🎄 Enfeitar a árvore**: bolinhas, enfeites, a cor do pisca-pisca e a ponteira (estrela, anjinho, laço, coração ou floco de neve; a Estrela do Jack chega no Natal).
+- **☃️ Montar o boneco de neve** do quintal: rolar 3 bolas de neve com o dedo (cada uma cresce até o tamanho certo), empilhar e vestir com chapéu, cachecol, nariz, olhos, boca, braços e extras. Também dá para só trocar a roupa. Quando fica pronto, ele pisca, dá tchauzinho e pula, e ganha abraço. O corpo fica sempre do mesmo tamanho, porque atrás do boneco é esconderijo. O gorro de elfa e a varinha chegam com 3 e 6 enfeites especiais.
+- **🌲 Enfeitar o pinheiro do quintal**: o mesmo editor da árvore, guardado separado, com a aba "🌲 Lá fora" (comedouro, pinha, laço grande, pingentes de gelo e bonequinho de neve). Com comedouro ou pinha, o passarinho vermelho vem bicar de vez em quando, sem nunca pousar perto da Charllotte.
 - **🎁 Embrulhar presentes**: escolher o presente, a caixa, o papel, passar o durex e a fita. Depois é só entregar:
   - para o papai, a mamãe e as avós, passando o celular para eles abrirem (na casa dela, a vó Silvana recebe ali mesmo);
   - para a turma da Lúcia, o vô Camargo, o tio Lucas, a tia Mari, as gatinhas, o Jack (o pacote sobe para o céu estrelado ⭐) ou o Ossinho, dentro do jogo.
@@ -106,7 +108,16 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **dias 23 e 24**: no balão, perto da árvore, ela deixa um **pratinho** com biscoitos, leite e uma cenoura para as renas (nos outros lugares, na sala);
   - **noite do dia 24** (das 18h às 6h): o **trenó do Papai Noel** cruza o céu de todos os lugares, ao entrar e mais ou menos a cada 1 minuto e meio, e o **Jack acena** sentadinho numa estrela grande. Tocar no trenó dá "Ho ho ho!" e a medalha 🛷 Vi o Papai Noel!; tocar no Jack, ele ronrona. O trenó só passa no alto, nunca na frente do esconderijo nem com a câmera aberta. Antes de achar a Charllotte só aparecem estrelinhas no alto; depois da foto, a noite fica azulada;
   - **manhã do dia 25**: o pratinho vazio (com farelos, a cenoura mordida e um bilhete), **3 presentes** onde a família está, abertos rasgando o papel (um pijama de estrelinhas com touca de dormir, a **Estrela do Jack**, uma estrela com orelhinhas para o alto da árvore, e um **enfeite de trenó** para o modo decorar), e uma **cartinha da Charllotte**. Os presentes esperam até ela abrir (até o fim de janeiro);
-  - nos dias 24 e 25 de verdade, com a família em casa, a Charllotte se esconde na luneta (véspera) e nos presentes (Natal).
+  - nos dias 24 e 25 de verdade, com a família em casa, a Charllotte se esconde na luneta (véspera) e nos presentes (Natal);
+  - se a Vila das Abóboras já abriu: na noite do dia 24, depois da foto do dia, **o Ossinho atravessa um portal** na sala e passeia pela casa ("O que é isso?!"), e na manhã do dia 25 chega um **4º presente, do Ossinho**: um enfeite com a carinha dele para o modo decorar.
+- **🎃 Na Vila das Abóboras**:
+  - **🗺️ mapa de cima**: o portal chega num mapa da ilha. Ela toca num lugar, o bonequinho anda pela trilha de estrelas e "Entrar" aproxima a câmera. O botão 🗺️ Mapa volta para o mapa;
+  - **🎓 aulas de Natal com o Ossinho**: 8 aulas, uma por dia. Ele faz algo de Natal meio errado e ela escolhe o jeito certo entre três figuras (errar não tem problema, ele ri e ela tenta de novo). Cada aula deixa um enfeite na Vila e abre caminhos no mapa, e a última traz um diploma;
+  - **Oficina do Ossinho**: a máquina que faz 6 brinquedos para a prateleira, o caderno "O que eu aprendi do Natal" e a lareira;
+  - **Coreto**: o xilofone de ossinhos, com as músicas do piano e a banda dos morceguinhos;
+  - **Morro Caracol**: o escorregador em espiral e o boneco de neve da aula;
+  - **morceguinhos travessos** às vezes escondem 3 enfeites do Ossinho pela Vila, e a **Lanterninha**, uma cobrinha com a ponta do rabo acesa, ilumina o caminho;
+  - nos dias 21, 23 e 24 da caça, se a Vila já abriu, a Charllotte se esconde lá.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
   - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
@@ -121,7 +132,8 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **📔 Álbum de polaroides**: uma foto por dia, com adesivos. Dá para baixar o álbum inteiro.
 - **📷 Charllotte de verdade**: uma foto da elfa de pano, tirada com a câmera do celular, fica ao lado da foto do jogo, com moldura e adesivos.
 - **📮 Carta para o Papai Noel**: a criança escreve, e os pais respondem pela Área dos pais.
-- **🏅 Medalhas**, **✉️ cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
+- **📖 Livro de medalhas**: 61 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Seis medalhas sobem de bronze para prata e ouro, 5 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
+- **✉️ Cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
 
 ## Área dos pais
 
@@ -169,7 +181,7 @@ Quando há internet, o jogo busca a versão nova sozinho e a Charllotte avisa co
   | Índices | Lugar |
   |---|---|
   | 0–6 | Nossa casa (0 sala, 1 cozinha, 2 banheiro, 3 quarto, 4 escritório, 5 quintal, 6 sótão) |
-  | 7 | Vila das Abóboras |
+  | 7, 22, 23 | Vila das Abóboras (7 Praça, 22 Oficina do Ossinho, 23 Morro Caracol) |
   | 8–13 | Casa de Praia |
   | 14–17 | Casa da Lúcia |
   | 18–21 | Casa da vó Silvana (18 varanda, 19 sala, 20 churrasqueira, 21 piscina) |
@@ -198,7 +210,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── avatar.js        o avatar da criança e o provador
     ├── player.js        a criança andando, carregada, sentando, deitando...
     ├── props.js         objetos que ela pega e lugares de ação (cama, sofá, mesa)
-    ├── acts.js          brincadeiras do balão (biscoitos, bolhas, boneco de neve, cantar...)
+    ├── acts.js          brincadeiras do balão (biscoitos, bolhas, anjo de neve, cantar...)
     ├── cats.js          Jack, Cereja e Amora (e as brincadeiras e a soneca do Jack)
     ├── ossinho.js       o Ossinho
     ├── travel.js        mapa, viagem de carro até a praia e o carro da família
@@ -216,10 +228,14 @@ docs/                    ← publicado pelo GitHub Pages
     ├── silvana-rooms.js a casa da vó Silvana (varanda, sala, churrasqueira, piscina)
     ├── japa.js          jantar japonês e desafio do hashi
     ├── piano.js         piano "toque junto"
-    ├── xmas.js          enfeitar a árvore e embrulhar e abrir presentes
+    ├── xmas.js          enfeitar a árvore e o pinheiro do quintal, embrulhar e abrir presentes
+    ├── boneco.js        boneco de neve do quintal: o desenho e o minijogo (rolar, empilhar e vestir)
     ├── decor.js         modo decorar
     ├── natal.js         Noite de Natal: pratinho, trenó, Jack na estrela, presentes e cartinha do dia 25
     ├── natal-art.js     desenhos do Natal (trenó com renas, estrela do Jack, pratinho, envelope, enfeite)
+    ├── vila.js          Vila das Abóboras: aulas do Ossinho, brinquedos, escorregador, xilofone, morceguinhos e a visita na noite de Natal
+    ├── vila-rooms.js    a Oficina do Ossinho, o Morro Caracol e os enfeites e esconderijos da Vila
+    ├── vila-mapa.js     o mapa de cima da Vila das Abóboras
     ├── pinball.js       minijogo de pinball de Natal (mesa em pé, física, rampa do trenó, apagão)
     ├── pinball-cab.js   a máquina de pinball do sótão e o enfeite de pinball
     ├── ontologia.js     quem é quem no jogo (lugares, família, bordões), usado pelo pinball e conferido no debug
@@ -304,6 +320,9 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.11 | 05/12/2026 | Pinball de Natal no sótão: mesa em pé com neve, luzes e sombras, a Charllotte escondida na mesa, rampa do trenó, nevasca de bolinhas, a família toda na mesa e o apagão com o fantasma do vô |
 | 5.11.1 | 06/12/2026 | Dicas do pinball num carrossel (arrastar ou setas, jogar desde a primeira dica) e a Charllotte nos cartões da mesa |
 | 5.12 | 06/12/2026 | Noite de Natal nas datas de verdade: pratinho para o Papai Noel, trenó cruzando o céu com o Jack acenando da estrela e, no dia 25, presentes (pijama de estrelinhas, Estrela do Jack e enfeite de trenó) com uma cartinha da Charllotte |
+| 5.13 | 06/12/2026 | Boneco de neve do quintal para montar (rolar as bolas, empilhar e vestir) e que ganha vida, e o pinheiro lá fora para enfeitar, com comedouro e a visita do passarinho |
+| 5.14 | 07/12/2026 | Livro de medalhas com uma página por lugar e o quadro "Aventuras" no escritório: 61 medalhas, níveis bronze, prata e ouro, 5 medalhas surpresa, um presente a cada 5 medalhas e o aviso de "falta pouco" depois da foto |
+| 5.15 | 07/12/2026 | Vila das Abóboras maior: mapa visto de cima, 8 aulas de Natal com o Ossinho, Oficina de brinquedos, Coreto com xilofone de ossinhos, Morro Caracol com escorregador em espiral, a Charllotte escondida na Vila e a visita do Ossinho na noite de Natal, com um presente no dia 25 |
 
 ## Créditos
 

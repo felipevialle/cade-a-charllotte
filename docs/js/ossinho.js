@@ -74,7 +74,7 @@ export function ossinhoPortrait() {
   return `<svg viewBox="-130 -410 260 430" aria-hidden="true">${ossinhoSVG()}</svg>`;
 }
 
-// v5.14: enfeite do modo decorar (presente do Ossinho no dia 25): a carinha dele com gancho dourado (caixa -45..45)
+// v5.15: enfeite do modo decorar (presente do Ossinho no dia 25): a carinha dele com gancho dourado (caixa -45..45)
 export function ossOrnSVG() {
   return `<path d="M0 -44 Q-7 -50 0 -54 Q7 -50 0 -44" fill="none" stroke="#C99400" stroke-width="2.4"/>` +
     `<rect x="-7" y="-44" width="14" height="9" rx="2.5" fill="#F2C14E" stroke="#C99400" stroke-width="1.4"/>` +

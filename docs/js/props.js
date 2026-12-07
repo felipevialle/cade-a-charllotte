@@ -121,7 +121,7 @@ export const SPOTS = {
   'telescope@6': { act: 'look', stand: [700, 456], face: -1 },
   'mirror@6': { act: 'closet', stand: [948, 462] },
   'ossinho@7': { act: 'dance', stand: [770, 476], face: 1 },
-  // v5.14: Oficina do Ossinho e Morro Caracol (Vila das Abóboras)
+  // v5.15: Oficina do Ossinho e Morro Caracol (Vila das Abóboras)
   'ossinho@22': { act: 'dance', stand: [710, 480], face: 1 },
   'ossinho@23': { act: 'dance', stand: [750, 484], face: 1 },
   'ofFire@22': { act: 'warm', stand: [960, 490] },
