@@ -14,8 +14,9 @@ import { openPianoLesson, LESSONS } from './piano.js';
 import { openPinball } from './pinball.js';
 import { conferirOntologia } from './ontologia.js';
 import { missionFor, MISSIONS } from './missions.js';
-import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, DEFAULT_TREE } from './xmas.js';
+import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, DEFAULT_TREE, pineBirdSpots, BIRD_PERCH } from './xmas.js';
 import { initNatal, setClock, CLOCKS, NATAL_SPOTS } from './natal.js';
+import { openSnowGame, snowmanSVG } from './boneco.js';
 import { openDecorMode, decorLayerInner, DECOR_SPECIALS, DECOR_PRIZES } from './decor.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
 import { createCats, CATS, catPortrait, depthSort } from './cats.js';
@@ -37,7 +38,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.12';
+export const APP_VERSION = '5.13';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -144,6 +145,9 @@ function features() {
   // a árvore que ela enfeitou e os presentes embrulhados (v5.8)
   F.tree = state.tree || null;
   F.gifts = state.gifts || [];
+  // v5.13: o pinheiro do quintal enfeitado e o boneco de neve dela
+  F.pine = state.pine || null;
+  F.snowman = state.snowman || null;
   // v5.11: a máquina de pinball do sótão acende depois que ela acha a Charllotte do dia
   if (pinballLit()) F.add('pinballOn');
   return F;
@@ -405,6 +409,14 @@ async function runGo(go) {
     if (go === 'arvore') treeFlow(); else wrapFlow();
     return;
   }
+  if (go === 'boneco' || go === 'pinheiro') {
+    if (G.loc !== 'casa') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
+    if (!roomOpen(YARD)) { toast('☃️ O quintal abre com 6 chaves douradas. Continue me procurando! 🔑', 3400); return; }
+    if (G.room !== YARD) goRoom(YARD);
+    await wait(700);
+    if (go === 'boneco') snowFlow(); else pineFlow();
+    return;
+  }
   if (go === 'decor') { await wait(300); decorFlow(); return; }
   if (go === 'bubble') { setTimeout(() => { if (player) { play('tap'); openBubble(1); } }, 300); return; }
   if (go === 'lucia') { if (G.loc !== 'lucia') travelTo('lucia'); else toast('🏢 Você já está na casa da Lúcia!', 2200); return; }
@@ -471,7 +483,7 @@ function markNew(key) {
   save();
 }
 const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake', 'decor'];
-const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'barraca', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball' };
+const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'barraca', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball', 'ctx:boneco': 'boneco', 'ctx:pinheiro': 'pinheiro' };
 const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : CTX_NEW[id] || null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');
 
@@ -1628,6 +1640,16 @@ function handleTap(target, cx, cy) {
     boing(t);
     const name = t.dataset.toy;
     if (name === 'pinball' && !G.camera) { play('beep'); pinballFlow(); return null; }
+    // v5.13: o boneco de neve dela (montar/vestir ou dar um abraço)
+    if (name === 'snowman' && !G.camera && G.loc === 'casa') {
+      const pt = clientToSvg(cx, cy);
+      play(t.dataset.sfx);
+      bubbleAt([{ id: 'build', icon: '☃️', label: 'Montar', nv: isNew('boneco') }, { id: 'hug', icon: '🤗', label: 'Abraço' }], pt.x, pt.y - 20, (id) => {
+        if (id === 'build') snowFlow(); else { const sp = spotFor('snowman', G.room); if (sp) goSpot(sp, t); }
+      });
+      thermo(cx, cy);
+      return null;
+    }
     if (name === 'tree') {
       // v5.8: enfeitar, embrulhar presente ou a música de sempre (luzes + O Pinheirinho)
       if (G.camera || G.loc !== 'casa') toggleTreeSong(t, cx, cy);
@@ -1639,6 +1661,13 @@ function handleTap(target, cx, cy) {
           if (id === 'decorate') treeFlow(); else if (id === 'wrap') wrapFlow(); else if (id === 'plate') natal.plateFlow(); else toggleTreeSong(t, cx, cy);
         });
       }
+    } else if (name === 'pine' && !G.camera && G.loc === 'casa') {
+      // v5.13: o pinheiro do quintal (enfeitar ou acender/apagar o pisca-pisca)
+      const pt = clientToSvg(cx, cy);
+      const on = t.classList.contains('lights-on');
+      bubbleAt([{ id: 'decorate', icon: '🌲', label: 'Enfeitar', nv: isNew('pinheiro') }, { id: 'lights', icon: on ? '🌑' : '💡', label: on ? 'Apagar' : 'Acender' }], pt.x, pt.y - 20, (id) => {
+        if (id === 'decorate') pineFlow(); else t.classList.toggle('lights-on');
+      });
     } else if (t.classList.contains('lights-on') || ['lights', 'tent', 'pine'].includes(name)) t.classList.toggle('lights-on');
     if (['lamp', 'attic-lamp', 'abajur', 'yellowlamp', 'sconceA', 'sconceB', 'lampS', 'pendant'].includes(name)) t.classList.toggle('lamp-on');
     if (beach && G.loc === 'praia' && beach.toy(name, t, cx, cy)) { play(t.dataset.sfx); thermo(cx, cy); return null; }
@@ -2044,6 +2073,189 @@ async function treeFlow() {
   play('sparkle');
   if (player) { const hc = headClient(); floatLabel('Ficou linda! 🎄', hc.x, hc.y - 20); }
 }
+// ---- v5.13: o boneco de neve e o pinheiro do quintal ----
+const YARD = 5;
+const yardRoom = () => svg.querySelector(`[data-room="${YARD}"]`);
+// troca o boneco e os enfeites do pinheiro no quintal (sem refazer a cena)
+function refreshYard() {
+  const room = yardRoom();
+  if (!room) return;
+  const sm = room.querySelector('[data-toy="snowman"]');
+  if (sm) sm.innerHTML = snowmanSVG(state.snowman);
+  const pine = room.querySelector('[data-toy="pine"]');
+  if (!pine) return;
+  const parts = treeParts(state.pine, 'quintal');
+  const deco = pine.querySelector('.tree-deco');
+  if (deco) deco.innerHTML = parts.deco;
+  const top = pine.querySelector('.tree-top');
+  if (top) top.innerHTML = parts.top;
+}
+function yardReady(what) {
+  if (G.loc !== 'casa') { toast(`${what} fica no quintal da nossa casa!`, 2600); return false; }
+  if (!roomOpen(YARD)) { toast('☃️ O quintal abre com 6 chaves douradas. Continue me procurando! 🔑', 3400); return false; }
+  if (G.room !== YARD) goRoom(YARD);
+  return true;
+}
+// ela anda até um lugar do quintal (se estiver lá)
+function walkInYard(x, face) {
+  return new Promise((res) => {
+    if (!player || G.loc !== 'casa' || Math.floor(player.x / RW) !== YARD) { res(); return; }
+    const go = () => { player.face(face); res(); };
+    if (Math.abs(player.x - (YARD * RW + x)) > 40 || Math.abs(player.y - 472) > 30) player.walkTo(YARD * RW + x, 472, go); else go();
+  });
+}
+// a Charllotte comenta: do esconderijo, se já foi achada aqui; senão, num bilhetinho (para não entregar onde está)
+function charllotteSays(line) {
+  if (G.found && G.h && G.h.room === G.room && G.ch && !G.camera) speech(line);
+  else toast(`🧝‍♀️ <b>Charllotte:</b> ${line}`, 3800);
+}
+const SNOW_LINES = [
+  'Que boneco mais lindo! Ele piscou para mim! ☃️',
+  'Lá no Polo Norte os bonecos de neve também ganham vida no Natal! ❄️',
+  'Uau! Esse boneco ficou com a sua cara! ✨',
+  'Toque nele e dê um abraço bem gelado! 🤗',
+];
+async function snowFlow() {
+  markNew('boneco');
+  if (!yardReady('☃️ O boneco de neve')) return;
+  // ela fica do lado esquerdo do boneco (do lado direito, atrás dele, é esconderijo)
+  await walkInYard(226, 1);
+  const res = await openSnowGame({
+    snowman: state.snowman || null, look: myLook(), sfx: (n) => play(n), specials: specialsUnlocked(),
+    specialHow: missionsOn() ? 'cumprir mais missões secretas' : 'achar a Charllotte mais vezes',
+  });
+  if (!res) return;
+  const newMedal = res.built && !state.medals.boneco;
+  state.snowman = res.sm;
+  state.stats.snowDress = (state.stats.snowDress || 0) + 1;
+  if (res.built) state.stats.snowBuilds = (state.stats.snowBuilds || 0) + 1;
+  save();
+  refreshYard();
+  checkMedals();
+  // se ganhou a medalha agora, a Charllotte comenta depois do aviso da medalha
+  setTimeout(() => snowAlive(newMedal ? 6400 : 1600), 450);
+}
+// ☃️ o boneco ganha vida por um instante: pisca, dá oi com o braço e um pulinho
+// (sem pulinho quando a Charllotte do dia está escondida atrás dele, para não tampar nada)
+function snowAlive(talkIn = 1600) {
+  const room = yardRoom();
+  const t = room && room.querySelector('[data-toy="snowman"]');
+  if (!t || G.loc !== 'casa' || G.room !== YARD) return;
+  const eo = t.querySelector('.sm-eo');
+  const es = t.querySelector('.sm-es');
+  const arm = t.querySelector('.sm-armL');
+  const hop = t.querySelector('.sm-hop');
+  const behind = G.h && G.h.room === YARD && G.h.slot === 'snowman';
+  const blink = (ms) => setTimeout(() => {
+    if (!eo || !es) return;
+    eo.setAttribute('display', 'none');
+    es.setAttribute('display', 'inline');
+    setTimeout(() => { eo.removeAttribute('display'); es.setAttribute('display', 'none'); }, 220);
+  }, ms);
+  blink(0);
+  blink(520);
+  play('boing');
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = (now - t0) / 1900;
+    if (k >= 1 || !t.isConnected) { if (arm) arm.removeAttribute('transform'); if (hop) hop.removeAttribute('transform'); return; }
+    const env = Math.sin(Math.PI * k);
+    if (arm) arm.setAttribute('transform', `rotate(${(24 * env + Math.sin(k * Math.PI * 6) * 20 * env).toFixed(1)} 296 300)`);
+    if (hop && !behind && k > 0.55) hop.setAttribute('transform', `translate(0 ${(-Math.abs(Math.sin(((k - 0.55) / 0.45) * Math.PI * 2)) * 12).toFixed(1)})`);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  const b = t.getBoundingClientRect();
+  burst(b.x + b.width / 2, b.y + b.height * 0.25, ['❄️', '✨', '⭐', '☃️'], 14);
+  setTimeout(() => play('sparkle'), 300);
+  if (player) { const hc = headClient(); floatLabel('Ele ganhou vida! ☃️', hc.x, hc.y - 20); }
+  setTimeout(() => charllotteSays(SNOW_LINES[Math.floor(Math.random() * SNOW_LINES.length)]), talkIn);
+}
+async function pineFlow() {
+  markNew('pinheiro');
+  if (!yardReady('🌲 O pinheiro')) return;
+  await walkInYard(300, -1);
+  // a Estrela do Jack (presente do Natal) também pode ir na ponta do pinheiro, debaixo do céu estrelado
+  const res = await openTreeEditor({ tree: state.pine, kind: 'quintal', sfx: (n) => play(n), jackStar: !!state.unlocks.estrelaJack || devAll() });
+  if (!res) return;
+  if (res === 'reset') delete state.pine; else state.pine = res;
+  state.stats.pine = (state.stats.pine || 0) + 1;
+  save();
+  refreshYard();
+  checkMedals();
+  const room = yardRoom();
+  const t = room && room.querySelector('[data-toy="pine"]');
+  if (t) {
+    t.classList.add('lights-on');
+    const b = t.getBoundingClientRect();
+    burst(b.x + b.width / 2, b.y + b.height / 3, ['✨', '⭐', '🌲', '❄️'], 16);
+  }
+  play('sparkle');
+  if (player) { const hc = headClient(); floatLabel('Ficou lindo! 🌲', hc.x, hc.y - 20); }
+  // com comedouro ou pinha, o passarinho já vem conhecer
+  if (pineBirdSpots(state.pine).length) { birdNext = 0; setTimeout(() => birdVisit(), 1800); }
+}
+
+// 🐦 com comedouro ou pinha no pinheiro, o passarinho da casinha voa até lá, belisca e volta
+// (nunca pousa na frente da Charllotte nem das falsas)
+let birdBusy = false;
+let birdNext = 0;
+const BIRD_HOME = [572, 204];
+function birdVisit() {
+  if (birdBusy || G.loc !== 'casa' || G.room !== YARD || G.camera || document.hidden || document.querySelector('.trip')) return false;
+  const room = yardRoom();
+  const bird = room && room.querySelector('[data-toy="bird"] .bird-fly');
+  if (!bird || !$('#game') || !$('#game').offsetParent) return false;
+  const near = [...room.querySelectorAll('.charllotte, .decoy')].map((n) => n.getBoundingClientRect()).filter((b) => b.width);
+  const spots = pineBirdSpots(state.pine).map((o) => ({ x: o.x + BIRD_PERCH[o.k][0], y: o.y + BIRD_PERCH[o.k][1] })).filter((s) => {
+    const c = svgToClient(YARD * RW + s.x, s.y);
+    return !near.some((b) => c.x > b.left - 34 && c.x < b.right + 34 && c.y > b.top - 34 && c.y < b.bottom + 34);
+  });
+  if (!spots.length) return false;
+  const s = spots[Math.floor(Math.random() * spots.length)];
+  const [HX, HY] = BIRD_HOME;
+  const dx = s.x - HX;
+  const dy = s.y - HY;
+  const face = dx < 0 ? -1 : 1;
+  const at = (x, y, sx, sy = 1, extra = '') => `translate(${x.toFixed(1)} ${y.toFixed(1)}) translate(${HX} ${HY}) scale(${sx} ${sy}) translate(${-HX} ${-HY})${extra}`;
+  const finish = () => { bird.removeAttribute('transform'); birdBusy = false; birdNext = performance.now() + 22000 + Math.random() * 16000; };
+  const fly = (from, to, sx, done) => {
+    const t0 = performance.now();
+    const step = (now) => {
+      if (!bird.isConnected) { birdBusy = false; return; }
+      const k = Math.min(1, (now - t0) / 1500);
+      const q = k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2;
+      const flap = k < 1 ? 1 + Math.sin(now / 32) * 0.2 : 1;
+      bird.setAttribute('transform', at(from[0] + (to[0] - from[0]) * q, from[1] + (to[1] - from[1]) * q - Math.sin(Math.PI * k) * 60, sx, flap.toFixed(2)));
+      if (k < 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  };
+  birdBusy = true;
+  play('tweet');
+  fly([0, 0], [dx, dy], face, () => {
+    play('tweet');
+    // belisca as sementes umas vezes
+    let n = 0;
+    const peck = setInterval(() => {
+      n += 1;
+      if (!bird.isConnected) { clearInterval(peck); birdBusy = false; return; }
+      bird.setAttribute('transform', at(dx, dy, face, 1, n % 2 ? ` rotate(22 ${HX} ${HY + 9})` : ''));
+      if (n === 5) play('tweet');
+      if (n >= 12) {
+        clearInterval(peck);
+        if (G.room !== YARD || G.loc !== 'casa') { finish(); return; }
+        fly([dx, dy], [0, 0], -face, finish);
+      }
+    }, 600);
+  });
+  return true;
+}
+setInterval(() => {
+  if (!state || !pineBirdSpots(state.pine).length || performance.now() < birdNext) return;
+  if (!birdVisit()) birdNext = performance.now() + 4000;
+}, 3000);
+
 async function wrapFlow() {
   markNew('presente');
   if (G.loc !== 'casa') { toast('🎁 Os presentes ficam debaixo da árvore, na sala da nossa casa!'); return; }
@@ -2607,7 +2819,7 @@ function baseRoomActions(room) {
       A('desenhar', '🖍️', 'Desenhar', sp('desk')), A('ninar', '🎵', 'Ninar', toyA('soundbox'))];
     case 4: return [A('polo', '📞', 'Polo Norte', sp('monitorA')), A('ioga', '🧘', 'Ioga', sp('yoga')), A('musica', '🎧', 'Música', sp('headphones')),
       A('quadro', '✏️', 'Quadro', sp('whiteboard')), A('cadeira', '🪑', 'Cadeira', sp('chairA')), A('guias', '📚', 'Guias', sp('guides'))];
-    case 5: return [A('boneco', '☃️', 'Boneco', ac('snowman')), A('anjo', '👼', 'Anjo', ac('snowAngel')), A('treno', '🛷', 'Trenó', sp('sled'))];
+    case 5: return [A('boneco', '☃️', 'Boneco', () => snowFlow()), A('pinheiro', '🌲', 'Pinheiro', () => pineFlow()), A('anjo', '👼', 'Anjo', ac('snowAngel')), A('treno', '🛷', 'Trenó', sp('sled'))];
     case 6: return [A('pinball', '🎰', 'Pinball', () => pinballFlow()), A('bau', '🧳', 'Baú', ac('trunk')), A('telescopio', '🔭', 'Telescópio', sp('telescope')), A('cavalinho', '🐴', 'Cavalinho', sp('horse'))];
     case 7: return [A('abobora', '🎃', 'Abóbora', ac('carvePumpkin')), A('ossinho', '💀', 'Ossinho', () => {
       const o = svg.querySelector('.ossinho');
@@ -3705,6 +3917,9 @@ const MEDALS = [
   { id: 'noel', icon: '🎁', name: 'Ajudante do Noel', desc: 'Embrulhar e entregar 3 presentes', pg: 'natal', ...medalGoal(() => (state.giftsGiven || []).length, 3), un: ['presente', 'presentes'] },
   { id: 'decoradora', icon: '🎨', name: 'Decoradora', desc: 'Colocar 10 enfeites no modo decorar', pg: 'natal', ...medalGoal(statN('decorPlaced'), 10), lv: [10, 30, 60], un: ['enfeite', 'enfeites'] },
   { id: 'treno', icon: '🛷', name: 'Vi o Papai Noel!', desc: 'Tocar no trenó do Papai Noel na noite de Natal', pg: 'natal', ...medalGoal(statN('sleighs'), 1) },
+  // v5.13: o boneco de neve e o pinheiro do quintal
+  { id: 'boneco', icon: '☃️', name: 'Boneco de neve', desc: 'Montar o seu boneco de neve no quintal', pg: 'natal', ...medalGoal(statN('snowBuilds'), 1) },
+  { id: 'pinheiro', icon: '🌲', name: 'Pinheiro enfeitado', desc: 'Enfeitar o pinheiro do quintal', pg: 'natal', ...medalGoal(statN('pine'), 1) },
   // 🏖️ praia
   { id: 'capivara', icon: '🐾', name: 'Amiga das capivaras', desc: 'Fazer 5 carinhos nas capivaras da praia', pg: 'praia', ...medalGoal(statN('capy'), 5), un: ['carinho', 'carinhos'] },
   { id: 'capiEstrada', icon: '🚗', name: 'Capivaras na estrada', desc: 'Contar 10 capivaras na viagem de carro para a praia', pg: 'praia', ...medalGoal(statN('roadCapy'), 10), un: ['capivara', 'capivaras'] },
@@ -4975,10 +5190,11 @@ if (DEV_MODE) {
     updateKeysChip, totalKeys, checkMedals, exitDev, player: () => player, today: () => S.today, totalDays: daysSoFar, dayTitle,
     silvana: () => silvana,
     natal: () => natal, natalClocks: CLOCKS, natalDay: (d) => (dayOnDate(d, 11, 24) ? '🌙' : dayOnDate(d, 11, 25) ? '🎄' : ''),
+    snowFlow, pineFlow, birdVisit, birdSpots: () => pineBirdSpots(state.pine).length,
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 

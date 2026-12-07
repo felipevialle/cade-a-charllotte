@@ -49,11 +49,31 @@ const ORN = {
   flake: (o) => ln(`M${o.x} ${o.y - 11} L${o.x} ${o.y + 11} M${o.x - 9.5} ${o.y - 5.5} L${o.x + 9.5} ${o.y + 5.5} M${o.x - 9.5} ${o.y + 5.5} L${o.x + 9.5} ${o.y - 5.5}`, '#FFFFFF', 2.6) + c(o.x, o.y, 2.6, '#9FD8FF'),
   candy: (o) => p(`M${o.x - 6} ${o.y} L${o.x - 13} ${o.y - 6} L${o.x - 13} ${o.y + 6} Z`, '#2FBF71') + p(`M${o.x + 6} ${o.y} L${o.x + 13} ${o.y - 6} L${o.x + 13} ${o.y + 6} Z`, '#2FBF71') +
     c(o.x, o.y, 7.5, '#2FBF71') + ln(`M${o.x - 5} ${o.y - 4} Q${o.x} ${o.y} ${o.x + 5} ${o.y + 4}`, '#fff', 2.2),
+  // v5.13: enfeites de quintal (aba "Lá fora" do pinheiro)
+  cone: (o) => ln(`M${o.x} ${o.y - 17} L${o.x} ${o.y - 10}`, '#D9263D', 2.2) + e(o.x, o.y + 1, 8, 11, '#9A6233') +
+    [-5, 0, 5].map((dy) => ln(`M${o.x - 6.5} ${o.y + dy} Q${o.x - 3.2} ${o.y + dy + 3.5} ${o.x} ${o.y + dy} Q${o.x + 3.2} ${o.y + dy + 3.5} ${o.x + 6.5} ${o.y + dy}`, '#6B3F1F', 1.6)).join('') +
+    e(o.x, o.y - 8.5, 6, 3, '#FFFFFF'),
+  feeder: (o) => ln(`M${o.x} ${o.y - 21} L${o.x} ${o.y - 14}`, '#8C5A3C', 1.6) + r(o.x - 10, o.y - 8, 20, 16, '#E9B97A', 2) +
+    p(`M${o.x - 14} ${o.y - 6} L${o.x} ${o.y - 16} L${o.x + 14} ${o.y - 6} Z`, '#D9263D') + p(`M${o.x - 14} ${o.y - 6} L${o.x} ${o.y - 16} L${o.x + 3} ${o.y - 14} L${o.x - 10} ${o.y - 5} Z`, '#fff', 'opacity=".35"') +
+    c(o.x, o.y, 4, '#5A3A2A') + r(o.x - 13, o.y + 7, 26, 4.5, '#B9855A', 2) +
+    [[-8, '#F2C14E'], [-4, '#C98B45'], [3, '#F2C14E'], [8, '#C98B45']].map(([dx, col]) => c(o.x + dx, o.y + 6.6, 1.5, col)).join(''),
+  bigbow: (o) => `<g transform="translate(${o.x} ${o.y}) scale(1.6)">${ORN.bow({ x: 0, y: 0 })}</g>`,
+  icicle: (o) => r(o.x - 4, o.y - 15, 8, 3.5, '#C9CED6', 1.5) +
+    p(`M${o.x - 5} ${o.y - 12} L${o.x + 5} ${o.y - 12} L${o.x + 1} ${o.y + 15} L${o.x - 1} ${o.y + 15} Z`, '#BFE6FF', 'stroke="#8FCDF5" stroke-width="1.2" stroke-linejoin="round"') +
+    p(`M${o.x - 2.6} ${o.y - 10} L${o.x - 0.6} ${o.y - 10} L${o.x - 0.6} ${o.y + 6} Z`, '#fff', 'opacity=".8"'),
+  snowmini: (o) => c(o.x, o.y + 5, 7.5, '#fff', 'stroke="#C9DDEB" stroke-width="1.2"') + c(o.x, o.y - 6, 5.5, '#fff', 'stroke="#C9DDEB" stroke-width="1.2"') +
+    c(o.x - 2, o.y - 7, 0.9, '#333') + c(o.x + 2, o.y - 7, 0.9, '#333') + p(`M${o.x} ${o.y - 5.6} L${o.x + 5} ${o.y - 4.8} L${o.x} ${o.y - 4} Z`, '#FF8C42') +
+    r(o.x - 5.5, o.y - 2, 11, 2.8, '#D9263D', 1.4) + r(o.x - 4, o.y - 16, 8, 6, '#333', 1) + r(o.x - 6, o.y - 11, 12, 2, '#333', 1),
 };
 export const ORN_KINDS = [
   { k: 'cane', name: 'Bengalinha' }, { k: 'bow', name: 'Laço' }, { k: 'bell', name: 'Sino' }, { k: 'star', name: 'Estrelinha' },
   { k: 'heart', name: 'Coração' }, { k: 'ginger', name: 'Biscoitinho' }, { k: 'flake', name: 'Floco' }, { k: 'candy', name: 'Bala' },
 ];
+export const ORN_OUT = [
+  { k: 'feeder', name: 'Comedouro' }, { k: 'cone', name: 'Pinha' }, { k: 'bigbow', name: 'Laço grande' }, { k: 'icicle', name: 'Gelo' }, { k: 'snowmini', name: 'Bonequinho' },
+];
+// com comedouro ou pinha no pinheiro, o passarinho da casinha vem visitar (pousa em cima do enfeite)
+export const BIRD_PERCH = { feeder: [0, -25], cone: [0, -20] };
 const ornSVG = (o) => (ORN[o.k] || ORN.ball)(o);
 
 export const LIGHTS = {
@@ -63,15 +83,18 @@ export const LIGHTS = {
   red: { name: 'Vermelhas', cols: ['#FF7A88', '#FF3D57'] },
   none: { name: 'Sem luzes', cols: [] },
 };
-function bulbs(cols) {
+// pisca-pisca nas curvas da guirlanda (sh = formato da árvore: sala ou pinheiro do quintal)
+function bulbs(cols, sh) {
   if (!cols.length) return '';
   let s = '';
   let k = 0;
-  GARL.forEach(([[x0, y0], [x1, y1], [x2, y2]]) => {
-    for (let t = 0.075; t < 1; t += 0.15) {
+  sh.garl.forEach(([[x0, y0], [x1, y1], [x2, y2]], gi) => {
+    const step = sh.steps[gi];
+    if (sh.kReset) k = 0;
+    for (let t = step / 2; t < 1; t += step) {
       const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t * t * x2;
       const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t * t * y2;
-      s += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${(y + 4).toFixed(1)}" r="4.5" fill="${cols[k % cols.length]}" style="animation-delay:${(k % 4) * 0.3}s"/>`;
+      s += `<circle class="bulb" cx="${x.toFixed(1)}" cy="${(y + sh.boff).toFixed(1)}" r="4.5" fill="${cols[k % cols.length]}" style="animation-delay:${(k % 4) * 0.3}s"/>`;
       k++;
     }
   });
@@ -95,39 +118,68 @@ const layerSVG = (top, bot, hw) =>
   p(`M${CX} ${top} L${CX + hw} ${bot} Q${CX} ${bot + 18} ${CX - hw} ${bot} Z`, '#2FA35F', 'stroke="#2FA35F" stroke-width="14" stroke-linejoin="round"') +
   p(`M${CX} ${top} L${CX + hw} ${bot} Q${CX + hw * 0.55} ${bot + 12} ${CX + 4} ${bot + 17} Z`, '#24894F');
 
-// pedaços da árvore (o art.js encaixa os esconderijos entre eles)
-export function treeParts(tree) {
-  const t = tree || DEFAULT_TREE;
-  const base = r(CX - 10, 356, 20, 18, '#8C5A3C') + layerSVG(190, 362, 118) + layerSVG(112, 252, 90) + layerSVG(52, 152, 62);
-  const gar = t.lights === 'none' ? '' : GARL.map(([a, b, d]) => ln(`M${a} Q${b} ${d}`, '#F2C14E', 3.5)).join('');
-  const deco = gar + (t.orn || []).map(ornSVG).join('') + bulbs((LIGHTS[t.lights] || LIGHTS.multi).cols);
-  const top = (TOPS[t.top] || TOPS.star).svg;
-  const pot = p(`M${CX - 34} 370 L${CX + 34} 370 L${CX + 27} 410 L${CX - 27} 410 Z`, '#D9263D') + r(CX - 38, 366, 76, 11, '#F2C14E', 5);
-  return { base, deco, top, pot };
-}
+// v5.13: o pinheiro do quintal usa o mesmo editor, com o desenho dele (sem os enfeites, fica igual ao de sempre)
+export const DEFAULT_PINE = { lights: 'multi', top: 'star', orn: [] };
+const PCX = 140;
+const PK = 0.62; // as ponteiras da sala, menores, no alto do pinheiro
+const SHAPES = {
+  sala: {
+    cx: CX, layers: LAYERS, garl: GARL, steps: [0.15, 0.15, 0.15], boff: 4, rope: true, kReset: false, def: DEFAULT_TREE,
+    view: '232 4 296 416', title: '🎄 Enfeitar a árvore',
+    base: () => r(CX - 10, 356, 20, 18, '#8C5A3C') + layerSVG(190, 362, 118) + layerSVG(112, 252, 90) + layerSVG(52, 152, 62),
+    top: (id) => (TOPS[id] || TOPS.star).svg,
+    pot: () => p(`M${CX - 34} 370 L${CX + 34} 370 L${CX + 27} 410 L${CX - 27} 410 Z`, '#D9263D') + r(CX - 38, 366, 76, 11, '#F2C14E', 5),
+  },
+  quintal: {
+    cx: PCX, layers: [[40, 150, 70], [110, 250, 92], [190, 336, 110]],
+    garl: [[[92, 140], [140, 164], [188, 136]], [[70, 238], [140, 270], [212, 232]], [[50, 322], [140, 358], [232, 318]]],
+    steps: [0.18, 0.14, 0.12], boff: 3, rope: false, kReset: true, def: DEFAULT_PINE,
+    view: '6 6 268 380', title: '🌲 Enfeitar o pinheiro', out: true,
+    base: () => p('M140 40 L210 150 Q140 162 70 150 Z', '#2FA35F') + p('M140 110 L232 250 Q140 266 48 250 Z', '#2FA35F') + p('M140 190 L250 336 Q140 352 30 336 Z', '#2FA35F') +
+      p('M140 40 L166 80 Q150 74 140 86 Q130 74 114 80 Z', '#FFFFFF') + p('M100 250 Q130 240 150 252 Q180 238 210 250 L200 260 Q160 250 110 262 Z', '#FFFFFF', 'opacity=".9"') +
+      p('M70 336 Q120 320 160 338 Q200 322 240 334 L236 344 Q160 336 76 346 Z', '#FFFFFF', 'opacity=".9"') + r(130, 340, 20, 28, '#8C5A3C'),
+    top: (id) => (!TOPS[id] || id === 'star' ? p(starPath(PCX, 36, 16, 7), '#FFD23F')
+      : `<g transform="translate(${(PCX - CX * PK).toFixed(1)} ${(36 - 46 * PK).toFixed(1)}) scale(${PK})">${TOPS[id].svg}</g>`),
+    // no editor, um montinho de neve no pé (no quintal o chão já é de neve)
+    pot: () => e(PCX, 370, 74, 11, '#FFFFFF', 'stroke="#D6E8F5" stroke-width="2"'),
+  },
+};
 
-function inTree(x, y) {
-  return LAYERS.some(([top, bot, hw]) => y >= top - 2 && y <= bot + 12 && Math.abs(x - CX) <= (hw * (y - top)) / (bot - top) + 8);
+// pedaços da árvore (o art.js encaixa os esconderijos entre eles)
+export function treeParts(tree, kind = 'sala') {
+  const sh = SHAPES[kind] || SHAPES.sala;
+  const t = tree || sh.def;
+  const gar = !sh.rope || t.lights === 'none' ? '' : sh.garl.map(([a, b, d]) => ln(`M${a} Q${b} ${d}`, '#F2C14E', 3.5)).join('');
+  const deco = gar + (t.orn || []).map(ornSVG).join('') + bulbs((LIGHTS[t.lights] || LIGHTS.multi).cols, sh);
+  return { base: sh.base(), deco, top: sh.top(t.top), pot: sh.pot() };
+}
+// tem comedouro ou pinha? (o passarinho só vem se tiver)
+export const pineBirdSpots = (tree) => ((tree && tree.orn) || []).filter((o) => BIRD_PERCH[o.k]);
+
+function inTree(sh, x, y) {
+  return sh.layers.some(([top, bot, hw]) => y >= top - 2 && y <= bot + 12 && Math.abs(x - sh.cx) <= (hw * (y - top)) / (bot - top) + 8);
 }
 
 const MAX_ORN = 40;
 const clone = (t) => JSON.parse(JSON.stringify(t));
 
 // editor da árvore; devolve a árvore nova, 'reset' (voltar à original) ou null (cancelou)
-export function openTreeEditor({ tree, sfx = () => {}, jackStar = false } = {}) {
+// kind: 'sala' (árvore de Natal) ou 'quintal' (pinheiro lá fora, com a aba "Lá fora"); jackStar: já ganhou a Estrela do Jack (5.12)
+export function openTreeEditor({ tree, sfx = () => {}, kind = 'sala', jackStar = false } = {}) {
   return new Promise((resolve) => {
-    const t = clone(tree || DEFAULT_TREE);
+    const sh = SHAPES[kind] || SHAPES.sala;
+    const t = clone(tree || sh.def);
     let tab = 'balls';
     let brush = { k: 'ball', c: BALL_COLORS[0] };
     let sel = -1;
     let drag = null;
     const el = document.createElement('div');
-    el.className = 'trip treeed';
-    el.innerHTML = `<div class="te-stage"><svg class="te-svg" viewBox="232 4 296 416" preserveAspectRatio="xMidYMid meet"><g class="te-tree lights-on"></g></svg></div>
+    el.className = `trip treeed${kind === 'quintal' ? ' pineed' : ''}`;
+    el.innerHTML = `<div class="te-stage"><svg class="te-svg" viewBox="${sh.view}" preserveAspectRatio="xMidYMid meet"><g class="te-tree lights-on"></g></svg></div>
       <div class="te-side">
-        <h2>🎄 Enfeitar a árvore</h2>
+        <h2>${sh.title}</h2>
         <div class="te-tabs">
-          <button data-tab="balls">🔴 Bolinhas</button><button data-tab="orn">🎀 Enfeites</button>
+          <button data-tab="balls">🔴 Bolinhas</button><button data-tab="orn">🎀 Enfeites</button>${sh.out ? '<button data-tab="out">🌲 Lá fora</button>' : ''}
           <button data-tab="lights">💡 Luzes</button><button data-tab="top">⭐ Ponteira</button>
         </div>
         <div class="te-items"></div>
@@ -142,7 +194,7 @@ export function openTreeEditor({ tree, sfx = () => {}, jackStar = false } = {}) 
 
     const prev = (inner, vb = '-16 -16 32 32') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
     function renderTree() {
-      const parts = treeParts(t);
+      const parts = treeParts(t, kind);
       treeG.innerHTML = parts.base + parts.deco + parts.top + parts.pot +
         t.orn.map((o, i) => `<circle class="te-o" data-i="${i}" cx="${o.x}" cy="${o.y}" r="13" fill="#fff" fill-opacity="0"/>`).join('') +
         (sel >= 0 && t.orn[sel] ? `<circle class="te-sel" cx="${t.orn[sel].x}" cy="${t.orn[sel].y}" r="15" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 3"/>` : '');
@@ -154,6 +206,8 @@ export function openTreeEditor({ tree, sfx = () => {}, jackStar = false } = {}) 
         box.innerHTML = BALL_COLORS.map((col) => `<button class="te-it ${brush.k === 'ball' && brush.c === col ? 'on' : ''}" data-k="ball" data-c="${col}">${prev(ORN.ball({ x: 0, y: 3, c: col }))}</button>`).join('');
       } else if (tab === 'orn') {
         box.innerHTML = ORN_KINDS.map((o) => `<button class="te-it ${brush.k === o.k ? 'on' : ''}" data-k="${o.k}">${prev(ORN[o.k]({ x: 0, y: 1 }))}<small>${o.name}</small></button>`).join('');
+      } else if (tab === 'out') {
+        box.innerHTML = ORN_OUT.map((o) => `<button class="te-it ${brush.k === o.k ? 'on' : ''}" data-k="${o.k}">${prev(ORN[o.k]({ x: 0, y: o.k === 'feeder' ? 3 : 1 }), o.k === 'bigbow' ? '-24 -24 48 48' : '-17 -20 34 38')}<small>${o.name}</small></button>`).join('');
       } else if (tab === 'lights') {
         box.innerHTML = Object.entries(LIGHTS).map(([id, L]) => `<button class="te-it wide ${t.lights === id ? 'on' : ''}" data-lights="${id}"><span class="te-dots">${(L.cols.length ? L.cols : ['#555']).slice(0, 4).map((col) => `<i style="background:${col}"></i>`).join('')}</span><small>${L.name}</small></button>`).join('');
       } else {
@@ -166,7 +220,8 @@ export function openTreeEditor({ tree, sfx = () => {}, jackStar = false } = {}) 
         if (b.dataset.top) { t.top = b.dataset.top; renderTree(); sfx('sparkle'); }
         renderItems();
       }));
-      $('.te-tip').textContent = tab === 'balls' || tab === 'orn' ? 'Escolha um enfeite e toque na árvore! Arraste para mudar de lugar.' : tab === 'lights' ? 'Escolha a cor do pisca-pisca.' : 'Escolha o que vai lá no alto!';
+      $('.te-tip').textContent = tab === 'out' ? 'Enfeites de quintal! Com comedouro ou pinha, um passarinho vem visitar. 🐦'
+        : tab === 'balls' || tab === 'orn' ? `Escolha um enfeite e toque ${kind === 'quintal' ? 'no pinheiro' : 'na árvore'}! Arraste para mudar de lugar.` : tab === 'lights' ? 'Escolha a cor do pisca-pisca.' : 'Escolha o que vai lá no alto!';
     }
     function svgPt(ev) {
       const m = svgEl.getScreenCTM();
@@ -185,8 +240,8 @@ export function openTreeEditor({ tree, sfx = () => {}, jackStar = false } = {}) 
         return;
       }
       if (tab === 'lights' || tab === 'top') { tab = 'balls'; renderItems(); }
-      if (!inTree(pt.x, pt.y)) { sel = -1; renderTree(); return; }
-      if (t.orn.length >= MAX_ORN) { $('.te-tip').textContent = 'A árvore já está cheinha! Tire algum enfeite para colocar outro.'; return; }
+      if (!inTree(sh, pt.x, pt.y)) { sel = -1; renderTree(); return; }
+      if (t.orn.length >= MAX_ORN) { $('.te-tip').textContent = `${kind === 'quintal' ? 'O pinheiro já está cheinho' : 'A árvore já está cheinha'}! Tire algum enfeite para colocar outro.`; return; }
       t.orn.push({ k: brush.k, c: brush.c || undefined, x: Math.round(pt.x), y: Math.round(pt.y) });
       sel = t.orn.length - 1;
       sfx('pop');
@@ -195,7 +250,7 @@ export function openTreeEditor({ tree, sfx = () => {}, jackStar = false } = {}) 
     svgEl.addEventListener('pointermove', (ev) => {
       if (!drag || ev.pointerId !== drag.id || sel < 0) return;
       const pt = svgPt(ev);
-      if (!inTree(pt.x, pt.y)) return;
+      if (!inTree(sh, pt.x, pt.y)) return;
       drag.moved = true;
       t.orn[sel].x = Math.round(pt.x);
       t.orn[sel].y = Math.round(pt.y);
@@ -209,18 +264,18 @@ export function openTreeEditor({ tree, sfx = () => {}, jackStar = false } = {}) 
       sfx('tap');
       const k = b.dataset.t;
       if (k === 'del') {
-        if (sel < 0) { $('.te-tip').textContent = 'Toque primeiro num enfeite da árvore 😉'; return; }
+        if (sel < 0) { $('.te-tip').textContent = `Toque primeiro num enfeite ${kind === 'quintal' ? 'do pinheiro' : 'da árvore'} 😉`; return; }
         t.orn.splice(sel, 1);
         sel = -1;
       }
       if (k === 'clear') { t.orn = []; sel = -1; }
-      if (k === 'reset') { Object.assign(t, clone(DEFAULT_TREE)); t.reset = true; sel = -1; }
+      if (k === 'reset') { Object.assign(t, clone(sh.def)); t.reset = true; sel = -1; }
       renderTree();
       renderItems();
     }));
     const close = (val) => { el.classList.add('bye'); setTimeout(() => el.remove(), 380); resolve(val); };
     $('[data-x="cancel"]').addEventListener('click', () => { sfx('tap'); close(null); });
-    $('[data-x="ok"]').addEventListener('click', () => { const out = clone(t); const wasReset = out.reset; delete out.reset; close(wasReset && JSON.stringify(out) === JSON.stringify(DEFAULT_TREE) ? 'reset' : out); });
+    $('[data-x="ok"]').addEventListener('click', () => { const out = clone(t); const wasReset = out.reset; delete out.reset; close(wasReset && JSON.stringify(out) === JSON.stringify(sh.def) ? 'reset' : out); });
     renderTree();
     renderItems();
   });

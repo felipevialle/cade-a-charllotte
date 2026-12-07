@@ -91,6 +91,8 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **Balão de ações**: toque na criança para abrir. Cada cômodo tem as suas: lareira, biscoitos, bolhas de sabão, banho, historinha, ioga, boneco de neve, anjo de neve, castelo de areia, pipa...
 - **🎹 Piano "toque junto"**: a tecla certa acende e espera, sem pressa. Tem Brilha, Brilha, Estrelinha, Jingle Bells e The First Noel.
 - **🎄 Enfeitar a árvore**: bolinhas, enfeites, a cor do pisca-pisca e a ponteira (estrela, anjinho, laço, coração ou floco de neve; a Estrela do Jack chega no Natal).
+- **☃️ Montar o boneco de neve** do quintal: rolar 3 bolas de neve com o dedo (cada uma cresce até o tamanho certo), empilhar e vestir com chapéu, cachecol, nariz, olhos, boca, braços e extras. Também dá para só trocar a roupa. Quando fica pronto, ele pisca, dá tchauzinho e pula, e ganha abraço. O corpo fica sempre do mesmo tamanho, porque atrás do boneco é esconderijo. O gorro de elfa e a varinha chegam com 3 e 6 enfeites especiais.
+- **🌲 Enfeitar o pinheiro do quintal**: o mesmo editor da árvore, guardado separado, com a aba "🌲 Lá fora" (comedouro, pinha, laço grande, pingentes de gelo e bonequinho de neve). Com comedouro ou pinha, o passarinho vermelho vem bicar de vez em quando, sem nunca pousar perto da Charllotte.
 - **🎁 Embrulhar presentes**: escolher o presente, a caixa, o papel, passar o durex e a fita. Depois é só entregar:
   - para o papai, a mamãe e as avós, passando o celular para eles abrirem (na casa dela, a vó Silvana recebe ali mesmo);
   - para a turma da Lúcia, o vô Camargo, o tio Lucas, a tia Mari, as gatinhas, o Jack (o pacote sobe para o céu estrelado ⭐) ou o Ossinho, dentro do jogo.
@@ -198,7 +200,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── avatar.js        o avatar da criança e o provador
     ├── player.js        a criança andando, carregada, sentando, deitando...
     ├── props.js         objetos que ela pega e lugares de ação (cama, sofá, mesa)
-    ├── acts.js          brincadeiras do balão (biscoitos, bolhas, boneco de neve, cantar...)
+    ├── acts.js          brincadeiras do balão (biscoitos, bolhas, anjo de neve, cantar...)
     ├── cats.js          Jack, Cereja e Amora (e as brincadeiras e a soneca do Jack)
     ├── ossinho.js       o Ossinho
     ├── travel.js        mapa, viagem de carro até a praia e o carro da família
@@ -216,7 +218,8 @@ docs/                    ← publicado pelo GitHub Pages
     ├── silvana-rooms.js a casa da vó Silvana (varanda, sala, churrasqueira, piscina)
     ├── japa.js          jantar japonês e desafio do hashi
     ├── piano.js         piano "toque junto"
-    ├── xmas.js          enfeitar a árvore e embrulhar e abrir presentes
+    ├── xmas.js          enfeitar a árvore e o pinheiro do quintal, embrulhar e abrir presentes
+    ├── boneco.js        boneco de neve do quintal: o desenho e o minijogo (rolar, empilhar e vestir)
     ├── decor.js         modo decorar
     ├── natal.js         Noite de Natal: pratinho, trenó, Jack na estrela, presentes e cartinha do dia 25
     ├── natal-art.js     desenhos do Natal (trenó com renas, estrela do Jack, pratinho, envelope, enfeite)
@@ -304,6 +307,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.11 | 05/12/2026 | Pinball de Natal no sótão: mesa em pé com neve, luzes e sombras, a Charllotte escondida na mesa, rampa do trenó, nevasca de bolinhas, a família toda na mesa e o apagão com o fantasma do vô |
 | 5.11.1 | 06/12/2026 | Dicas do pinball num carrossel (arrastar ou setas, jogar desde a primeira dica) e a Charllotte nos cartões da mesa |
 | 5.12 | 06/12/2026 | Noite de Natal nas datas de verdade: pratinho para o Papai Noel, trenó cruzando o céu com o Jack acenando da estrela e, no dia 25, presentes (pijama de estrelinhas, Estrela do Jack e enfeite de trenó) com uma cartinha da Charllotte |
+| 5.13 | 06/12/2026 | Boneco de neve do quintal para montar (rolar as bolas, empilhar e vestir) e que ganha vida, e o pinheiro lá fora para enfeitar, com comedouro e a visita do passarinho |
 
 ## Créditos
 

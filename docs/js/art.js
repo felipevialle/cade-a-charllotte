@@ -9,6 +9,7 @@ import { luciaRooms, LUCIA_CSS, LUCIA_KEYS, LUCIA_MESS } from './lucia-rooms.js'
 import { silvanaRooms, SILVANA_CSS, SILVANA_KEYS, SILVANA_MESS } from './silvana-rooms.js';
 import { treeParts, giftPileSVG } from './xmas.js';
 import { pinballCabSVG } from './pinball-cab.js';
+import { snowmanSVG } from './boneco.js';
 
 export const RW = 1100;
 export const RH = 540;
@@ -889,31 +890,18 @@ function quintal(F) {
   let fence = r(0, 262, RW, 10, '#E3CDB3', 3) + r(0, 300, RW, 10, '#E3CDB3', 3);
   for (let x = 0; x < RW; x += 44) fence += r(x + 6, 236, 30, 98, '#F4E7D8', 8) + r(x + 4, 230, 34, 12, '#FFFFFF', 6);
 
-  const bigTree = toy('pine',
-    p('M140 40 L210 150 Q140 162 70 150 Z', '#2FA35F') + p('M140 110 L232 250 Q140 266 48 250 Z', '#2FA35F') + p('M140 190 L250 336 Q140 352 30 336 Z', '#2FA35F') +
-    p('M140 40 L166 80 Q150 74 140 86 Q130 74 114 80 Z', '#FFFFFF') + p('M100 250 Q130 240 150 252 Q180 238 210 250 L200 260 Q160 250 110 262 Z', '#FFFFFF', 'opacity=".9"') +
-    p('M70 336 Q120 320 160 338 Q200 322 240 334 L236 344 Q160 336 76 346 Z', '#FFFFFF', 'opacity=".9"') +
-    r(130, 340, 20, 28, '#8C5A3C') +
-    bulbsOnCurve([92, 140], [140, 164], [188, 136], 0.18, 3) + bulbsOnCurve([70, 238], [140, 270], [212, 232], 0.14, 3) + bulbsOnCurve([50, 322], [140, 358], [232, 318], 0.12, 3) +
-    p(starPath(140, 36, 16, 7), '#FFD23F'), 'jingle', 'lights-on');
+  // v5.13: o pinheiro pode ter sido enfeitado por ela e o boneco de neve é o dela (sem nada salvo, ficam os de sempre)
+  const pine = treeParts(F.pine, 'quintal');
+  const bigTree = toy('pine', pine.base + `<g class="tree-deco">${pine.deco}</g><g class="tree-top">${pine.top}</g>`, 'jingle', 'lights-on');
 
-  const snowman = toy('snowman',
-    c(340, 386, 62, '#FFFFFF') + p('M380 340 Q404 380 384 430 Q360 446 330 448 Q380 420 380 340 Z', '#E3F1FA') +
-    c(340, 304, 46, '#FFFFFF') + p('M370 274 Q392 304 372 340 Q356 350 340 350 Q376 320 370 274 Z', '#E3F1FA') +
-    c(340, 238, 34, '#FFFFFF') +
-    c(328, 230, 4.5, '#333') + c(352, 230, 4.5, '#333') + p('M340 240 L378 246 L340 252 Z', '#FF8C42') +
-    c(326, 254, 2.5, '#333') + c(334, 258, 2.5, '#333') + c(342, 259, 2.5, '#333') + c(350, 256, 2.5, '#333') +
-    c(340, 292, 5, '#333') + c(340, 314, 5, '#333') + c(340, 370, 5, '#333') +
-    r(298, 262, 84, 16, '#D9263D', 8) + r(350, 268, 18, 44, '#D9263D', 6) + line('M352 300 L366 300 M352 306 L366 306', '#FFFFFF', 2) +
-    r(314, 184, 52, 32, '#333', 4) + r(302, 210, 76, 9, '#333', 4.5) + r(314, 202, 52, 7, '#2FA35F') +
-    line('M296 300 L248 264 M262 274 L250 290 M384 300 L432 262 M420 272 L436 284', '#8C5A3C', 5), 'boing');
+  const snowman = toy('snowman', snowmanSVG(F.snowman), 'boing');
 
   const birdhouse = toy('birdhouse',
     r(505, 196, 12, 210, '#B9855A', 4) + r(476, 150, 70, 62, '#F4A259', 6) +
     p('M464 156 L511 112 L558 156 Z', '#D9263D') + p('M468 152 L511 114 L554 152 L550 157 L511 123 L472 157 Z', '#FFFFFF') +
     c(511, 180, 12, '#5A3A2A') + r(505, 196, 12, 5, '#B9855A', 2) + r(470, 210, 82, 8, '#B9855A', 4), 'tweet') +
     slot('birdhouse') +
-    toy('bird', e(570, 204, 12, 9, '#D9263D') + c(578, 196, 7, '#D9263D') + p('M583 196 L591 198 L583 200 Z', '#FF8C42') + c(580, 194, 1.5, '#333') + p('M560 202 L550 196 L552 208 Z', '#B01E31'), 'tweet');
+    toy('bird', `<g class="bird-fly">${e(570, 204, 12, 9, '#D9263D') + c(578, 196, 7, '#D9263D') + p('M583 196 L591 198 L583 200 Z', '#FF8C42') + c(580, 194, 1.5, '#333') + p('M560 202 L550 196 L552 208 Z', '#B01E31')}</g>`, 'tweet');
 
   const hill = p('M590 404 Q640 300 740 294 Q840 290 890 404 Z', '#FFFFFF') + p('M820 300 Q870 330 890 404 L840 404 Q850 350 820 300 Z', '#E3F1FA');
   const sled = toy('sled', r(694, 288, 108, 24, '#D9263D', 9) + r(700, 292, 96, 6, '#F05A6E', 3)) + slot('sled') +

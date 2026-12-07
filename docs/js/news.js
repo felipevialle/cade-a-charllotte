@@ -4,6 +4,21 @@
 
 export const CHANGES = [
   {
+    v: '5.13',
+    items: [
+      { id: 'boneco', icon: '☃️', title: 'O seu boneco de neve', text: 'O boneco do quintal agora é seu! Role as bolas de neve com o dedo até ficarem grandonas, empilhe e escolha chapéu, cachecol, nariz, carinha, braços e mais. Quando fica pronto, ele pisca, dá tchauzinho e até pula! E ainda dá para dar um abraço nele. 🤗', go: 'boneco', goLabel: '☃️ Montar agora' },
+      { id: 'pinheiro', icon: '🌲', title: 'Pinheiro do quintal', text: 'O pinheiro lá fora também pode ser enfeitado! Tem bolinhas, pisca-pisca e a aba “🌲 Lá fora”, com comedouro, pinha, laço grandão, pingentes de gelo e um bonequinho de neve. ❄️', go: 'pinheiro', goLabel: '🌲 Enfeitar agora' },
+      { id: 'passarinho', icon: '🐦', title: 'Visita do passarinho', text: 'Pendure um comedouro ou uma pinha no pinheiro e fique olhando: o passarinho vermelho vem voando para bicar! Shhh, devagarinho... 🤫' },
+      { id: 'elfa', icon: '🪄', title: 'Gorro de elfa e varinha', text: 'Com as missões secretas, o seu boneco ganha um gorro de elfa igualzinho ao meu e uma varinha mágica! E tem 2 medalhas novas. 🏅' },
+    ],
+    parents: [
+      '☃️ O boneco grande do quintal agora é dela: ela pode <b>montar do começo</b> (rolar 3 bolas, empilhar e vestir) ou <b>só trocar a roupa</b>. Fica guardado até ela montar de novo. O corpo do boneco não muda de tamanho, porque <b>atrás do boneco de neve</b> continua sendo esconderijo; nos dias em que a Charllotte está lá, o boneco não pula. O boneco antigo, que se montava com 5 toques, virou este minijogo.',
+      '🌲 O pinheiro usa o mesmo editor da árvore da sala, mas é guardado separado. A Estrela do Jack (presente do dia 25) também pode ir no alto do pinheiro.',
+      '🐦 Com um comedouro ou uma pinha no pinheiro, o passarinho vem mais ou menos a cada meio minuto, só quando ela está no quintal, e nunca pousa perto da Charllotte.',
+      '⭐ O gorro de elfa chega com 3 enfeites especiais e a varinha com 6 (as missões secretas, ou as Charllottes achadas quando as missões estão desligadas). As medalhas novas são <b>Boneco de neve</b> e <b>Pinheiro enfeitado</b>.',
+    ],
+  },
+  {
     v: '5.12',
     items: [
       { id: 'noiteNatal', icon: '🛷', title: 'Noite de Natal', text: 'Na noite do dia 24, depois das 6 da tarde, olhe lá no alto: o trenó do Papai Noel vai cruzar o céu de todos os lugares! Toque nele para ouvir um “Ho ho ho!” e ganhar uma medalha. 🎅' },
