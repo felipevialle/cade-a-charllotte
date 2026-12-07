@@ -54,7 +54,7 @@ Também dá para ganhar:
 | 🧹 **Bagunça do dia** | Ela deixa umas coisas fora do lugar; arrumar dá chave. |
 | 🎁 **Novidade do dia** | Depois de achar a elfa, abre um presente: um acessório, um bichinho, um cômodo, um pacote de adesivos... |
 | 🎯 **Missão secreta** | Uma tarefa gentil para fazer no mundo de verdade (dar um abraço, fazer um desenho, ajudar a pôr a mesa). Quem confirma é a própria criança. |
-| 🏅 **Medalhas** | Ficam penduradas no escritório, ao lado das medalhas de futebol do papai. |
+| 🏅 **Medalhas** | Ficam penduradas em dois quadros no escritório, ao lado das medalhas de futebol do papai, e num livro com uma página por lugar. A cada 5 medalhas, a Charllotte dá um presente. |
 
 Cuidado com as **Charllottes falsas**: elas têm roupa de outra cor! Se travar, o **💡** dá uma dica. A partir de certo dia, as pegadas no chão só aparecem depois da dica.
 
@@ -123,7 +123,8 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **📔 Álbum de polaroides**: uma foto por dia, com adesivos. Dá para baixar o álbum inteiro.
 - **📷 Charllotte de verdade**: uma foto da elfa de pano, tirada com a câmera do celular, fica ao lado da foto do jogo, com moldura e adesivos.
 - **📮 Carta para o Papai Noel**: a criança escreve, e os pais respondem pela Área dos pais.
-- **🏅 Medalhas**, **✉️ cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
+- **📖 Livro de medalhas**: 61 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Seis medalhas sobem de bronze para prata e ouro, 5 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
+- **✉️ Cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
 
 ## Área dos pais
 
@@ -308,6 +309,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.11.1 | 06/12/2026 | Dicas do pinball num carrossel (arrastar ou setas, jogar desde a primeira dica) e a Charllotte nos cartões da mesa |
 | 5.12 | 06/12/2026 | Noite de Natal nas datas de verdade: pratinho para o Papai Noel, trenó cruzando o céu com o Jack acenando da estrela e, no dia 25, presentes (pijama de estrelinhas, Estrela do Jack e enfeite de trenó) com uma cartinha da Charllotte |
 | 5.13 | 06/12/2026 | Boneco de neve do quintal para montar (rolar as bolas, empilhar e vestir) e que ganha vida, e o pinheiro lá fora para enfeitar, com comedouro e a visita do passarinho |
+| 5.14 | 07/12/2026 | Livro de medalhas com uma página por lugar e o quadro "Aventuras" no escritório: 61 medalhas, níveis bronze, prata e ouro, 5 medalhas surpresa, um presente a cada 5 medalhas e o aviso de "falta pouco" depois da foto |
 
 ## Créditos
 

@@ -38,7 +38,7 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES } from './ossinho.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.13';
+export const APP_VERSION = '5.14';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -418,6 +418,12 @@ async function runGo(go) {
     return;
   }
   if (go === 'decor') { await wait(300); decorFlow(); return; }
+  // v5.14: o livro de medalhas (em casa, passa no escritório para ela ver os quadros atrás do livro)
+  if (go === 'medalhas' || go === 'surpresas') {
+    if (G.loc === 'casa' && roomOpen(OFFICE) && G.room !== OFFICE) { goRoom(OFFICE); await wait(800); }
+    openMedals(go === 'surpresas' ? 'surpresa' : 'caca');
+    return;
+  }
   if (go === 'bubble') { setTimeout(() => { if (player) { play('tap'); openBubble(1); } }, 300); return; }
   if (go === 'lucia') { if (G.loc !== 'lucia') travelTo('lucia'); else toast('🏢 Você já está na casa da Lúcia!', 2200); return; }
   if (go === 'silvana') {

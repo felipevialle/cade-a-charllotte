@@ -4,6 +4,21 @@
 
 export const CHANGES = [
   {
+    v: '5.14',
+    items: [
+      { id: 'livroMedalhas', icon: '📖', title: 'Livro de medalhas', text: 'Agora são 61 medalhas! Toque nos quadros do escritório e abra o livro: cada lugar tem a sua página, e uma barrinha mostra quanto falta para cada uma. Tem até um quadro novo na parede, o “Aventuras”! 🏅', go: 'medalhas', goLabel: '📖 Ver minhas medalhas' },
+      { id: 'niveis', icon: '🥇', title: 'Bronze, prata e ouro', text: 'Algumas medalhas crescem junto com você: começam de bronze, viram de prata e, se você continuar, ficam de ouro! E, quando faltar pouquinho para uma medalha, eu te conto depois da foto. 🤫' },
+      { id: 'surpresas', icon: '❓', title: 'Medalhas surpresa', text: 'Escondi 5 medalhas que só aparecem quando você faz uma coisa especial. Deixei uma dica em cada uma... Será que você descobre todas? 🕵️', go: 'surpresas', goLabel: '❓ Ver as dicas' },
+      { id: 'premios', icon: '🎁', title: 'Presente a cada 5 medalhas', text: 'A cada 5 medalhas eu te dou um presente: medalhão, tiara de estrelas, troféu, óculos dourados e muito mais! Uns vão para o provador e outros para o modo decorar. 👗🎨' },
+    ],
+    parents: [
+      '🏅 São <b>61 medalhas</b> em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas). O livro abre tocando nos quadros do escritório: o de sempre (“Minhas medalhas”) e o novo (“Aventuras”), na parede da esquerda. As medalhas que ela já tinha merecido chegam todas juntas, num cartão só, no começo do dia.',
+      '🥉 Seis medalhas têm <b>bronze, prata e ouro</b>: fotos de 3 estrelas, chaves, coleção de medalhas, carinhos nas gatas, brincadeiras com o Jack e enfeites. O nível só sobe e nenhuma medalha se perde. Depois da foto do dia, às vezes a Charllotte avisa que falta pouco para uma medalha (no máximo uma vez por dia).',
+      '❓ As 5 surpresas mostram só uma dica até ela conseguir. Para os pais: acertar a torta da vó, espirrar perto de uma gata, dançar com o Ossinho na Vila, achar o Jack no céu estrelado e dar um abraço na casa da Lúcia e na casa da vó.',
+      '🎁 Os presentes vão até 40 medalhas: Medalhão (5), Tiara de estrelas (10), Troféu (15), Óculos dourados (20), Fita de campeã (25), Coroa de louros (30), Pódio (35) e Pulseira de medalhinhas (40). Os de 5, 15, 25 e 35 ficam no modo decorar (aba ⭐); os outros, no provador. As chaves douradas continuam só para abrir os cômodos.',
+    ],
+  },
+  {
     v: '5.13',
     items: [
       { id: 'boneco', icon: '☃️', title: 'O seu boneco de neve', text: 'O boneco do quintal agora é seu! Role as bolas de neve com o dedo até ficarem grandonas, empilhe e escolha chapéu, cachecol, nariz, carinha, braços e mais. Quando fica pronto, ele pisca, dá tchauzinho e até pula! E ainda dá para dar um abraço nele. 🤗', go: 'boneco', goLabel: '☃️ Montar agora' },
