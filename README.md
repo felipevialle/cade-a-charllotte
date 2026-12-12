@@ -323,6 +323,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.13 | 06/12/2026 | Boneco de neve do quintal para montar (rolar as bolas, empilhar e vestir) e que ganha vida, e o pinheiro lá fora para enfeitar, com comedouro e a visita do passarinho |
 | 5.14 | 07/12/2026 | Livro de medalhas com uma página por lugar e o quadro "Aventuras" no escritório: 61 medalhas, níveis bronze, prata e ouro, 5 medalhas surpresa, um presente a cada 5 medalhas e o aviso de "falta pouco" depois da foto |
 | 5.15 | 07/12/2026 | Vila das Abóboras maior: mapa visto de cima, 8 aulas de Natal com o Ossinho, Oficina de brinquedos, Coreto com xilofone de ossinhos, Morro Caracol com escorregador em espiral, a Charllotte escondida na Vila e a visita do Ossinho na noite de Natal, com um presente no dia 25 |
+| 5.15.1 | 12/12/2026 | Depois da foto do dia, "Tirar outra foto" vira um botãozinho 📸 na coluna da esquerda, para não tampar as coisas do chão |
 
 ## Créditos
 

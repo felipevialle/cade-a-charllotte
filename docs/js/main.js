@@ -1453,16 +1453,16 @@ function ensurePick(d) {
 
 function enterGame(d, already) {
   ensurePick(d);
-  Object.assign(G, { day: d, h: tuneHideout(hideoutFor(d)), acc: accFor(d), found: already, camera: false, hint: 0, thermo: false, busy: false, zoom: 1, jackInPhoto: false });
+  Object.assign(G, { day: d, h: tuneHideout(hideoutFor(d)), acc: accFor(d), found: already, shot: already, camera: false, hint: 0, thermo: false, busy: false, zoom: 1, jackInPhoto: false });
   $('#day-chip').textContent = dayTitle(d);
   $('#game').classList.remove('camera-mode');
   $('#btn-back').textContent = '🏠';
   $('#btn-hint').classList.toggle('hidden', already);
   $('#btn-hint').classList.remove('pulse');
   updateMissionBtn();
-  $('#btn-camera').classList.toggle('hidden', !already);
   $('#btn-camera').classList.remove('pop');
-  $('#btn-camera').textContent = already ? '📸 Tirar outra foto' : '📸 Tirar a foto!';
+  $('#btn-camera').textContent = '📸 Tirar a foto!';
+  camBtn();
   $('#roombar').querySelectorAll('.room-btn').forEach((b) => b.classList.remove('hinted'));
   clearSpeech();
   // começa onde a Charllotte está (é onde a família está); depois de achar, onde parou
@@ -1929,7 +1929,7 @@ function onFound(cx, cy) {
   }
   setTimeout(() => {
     $('#btn-camera').textContent = '📸 Tirar a foto!';
-    $('#btn-camera').classList.remove('hidden');
+    camBtn();
     $('#btn-camera').classList.add('pop');
     if (newSticker) toast(`🎁 Você ganhou um adesivo novo: <span class="emoji-big">${DAY_STICKERS[G.day % DAY_STICKERS.length]}</span>`, 3000);
     updateGiftButtons();
@@ -4719,7 +4719,7 @@ function enterCamera() {
   G.camera = true;
   $('#game').classList.add('camera-mode');
   $('#btn-back').textContent = '✖';
-  $('#btn-camera').classList.add('hidden');
+  camBtn();
   const vf = vfSize();
   const el = $('#viewfinder');
   el.style.width = `${vf}px`;
@@ -4734,7 +4734,15 @@ function exitCamera() {
   const cx = vb.x + vb.w / 2;
   G.room = Math.max(LOC().first, Math.min(maxOpenRoom(), Math.floor(cx / RW)));
   goRoom(G.room);
-  $('#btn-camera').classList.remove('hidden');
+  camBtn();
+}
+
+// v5.15.1: o botão grande "Tirar a foto!" (meio de baixo) é só para a primeira foto do dia. Com a foto já no álbum,
+// "Tirar outra foto" vira o botãozinho 📸 da coluna da esquerda, no lugar da 💡, para não tampar o que está no chão
+function camBtn() {
+  const shot = G.found && !!G.shot;
+  $('#btn-camera').classList.toggle('hidden', !G.found || shot || G.camera);
+  $('#btn-recam').classList.toggle('hidden', !shot || !!G.camera);
 }
 
 function setZoom(delta) {
@@ -4839,18 +4847,18 @@ async function saveFlow(blob, stars) {
   if (prev && prev.stars > stars) {
     const keep = await openModal(`<div class="hint-card"><div class="hint-icon">🤔</div><div><h2>Trocar a foto?</h2><p>A foto que já está no álbum tem <b>${prev.stars}</b> ${prev.stars === 1 ? 'estrela' : 'estrelas'}. Quer trocar pela nova?</p>
       <div class="row"><button class="big-btn grey" data-answer="keep">Manter a antiga</button><button class="big-btn red" data-answer="swap">Trocar</button></div></div></div>`);
-    if (keep !== 'swap') { exitCamera(); return; }
+    if (keep !== 'swap') { G.shot = true; exitCamera(); return; }
   }
   await putPhoto(k, blob);
   state.jackPhotos = state.jackPhotos.filter((x) => x !== k);
   if (G.jackInPhoto) state.jackPhotos.push(k);
   const before = totalKeys();
   state.found[k] = { stars: Math.max(stars, prev ? prev.stars : 0), t: Date.now() };
+  G.shot = true;
   save();
   const gained = afterKeys(before);
   play('sparkle');
   exitCamera();
-  $('#btn-camera').textContent = '📸 Tirar outra foto';
   $('#btn-camera').classList.remove('pop');
   if (natal) natal.onPhoto();
   if (vila) vila.maybeVisit(3000);
@@ -5110,6 +5118,7 @@ function stickerEditor(current) {
 }
 
 $('#btn-camera').addEventListener('click', enterCamera);
+$('#btn-recam').addEventListener('click', enterCamera);
 $('#btn-shutter').addEventListener('click', shoot);
 $('#btn-zoom-in').addEventListener('click', () => setZoom(1));
 $('#btn-zoom-out').addEventListener('click', () => setZoom(-1));

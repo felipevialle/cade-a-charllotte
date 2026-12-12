@@ -118,6 +118,8 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 
 #btn-camera { position: absolute; left: 50%; bottom: calc(var(--sb) + 14px); translate: -50% 0; width: auto; white-space: nowrap; padding: 12px 24px; margin: 0; z-index: 4; font-size: 20px; }
 #btn-camera.pop { animation: popin .5s cubic-bezier(.34,1.56,.64,1), wiggle 2.4s 1s ease-in-out infinite; }
+/* v5.15.1: depois da foto do dia, "Tirar outra foto" é este botãozinho na coluna da esquerda (o grandão tampava coisas no chão) */
+.recam-btn { box-shadow: inset 0 0 0 3px var(--red), 0 4px 0 rgba(0,0,0,.18); }
 
 /* ---------- câmera ---------- */
 #viewfinder, #camera-bar, #cam-hint { display: none; }
@@ -135,7 +137,7 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
   display: block; position: absolute; top: calc(var(--st) + 8px); left: 50%; translate: -50% 0; z-index: 3; white-space: nowrap;
   color: #fff; font-weight: 600; font-size: 14px; background: rgba(0,0,0,.4); padding: 5px 14px; border-radius: 20px;
 }
-.camera-mode #roombar, .camera-mode #btn-hint, .camera-mode #btn-letter, .camera-mode #btn-mess, .camera-mode #btn-keys, .camera-mode #btn-gift, .camera-mode #day-chip { display: none; }
+.camera-mode #roombar, .camera-mode #btn-hint, .camera-mode #btn-recam, .camera-mode #btn-letter, .camera-mode #btn-mess, .camera-mode #btn-keys, .camera-mode #btn-gift, .camera-mode #day-chip { display: none; }
 @media (max-height: 390px) {
   .hud-col { gap: 6px; padding-top: calc(var(--st) + 6px); padding-bottom: calc(var(--sb) + 6px); }
   .hud-col .round-btn { width: 40px; height: 40px; font-size: 18px; }
