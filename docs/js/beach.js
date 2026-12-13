@@ -114,7 +114,8 @@ const SEE = [
   { id: 'gaivota', name: 'uma gaivota', icon: '🕊️' },
 ];
 
-const BOOTH_LINES = ['Bom dia! Hoje passou uma família de capivaras por aqui! 🐾', 'Olá! Cuidado com o sol: passe protetor! 🧴', 'Bem-vindos ao Frade! A Rochinha já abriu! 🍦', 'Psiu... vi uma elfa de gorro vermelho correndo por aí! 🤫'];
+const BOOTH_LINES = ['Bom dia! Hoje passou uma família de capivaras por aqui! 🐾', 'Olá! Cuidado com o sol: passe protetor! 🧴', 'Bem-vindos ao Frade! A Rochinha já abriu! 🍦', 'Psiu... vi uma elfa de gorro vermelho correndo por aí! 🤫',
+  'O mar está calminho hoje, bom para um mergulho! 🌊', 'Uma capivara quis entrar, mas não estava na lista! 😄', 'Bom passeio! Não esquece o chapéu! 👒', 'Hoje passou um barquinho com o Papai Noel dentro! ⛵'];
 
 // ---------- piscina (coordenadas do cômodo) ----------
 const POOL = { yb: 346, yf: 420, xb0: 250, xb1: 750, xf0: 230, xf1: 770 };

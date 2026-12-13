@@ -8,6 +8,10 @@ export const OSSINHO_LINES = [
   'Brrr! Que frio... ainda bem que eu tenho barba!',
   'Lá na Vila a gente enfeita até as abóboras!',
   'A Charllotte é muito boa de esconde-esconde!',
+  'Eu achava que a meia de Natal era para usar no pé! 🧦',
+  'Os morcegos adoram esconder os meus enfeites! 🦇',
+  'Quando eu danço, meus ossos fazem plim-plom! 🎶',
+  'Abóbora de gorro de Papai Noel... ficou chique, né? 🎃',
 ];
 
 export function ossinhoSVG() {

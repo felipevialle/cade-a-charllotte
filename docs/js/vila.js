@@ -374,7 +374,9 @@ export function initVila(api) {
     lant.el.classList.add('bright');
     setTimeout(() => lant && lant.el.classList.remove('bright'), 1600);
     const near = g.hint >= 1 && !g.found && g.h && g.h.room === g.room;
-    const lines = ['Sss! Eu sou a Lanterninha! Meu rabinho brilha para iluminar o caminho!', 'Sss... sss... adoro passear com você!', 'Sss! O Ossinho me deu esse rabinho de abóbora!'];
+    const lines = ['Sss! Eu sou a Lanterninha! Meu rabinho brilha para iluminar o caminho!', 'Sss... sss... adoro passear com você!', 'Sss! O Ossinho me deu esse rabinho de abóbora!',
+      'Sss! Cobra não tem orelha: eu sinto os sons pela barriga!', 'Sss! Eu troco de pele igual você troca de roupa!',
+      'Sss... posso dormir enroladinha no seu pescoço?', 'Sss! Eu ilumino o caminho e você acha a Charllotte!'];
     const t = near ? 'Sss... a Charllotte está pertinho! Siga as pistas!' : lines[Math.floor(Math.random() * lines.length)];
     api.floatLabel(`🐍 ${t}`, cx, cy - 30);
     api.burst(cx, cy, ['✨', '🎃'], 6);

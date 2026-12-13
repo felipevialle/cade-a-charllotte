@@ -153,9 +153,12 @@ function swingSVG() {
 
 // ======================= falas =======================
 const LINES = {
-  lucia: ['Que bom que você veio! 💛', 'Você cresceu tanto! 😍', 'Quer um pedaço de bolo? 🍰', 'Vamos ver um desenho no meu quarto? 📺', 'O Tomás adora quando você está aqui!'],
-  marcio: ['E aí, campeã? 😜', 'Aposto que eu corro mais rápido que você! 😏', 'Cadê seu nariz? Ih, sumiu! 👃', 'Quem chegou primeiro: você ou a bike? 🚲'],
-  jessica: ['Oi, linda! Que bom te ver! 💛', 'Quer que eu faça um penteado em você? 💇‍♀️', 'O Tomás fica calminho quando você canta! 🎶', 'Vamos tirar uma selfie? 🤳'],
+  lucia: ['Que bom que você veio! 💛', 'Você cresceu tanto! 😍', 'Quer um pedaço de bolo? 🍰', 'Vamos ver um desenho no meu quarto? 📺', 'O Tomás adora quando você está aqui!',
+    'Hoje tem comida japonesa! Você gosta de sushi? 🍣', 'Viu as carpas lá embaixo? Estão enormes! 🐟', 'Fala baixinho que o Tomás está quase dormindo... 🤫', 'Me conta: o que você pediu para o Papai Noel? 🎁'],
+  marcio: ['E aí, campeã? 😜', 'Aposto que eu corro mais rápido que você! 😏', 'Cadê seu nariz? Ih, sumiu! 👃', 'Quem chegou primeiro: você ou a bike? 🚲',
+    'Hoje o jantar quem paga é você, tá? Hehe! 😜', 'Aqueles mosquitos lá embaixo são meus seguranças! 🦟', 'Quem comeu meu bolo? Foi você ou o Tomás? 🍰', 'Ih, olha quem chegou: a dona da casa! 😎'],
+  jessica: ['Oi, linda! Que bom te ver! 💛', 'Quer que eu faça um penteado em você? 💇‍♀️', 'O Tomás fica calminho quando você canta! 🎶', 'Vamos tirar uma selfie? 🤳',
+    'Tomás, olha quem chegou! Dá tchauzinho! 👋', 'Me ajuda a escolher a roupinha do Tomás? 👶', 'Me ensina uma música de Natal? 🎄', 'Seus olhos estão brilhando igual pisca-pisca! ✨'],
 };
 const DARES = [
   { want: 'acro', ask: 'Duvido você dar uma estrela! 🤸' },

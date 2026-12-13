@@ -208,13 +208,18 @@ export function svPortrait(id) {
 
 // ======================= falas =======================
 const LINES = {
-  silvana: ['Que saudade, meu amor! 💚', 'Entra, a casa é sua! 🏡', 'Você cresceu tanto! 😍', 'Já viu os lírios da mesa? Estão lindos! 🌺', 'Bebe água, que hoje está calor! 💧'],
-  camargo: ['O churrasco já vai sair! 🔥', 'Quer um queijinho coalho? 🧀', 'Cuidado na piscina, hein! 🏊', 'Quem quer pão de alho? 🥖'],
+  silvana: ['Que saudade, meu amor! 💚', 'Entra, a casa é sua! 🏡', 'Você cresceu tanto! 😍', 'Já viu os lírios da mesa? Estão lindos! 🌺', 'Bebe água, que hoje está calor! 💧',
+    'Vem cá me dar um cheiro! 😘', 'Hoje eu acho que a torta vai dar certo... será? 🍋', 'Monta a barraca de chá para a vovó? ☕', 'Passa protetor antes da piscina, tá? ☀️'],
+  camargo: ['O churrasco já vai sair! 🔥', 'Quer um queijinho coalho? 🧀', 'Cuidado na piscina, hein! 🏊', 'Quem quer pão de alho? 🥖',
+    'Olha a linguicinha saindo! 😋', 'O segredo do churrasco é paciência... e sal grosso! 🧂', 'Ninguém faz churrasco igual ao vovô, hein! 👑', 'Ajuda o vovô a virar a carne? De longe, tá? 🍖'],
   lucas: ['E aí, sobrinha! Toca aqui! ✋', 'Calma aí que vou pegar um biricutico! 😄', 'Piscina? Já vou! Só mais 5 minutos de Marinha! ⏳',
-    'Essa casa fica mais animada com você aqui! 🎶', 'Psiu... daqui a pouco eu pego o microfone! 🎤'],
+    'Essa casa fica mais animada com você aqui! 🎶', 'Psiu... daqui a pouco eu pego o microfone! 🎤',
+    'Atenção, atenção! Notícia urgente: a sobrinha chegou! 🎤', 'Alguém viu meu biricutico? Estava aqui agorinha! 😅',
+    'O programa de hoje da rádio é em sua homenagem! 📻', 'Quem quer ser a minha ajudante na rádio? 🎙️'],
   // a tia Mari fala muito inglês (e quase sempre traduz logo depois)
   mari: ['Hi, sweetie! Oi, fofa! Que bom te ver! 💙', 'Do you like my necklace? É uma estrela! ⭐', 'Let\'s swim? Vamos nadar? 🏊',
-    'I love your outfit! Amei a sua roupa! ✨', 'Hmm... I smell magic! Vamos fazer uma poção? 🧪', 'Good morning, little witch! Bom dia, bruxinha! 🔮'],
+    'I love your outfit! Amei a sua roupa! ✨', 'Hmm... I smell magic! Vamos fazer uma poção? 🧪', 'Good morning, little witch! Bom dia, bruxinha! 🔮',
+    'Look, a rainbow! Olha, um arco-íris! 🌈', 'Bubble, bubble! Borbulha, borbulha! 🫧', 'You are so smart! Você é muito esperta! 💙', 'Let\'s make a wish! Vamos fazer um pedido? ⭐'],
 };
 const MENUS = {
   silvana: [['torta', '🥧', 'Torta'], ['hug', '🤗', 'Abraço'], ['regar', '🌿', 'Plantas'], ['talk', '💬', 'Conversar']],

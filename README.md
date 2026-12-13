@@ -326,6 +326,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.15 | 07/12/2026 | Vila das Abóboras maior: mapa visto de cima, 8 aulas de Natal com o Ossinho, Oficina de brinquedos, Coreto com xilofone de ossinhos, Morro Caracol com escorregador em espiral, a Charllotte escondida na Vila e a visita do Ossinho na noite de Natal, com um presente no dia 25 |
 | 5.15.1 | 12/12/2026 | Depois da foto do dia, "Tirar outra foto" vira um botãozinho 📸 na coluna da esquerda, para não tampar as coisas do chão |
 | 5.16 | 13/12/2026 | Medalhas da Vila: 7 novas na página da Vila e a surpresa "Visita de Natal" (69 no total), e o Ossinho pede uma 2ª aula no dia quando falta tempo para ele se formar antes do Natal |
+| 5.16.1 | 13/12/2026 | 52 falas novas, sorteadas junto com as antigas: Charllotte (tela inicial, videochamada e boneco de neve), Ossinho, vó Silvana, vô Camargo, tio Lucas, tia Mari, Lúcia, Márcio, Jéssica, o porteiro da praia e a Lanterninha |
 
 ## Créditos
 

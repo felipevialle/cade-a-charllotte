@@ -720,7 +720,10 @@ $('#btn-sound').addEventListener('click', () => {
   play('tap');
 });
 
-const HERO_LINES = ['Oi! Vamos brincar?', 'Hihihi!', 'Eu adoro o Natal!', 'Será que você me acha hoje?', 'Psiu! É segredo!', 'Plim plim!'];
+const HERO_LINES = ['Oi! Vamos brincar?', 'Hihihi!', 'Eu adoro o Natal!', 'Será que você me acha hoje?', 'Psiu! É segredo!', 'Plim plim!',
+  // v5.15.2: falas novas (servem antes e depois de achar: nada aqui diz onde ela está)
+  'Hoje eu acordei cedinho só para me esconder! 🤫', 'Elfa anda na pontinha do pé para ninguém ouvir! 👣',
+  'Já contei para o Papai Noel tudo de bom que você fez! 🎅', 'Você é a melhor caçadora de elfas do mundo! ⭐'];
 $('#home-hero').addEventListener('click', (ev) => {
   if (ev.target.closest('.hero-av')) { play('tap'); openCloset('eu'); return; }
   play('boing');
@@ -2199,6 +2202,10 @@ const SNOW_LINES = [
   'Lá no Polo Norte os bonecos de neve também ganham vida no Natal! ❄️',
   'Uau! Esse boneco ficou com a sua cara! ✨',
   'Toque nele e dê um abraço bem gelado! 🤗',
+  'Acho que o boneco quer um chocolate quente... bem gelado! ☃️',
+  'Ele adorou a roupa nova! Ficou todo estiloso! ✨',
+  'Cuidado para ele não derreter de tanta alegria! 😄',
+  'Será que ele gosta de sorvete? Hihihi! ❄️',
 ];
 async function snowFlow() {
   markNew('boneco');
@@ -4481,6 +4488,10 @@ const CALL_LINES = [
   'Hoje eu ajudei a embrulhar cem presentes! 🎁',
   'Aqui está nevando muito! E aí na sua casa?',
   'Os duendes estão fazendo biscoitos. Que cheirinho! 🍪',
+  'A rena caçula mandou um oi especial para você, {nome}! 🦌',
+  'A Mamãe Noel fez chocolate quente para todo mundo! ☕',
+  'Hoje eu aprendi a andar de trenó sozinha! 🛷',
+  'Os duendes perguntaram de você. Eu disse que você é um amor! 💛',
 ];
 
 function videoCall() {
