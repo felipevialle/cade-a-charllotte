@@ -6,8 +6,10 @@ import { VR, OSS_AT, OF_TOYS, ofToySVG, ofShelfToys, VORN_SPOTS, vornSVG, spiral
 import { openVilaMap, VPOINTS, pointOfRoom } from './vila-mapa.js';
 import { openPianoLesson, LESSONS as SONGS } from './piano.js';
 import { playXylo } from './audio.js';
-import { ossinhoPortrait, ossinhoHead, ossinhoSVG } from './ossinho.js';
+import { ossinhoPortrait, ossinhoHead, ossinhoSVG, OSS_LOOK_OPTS, ossLook, setOssLook } from './ossinho.js';
 import { natalPhase, natalYear, daysToEve } from './natal.js';
+import { openTreeEditor } from './xmas.js';
+import { openSnowFight } from './vila-neve.js';
 
 // ---------- as aulas de Natal (uma por dia) ----------
 // room = onde o Ossinho espera para a aula; at = onde o enfeite novo aparece; opens = lugar do mapa que abre depois dela
@@ -46,6 +48,16 @@ export const VILA_LESSONS = [
     yay: 'Estar junto! Por isso eu adoro quando você vem me visitar! Agora a Vila inteira está de Natal!' },
 ];
 const NEED = { oficina: 1, coreto: 3, morro: 5 };
+// v5.17: depois das 8 aulas, todo dia o Ossinho faz um pedido. stat = o que conta como feito (bumpStat do main avisa)
+const REQS = [
+  { id: 'xylo', stat: 'vilaXylo', icon: '🦴', ask: 'Hoje eu queria ouvir uma música no xilofone do Coreto! Toca uma inteirinha para mim?', short: 'tocar uma música no xilofone do Coreto', yay: 'Que música linda! Os morceguinhos dançaram até de ponta-cabeça!' },
+  { id: 'toy', stat: 'vilaToys', icon: '🧸', ask: 'Me ajuda a fazer um brinquedo na máquina da Oficina?', short: 'fazer um brinquedo na máquina da Oficina', yay: 'Oba, brinquedo novo! Vai direto para debaixo da árvore!', room: 22 },
+  { id: 'slide', stat: 'vilaSlides', icon: '🛷', ask: 'Desce o escorregador do Morro Caracol? Eu quero ver você fazer iuhuuu!', short: 'descer o escorregador do Morro Caracol', yay: 'Iuhuuu! Que descida!', room: 23 },
+  { id: 'pumpkin', stat: 'pumpkins', icon: '🎃', ask: 'Faz uma cara nova na abóbora da Praça? Eu adoro caretas de abóbora!', short: 'fazer uma cara nova na abóbora da Praça', yay: 'Que abóbora mais engraçada! Hahaha!' },
+  { id: 'snow', stat: 'vilaSnow', icon: '❄️', ask: 'Os morceguinhos querem uma guerra de bolinhas de neve lá no Morro Caracol! Vamos?', short: 'jogar a guerra de bolinhas de neve no Morro', yay: 'Hahaha! Os morceguinhos ficaram branquinhos de neve!', room: 23 },
+  { id: 'dress', stat: 'ossDress', icon: '👕', ask: 'Escolhe uma roupa para mim? As minhas roupas ficam no cabideiro da Oficina!', short: 'escolher uma roupa para o Ossinho no cabideiro da Oficina', yay: 'Estou muito chique! Obrigado!', room: 22 },
+  { id: 'tree', stat: 'vilaTree', icon: '🎄', ask: 'Me ajuda a enfeitar a árvore torta da Praça?', short: 'enfeitar a árvore torta da Praça', yay: 'Agora a árvore torta é a mais bonita da Vila!' },
+];
 const WRONG = ['Hihi! Acho que não... tenta de novo!', 'Hahaha! Será? Tenta outra!', 'Ops! Quase! Qual é a outra?'];
 
 export function initVila(api) {
@@ -432,7 +444,7 @@ export function initVila(api) {
     const hint = g.hint >= 1 && !g.found && g.h && locOf(g.h.room) === 'vila' ? pointOfRoom(g.h.room).id : null;
     const res = await openVilaMap({
       at: here, look: api.look(), isOpen, lessonsLeft, marks, play: api.play,
-      oss: { at: pointOfRoom(ossRoom()).id, alert: lessonReady() }, hint, orn: ornCounts(), reveal,
+      oss: { at: pointOfRoom(ossRoom()).id, alert: lessonReady() || reqWaiting() }, hint, orn: ornCounts(), reveal,
       zoomFrom: arrive || at ? null : here,
       intro: arrive ? 'Bem-vinda à <b>Vila das Abóboras</b>! 🎃<br><small>Toque num lugar do mapa para ir até lá.</small>' : null,
     });
@@ -454,7 +466,7 @@ export function initVila(api) {
     if (ossHere) {
       setTimeout(() => {
         if (G().room !== room) return;
-        ossSpeak(lessonReady() ? 'Psiu! Vem cá! Tenho uma dúvida de Natal para você!' : room === VR.PRACA ? 'Bem-vinda à Vila das Abóboras! 🎃' : 'Que bom que você veio me visitar!', room);
+        ossSpeak(lessonReady() ? 'Psiu! Vem cá! Tenho uma dúvida de Natal para você!' : reqWaiting() ? 'Psiu! Vem cá! Tenho um pedido para você!' : room === VR.PRACA ? 'Bem-vinda à Vila das Abóboras! 🎃' : 'Que bom que você veio me visitar!', room);
         api.play('bones');
       }, 900);
     }
@@ -467,19 +479,158 @@ export function initVila(api) {
     const A = (id, icon, label, run) => ({ id, icon, label, run });
     const list = [];
     if (lessonReady() && ossRoom() === room) list.push(A('aula', '📚', 'Aula', () => lessonFlow()));
+    const rq = reqToday();
+    if (rq && !rq.done && ossRoom() === room) list.push(A('pedido', '📜', 'Pedido', () => reqTalk()));
     if (room === VR.PRACA) {
       list.push(A('abobora', '🎃', 'Abóbora', () => api.carvePumpkin()));
-      if (!list.length || list[0].id !== 'aula') list.push(A('ossinho', '🦴', 'Ossinho', () => api.tapOssinho()));
+      if (treeOk()) list.push(A('arvoreVila', '🎄', 'Árvore', () => treeFlow()));
+      if (!list.some((a) => a.id === 'aula' || a.id === 'pedido')) list.push(A('ossinho', '🦴', 'Ossinho', () => api.tapOssinho()));
     } else if (room === VR.OFICINA) {
       list.push(A('brinquedo', '🧸', 'Brinquedo', () => { const m = api.svg.querySelector('[data-toy="toymaker"]'); if (m) makeToy(m); }));
+      list.push(A('roupasOss', '👕', 'Roupas', () => openCloset()));
       list.push(A('caderno', '📖', 'Caderno', () => openBook()));
       list.push(A('lareira', '🔥', 'Lareira', () => api.goSpot('ofFire', room)));
     } else if (room === VR.MORRO) {
       list.push(A('escorregar', '🛷', 'Escorregar', () => slide()));
+      list.push(A('neve', '❄️', 'Guerra de neve', () => snowFight()));
       if (st().lessons.includes('neve')) list.push(A('boneco', '⛄', 'Boneco', () => api.goSpot('moSnowman', room)));
     }
     list.push(A('mapa', '🗺️', 'Mapa', () => openMap()));
     return list;
+  }
+
+  // fala do Ossinho onde ela está: se ele estiver neste lugar, no balão dele; se não, um aviso
+  function ossSay(text, toastText) {
+    if (G().loc === 'vila' && ossRoom() === G().room) ossSpeak(text);
+    else api.toast(toastText || `🦴 Ossinho: ${text}`, 3800);
+  }
+
+  // ---------- v5.17: o guarda-roupa do Ossinho (cabideiro da Oficina) ----------
+  function openCloset() {
+    if (busy) return;
+    busy = true;
+    api.closeBubble();
+    const cur = ossLook(st().look);
+    const renderOpts = () => OSS_LOOK_OPTS.map(({ g, title, crop, opts }) => `<p>${title}</p><div class="icb-btns">${opts.map((o) =>
+      `<button class="icb-b oss-b ${cur[g] === o.id ? 'on' : ''}" data-g="${g}" data-v="${o.id}"><svg viewBox="${crop}" aria-hidden="true">${ossinhoSVG({ ...cur, [g]: o.id })}</svg>${o.name}</button>`).join('')}</div>`).join('');
+    const pr = api.openModal(`<div class="icb oss-closet"><h2>👕 As roupas do Ossinho</h2><div class="icb-row"><div class="icb-prev oss-prev"><svg viewBox="-130 -410 260 430">${ossinhoSVG(cur)}</svg></div><div class="icb-opts">${renderOpts()}</div></div>
+      <div class="row"><button class="big-btn grey" data-answer="no">Agora não</button><button class="big-btn grey" data-answer="classic">🎅 O de sempre</button><button class="big-btn red" data-answer="ok">Pronto! ✨</button></div></div>`, 'wide icb-modal');
+    api.speak('Escolhe uma roupa para mim!', 'oss');
+    const card = document.querySelector('#modal-card');
+    const wire = () => card.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
+      api.play('tap');
+      cur[b.dataset.g] = b.dataset.v;
+      card.querySelector('.oss-prev').innerHTML = `<svg viewBox="-130 -410 260 430">${ossinhoSVG(cur)}</svg>`;
+      card.querySelector('.icb-opts').innerHTML = renderOpts();
+      wire();
+    }));
+    wire();
+    pr.then((a) => {
+      busy = false;
+      if (a !== 'ok' && a !== 'classic') return;
+      const look = a === 'classic' ? ossLook(null) : cur;
+      if (JSON.stringify(look) === JSON.stringify(ossLook(null))) delete st().look; else st().look = { ...look };
+      api.save();
+      setOssLook(st().look);
+      api.rebuildScene();
+      api.play('magic');
+      const hc = api.headClient();
+      api.burst(hc.x, hc.y, ['✨', '⭐', '🎄'], 12);
+      ossSay(a === 'classic' ? 'Voltei a ser o Papai Noel da Vila! Hohoho!' : ['Uau! Estou muito chique para o Natal!', 'Ficou lindo! Vou usar na noite de Natal!', 'Olha só como eu estou bonito!'][Math.floor(Math.random() * 3)],
+        a === 'classic' ? '🎅 O Ossinho voltou para a roupa de Papai Noel!' : '👕 O Ossinho já está usando a roupa nova! ✨');
+      api.bumpStat('ossDress');
+    });
+  }
+
+  // ---------- v5.17: guerra de bolinhas de neve (Morro Caracol) ----------
+  async function snowFight() {
+    if (busy) return;
+    busy = true;
+    api.closeBubble();
+    await openSnowFight({
+      best: st().snowBest || 0, sfx: api.play, speak: (t) => api.speak(t, 'oss'),
+      onRound: (score, best) => { st().snowBest = best; st().did.neve = true; api.save(); api.bumpStat('vilaSnow'); },
+    });
+    busy = false;
+  }
+
+  // ---------- v5.17: enfeitar a árvore torta da Praça (o mesmo editor da árvore da sala) ----------
+  const treeOk = () => st().lessons.includes('estrela'); // a estrela da 1ª aula fica no topo da árvore
+  async function treeFlow() {
+    if (busy) return;
+    if (!treeOk()) { api.toast('⭐ Primeiro o Ossinho precisa aprender onde vai a estrela de Natal... Toque nele para a aula!', 3600); return; }
+    busy = true;
+    api.closeBubble();
+    const pl = api.player();
+    // anda até perto da árvore (no máximo 2,5 s esperando, para nunca travar)
+    if (pl && G().room === VR.PRACA) {
+      await new Promise((res) => {
+        let ok = false;
+        const go = () => { if (!ok) { ok = true; res(); } };
+        pl.walkTo(VR.PRACA * RW + 300, 486, () => { pl.face(1); go(); });
+        setTimeout(go, 2500);
+      });
+    }
+    const t = await openTreeEditor({ tree: st().tree, kind: 'vila', sfx: api.play });
+    busy = false;
+    if (!t) return;
+    if (t === 'reset') delete st().tree; else st().tree = t;
+    api.save();
+    api.rebuildScene();
+    const tr = api.svg.querySelector(`[data-room="${VR.PRACA}"] [data-toy="crooked"]`);
+    if (tr) {
+      tr.classList.add('lights-on');
+      const b = tr.getBoundingClientRect();
+      api.burst(b.x + b.width / 2, b.y + b.height / 3, ['✨', '⭐', '🎄', '🎃'], 16);
+    }
+    api.play('sparkle');
+    ossSay('Que árvore linda! Agora sim a Praça parece Natal!', '🎄 A árvore torta da Praça ficou linda!');
+    api.bumpStat('vilaTree');
+  }
+
+  // ---------- v5.17: o pedido do dia do Ossinho (depois das 8 aulas) ----------
+  function reqToday() {
+    if (done() < VILA_LESSONS.length || !api.roomOpen(VR.PRACA)) return null;
+    const v = st();
+    if (v.req && v.req.day === today() && REQS.some((q) => q.id === v.req.id)) return v.req;
+    const ok = REQS.filter((q) => (!q.room || api.roomOpen(q.room)) && !(v.req && v.req.id === q.id));
+    if (!ok.length) return null;
+    const seed = [...today()].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 11);
+    v.req = { day: today(), id: ok[seed % ok.length].id, heard: false, done: false };
+    api.save();
+    return v.req;
+  }
+  const reqDef = () => { const rq = reqToday(); return rq ? REQS.find((q) => q.id === rq.id) : null; };
+  const reqWaiting = () => { const rq = reqToday(); return !!rq && !rq.heard && !lessonReady(); };
+  function reqTalk() {
+    const rq = reqToday();
+    const q = reqDef();
+    if (!rq || !q) return;
+    api.closeBubble();
+    if (!rq.heard) {
+      rq.heard = true;
+      api.save();
+      api.svg.querySelectorAll('.oss-alert').forEach((n) => n.remove());
+    }
+    api.play('bones');
+    if (rq.done) { ossSay('Obrigado pelo pedido de hoje! Amanhã eu peço outra coisa!'); return; }
+    ossSay(q.ask);
+    setTimeout(() => api.toast(`${q.icon} <b>Pedido do Ossinho:</b> ${q.short}.`, 4200), 1200);
+  }
+  // o main avisa cada bumpStat: se for o pedido de hoje (e ela já ouviu), está feito
+  function onStat(name) {
+    const v = st();
+    const rq = v.req;
+    if (!rq || rq.day !== today() || rq.done || !rq.heard) return;
+    const q = REQS.find((x) => x.id === rq.id);
+    if (!q || q.stat !== name) return;
+    rq.done = true;
+    api.save();
+    setTimeout(() => {
+      api.play('reward');
+      ossSay(`${q.yay} Obrigado por fazer o meu pedido!`, `${q.icon} Pedido do Ossinho feito! ${q.yay}`);
+      api.bumpStat('ossPedidos');
+    }, 1600);
   }
 
   // ---------- a visita do Ossinho na noite de Natal (24/12, em casa, depois da foto do dia) ----------
@@ -621,6 +772,12 @@ export function initVila(api) {
     st,
     lessonReady,
     lessonFlow,
+    reqWaiting,
+    reqTalk,
+    onStat,
+    openCloset,
+    snowFight,
+    treeFlow,
     ossRoom,
     openMap,
     openXylo,
@@ -647,6 +804,7 @@ export function initVila(api) {
     },
     toy(name, t, cx, cy) {
       if (name === 'toymaker') { makeToy(t); return true; }
+      if (name === 'ossCloset') { openCloset(); return true; }
       if (name === 'caderno') { openBook(); return true; }
       if (name === 'moSled') { slide(); return true; }
       if (name === 'vilaBells') { api.floatLabel('🔔 Blim-blom!', cx, cy - 20); return false; }

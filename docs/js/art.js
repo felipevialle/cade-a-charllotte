@@ -1056,13 +1056,10 @@ function vila(F = new Set()) {
     ${p(`M${x - 12} ${346 - h} L${x + w / 2 + 6} ${300 - h - roof} L${x + w + 12} ${352 - h} Z`, '#2A2140')}
     ${p(`M${x - 12} ${346 - h} L${x + w / 2 + 6} ${300 - h - roof} L${x + w + 12} ${352 - h} L${x + w + 4} ${356 - h} L${x + w / 2 + 6} ${312 - h - roof} L${x - 4} ${352 - h} Z`, '#F2F0FF')}
     ${r(x + 14, 360 - h, 18, 22, '#FFB347', 3)}${r(x + w - 34, 364 - h, 18, 22, '#FFB347', 3)}${p(`M${x + w / 2 - 12} 340 L${x + w / 2 - 12} 312 Q${x + w / 2} 300 ${x + w / 2 + 12} 312 L${x + w / 2 + 12} 340 Z`, '#3A2E2A')}</g>`;
-  const tree = toy('crooked', line('M392 424 Q360 340 392 270 Q420 210 372 150', '#3A2E2A', 22) +
-    line('M384 248 Q430 214 470 204 Q500 198 494 176 Q486 160 470 170', '#3A2E2A', 11) +
-    line('M378 196 Q330 180 300 150 Q284 132 300 122 Q312 116 316 130', '#3A2E2A', 10) +
-    line('M372 150 Q352 118 370 96 Q384 82 394 96', '#3A2E2A', 8) +
-    slot('crookedTree') +
-    bulbsOnCurve([300, 150], [340, 190], [380, 196], 0.2, 2) + bulbsOnCurve([388, 246], [440, 220], [490, 186], 0.2, 2) +
-    [[318, 160, '#7CF29C'], [452, 220, '#B58CF2'], [400, 300, '#FF8C1A'], [370, 120, '#FFE066']].map(([x, y, col]) => c(x, y + 10, 8, col)).join(''), 'jingle', 'lights-on');
+  // v5.17: a árvore torta pode ter sido enfeitada por ela (state.vila.tree). Os enfeites ficam ATRÁS do esconderijo da árvore,
+  // para nunca tampar a Charllotte; a estrela da 1ª aula vem no D.tree
+  const vt = treeParts(F.vilaTree, 'vila');
+  const tree = toy('crooked', vt.base + `<g class="tree-deco">${vt.deco}</g>` + slot('crookedTree'), 'jingle', 'lights-on');
   const cauldron = toy('cauldron', `${r(650, 418, 8, 22, '#2B2340', 3)}${r(742, 418, 8, 22, '#2B2340', 3)}${e(700, 396, 64, 42, '#2B2340')}
     ${e(700, 362, 62, 12, '#3A2E50')}${e(700, 362, 54, 8, '#7A4B3A')}${c(682, 360, 6, '#FFFFFF')}${c(712, 362, 6, '#FFFFFF')}${c(698, 358, 5, '#FFFFFF')}
     <g class="steam">${line('M684 344 Q674 324 688 306 Q700 290 690 272', '#FFFFFF', 5, 'opacity=".55"')}${line('M716 344 Q728 322 714 302 Q702 286 714 268', '#FFFFFF', 5, 'opacity=".45"')}</g>`, 'bubble');

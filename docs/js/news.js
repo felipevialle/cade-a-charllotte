@@ -4,6 +4,21 @@
 
 export const CHANGES = [
   {
+    v: '5.17',
+    items: [
+      { id: 'ossRoupas', icon: '👕', title: 'Roupas novas para o Ossinho', text: 'Na Oficina do Ossinho tem um cabideiro cheio de roupas! Escolha gorro de elfo, chifrinhos de rena, suéter de Natal, gravata-borboleta e até óculos de estrela. Ele vai usar a roupa que você escolher, até na noite de Natal! 🎄', go: 'ossRoupas', goLabel: '👕 Vestir o Ossinho' },
+      { id: 'neveVila', icon: '❄️', title: 'Guerra de bolinhas de neve', text: 'Lá no Morro Caracol os morceguinhos querem brincar! Toque neles quando aparecerem atrás dos montinhos de neve. Se o Ossinho aparecer, vale 3! Será que você bate o seu recorde? 🦇', go: 'neveVila', goLabel: '❄️ Jogar' },
+      { id: 'arvoreVila', icon: '🎄', title: 'A árvore torta da Praça', text: 'Agora dá para enfeitar a árvore torta da Vila com morceguinhos, abobrinhas, aranhinhas de gorro, ossinhos e sininhos! 🎃', go: 'arvoreVila', goLabel: '🎄 Enfeitar' },
+      { id: 'pedidoOss', icon: '📜', title: 'Um pedido por dia', text: 'Quando o Ossinho terminar as 8 aulas, todo dia ele vai ter um pedido para você. Quando aparecer o “!” em cima dele, vai lá falar com ele! 🦴' },
+    ],
+    parents: [
+      '👕 <b>Guarda-roupa do Ossinho</b> no cabideiro da Oficina (ou no balão 👕 Roupas): chapéu, roupa, pescoço, barba e óculos. A roupa fica salva e aparece em todo lugar, inclusive na visita da noite de 24/12. “O de sempre” volta para a roupa de Papai Noel.',
+      '❄️ <b>Guerra de bolinhas de neve</b> no Morro Caracol (balão ❄️): rodadas de 30 segundos, morceguinho vale 1 e Ossinho vale 3, com recorde salvo. De vez em quando um morceguinho joga uma bolinha de volta na tela, só de brincadeira (não perde ponto).',
+      '🎄 A <b>árvore torta da Praça</b> usa o mesmo editor da árvore da sala, com a aba “Da Vila”. Abre depois da 1ª aula (a da estrela). Os enfeites ficam atrás do esconderijo da árvore, para nunca tampar a Charllotte.',
+      '📜 Depois das 8 aulas, o Ossinho faz <b>um pedido por dia</b>: tocar uma música, fazer um brinquedo, escorregar, guerra de neve, uma abóbora, uma roupa nova ou a árvore. O “!” em cima dele mostra que tem pedido esperando.',
+    ],
+  },
+  {
     v: '5.16',
     items: [
       { id: 'medalhasVila', icon: '🎃', title: 'Medalhas da Vila das Abóboras', text: 'A página da Vila no livro de medalhas ganhou 7 medalhas novas: dar as aulas para o Ossinho, encher a prateleira de brinquedos, tocar na banda dos ossinhos, escorregar no Morro Caracol, achar os enfeites dos morceguinhos, fazer carinho na Lanterninha... e me achar escondida lá na Vila! 🏅', go: 'medalhasVila', goLabel: '📖 Ver as medalhas da Vila' },

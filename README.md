@@ -118,6 +118,10 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **Morro Caracol**: o escorregador em espiral e o boneco de neve da aula;
   - **morceguinhos travessos** às vezes escondem 3 enfeites do Ossinho pela Vila, e a **Lanterninha**, uma cobrinha com a ponta do rabo acesa, ilumina o caminho;
   - nos dias 21, 23 e 24 da caça, se a Vila já abriu, a Charllotte se esconde lá;
+  - **👕 guarda-roupa do Ossinho** no cabideiro da Oficina: gorro de elfo, chifrinhos de rena, suéteres de Natal, gravata-borboleta e óculos de estrela (a roupa de Papai Noel continua sendo a de sempre). Ele usa a roupa escolhida em todo lugar, até na visita da noite de Natal;
+  - **❄️ guerra de bolinhas de neve** no Morro Caracol: 30 segundos para acertar os morceguinhos que aparecem atrás dos montinhos (o Ossinho vale 3), com recorde;
+  - **🎄 árvore torta da Praça**: enfeitada no mesmo editor da árvore da sala, com enfeites da Vila (morceguinho, abobrinha, aranhinha de gorro, osso e sininho). Os enfeites ficam atrás do esconderijo da árvore;
+  - **📜 pedido do dia**: depois das 8 aulas, o Ossinho pede uma coisinha por dia (o "!" em cima dele avisa);
   - **🏅 9 medalhas da Vila** no livro: achar a Charllotte lá, as 8 aulas, a prateleira cheia, a banda dos ossinhos, o escorregador, os enfeites dos morceguinhos, a Lanterninha, as caras de abóbora e o papo com o Ossinho.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
@@ -237,6 +241,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── vila.js          Vila das Abóboras: aulas do Ossinho, brinquedos, escorregador, xilofone, morceguinhos e a visita na noite de Natal
     ├── vila-rooms.js    a Oficina do Ossinho, o Morro Caracol e os enfeites e esconderijos da Vila
     ├── vila-mapa.js     o mapa de cima da Vila das Abóboras
+    ├── vila-neve.js     a guerra de bolinhas de neve com os morceguinhos (Morro Caracol)
     ├── pinball.js       minijogo de pinball de Natal (mesa em pé, física, rampa do trenó, apagão)
     ├── pinball-cab.js   a máquina de pinball do sótão e o enfeite de pinball
     ├── ontologia.js     quem é quem no jogo (lugares, família, bordões), usado pelo pinball e conferido no debug
@@ -327,6 +332,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.15.1 | 12/12/2026 | Depois da foto do dia, "Tirar outra foto" vira um botãozinho 📸 na coluna da esquerda, para não tampar as coisas do chão |
 | 5.16 | 13/12/2026 | Medalhas da Vila: 7 novas na página da Vila e a surpresa "Visita de Natal" (69 no total), e o Ossinho pede uma 2ª aula no dia quando falta tempo para ele se formar antes do Natal |
 | 5.16.1 | 13/12/2026 | 52 falas novas, sorteadas junto com as antigas: Charllotte (tela inicial, videochamada e boneco de neve), Ossinho, vó Silvana, vô Camargo, tio Lucas, tia Mari, Lúcia, Márcio, Jéssica, o porteiro da praia e a Lanterninha |
+| 5.17 | 13/12/2026 | Mais brincadeiras na Vila: guarda-roupa do Ossinho, guerra de bolinhas de neve no Morro Caracol, árvore torta da Praça para enfeitar e um pedido do Ossinho por dia depois das 8 aulas |
 
 ## Créditos
 

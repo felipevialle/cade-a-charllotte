@@ -35,12 +35,12 @@ import { INSIDE_HIDEOUTS } from './inside-hideouts.js';
 import { CHANGES, pendingChanges, newsBody, newsParents, cmpVersion } from './news.js';
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
-import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES } from './ossinho.js';
+import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES, setOssLook } from './ossinho.js';
 import { initVila, VILA_LESSONS } from './vila.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.16';
+export const APP_VERSION = '5.17';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -167,6 +167,7 @@ function features() {
   if (pinballLit()) F.add('pinballOn');
   // v5.15: o que o Ossinho já aprendeu (cada aula deixa um enfeite na Vila) e os brinquedos da prateleira da Oficina
   F.vilaL = new Set((state.vila && state.vila.lessons) || []);
+  F.vilaTree = (state.vila && state.vila.tree) || null; // v5.17: a árvore torta da Praça enfeitada por ela
   F.vilaToys = (state.vila && state.vila.toys) || [];
   return F;
 }
@@ -450,6 +451,22 @@ async function runGo(go) {
   if (go === 'medalhas' || go === 'surpresas' || go === 'medalhasVila') {
     if (G.loc === 'casa' && roomOpen(OFFICE) && G.room !== OFFICE) { goRoom(OFFICE); await wait(800); }
     openMedals(go === 'surpresas' ? 'surpresa' : go === 'medalhasVila' ? 'vila' : 'caca');
+    return;
+  }
+  // v5.17: as brincadeiras novas da Vila (roupas do Ossinho, guerra de neve, árvore torta)
+  const VILA_GO = { ossRoupas: [22, 'openCloset'], neveVila: [23, 'snowFight'], arvoreVila: [7, 'treeFlow'] };
+  if (VILA_GO[go]) {
+    const [room, fn] = VILA_GO[go];
+    if (!roomOpen(7)) { openTravel(); return; }
+    if (!roomOpen(room)) {
+      toast('🎃 Esse lugar da Vila ainda não abriu: as aulas do Ossinho abrem caminhos novos no mapa!', 4200);
+      if (G.loc !== 'vila') travelTo('vila');
+      return;
+    }
+    if (G.loc !== 'vila') await travelTo('vila', { vroom: room });
+    else if (G.room !== room) enterVilaRoom(room);
+    await wait(900);
+    if (vila) vila[fn]();
     return;
   }
   // v5.15: a Vila das Abóboras (chega no mapa de cima). Ainda fechada: abre o mapa de viagem para ver o que falta
@@ -1069,9 +1086,11 @@ function buildScene(d) {
   // as gatinhas
   if (cats) cats.stop();
   // v5.15: o Ossinho fica onde vai ser a aula do dia (Praça, Oficina ou Morro); com aula esperando, um "!" em cima dele
+  // v5.17: com a roupa que ela escolheu no guarda-roupa da Oficina; o "!" também aparece quando ele tem um pedido do dia
+  setOssLook(state.vila && state.vila.look);
   const ossR = vila ? vila.ossRoom() : 7;
   const [ox, oy] = OSS_AT[ossR] || OSS_AT[7];
-  const ossAlert = vila && vila.lessonReady() ? `<g class="oss-alert" transform="translate(${ox + 34} ${oy - 168})"><g class="oss-alert-in"><circle r="17" fill="#FFD23F" stroke="#3A2858" stroke-width="3"/><text y="8" text-anchor="middle" font-size="24" font-weight="900" fill="#3A2858">!</text></g></g>` : '';
+  const ossAlert = vila && (vila.lessonReady() || vila.reqWaiting()) ? `<g class="oss-alert" transform="translate(${ox + 34} ${oy - 168})"><g class="oss-alert-in"><circle r="17" fill="#FFD23F" stroke="#3A2858" stroke-width="3"/><text y="8" text-anchor="middle" font-size="24" font-weight="900" fill="#3A2858">!</text></g></g>` : '';
   const ossSlot = roomEl(ossR) && roomEl(ossR).querySelector('[data-slot="ossinho"]');
   if (ossSlot) ossSlot.innerHTML = `<g class="ossinho" transform="translate(${ox} ${oy}) scale(.5)">${ossinhoSVG()}</g>${ossAlert}`;
   const atBeach = G.loc === 'praia';
@@ -2498,6 +2517,8 @@ function onOssinho(el) {
   if (giftIndexFor('ossinho') >= 0 && !G.camera) { setTimeout(() => deliverGift('ossinho'), 600); return; }
   // v5.15: aula de Natal esperando
   if (vila && !G.camera && vila.lessonReady() && vila.ossRoom() === G.room) { setTimeout(() => vila.lessonFlow(), 350); return; }
+  // v5.17: pedido do dia esperando (depois das 8 aulas)
+  if (vila && !G.camera && vila.reqWaiting() && vila.ossRoom() === G.room) { setTimeout(() => vila.reqTalk(), 350); return; }
   const h = G.h;
   let text = OSSINHO_LINES[Math.floor(Math.random() * OSSINHO_LINES.length)];
   if (!G.found && Math.random() < 0.3) text = `Psiu! Acho que vi a Charllotte ${ROOMS[h.room].prep}!`;
@@ -4128,6 +4149,7 @@ function bumpStat(name) {
   state.stats[name] = (state.stats[name] || 0) + 1;
   save();
   checkMedals();
+  if (vila) vila.onStat(name); // v5.17: o pedido do dia do Ossinho
 }
 // coisas que ela fez pelo menos uma vez (cada música cantada, cada careta...)
 function markTried(key) {

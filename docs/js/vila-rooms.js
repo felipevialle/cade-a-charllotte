@@ -135,9 +135,19 @@ function oficina(K, F) {
     p('M640 384 L744 384 L734 362 L650 362 Z', '#7A5236') +
     p('M652 364 Q672 352 692 360 L692 380 Q672 372 652 382 Z', '#FFF8E6') + p('M692 360 Q712 352 732 364 L732 382 Q712 372 692 380 Z', '#FFF3D6') +
     line('M660 366 L684 362 M660 372 L680 369 M700 366 L724 368 M700 372 L720 374', '#C9A06A', 1.4) + p(K.starPath(712, 360, 5, 2.2), '#F2C14E'), 'page');
+  // v5.17: o cabideiro com as roupas do Ossinho (tocar abre o guarda-roupa dele)
+  const closet = toy('ossCloset', e(100, 478, 36, 7, '#2A1C16', 'opacity=".5"') + line('M100 470 L74 480 M100 470 L126 480 M100 470 L100 482', '#4A3428', 6) +
+    r(96, 262, 8, 212, '#6B4A36', 4) + c(100, 258, 8, '#C9A06A') + line('M100 280 L74 270 M100 280 L126 270 M100 318 L80 312 M100 318 L120 312', '#8C5A3C', 4) +
+    // gorro de Noel (esquerda) e gorro de elfo (direita)
+    p('M56 300 Q62 262 84 266 Q92 268 92 284 L92 300 Z', '#D9263D') + r(52, 296, 44, 10, '#fff', 5) + c(84, 266, 6, '#fff') +
+    p('M110 300 Q112 268 130 262 Q146 258 150 276 Q140 268 134 272 L136 300 Z', '#2FA35F') + p('M106 304 L106 294 L140 294 L140 304 L133 299 L127 305 L120 299 L113 305 Z', '#D9263D') + c(150, 278, 4.5, '#F2C14E') +
+    // cachecol listrado pendurado
+    p('M78 314 L90 314 L94 376 L82 376 Z', '#FF8C1A') + line('M80 330 L91 330 M81 346 L92 346 M82 362 L93 362', '#2B2340', 5) + line('M83 376 L83 384 M88 376 L88 386 M93 376 L93 384', '#FF8C1A', 2) +
+    // gravata-borboleta
+    p('M120 316 L108 309 L108 323 Z M120 316 L132 309 L132 323 Z', '#D9263D') + r(116, 312, 8, 8, '#A9182C', 2) + c(112, 313, 1.6, '#fff') + c(128, 313, 1.6, '#fff'), 'click');
   const rug = e(620, 506, 230, 30, '#6B2E4A') + e(620, 506, 200, 22, '#8C3E5E') + [-150, -75, 0, 75, 150].map((dx) => e(620 + dx, 506, 9, 6, '#FF8C1A')).join('');
   return K.base('#4A3470', deco, floor) + rug +
-    slot('ofShelf') +
+    slot('ofShelf') + closet +
     fireplace + stockings + plate +
     bench + machine + crate +
     slot('ofPodium') + podium +

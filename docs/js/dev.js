@@ -120,6 +120,10 @@ export function initDev(api) {
           <div class="dev-sec"><h3>🎃 Vila das Abóboras</h3><p>Aulas do Ossinho: ${(st.vila && st.vila.lessons ? st.vila.lessons.length : 0)}/8.</p><div class="dev-row">
             <button class="dev-chip big" data-act="vmap">🗺️ Mapa</button>
             <button class="dev-chip big" data-act="vlesson">📚 Aula agora</button>
+            <button class="dev-chip big" data-act="vroupas">👕 Roupas do Ossinho</button>
+            <button class="dev-chip big" data-act="vneve">❄️ Guerra de neve</button>
+            <button class="dev-chip big" data-act="varvore">🎄 Árvore torta</button>
+            <button class="dev-chip big" data-act="vpedido">📜 Pedido agora</button>
             <button class="dev-chip big" data-act="vreset">♻️ Zerar a Vila</button>
           </div></div>
           <div class="dev-sec"><h3>🔓 Liberar tudo</h3><p>Desligue para testar os cadeados, as chaves e a cartinha da vó.</p><div class="dev-row">
@@ -263,6 +267,34 @@ export function initDev(api) {
         else if (G().room !== room) api.enterVilaRoom(room);
         await wait(400);
         v.lessonFlow();
+        break;
+      }
+      // v5.17: as brincadeiras novas da Vila
+      case 'vroupas':
+      case 'vneve':
+      case 'varvore': {
+        close();
+        ensureGame();
+        const room = { vroupas: 22, vneve: 23, varvore: 7 }[id];
+        if (G().loc !== 'vila') await api.travelTo('vila', { skip: true, vroom: room });
+        else if (G().room !== room) api.enterVilaRoom(room);
+        await wait(500);
+        const v = api.vila();
+        if (id === 'vroupas') v.openCloset(); else if (id === 'vneve') v.snowFight(); else v.treeFlow();
+        break;
+      }
+      case 'vpedido': {
+        close();
+        ensureGame();
+        const v = api.vila();
+        if (v.st().lessons.length < v.lessons.length) { api.toast('📜 O pedido do dia só começa depois das 8 aulas. Use 📚 Aula agora.'); break; }
+        delete v.st().req; // sorteia um pedido novo
+        api.save();
+        const room = v.ossRoom();
+        if (G().loc !== 'vila') await api.travelTo('vila', { skip: true, vroom: room });
+        else if (G().room !== room) api.enterVilaRoom(room);
+        await wait(500);
+        v.reqTalk();
         break;
       }
       case 'vreset':

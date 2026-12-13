@@ -589,6 +589,16 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .icb-b i { width: 14px; height: 14px; border-radius: 50%; background: var(--dot); border: 1px solid rgba(0,0,0,.15); }
 .icb-mini { border: 0; background: none; font: 500 13px 'Fredoka', sans-serif; color: var(--red); margin-left: 6px; }
 .icb .row { margin-top: 8px; }
+/* v5.17: o guarda-roupa do Ossinho (cada botão mostra a peça no próprio Ossinho) */
+.oss-closet .icb-prev { background: #3B2E5A; }
+.oss-closet .icb-prev svg { width: 140px; height: 210px; }
+.oss-closet .icb-opts { max-height: min(56vh, 300px); overflow-y: auto; padding-right: 4px; }
+.oss-closet .icb-opts p { text-align: left; margin: 2px 0; }
+.oss-closet .oss-b { flex-direction: column; padding: 4px 8px 6px; font-size: 12px; min-width: 86px; }
+.oss-closet .oss-b svg { width: 54px; height: 44px; background: #3B2E5A; border-radius: 10px; }
+.oss-closet .oss-b.on svg { box-shadow: 0 0 0 3px #fff inset; }
+.oss-closet .row .big-btn { padding: 8px 14px; font-size: 15px; }
+@media (max-height: 440px) { .oss-closet .icb-prev svg { width: 110px; height: 170px; } .oss-closet h2 { font-size: 18px; margin-bottom: 2px; } }
 .modal-card.see-modal, .modal-card.ride-modal { max-width: 860px; width: min(860px, 96vw); padding: 10px 14px; }
 .see h2, .ride h2 { margin: 0 0 2px; }
 .see-ask { min-height: 24px; margin: 0 0 6px !important; }
@@ -833,6 +843,10 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 /* v5.13: o pinheiro do quintal usa o mesmo editor, num fundo de neve */
 .trip.treeed.pineed { background: radial-gradient(circle at 30% 40%, #F4FBFF, #CFE6F5); }
 .pineed .te-it svg { background: #E6F3FC; }
+/* v5.17: a árvore torta da Praça da Vila, no céu roxo da noite */
+.trip.treeed.vilaed { background: radial-gradient(circle at 30% 40%, #F3EEFF, #D9CFF0); }
+.vilaed .te-svg { background: radial-gradient(circle at 50% 35%, #9C8CC8, #6E5E9E); border-radius: 22px; }
+.vilaed .te-it svg { background: #E4DCF6; }
 .te-stage { flex: 0 0 44%; display: flex; align-items: center; justify-content: center; padding: calc(var(--st) + 6px) 4px calc(var(--sb) + 6px) calc(var(--sl) + 8px); min-width: 0; }
 .te-svg, .gw-svg { width: 100%; height: 100%; touch-action: none; }
 .te-svg .lights-on .bulb { opacity: 1; }
