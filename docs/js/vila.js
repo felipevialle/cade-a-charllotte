@@ -7,7 +7,7 @@ import { openVilaMap, VPOINTS, pointOfRoom } from './vila-mapa.js';
 import { openPianoLesson, LESSONS as SONGS } from './piano.js';
 import { playXylo } from './audio.js';
 import { ossinhoPortrait, ossinhoHead, ossinhoSVG } from './ossinho.js';
-import { natalPhase, natalYear } from './natal.js';
+import { natalPhase, natalYear, daysToEve } from './natal.js';
 
 // ---------- as aulas de Natal (uma por dia) ----------
 // room = onde o Ossinho espera para a aula; at = onde o enfeite novo aparece; opens = lugar do mapa que abre depois dela
@@ -63,7 +63,11 @@ export function initVila(api) {
   const today = () => api.todayKey();
   const done = () => st().lessons.length;
   const nextLesson = () => VILA_LESSONS.find((L) => !st().lessons.includes(L.id)) || null;
-  const lessonReady = () => !!nextLesson() && api.roomOpen(VR.PRACA) && (st().lessonDay !== today() || api.free());
+  // v5.16: aulas de hoje (save antigo com aula hoje e sem lessonN = 1). Se faltam mais aulas do que dias até o 24/12,
+  // o Ossinho pede uma 2ª aula no mesmo dia, para dar tempo de ele aprender tudo antes da noite de Natal
+  const lessonsToday = () => (st().lessonDay === today() ? st().lessonN || 1 : 0);
+  const behind = () => VILA_LESSONS.length - done() > daysToEve();
+  const lessonReady = () => !!nextLesson() && api.roomOpen(VR.PRACA) && (lessonsToday() === 0 || api.free() || (lessonsToday() < 2 && behind()));
   let busy = false;
   let mapOpen = false;
 
@@ -88,6 +92,7 @@ export function initVila(api) {
     if (!L || busy) return;
     busy = true;
     api.closeBubble();
+    const here = ossRoom(); // onde ele está agora (na 2ª aula do dia ele fica onde já estava)
     const n = done() + 1;
     const opts = L.opts.map((o, i) => ({ ...o, i })).sort((a, b) => ((a.i * 7 + n * 3) % 5) - ((b.i * 7 + n * 3) % 5));
     const pr = api.openModal(`<div class="vl-card"><div class="vl-oss">${ossinhoPortrait()}</div><div class="vl-body">
@@ -114,9 +119,11 @@ export function initVila(api) {
     busy = false;
     if (a !== 'ok') return;
     const v = st();
+    const nToday = lessonsToday() + 1;
     v.lessons.push(L.id);
     v.lessonDay = today();
-    v.lastRoom = L.room;
+    v.lessonN = nToday;
+    v.lastRoom = here;
     api.save();
     api.bumpStat('vilaAulas');
     api.rebuildScene();
@@ -126,9 +133,16 @@ export function initVila(api) {
       api.burst(pt.x, pt.y, ['✨', '⭐', '🎄', '💛'], 18);
     }
     api.play('magic');
-    setTimeout(() => ossSpeak(L.yay, L.room), 500);
+    setTimeout(() => ossSpeak(L.yay, here), 500);
     if (L.opens) setTimeout(() => api.toast(`🗺️ Um caminho novo apareceu no mapa da Vila: <b>${VPOINTS[L.opens].name}</b>! Toque em 🗺️ Mapa.`, 4600), 3200);
     if (done() >= VILA_LESSONS.length) setTimeout(graduation, 4200);
+    else if (!api.free() && lessonReady()) {
+      setTimeout(() => {
+        if (G().loc !== 'vila' || G().room !== here || busy) return;
+        ossSpeak('E tenho mais uma dúvida! Me ensina mais uma hoje? Quero aprender tudo antes do Natal!', here);
+        api.play('bones');
+      }, L.opens ? 8200 : 5200);
+    }
     api.checkMedals();
   }
   async function graduation() {
@@ -306,6 +320,7 @@ export function initVila(api) {
     ${K.line('M40 -9 Q44 -6 47 -10', '#5A2A00', 1.6)}<g class="lant-tongue">${K.line('M48 -12 L54 -12 M54 -12 L57 -14 M54 -12 L57 -10', '#D9263D', 1.6)}</g>
   </g>`;
   let lant = null;
+  let lantPet = 0; // v5.16: carinho na Lanterninha conta para a medalha (um a cada 1,5 s, para não valer tocar sem parar)
   function startLant() {
     stopLant();
     const pl = api.player();
@@ -363,6 +378,12 @@ export function initVila(api) {
     const t = near ? 'Sss... a Charllotte está pertinho! Siga as pistas!' : lines[Math.floor(Math.random() * lines.length)];
     api.floatLabel(`🐍 ${t}`, cx, cy - 30);
     api.burst(cx, cy, ['✨', '🎃'], 6);
+    const now = performance.now();
+    if (now - lantPet > 1500) {
+      lantPet = now;
+      api.bumpStat('lantPets');
+      api.checkMedals();
+    }
   }
 
   // ---------- xilofone de ossinhos (Coreto da Banda) ----------

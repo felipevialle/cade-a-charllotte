@@ -4,6 +4,19 @@
 
 export const CHANGES = [
   {
+    v: '5.16',
+    items: [
+      { id: 'medalhasVila', icon: '🎃', title: 'Medalhas da Vila das Abóboras', text: 'A página da Vila no livro de medalhas ganhou 7 medalhas novas: dar as aulas para o Ossinho, encher a prateleira de brinquedos, tocar na banda dos ossinhos, escorregar no Morro Caracol, achar os enfeites dos morceguinhos, fazer carinho na Lanterninha... e me achar escondida lá na Vila! 🏅', go: 'medalhasVila', goLabel: '📖 Ver as medalhas da Vila' },
+      { id: 'aulaExtra', icon: '🎓', title: 'Mais uma aula, se precisar', text: 'O Ossinho quer aprender tudo antes da noite de Natal! Se faltar pouco tempo, ele pede uma segunda aula no mesmo dia. É só tocar nele de novo. 🦴' },
+      { id: 'surpresaVila', icon: '❓', title: 'Mais uma surpresa', text: 'Tem uma medalha surpresa nova no livro... Será que alguém vem de bem longe? 🤫', go: 'surpresas', goLabel: '❓ Ver as surpresas' },
+    ],
+    parents: [
+      '🏅 A página <b>Vila</b> do livro de medalhas passou de 2 para 9 medalhas: achar a Charllotte escondida na Vila, dar as 8 aulas do Ossinho, fazer os 6 brinquedos da Oficina, tocar as 3 músicas no xilofone do Coreto, escorregar no Morro Caracol (bronze 5, prata 15, ouro 30), devolver 3 vezes os enfeites dos morceguinhos e fazer carinho na Lanterninha (bronze 10, prata 25, ouro 50). O que ela já tinha feito conta na hora, num cartão só.',
+      '🌀 Medalha surpresa nova: <b>Visita de Natal</b>, quando o Ossinho visita a casa na noite do dia 24. Agora são 69 medalhas.',
+      '🎓 Se faltarem mais aulas do que dias até 24/12, o Ossinho oferece uma <b>2ª aula no mesmo dia</b> (nunca mais de duas), para ele se formar antes da noite de Natal.',
+    ],
+  },
+  {
     v: '5.15',
     items: [
       { id: 'vilaMapa', icon: '🗺️', title: 'O mapa da Vila das Abóboras', text: 'A Vila das Abóboras cresceu! Agora o portal chega num mapa visto lá do alto: toque num lugar, ande pela trilha de estrelas e toque em “Entrar”. Tem a Oficina do Ossinho, o Coreto e o Morro Caracol para descobrir! 🎃', go: 'vila', goLabel: '🗺️ Ir para a Vila' },

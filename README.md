@@ -112,12 +112,13 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - se a Vila das Abóboras já abriu: na noite do dia 24, depois da foto do dia, **o Ossinho atravessa um portal** na sala e passeia pela casa ("O que é isso?!"), e na manhã do dia 25 chega um **4º presente, do Ossinho**: um enfeite com a carinha dele para o modo decorar.
 - **🎃 Na Vila das Abóboras**:
   - **🗺️ mapa de cima**: o portal chega num mapa da ilha. Ela toca num lugar, o bonequinho anda pela trilha de estrelas e "Entrar" aproxima a câmera. O botão 🗺️ Mapa volta para o mapa;
-  - **🎓 aulas de Natal com o Ossinho**: 8 aulas, uma por dia. Ele faz algo de Natal meio errado e ela escolhe o jeito certo entre três figuras (errar não tem problema, ele ri e ela tenta de novo). Cada aula deixa um enfeite na Vila e abre caminhos no mapa, e a última traz um diploma;
+  - **🎓 aulas de Natal com o Ossinho**: 8 aulas, uma por dia (duas, se faltarem mais aulas do que dias até 24/12). Ele faz algo de Natal meio errado e ela escolhe o jeito certo entre três figuras (errar não tem problema, ele ri e ela tenta de novo). Cada aula deixa um enfeite na Vila e abre caminhos no mapa, e a última traz um diploma;
   - **Oficina do Ossinho**: a máquina que faz 6 brinquedos para a prateleira, o caderno "O que eu aprendi do Natal" e a lareira;
   - **Coreto**: o xilofone de ossinhos, com as músicas do piano e a banda dos morceguinhos;
   - **Morro Caracol**: o escorregador em espiral e o boneco de neve da aula;
   - **morceguinhos travessos** às vezes escondem 3 enfeites do Ossinho pela Vila, e a **Lanterninha**, uma cobrinha com a ponta do rabo acesa, ilumina o caminho;
-  - nos dias 21, 23 e 24 da caça, se a Vila já abriu, a Charllotte se esconde lá.
+  - nos dias 21, 23 e 24 da caça, se a Vila já abriu, a Charllotte se esconde lá;
+  - **🏅 9 medalhas da Vila** no livro: achar a Charllotte lá, as 8 aulas, a prateleira cheia, a banda dos ossinhos, o escorregador, os enfeites dos morceguinhos, a Lanterninha, as caras de abóbora e o papo com o Ossinho.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
   - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
@@ -132,7 +133,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **📔 Álbum de polaroides**: uma foto por dia, com adesivos. Dá para baixar o álbum inteiro.
 - **📷 Charllotte de verdade**: uma foto da elfa de pano, tirada com a câmera do celular, fica ao lado da foto do jogo, com moldura e adesivos.
 - **📮 Carta para o Papai Noel**: a criança escreve, e os pais respondem pela Área dos pais.
-- **📖 Livro de medalhas**: 61 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Seis medalhas sobem de bronze para prata e ouro, 5 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
+- **📖 Livro de medalhas**: 69 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Oito medalhas sobem de bronze para prata e ouro, 6 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
 - **✉️ Cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
 
 ## Área dos pais
@@ -324,6 +325,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.14 | 07/12/2026 | Livro de medalhas com uma página por lugar e o quadro "Aventuras" no escritório: 61 medalhas, níveis bronze, prata e ouro, 5 medalhas surpresa, um presente a cada 5 medalhas e o aviso de "falta pouco" depois da foto |
 | 5.15 | 07/12/2026 | Vila das Abóboras maior: mapa visto de cima, 8 aulas de Natal com o Ossinho, Oficina de brinquedos, Coreto com xilofone de ossinhos, Morro Caracol com escorregador em espiral, a Charllotte escondida na Vila e a visita do Ossinho na noite de Natal, com um presente no dia 25 |
 | 5.15.1 | 12/12/2026 | Depois da foto do dia, "Tirar outra foto" vira um botãozinho 📸 na coluna da esquerda, para não tampar as coisas do chão |
+| 5.16 | 13/12/2026 | Medalhas da Vila: 7 novas na página da Vila e a surpresa "Visita de Natal" (69 no total), e o Ossinho pede uma 2ª aula no dia quando falta tempo para ele se formar antes do Natal |
 
 ## Créditos
 

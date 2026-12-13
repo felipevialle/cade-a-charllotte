@@ -36,11 +36,11 @@ import { CHANGES, pendingChanges, newsBody, newsParents, cmpVersion } from './ne
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES } from './ossinho.js';
-import { initVila } from './vila.js';
-import { OSS_AT, VILA_MORE_HIDEOUTS } from './vila-rooms.js';
+import { initVila, VILA_LESSONS } from './vila.js';
+import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.15';
+export const APP_VERSION = '5.16';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -446,9 +446,10 @@ async function runGo(go) {
   }
   if (go === 'decor') { await wait(300); decorFlow(); return; }
   // v5.14: o livro de medalhas (em casa, passa no escritório para ela ver os quadros atrás do livro)
-  if (go === 'medalhas' || go === 'surpresas') {
+  // v5.16: medalhasVila = o livrinho aberto na página da Vila
+  if (go === 'medalhas' || go === 'surpresas' || go === 'medalhasVila') {
     if (G.loc === 'casa' && roomOpen(OFFICE) && G.room !== OFFICE) { goRoom(OFFICE); await wait(800); }
-    openMedals(go === 'surpresas' ? 'surpresa' : 'caca');
+    openMedals(go === 'surpresas' ? 'surpresa' : go === 'medalhasVila' ? 'vila' : 'caca');
     return;
   }
   // v5.15: a Vila das Abóboras (chega no mapa de cima). Ainda fechada: abre o mapa de viagem para ver o que falta
@@ -3996,6 +3997,14 @@ const pinN = (name) => () => state.pinball[name] || 0;
 const threeStars = () => Object.values(state.found).filter((f) => f && f.stars >= 3).length;
 const triedN = (kind, list) => () => list.filter((x) => state.tried[`${kind}:${x.id}`]).length;
 const medalCount = () => MEDALS.filter((m) => m.id !== 'colecionadora' && state.medals[m.id]).length;
+// v5.16: contas da Vila (state.vila pode nem existir num save antigo)
+const vilaList = (k) => () => ((state.vila && state.vila[k]) || []).length;
+const vilaXylo = () => LESSONS.filter((s) => state.vila && state.vila.xylo && state.vila.xylo[s.id]).length;
+// dias deste ano em que ela achou a Charllotte escondida na Vila
+const vilaFinds = () => Object.keys(state.found).filter((k) => {
+  const m = /^(\d+)-(\d+)$/.exec(k);
+  return m && m[1] === String(S.year) && state.found[k] && locOf(hideoutFor(+m[2]).room) === 'vila';
+}).length;
 const MEDALS = [
   // 🔍 caça (o centro do jogo)
   { id: 'primeira', icon: '⭐', name: 'Primeira descoberta', desc: 'Achar a Charllotte pela primeira vez', pg: 'caca', ...medalGoal(foundCount, 1) },
@@ -4058,13 +4067,22 @@ const MEDALS = [
   { id: 'bruxinha', icon: '🧪', name: 'Bruxinha', desc: 'Fazer 3 poções com a tia Mari', pg: 'vo', ...medalGoal(statN('pocoes'), 3), un: ['poção', 'poções'] },
   { id: 'tchibum', icon: '🏊', name: 'Tchibum!', desc: 'Pular 3 vezes na piscina da vó', pg: 'vo', ...medalGoal(statN('svSwims'), 3), un: ['pulo', 'pulos'] },
   { id: 'fantasma', icon: '👻', name: 'Caça-fantasmas', desc: 'Descobrir quem é o fantasma da casa da vó', pg: 'vo', ...medalGoal(statN('ghosts'), 1) },
-  // 🎃 vila (o Ossinho aparece com o desenho do jogo, nunca emoji)
+  // 🎃 vila (o Ossinho aparece com o desenho do jogo, nunca emoji). v5.16: mais 7, das brincadeiras da Vila
+  { id: 'acheiVila', icon: '🔍', name: 'Achei na Vila!', desc: 'Achar a Charllotte escondida na Vila das Abóboras', pg: 'vila', ...medalGoal(vilaFinds, 1) },
+  { id: 'professora', icon: '🎓', name: 'Professora do Ossinho', desc: `Dar as ${VILA_LESSONS.length} aulas de Natal para o Ossinho`, pg: 'vila', ...medalGoal(vilaList('lessons'), VILA_LESSONS.length), un: ['aula', 'aulas'], nudge: false },
   { id: 'abobora', icon: '🎃', name: 'Escultora de abóboras', desc: 'Fazer 3 caras de abóbora na Vila', pg: 'vila', ...medalGoal(statN('pumpkins'), 3), un: ['abóbora', 'abóboras'] },
   { id: 'ossinho', oss: true, icon: '⭐', name: 'Papo com o Ossinho', desc: 'Conversar 10 vezes com o Ossinho', pg: 'vila', ...medalGoal(statN('ossinho'), 10), un: ['conversa', 'conversas'] },
+  { id: 'prateleira', icon: '🧸', name: 'Prateleira cheia', desc: `Fazer os ${OF_TOYS.length} brinquedos na máquina da Oficina do Ossinho`, pg: 'vila', ...medalGoal(vilaList('toys'), OF_TOYS.length), un: ['brinquedo', 'brinquedos'] },
+  { id: 'bandaOss', icon: '🦴', name: 'Banda dos ossinhos', desc: `Tocar as ${LESSONS.length} músicas no xilofone do Coreto`, pg: 'vila', ...medalGoal(vilaXylo, LESSONS.length), un: ['música', 'músicas'] },
+  { id: 'caracol', icon: '🛷', name: 'Escorrega caracol', desc: 'Escorregar 5 vezes no Morro Caracol', pg: 'vila', ...medalGoal(statN('vilaSlides'), 5), lv: [5, 15, 30], un: ['escorregada', 'escorregadas'] },
+  { id: 'cacaEnfeites', icon: '🦇', name: 'Caça-enfeites', desc: 'Devolver 3 vezes os enfeites que os morceguinhos esconderam', pg: 'vila', ...medalGoal(statN('vilaPranks'), 3), un: ['vez', 'vezes'], nudge: false },
+  { id: 'lanterninha', icon: '🐍', name: 'Amiga da Lanterninha', desc: 'Fazer 10 carinhos na Lanterninha, a cobrinha da Vila', pg: 'vila', ...medalGoal(statN('lantPets'), 10), lv: [10, 25, 50], un: ['carinho', 'carinhos'] },
   // ❓ surpresas: até ela conquistar, o livrinho só mostra a dica da Charllotte
   { id: 'deuCerto', icon: '🍰', name: 'Deu certo!', desc: 'A torta da vó Silvana deu certo!', hint: 'A torta da vó quase nunca dá certo... mas um dia ela vai dar!', secret: true, pg: 'surpresa', ...medalGoal(statN('tortaCerta'), 1) },
   { id: 'saude', icon: '🤧', name: 'Saúde!', desc: 'Espirrar pertinho de uma gatinha', hint: 'Atchim! O que será que as gatas acham de um espirro bem pertinho delas?', secret: true, pg: 'surpresa', ...medalGoal(statN('sneezeCat'), 1) },
   { id: 'dancaOss', icon: '💃', name: 'Dança dos ossinhos', desc: 'Dançar com o Ossinho na Vila', hint: 'O Ossinho tem os ossos mais dançantes da Vila...', secret: true, pg: 'surpresa', ...medalGoal(statN('ossDance'), 1) },
+  // v5.16: a visita do Ossinho na noite do dia 24 (vila.js, stats.ossVisit)
+  { id: 'visitaOss', oss: true, icon: '🌀', name: 'Visita de Natal', desc: 'O Ossinho atravessou o portal para conhecer a nossa casa na noite de Natal', hint: 'Na noite de Natal, alguém pode vir de bem longe...', secret: true, pg: 'surpresa', ...medalGoal(statN('ossVisit'), 1) },
   { id: 'oiJack', cat: 'jack', icon: '⭐', name: 'Oi, Jack!', desc: 'Achar o Jack brilhando no céu estrelado', hint: 'Numa noite bem estrelada, olhe para o céu... tem alguém brilhando lá em cima.', secret: true, pg: 'surpresa', ...medalGoal(statN('jackStars'), 1) },
   { id: 'abracos', icon: '🤗', name: 'Abraço de família', desc: 'Dar um abraço na casa da Lúcia e na casa da vó Silvana', hint: 'Abraço de família vale ouro... já abraçou todo mundo?', secret: true, pg: 'surpresa', ...medalGoal(() => (state.stats.hugLucia ? 1 : 0) + (state.stats.hugVo ? 1 : 0), 2), nudge: false },
 ];

@@ -49,6 +49,13 @@ export function natalYear(now = natalNow()) {
   const ef = effective(now);
   return ef.getMonth() === 0 ? ef.getFullYear() - 1 : ef.getFullYear();
 }
+// v5.16: quantos dias do jogo faltam até a véspera de Natal, contando hoje (24/12 = 1). Depois do dia 24 é 0
+export function daysToEve(now = natalNow()) {
+  const ef = effective(now);
+  if (ef.getMonth() === 0 || (ef.getMonth() === 11 && ef.getDate() > 24)) return 0;
+  const day = new Date(ef.getFullYear(), ef.getMonth(), ef.getDate());
+  return Math.round((new Date(ef.getFullYear(), 11, 24) - day) / 864e5) + 1;
+}
 
 // ======================= onde ficam o pratinho e os presentes (coordenadas do cômodo) =======================
 export const NATAL_SPOTS = {
