@@ -549,7 +549,13 @@ export function initVila(api) {
     api.closeBubble();
     await openSnowFight({
       best: st().snowBest || 0, sfx: api.play, speak: (t) => api.speak(t, 'oss'),
-      onRound: (score, best) => { st().snowBest = best; st().did.neve = true; api.save(); api.bumpStat('vilaSnow'); },
+      onRound: (score, best, ossHits = 0) => {
+        st().snowBest = best;
+        st().did.neve = true;
+        if (ossHits) api.state.stats.snowOss = (api.state.stats.snowOss || 0) + ossHits; // v5.19: medalha surpresa "Bolinha no Ossinho"
+        api.save();
+        api.bumpStat('vilaSnow');
+      },
     });
     busy = false;
   }

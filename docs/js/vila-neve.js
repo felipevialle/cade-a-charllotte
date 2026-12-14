@@ -98,7 +98,8 @@ function moundSVG() {
 
 /**
  * Abre a guerra de neve. Devolve { rounds, best } quando ela sai.
- * best: o recorde salvo. onRound(score, best): chamado no fim de cada rodada (para contar e salvar na hora).
+ * best: o recorde salvo. onRound(score, best, ossHits): chamado no fim de cada rodada (para contar e salvar na hora);
+ * ossHits = quantas bolinhas acertaram o Ossinho nessa rodada (v5.19: medalha surpresa).
  * speak(texto): a voz do Ossinho (opcional). sfx(nome): os sons do jogo.
  */
 export function openSnowFight({ best = 0, sfx = () => {}, speak = () => {}, onRound = () => {} } = {}) {
@@ -119,6 +120,7 @@ export function openSnowFight({ best = 0, sfx = () => {}, speak = () => {}, onRo
     const holes = [...el.querySelectorAll('.sf-hole')];
     const st = holes.map(() => ({ up: false, kind: null, timer: 0, hit: false }));
     let score = 0;
+    let ossHits = 0;
     let left = ROUND_S;
     let playing = false;
     let rounds = 0;
@@ -268,6 +270,7 @@ export function openSnowFight({ best = 0, sfx = () => {}, speak = () => {}, onRo
       holes[best0].classList.add('hit');
       const pts = h.kind === 'oss' ? 3 : 1;
       score += pts;
+      if (h.kind === 'oss') ossHits += 1;
       hud();
       sfx(h.kind === 'oss' ? 'bones' : 'laugh');
       label(h.kind === 'oss' ? '+3 Hahaha!' : ['Hihi!', 'Iiih!', 'Hehe!'][Math.floor(Math.random() * 3)], mx, my - (h.kind === 'oss' ? 150 : 140) * ms);
@@ -292,6 +295,7 @@ export function openSnowFight({ best = 0, sfx = () => {}, speak = () => {}, onRo
       $('.sf-menu').innerHTML = '';
       $('.sf-menu').style.display = 'none';
       score = 0;
+      ossHits = 0;
       left = ROUND_S;
       playing = true;
       holes.forEach((hEl, i) => hide(i));
@@ -309,7 +313,7 @@ export function openSnowFight({ best = 0, sfx = () => {}, speak = () => {}, onRo
       const rec = score > best;
       if (rec) best = score;
       hud();
-      try { onRound(score, best); } catch { /* */ }
+      try { onRound(score, best, ossHits); } catch { /* */ }
       sfx(rec ? 'reward' : 'jingle');
       const line = score >= 15 ? 'Uau! Você é a campeã das bolinhas de neve!' : score >= 6 ? 'Hahaha! Os morceguinhos ficaram branquinhos de neve!' : 'Que divertido! Vamos de novo?';
       card(`<h2>❄️ Fim da guerra de neve!</h2>

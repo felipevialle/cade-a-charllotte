@@ -41,7 +41,7 @@ import { initYaga } from './yaga.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.18';
+export const APP_VERSION = '5.19';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -4133,12 +4133,20 @@ const MEDALS = [
   { id: 'lanterninha', icon: '🐍', name: 'Amiga da Lanterninha', desc: 'Fazer 10 carinhos na Lanterninha, a cobrinha da Vila', pg: 'vila', ...medalGoal(statN('lantPets'), 10), lv: [10, 25, 50], un: ['carinho', 'carinhos'] },
   // v5.18: o Voo do pilão com a Vovó Yaga (yaga.js, stats.yagaVoos)
   { id: 'vovoYaga', icon: '🧹', name: 'Amiga da Vovó Yaga', desc: 'Voar de pilão com a Vovó Yaga e levar os biscoitos de mel para a Vila', pg: 'vila', ...medalGoal(statN('yagaVoos'), 1), nudge: false },
+  // v5.19: as brincadeiras da Vila que chegaram na 5.17 (vila.js: roupas, guerra de neve, árvore torta e pedidos do dia)
+  { id: 'estilista', icon: '👕', name: 'Estilista do Ossinho', desc: 'Escolher a roupa do Ossinho 3 vezes no cabideiro da Oficina', pg: 'vila', ...medalGoal(statN('ossDress'), 3), un: ['roupa', 'roupas'] },
+  { id: 'guerraNeve', icon: '❄️', name: 'Guerra de neve', desc: 'Jogar 3 guerras de bolinhas de neve no Morro Caracol', pg: 'vila', ...medalGoal(statN('vilaSnow'), 3), lv: [3, 10, 20], un: ['guerra', 'guerras'] },
+  { id: 'miraNeve', icon: '🎯', name: 'Mira certeira', desc: 'Acertar 15 bolinhas numa guerra de neve só', pg: 'vila', ...medalGoal(() => (state.vila && state.vila.snowBest) || 0, 15), un: ['bolinha', 'bolinhas'], nudge: false },
+  { id: 'arvoreTorta', icon: '🎄', name: 'Árvore torta enfeitada', desc: 'Enfeitar a árvore torta da Praça', pg: 'vila', ...medalGoal(statN('vilaTree'), 1) },
+  { id: 'pedidosOss', icon: '📜', name: 'Pedidos do Ossinho', desc: 'Fazer 5 pedidos do Ossinho', pg: 'vila', ...medalGoal(statN('ossPedidos'), 5), un: ['pedido', 'pedidos'], nudge: false },
   // ❓ surpresas: até ela conquistar, o livrinho só mostra a dica da Charllotte
   { id: 'deuCerto', icon: '🍰', name: 'Deu certo!', desc: 'A torta da vó Silvana deu certo!', hint: 'A torta da vó quase nunca dá certo... mas um dia ela vai dar!', secret: true, pg: 'surpresa', ...medalGoal(statN('tortaCerta'), 1) },
   { id: 'saude', icon: '🤧', name: 'Saúde!', desc: 'Espirrar pertinho de uma gatinha', hint: 'Atchim! O que será que as gatas acham de um espirro bem pertinho delas?', secret: true, pg: 'surpresa', ...medalGoal(statN('sneezeCat'), 1) },
   { id: 'dancaOss', icon: '💃', name: 'Dança dos ossinhos', desc: 'Dançar com o Ossinho na Vila', hint: 'O Ossinho tem os ossos mais dançantes da Vila...', secret: true, pg: 'surpresa', ...medalGoal(statN('ossDance'), 1) },
   // v5.16: a visita do Ossinho na noite do dia 24 (vila.js, stats.ossVisit)
   { id: 'visitaOss', oss: true, icon: '🌀', name: 'Visita de Natal', desc: 'O Ossinho atravessou o portal para conhecer a nossa casa na noite de Natal', hint: 'Na noite de Natal, alguém pode vir de bem longe...', secret: true, pg: 'surpresa', ...medalGoal(statN('ossVisit'), 1) },
+  // v5.19: na guerra de neve, às vezes quem aparece atrás do montinho é o Ossinho (vila-neve.js, stats.snowOss)
+  { id: 'neveOss', oss: true, icon: '⛄', name: 'Bolinha no Ossinho', desc: 'Acertar uma bolinha de neve no Ossinho na guerra de neve da Vila', hint: 'Na guerra de neve, nem todo mundo atrás do montinho é morcego...', secret: true, pg: 'surpresa', ...medalGoal(statN('snowOss'), 1) },
   { id: 'oiJack', cat: 'jack', icon: '⭐', name: 'Oi, Jack!', desc: 'Achar o Jack brilhando no céu estrelado', hint: 'Numa noite bem estrelada, olhe para o céu... tem alguém brilhando lá em cima.', secret: true, pg: 'surpresa', ...medalGoal(statN('jackStars'), 1) },
   { id: 'abracos', icon: '🤗', name: 'Abraço de família', desc: 'Dar um abraço na casa da Lúcia e na casa da vó Silvana', hint: 'Abraço de família vale ouro... já abraçou todo mundo?', secret: true, pg: 'surpresa', ...medalGoal(() => (state.stats.hugLucia ? 1 : 0) + (state.stats.hugVo ? 1 : 0), 2), nudge: false },
 ];

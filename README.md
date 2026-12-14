@@ -125,7 +125,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **📜 pedido do dia**: depois das 8 aulas, o Ossinho pede uma coisinha por dia (o "!" em cima dele avisa);
   - **🧹 Vovó Yaga**: o Ossinho apresenta e ela decide quando bater. Fala as palavras mágicas para a casinha virar, bate 3 vezes e a vovó, morrendo de medo, pergunta se ela tem medo de bruxa (qualquer resposta é bem-vinda). Depois conta a lenda ("baba" quer dizer vovó, e ela ajudou a Vasilisa) e conversa um pouquinho;
   - **🍪 voo do pilão**: voar com a Vovó Yaga e soltar um biscoito de mel em cada uma das 8 chaminés da Vila, inclinando o celular, com as setas ou arrastando o dedo. Não dá para perder: depois de 2 tentativas a vovó solta sozinha. O 1º voo dá o **lenço florido** para o provador e o enfeite **casinha da Vovó Yaga** para as árvores;
-  - **🏅 10 medalhas da Vila** no livro: achar a Charllotte lá, as 8 aulas, a prateleira cheia, a banda dos ossinhos, o escorregador, os enfeites dos morceguinhos, a Lanterninha, as caras de abóbora, o papo com o Ossinho e voar com a Vovó Yaga.
+  - **🏅 15 medalhas da Vila** no livro: achar a Charllotte lá, as 8 aulas, a prateleira cheia, a banda dos ossinhos, o escorregador, os enfeites dos morceguinhos, a Lanterninha, as caras de abóbora, o papo com o Ossinho, as roupas do Ossinho, a guerra de neve (e a mira certeira), a árvore torta, os pedidos do dia e voar com a Vovó Yaga.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
   - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
@@ -140,7 +140,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **📔 Álbum de polaroides**: uma foto por dia, com adesivos. Dá para baixar o álbum inteiro.
 - **📷 Charllotte de verdade**: uma foto da elfa de pano, tirada com a câmera do celular, fica ao lado da foto do jogo, com moldura e adesivos.
 - **📮 Carta para o Papai Noel**: a criança escreve, e os pais respondem pela Área dos pais.
-- **📖 Livro de medalhas**: 70 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Oito medalhas sobem de bronze para prata e ouro, 6 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
+- **📖 Livro de medalhas**: 76 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Nove medalhas sobem de bronze para prata e ouro, 7 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
 - **✉️ Cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
 
 ## Área dos pais
@@ -341,6 +341,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.16.1 | 13/12/2026 | 52 falas novas, sorteadas junto com as antigas: Charllotte (tela inicial, videochamada e boneco de neve), Ossinho, vó Silvana, vô Camargo, tio Lucas, tia Mari, Lúcia, Márcio, Jéssica, o porteiro da praia e a Lanterninha |
 | 5.17 | 13/12/2026 | Mais brincadeiras na Vila: guarda-roupa do Ossinho, guerra de bolinhas de neve no Morro Caracol, árvore torta da Praça para enfeitar e um pedido do Ossinho por dia depois das 8 aulas |
 | 5.18 | 13/12/2026 | A Vovó Yaga, uma Baba Yaga fofa e tímida, na casinha com pernas de galinha da Praça: palavras mágicas, conversa, a lenda da Vasilisa e o voo do pilão para levar biscoitos de mel à Vila, com lenço florido, enfeite da casinha e a medalha "Amiga da Vovó Yaga" (70 no total) |
+| 5.19 | 13/12/2026 | Medalhas das brincadeiras da Vila: Estilista do Ossinho, Guerra de neve (bronze, prata e ouro), Mira certeira, Árvore torta enfeitada, Pedidos do Ossinho e a surpresa "Bolinha no Ossinho" (76 no total) |
 
 ## Créditos
 

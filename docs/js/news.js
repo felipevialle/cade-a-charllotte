@@ -4,6 +4,18 @@
 
 export const CHANGES = [
   {
+    v: '5.19',
+    items: [
+      { id: 'medalhasVila2', icon: '🏅', title: 'Mais medalhas na Vila', text: 'As brincadeiras novas da Vila ganharam medalha: vestir o Ossinho, jogar guerra de neve, enfeitar a árvore torta e fazer os pedidos dele! A da guerra de neve vira de prata e de ouro. 🎃', go: 'medalhasVila', goLabel: '📖 Ver as medalhas da Vila' },
+      { id: 'miraNeve', icon: '🎯', title: 'Mira certeira', text: 'Será que você consegue acertar 15 bolinhas numa guerra de neve só? Tem medalha para quem conseguir! ❄️', go: 'neveVila', goLabel: '❄️ Jogar' },
+      { id: 'surpresaNeve', icon: '❓', title: 'Mais uma surpresa', text: 'Tem uma medalha surpresa nova escondida na guerra de neve... Olhe a dica no livro! 🤫', go: 'surpresas', goLabel: '❓ Ver as surpresas' },
+    ],
+    parents: [
+      '🏅 A página <b>Vila</b> do livro de medalhas ganhou 5 medalhas das brincadeiras da 5.17: Estilista do Ossinho (3 roupas no cabideiro), Guerra de neve (bronze 3, prata 10, ouro 20 guerras), Mira certeira (15 bolinhas numa guerra só), Árvore torta enfeitada e Pedidos do Ossinho (5 pedidos). O que ela já fez desde a 5.17 conta na hora, num cartão só.',
+      '⛄ Medalha surpresa nova: <b>Bolinha no Ossinho</b>, quando ela acerta o Ossinho na guerra de neve. Essa começa a contar agora.',
+    ],
+  },
+  {
     v: '5.18',
     items: [
       { id: 'vovoYaga', icon: '🧹', title: 'Uma vizinha nova na Vila', text: 'Apareceu uma casinha com pernas de galinha na Praça da Vila das Abóboras! Quem mora lá é a Vovó Yaga, uma bruxinha boazinha que é um pouquinho tímida. Fale as palavras mágicas, bata na porta e vá conhecer ela! 🏚️', go: 'yaga', goLabel: '🧹 Visitar a Vovó Yaga' },
