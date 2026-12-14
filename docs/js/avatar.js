@@ -147,6 +147,8 @@ export const HEADWEAR = [
   // v5.13: presentes da Charllotte por juntar medalhas (10 e 30 medalhas)
   { id: 'tiaraEstrelas', name: 'Tiara de estrelas', icon: '🌟', unlock: 'premio10' },
   { id: 'louros', name: 'Coroa de louros', icon: '🌿', unlock: 'premio30' },
+  // v5.18: presente da Vovó Yaga depois do Voo do pilão
+  { id: 'lencoFlorido', name: 'Lenço florido', icon: '🌼', unlock: 'yaga' },
 ];
 export const EARS = [
   { id: 'normal', name: 'Orelhas normais', icon: '👂', free: true },
@@ -434,6 +436,18 @@ function headwear(id) {
       P(star(-25, -214, 8, 3.4), '#FFD23F', 'stroke="#E0A800" stroke-width="1.4" stroke-linejoin="round"') +
       P(star(0, -226, 11, 4.6), '#FFD23F', 'stroke="#E0A800" stroke-width="1.6" stroke-linejoin="round"') +
       P(star(25, -214, 8, 3.4), '#FFD23F', 'stroke="#E0A800" stroke-width="1.4" stroke-linejoin="round"') + C(-3, -230, 2.2, '#FFFFFF', 'opacity=".8"');
+    // v5.18: lenço vermelho de florzinhas, igual ao da Vovó Yaga, amarrado embaixo do queixo
+    case 'lencoFlorido': {
+      let s = P('M-55 -170 C-64 -262 64 -262 55 -170 C46 -206 28 -216 0 -216 C-28 -216 -46 -206 -55 -170 Z', '#D9263D');
+      s += P('M-54 -172 C-58 -150 -40 -136 -12 -129 L-9 -137 C-32 -143 -46 -156 -47 -174 Z', '#D9263D') + P('M54 -172 C58 -150 40 -136 12 -129 L9 -137 C32 -143 46 -156 47 -174 Z', '#D9263D');
+      s += L('M-49 -178 C-42 -204 -24 -212 0 -212 C24 -212 42 -204 49 -178', '#FFF4E0', 1.8, 'stroke-dasharray="1 5"');
+      [[-33, -222, 4.8], [0, -228, 5.4], [33, -222, 4.8], [-49, -192, 4], [49, -192, 4], [-17, -233, 3.4], [17, -233, 3.4]].forEach(([x, y, r]) => {
+        for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; s += C((x + Math.cos(a) * r * 0.62).toFixed(1), (y + Math.sin(a) * r * 0.62).toFixed(1), (r * 0.5).toFixed(1), '#FFFFFF'); }
+        s += C(x, y, (r * 0.38).toFixed(1), '#FFD23F');
+      });
+      s += P('M-3 -129 L-15 -112 L-5 -115 Z', '#D9263D') + P('M3 -129 L14 -113 L5 -116 Z', '#D9263D') + C(0, -131, 6.5, '#A9182C');
+      return s;
+    }
     case 'louros': {
       // as folhas seguem a curva da tiara (dos dois lados, subindo até o meio), em 2 fileiras
       const P0 = [-44, -192]; const P1 = [-38, -226]; const P2 = [38, -226]; const P3 = [44, -192];

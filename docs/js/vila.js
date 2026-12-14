@@ -571,7 +571,7 @@ export function initVila(api) {
         setTimeout(go, 2500);
       });
     }
-    const t = await openTreeEditor({ tree: st().tree, kind: 'vila', sfx: api.play });
+    const t = await openTreeEditor({ tree: st().tree, kind: 'vila', sfx: api.play, gifts: api.ornGifts ? api.ornGifts() : [] });
     busy = false;
     if (!t) return;
     if (t === 'reset') delete st().tree; else st().tree = t;

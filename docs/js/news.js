@@ -4,6 +4,20 @@
 
 export const CHANGES = [
   {
+    v: '5.18',
+    items: [
+      { id: 'vovoYaga', icon: '🧹', title: 'Uma vizinha nova na Vila', text: 'Apareceu uma casinha com pernas de galinha na Praça da Vila das Abóboras! Quem mora lá é a Vovó Yaga, uma bruxinha boazinha que é um pouquinho tímida. Fale as palavras mágicas, bata na porta e vá conhecer ela! 🏚️', go: 'yaga', goLabel: '🧹 Visitar a Vovó Yaga' },
+      { id: 'vooPilao', icon: '🍪', title: 'O voo do pilão', text: 'A Vovó Yaga fez biscoitos de mel para a Vila inteira, mas não consegue entregar sozinha... Voe com ela no pilão mágico e solte um biscoito em cada chaminé! Dá para inclinar o celular, usar as setinhas ou arrastar o dedo. ✨' },
+      { id: 'presentesYaga', icon: '🎁', title: 'Presentes da vovó', text: 'Quem ajudar a Vovó Yaga ganha um lenço florido para vestir, a casinha dela para enfeitar a árvore de Natal e uma medalha nova no livro! E ela ainda conta uma história bem antiga... 🌼' },
+    ],
+    parents: [
+      '🧹 <b>Vovó Yaga</b> na Praça da Vila: a Baba Yaga dos contos russos, numa versão fofa (nariz comprido e verruga, mas sem dentes de ferro nem perna de osso). O Ossinho apresenta, e a criança decide quando bater. Ela fala as palavras mágicas para a casinha virar e bate 3 vezes na porta. A vovó começa com medo e pergunta se a criança tem medo dela (as duas respostas são bem recebidas). Depois conta a lenda: “baba” quer dizer vovó, e ela ajudou a Vasilisa.',
+      '🍪 <b>Voo do pilão</b>: levar biscoitos de mel às 8 casinhas da Vila, inclinando o celular, com as setas ou arrastando o dedo. Não dá para perder: depois de 2 tentativas (ou de pouco mais de 1 minuto) a vovó solta o biscoito sozinha.',
+      '🎁 Prêmios do 1º voo: o <b>Lenço florido</b> no guarda-roupa (aba Acessórios), o enfeite <b>Casinha da Vovó Yaga</b> nas árvores da sala, do quintal e da Vila, e a medalha <b>Amiga da Vovó Yaga</b> na página Vila. Agora são 70 medalhas.',
+      '⚙️ A Área dos pais tem a opção “A Baba Yaga aparece na Vila” (ligada). Quando a Charllotte do dia está escondida na Praça, a casinha dá um passo para o lado, para nunca tampar o esconderijo.',
+    ],
+  },
+  {
     v: '5.17',
     items: [
       { id: 'ossRoupas', icon: '👕', title: 'Roupas novas para o Ossinho', text: 'Na Oficina do Ossinho tem um cabideiro cheio de roupas! Escolha gorro de elfo, chifrinhos de rena, suéter de Natal, gravata-borboleta e até óculos de estrela. Ele vai usar a roupa que você escolher, até na noite de Natal! 🎄', go: 'ossRoupas', goLabel: '👕 Vestir o Ossinho' },

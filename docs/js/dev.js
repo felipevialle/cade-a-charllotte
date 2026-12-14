@@ -126,6 +126,11 @@ export function initDev(api) {
             <button class="dev-chip big" data-act="vpedido">📜 Pedido agora</button>
             <button class="dev-chip big" data-act="vreset">♻️ Zerar a Vila</button>
           </div></div>
+          <div class="dev-sec"><h3>🧹 Baba Yaga</h3><p>${st.yaga && st.yaga.met ? 'Já conhece a Vovó Yaga' : 'Ainda não conhece a Vovó Yaga'}. Voos de pilão: ${(st.yaga && st.yaga.voos) || 0}.${st.yagaOff ? ' Está desligada na Área dos pais.' : ''}</p><div class="dev-row">
+            <button class="dev-chip big" data-act="yencontro">🏚️ Encontro agora</button>
+            <button class="dev-chip big" data-act="yvoo">🧹 Voo do pilão</button>
+            <button class="dev-chip big" data-act="yreset">♻️ Zerar a Baba Yaga</button>
+          </div></div>
           <div class="dev-sec"><h3>🔓 Liberar tudo</h3><p>Desligue para testar os cadeados, as chaves e a cartinha da vó.</p><div class="dev-row">
             <button class="dev-chip big${st.unlockAll ? ' on' : ''}" data-act="unlock">${st.unlockAll ? '🔓 Tudo liberado' : '🔒 Com cadeados'}</button>
           </div></div>
@@ -302,6 +307,30 @@ export function initDev(api) {
         st.vila = {};
         api.save();
         api.toast('♻️ A Vila voltou ao começo (aulas, brinquedos, xilofone e mapa).');
+        break;
+      // v5.18: a Vovó Yaga (yaga.js)
+      case 'yencontro': {
+        close();
+        ensureGame();
+        if (st.yagaOff) { api.toast('🧹 A Baba Yaga está desligada na Área dos pais.'); break; }
+        if (G().loc !== 'vila') await api.travelTo('vila', { skip: true, vroom: 7 });
+        else if (G().room !== 7) api.enterVilaRoom(7);
+        await wait(600);
+        const y = api.yaga();
+        if (y.st().turnDay) { y.st().turnDay = ''; api.save(); y.setup(); } // de costas, para ver as palavras mágicas
+        y.flow();
+        break;
+      }
+      case 'yvoo':
+        close();
+        ensureGame();
+        await wait(300);
+        api.yaga().dev.fly();
+        break;
+      case 'yreset':
+        close();
+        api.yaga().dev.reset();
+        api.toast('♻️ A Baba Yaga voltou ao começo (encontro, voos, lenço e enfeite).');
         break;
       case 'ossvisit':
         close();

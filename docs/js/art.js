@@ -1081,6 +1081,9 @@ function vila(F = new Set()) {
     line('M230 236 Q420 280 590 262', '#1E1830', 2) + bulbsOnCurve([230, 236], [420, 280], [590, 262], 0.08, 4) +
     r(0, 330, RW, 1200, '#E6E3F4') + p('M0 334 Q120 322 240 334 Q360 322 480 334 Q600 322 720 334 Q840 322 960 334 Q1030 326 1100 334 L1100 346 L0 346 Z', '#E6E3F4') +
     p('M380 540 Q440 450 560 430 Q700 410 820 470 Q900 510 960 540 Z', '#D4CFEA') +
+    // v5.18: a casinha da Vovó Yaga (yaga.js desenha aqui). Fica ATRÁS da árvore, do caldeirão, da abóbora, do Ossinho,
+    // das chaves e da Charllotte: nunca tampa nada da caça
+    '<g class="yaga-slot" data-yaga="7"></g>' +
     tree + D.tree + bat(250, 150, 0.9, '#2FA35F') + bat(760, 120, 0.75, '#D9263D') + bat(990, 170, 0.8, '#F2C14E') +
     smallPumpkin(90, 452, 1.1) + smallPumpkin(270, 470, 0.9) + smallPumpkin(990, 474, 1) +
     cauldron + bigPumpkin + lamp + D.lamp + slot('ossinho') + D.sky +

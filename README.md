@@ -70,7 +70,7 @@ Toque em **✈️ Viajar** para abrir o mapa.
 | 🏖️ **Casa de Praia** (Frade, Angra dos Reis) | Quarto, suíte, sala, gramado com marina e churrasqueira, piscina com a Sorveteria Rochinha e praia | Viagem de carro, com túnel na serra |
 | 🏢 **Casa da Lúcia** (Botafogo, Rio) | Portaria com lago de carpas, sala, quarto da Lúcia e quarto do bebê Tomás | Minijogo de bike: incline o celular para desviar |
 | 🏡 **Casa da vó Silvana** (Piratininga, Niterói) | Varanda com jardim, sala com escada caracol, churrasqueira com a barraca de chá e piscina | Carro pela Ponte Rio-Niterói no pôr do sol, com golfinhos e, às vezes, uma baleia. Abre com 20 chaves |
-| 🎃 **Vila das Abóboras** | Uma ilha mágica que flutua nas nuvens, escolhida num mapa visto de cima: a Praça, a Oficina do Ossinho, o Coreto e o Morro Caracol (os três abrem com as aulas de Natal do Ossinho) | Portal mágico. Abre com 25 chaves e a chave de abóbora do sótão |
+| 🎃 **Vila das Abóboras** | Uma ilha mágica que flutua nas nuvens, escolhida num mapa visto de cima: a Praça (com a casinha da Vovó Yaga), a Oficina do Ossinho, o Coreto e o Morro Caracol (os três abrem com as aulas de Natal do Ossinho) | Portal mágico. Abre com 25 chaves e a chave de abóbora do sótão |
 | 👵 Casa da vó Rosanne | No mapa, ainda trancada | Em breve |
 
 Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se esconde nesse lugar.
@@ -83,6 +83,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **Amora** é preta, de patinhas brancas;
   - **Jack**, de "smoking" preto e branco com coleira de estrela, mora no céu estrelado e vem visitar. Ele brinca de varinha de pena, de bolinha de lã e de petisco com truque (senta, dá a patinha e rola), e tira soneca juntinho dela, sonhando com estrelas.
 - **Ossinho**, um esqueletinho fofo vestido de Papai Noel, mora na Vila das Abóboras. É um personagem original do jogo.
+- **Vovó Yaga**, a Baba Yaga dos contos russos numa versão fofa: uma bruxinha tímida de nariz comprido, verruga e lenço florido, que mora na Praça da Vila numa casinha com pernas de galinha. A casinha cochila, dança e dá um passo para o lado quando a Charllotte está escondida na Praça.
 - **Na casa da Lúcia** moram a Lúcia, o Márcio (implicante, mas divertido), a Jéssica e o bebê Tomás, que chora de vez em quando e precisa de colo. As gatinhas não vão lá: o Tomás ainda não pode ficar perto de bichos.
 - **Na casa da vó Silvana** moram a vó Silvana (a da famosa Torta Que Não Deu Certo) e o vô Camargo, o rei do churrasco. O tio Lucas (o locutor da família, sempre com o microfone e a Rádio Biricutico FM, "Calma aí que vou pegar um biricutico!" e "Só mais 5 minutos de Marinha!") e a tia Mari (pontas do cabelo azuis, fala muito inglês e faz poções de bruxinha) estão sempre por lá. As gatinhas vão junto, mas ficam dentro de casa.
 
@@ -122,7 +123,9 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **❄️ guerra de bolinhas de neve** no Morro Caracol: 30 segundos para acertar os morceguinhos que aparecem atrás dos montinhos (o Ossinho vale 3), com recorde;
   - **🎄 árvore torta da Praça**: enfeitada no mesmo editor da árvore da sala, com enfeites da Vila (morceguinho, abobrinha, aranhinha de gorro, osso e sininho). Os enfeites ficam atrás do esconderijo da árvore;
   - **📜 pedido do dia**: depois das 8 aulas, o Ossinho pede uma coisinha por dia (o "!" em cima dele avisa);
-  - **🏅 9 medalhas da Vila** no livro: achar a Charllotte lá, as 8 aulas, a prateleira cheia, a banda dos ossinhos, o escorregador, os enfeites dos morceguinhos, a Lanterninha, as caras de abóbora e o papo com o Ossinho.
+  - **🧹 Vovó Yaga**: o Ossinho apresenta e ela decide quando bater. Fala as palavras mágicas para a casinha virar, bate 3 vezes e a vovó, morrendo de medo, pergunta se ela tem medo de bruxa (qualquer resposta é bem-vinda). Depois conta a lenda ("baba" quer dizer vovó, e ela ajudou a Vasilisa) e conversa um pouquinho;
+  - **🍪 voo do pilão**: voar com a Vovó Yaga e soltar um biscoito de mel em cada uma das 8 chaminés da Vila, inclinando o celular, com as setas ou arrastando o dedo. Não dá para perder: depois de 2 tentativas a vovó solta sozinha. O 1º voo dá o **lenço florido** para o provador e o enfeite **casinha da Vovó Yaga** para as árvores;
+  - **🏅 10 medalhas da Vila** no livro: achar a Charllotte lá, as 8 aulas, a prateleira cheia, a banda dos ossinhos, o escorregador, os enfeites dos morceguinhos, a Lanterninha, as caras de abóbora, o papo com o Ossinho e voar com a Vovó Yaga.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
   - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
@@ -137,7 +140,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **📔 Álbum de polaroides**: uma foto por dia, com adesivos. Dá para baixar o álbum inteiro.
 - **📷 Charllotte de verdade**: uma foto da elfa de pano, tirada com a câmera do celular, fica ao lado da foto do jogo, com moldura e adesivos.
 - **📮 Carta para o Papai Noel**: a criança escreve, e os pais respondem pela Área dos pais.
-- **📖 Livro de medalhas**: 69 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Oito medalhas sobem de bronze para prata e ouro, 6 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
+- **📖 Livro de medalhas**: 70 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Oito medalhas sobem de bronze para prata e ouro, 6 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
 - **✉️ Cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
 
 ## Área dos pais
@@ -149,12 +152,13 @@ Na tela inicial, **toque 5 vezes no título "Cadê a Charllotte?"** e responda u
 | Nome da criança | Aparece nos bilhetes, na plaquinha do quarto e nas fotos |
 | Ler em voz alta | A Charllotte lê os bilhetes com a voz do celular |
 | 🎯 Missões do mundo real | Liga ou desliga as missões depois de achar a elfa |
+| 🧹 A Baba Yaga aparece na Vila | Ligada. Desligada, a casinha da Vovó Yaga some da Praça (o que ela já ganhou continua guardado) |
 | 📍 Onde a família está? | Casa, Casa de Praia, Casa da Lúcia ou Casa da vó Silvana: a Charllotte se esconde lá. Escolher a vó Silvana já abre a casa dela, mesmo sem as 20 chaves |
 | 🎯 Dificuldade da caça | **Fácil**, **Médio** (padrão) ou **Difícil**. Muda o tamanho da elfa, as charadas, a demora da dica, as falsas e os esconderijos dentro dos móveis |
 | 💾 Cópia do progresso | **Salvar uma cópia** baixa um arquivo `.json` com tudo, inclusive as fotos e as vinhetas da rádio. **Restaurar cópia** leva o jogo para outro celular |
 | 📮 Carta do Papai Noel | Mostra a carta da criança; a resposta escrita aqui aparece no dia 24/12 |
 | 🎙️ Vinhetas da rádio | Escreva a frase, grave a voz no celular (até 12 segundos, no máximo 12 vinhetas) e guarde. A Rádio Biricutico FM do tio Lucas toca uma delas de vez em quando. A voz fica só neste celular (junto das fotos) e vai na cópia do progresso |
-| 🛠️ Modo dev | Para os pais testarem tudo sem juntar chaves nem cumprir missões. Usa um **progresso de teste separado** (começa como cópia do de verdade), com uma faixa listrada no alto e o botão **🛠️ MODO DEV**, que abre o painel: ir direto para qualquer lugar e cômodo, ver as viagens (a ponte sempre com baleia), trocar o dia, achar a Charllotte, cumprir a missão, ganhar chaves, ligar ou desligar os cadeados e testar a rádio, a barraca de chá, o fantasma e as brincadeiras do Jack. Na seção **🎅 Noite de Natal** dá para fingir o dia 23, o dia 24, a noite do 24 ou a manhã do 25, chamar o trenó na hora e repor o pratinho e os presentes. Ao sair, o progresso de verdade volta igualzinho |
+| 🛠️ Modo dev | Para os pais testarem tudo sem juntar chaves nem cumprir missões. Usa um **progresso de teste separado** (começa como cópia do de verdade), com uma faixa listrada no alto e o botão **🛠️ MODO DEV**, que abre o painel: ir direto para qualquer lugar e cômodo, ver as viagens (a ponte sempre com baleia), trocar o dia, achar a Charllotte, cumprir a missão, ganhar chaves, ligar ou desligar os cadeados e testar a rádio, a barraca de chá, o fantasma, as brincadeiras do Jack e a Vovó Yaga (encontro, voo e recomeçar). Na seção **🎅 Noite de Natal** dá para fingir o dia 23, o dia 24, a noite do 24 ou a manhã do 25, chamar o trenó na hora e repor o pratinho e os presentes. Ao sair, o progresso de verdade volta igualzinho |
 | Apagar tudo | Para recomeçar (no modo dev, só zera o progresso de teste) |
 
 > 💡 Vale salvar uma cópia de vez em quando. Limpar os dados do navegador apaga o progresso, e com a cópia dá para recuperar.
@@ -242,6 +246,9 @@ docs/                    ← publicado pelo GitHub Pages
     ├── vila-rooms.js    a Oficina do Ossinho, o Morro Caracol e os enfeites e esconderijos da Vila
     ├── vila-mapa.js     o mapa de cima da Vila das Abóboras
     ├── vila-neve.js     a guerra de bolinhas de neve com os morceguinhos (Morro Caracol)
+    ├── yaga.js          a Vovó Yaga na Praça da Vila: casinha, palavras mágicas, conversa, lenda e presentes
+    ├── yaga-art.js      desenhos da Vovó Yaga, da casinha com pernas de galinha, da cerca e do enfeite
+    ├── yaga-voo.js      minijogo do voo do pilão (biscoitos de mel nas chaminés da Vila)
     ├── pinball.js       minijogo de pinball de Natal (mesa em pé, física, rampa do trenó, apagão)
     ├── pinball-cab.js   a máquina de pinball do sótão e o enfeite de pinball
     ├── ontologia.js     quem é quem no jogo (lugares, família, bordões), usado pelo pinball e conferido no debug
@@ -333,6 +340,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.16 | 13/12/2026 | Medalhas da Vila: 7 novas na página da Vila e a surpresa "Visita de Natal" (69 no total), e o Ossinho pede uma 2ª aula no dia quando falta tempo para ele se formar antes do Natal |
 | 5.16.1 | 13/12/2026 | 52 falas novas, sorteadas junto com as antigas: Charllotte (tela inicial, videochamada e boneco de neve), Ossinho, vó Silvana, vô Camargo, tio Lucas, tia Mari, Lúcia, Márcio, Jéssica, o porteiro da praia e a Lanterninha |
 | 5.17 | 13/12/2026 | Mais brincadeiras na Vila: guarda-roupa do Ossinho, guerra de bolinhas de neve no Morro Caracol, árvore torta da Praça para enfeitar e um pedido do Ossinho por dia depois das 8 aulas |
+| 5.18 | 13/12/2026 | A Vovó Yaga, uma Baba Yaga fofa e tímida, na casinha com pernas de galinha da Praça: palavras mágicas, conversa, a lenda da Vasilisa e o voo do pilão para levar biscoitos de mel à Vila, com lenço florido, enfeite da casinha e a medalha "Amiga da Vovó Yaga" (70 no total) |
 
 ## Créditos
 

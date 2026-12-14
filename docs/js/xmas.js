@@ -1,6 +1,7 @@
 // v5.8: enfeitar a árvore de Natal da sala e embrulhar presentes (que ela entrega para quem quiser).
 // Sem import de art.js (o art.js é que usa este arquivo para desenhar a árvore e os pacotes).
 import { jackStarSVG } from './natal-art.js';
+import { hutOrnSVG } from './yaga-art.js';
 
 const r = (x, y, w, h, fill, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
 const c = (cx, cy, rr, fill, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${fill}" ${extra}/>`;
@@ -78,7 +79,11 @@ const ORN = {
     p(`M${o.x - 6} ${o.y - 3} Q${o.x} ${o.y - 15} ${o.x + 8} ${o.y - 9} Q${o.x + 4} ${o.y - 6} ${o.x + 5} ${o.y - 3} Z`, '#D9263D') + c(o.x + 8.5, o.y - 9, 2.2, '#fff') + r(o.x - 7, o.y - 4.5, 13, 3, '#fff', 1.5),
   vbone: (o) => `<g transform="rotate(-20 ${o.x} ${o.y})">${c(o.x - 10, o.y - 3, 4, '#F7F4EE')}${c(o.x - 10, o.y + 3, 4, '#F7F4EE')}${c(o.x + 10, o.y - 3, 4, '#F7F4EE')}${c(o.x + 10, o.y + 3, 4, '#F7F4EE')}` +
     `${r(o.x - 10, o.y - 3, 20, 6, '#F7F4EE')}</g>` + p(`M${o.x} ${o.y} Q${o.x - 7} ${o.y - 8} ${o.x - 6} ${o.y + 1} Z M${o.x} ${o.y} Q${o.x + 7} ${o.y - 8} ${o.x + 6} ${o.y + 1} Z`, '#D9263D') + c(o.x, o.y, 2, '#A9182C'),
+  // v5.18: presente da Vovó Yaga (a casinha de pernas de galinha); só aparece no editor depois de ganhar
+  yagaHut: (o) => hutOrnSVG(o.x, o.y),
 };
+// enfeites de presente (gifts do openTreeEditor diz quais ela já ganhou); entram no fim da aba Enfeites
+export const ORN_GIFTS = [{ k: 'yagaHut', name: 'Casinha da Vovó Yaga', vb: '-20 -21 40 40' }];
 export const ORN_VILA = [
   { k: 'vbat', name: 'Morceguinho' }, { k: 'vpump', name: 'Abobrinha' }, { k: 'vspider', name: 'Aranhinha' }, { k: 'vbone', name: 'Osso' }, { k: 'bell', name: 'Sininho' },
 ];
@@ -209,7 +214,8 @@ const clone = (t) => JSON.parse(JSON.stringify(t));
 
 // editor da árvore; devolve a árvore nova, 'reset' (voltar à original) ou null (cancelou)
 // kind: 'sala' (árvore de Natal) ou 'quintal' (pinheiro lá fora, com a aba "Lá fora"); jackStar: já ganhou a Estrela do Jack (5.12)
-export function openTreeEditor({ tree, sfx = () => {}, kind = 'sala', jackStar = false } = {}) {
+// gifts: enfeites de presente que ela já ganhou (ORN_GIFTS, v5.18)
+export function openTreeEditor({ tree, sfx = () => {}, kind = 'sala', jackStar = false, gifts = [] } = {}) {
   return new Promise((resolve) => {
     const sh = SHAPES[kind] || SHAPES.sala;
     const t = clone(tree || sh.def);
@@ -249,7 +255,8 @@ export function openTreeEditor({ tree, sfx = () => {}, kind = 'sala', jackStar =
       if (tab === 'balls') {
         box.innerHTML = BALL_COLORS.map((col) => `<button class="te-it ${brush.k === 'ball' && brush.c === col ? 'on' : ''}" data-k="ball" data-c="${col}">${prev(ORN.ball({ x: 0, y: 3, c: col }))}</button>`).join('');
       } else if (tab === 'orn') {
-        box.innerHTML = ORN_KINDS.map((o) => `<button class="te-it ${brush.k === o.k ? 'on' : ''}" data-k="${o.k}">${prev(ORN[o.k]({ x: 0, y: 1 }))}<small>${o.name}</small></button>`).join('');
+        box.innerHTML = ORN_KINDS.map((o) => `<button class="te-it ${brush.k === o.k ? 'on' : ''}" data-k="${o.k}">${prev(ORN[o.k]({ x: 0, y: 1 }))}<small>${o.name}</small></button>`).join('') +
+          ORN_GIFTS.filter((o) => gifts.includes(o.k)).map((o) => `<button class="te-it ${brush.k === o.k ? 'on' : ''}" data-k="${o.k}">${prev(ORN[o.k]({ x: 0, y: 0 }), o.vb)}<small>${o.name}</small></button>`).join('');
       } else if (tab === 'vila') {
         box.innerHTML = ORN_VILA.map((o) => `<button class="te-it ${brush.k === o.k ? 'on' : ''}" data-k="${o.k}">${prev(ORN[o.k]({ x: 0, y: o.k === 'vspider' ? 5 : 1 }), o.k === 'vspider' ? '-17 -20 34 38' : '-18 -18 36 36')}<small>${o.name}</small></button>`).join('');
       } else if (tab === 'out') {

@@ -37,10 +37,11 @@ import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES, setOssLook } from './ossinho.js';
 import { initVila, VILA_LESSONS } from './vila.js';
+import { initYaga } from './yaga.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.17';
+export const APP_VERSION = '5.18';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -221,6 +222,7 @@ const VILA_DAYS = [20, 22, 23];
 // onde ela aparece ao entrar em cada lugar da Vila (longe dos esconderijos de baixo)
 const VILA_LAND = { 7: 220, 22: 200, 23: 600 };
 let vila = null; // v5.15: mapa e brincadeiras da Vila das Abóboras (initVila, mais abaixo)
+let yaga = null; // v5.18: a Vovó Yaga na Praça da Vila (initYaga, mais abaixo)
 let cats = null;
 let beach = null; // brincadeiras da Casa de Praia (initBeach, mais abaixo)
 let lucia = null; // moradores da casa da Lúcia (initLucia, mais abaixo)
@@ -311,7 +313,7 @@ function closeModal(answer) {
 }
 
 // ---- voz (o celular lê com voz de elfa) ----
-const VOICES = { elf: { pitch: 1.75, rate: 1.05 }, elf2: { pitch: 1.35, rate: 1.1 }, santa: { pitch: 0.7, rate: 0.88 }, oss: { pitch: 0.85, rate: 1.12 }, adult: { pitch: 1.05, rate: 1.02 } };
+const VOICES = { elf: { pitch: 1.75, rate: 1.05 }, elf2: { pitch: 1.35, rate: 1.1 }, santa: { pitch: 0.7, rate: 0.88 }, oss: { pitch: 0.85, rate: 1.12 }, adult: { pitch: 1.05, rate: 1.02 }, yaga: { pitch: 1.2, rate: 0.92 } };
 let ttsVoice = null;
 function pickVoice() {
   try {
@@ -467,6 +469,17 @@ async function runGo(go) {
     else if (G.room !== room) enterVilaRoom(room);
     await wait(900);
     if (vila) vila[fn]();
+    return;
+  }
+  // v5.18: a casinha da Vovó Yaga, na Praça da Vila (a Área dos pais pode ter desligado)
+  if (go === 'yaga') {
+    if (!roomOpen(7)) { openTravel(); return; }
+    if (state.yagaOff || !yaga) { toast('🧹 A Vovó Yaga está descansando. Os pais podem chamar ela de volta na Área dos pais.', 4200); return; }
+    if (G.loc !== 'vila') await travelTo('vila', { vroom: 7 });
+    else if (G.room !== 7) enterVilaRoom(7);
+    if (G.loc !== 'vila') return;
+    await wait(900);
+    yaga.flow();
     return;
   }
   // v5.15: a Vila das Abóboras (chega no mapa de cima). Ainda fechada: abre o mapa de viagem para ver o que falta
@@ -787,6 +800,7 @@ async function parentPanel() {
         <label class="check"><input type="checkbox" id="pp-read" ${state.readAloud !== false ? 'checked' : ''}/> A Charllotte lê os bilhetes em voz alta</label>
         ${state.unlockAll && !DEV_MODE ? '<label class="check"><input type="checkbox" id="pp-unlock" checked/> Liberar todos os dias e cômodos (para testar)</label>' : ''}
         <label class="check"><input type="checkbox" id="pp-missions" ${state.missionsOff ? '' : 'checked'}/> 🎯 Missões do mundo real (depois de achar a Charllotte)</label>
+        <label class="check"><input type="checkbox" id="pp-yaga" ${state.yagaOff ? '' : 'checked'}/> 🧹 A Baba Yaga aparece na Vila</label>
         <div class="field">📍 Onde a família está? <span class="small">(a Charllotte se esconde lá)</span></div>
         <div class="where-row">${['casa', 'praia', 'lucia', 'silvana'].map((w) => `<label class="where-opt"><input type="radio" name="pp-where" value="${w}" ${(state.where || 'casa') === w ? 'checked' : ''}/> ${DESTINOS[w].icon} ${DESTINOS[w].name}</label>`).join('')}</div>
         <div class="field">🎯 Dificuldade da caça</div>
@@ -868,6 +882,7 @@ async function parentPanel() {
   const unlockEl = $('#pp-unlock');
   const readEl = $('#pp-read');
   const missionsEl = $('#pp-missions');
+  const yagaEl = $('#pp-yaga');
   const replyEl = $('#pp-reply');
   await p;
   if (unwireVin) unwireVin();
@@ -875,6 +890,8 @@ async function parentPanel() {
   if (unlockEl) state.unlockAll = unlockEl.checked;
   state.readAloud = readEl.checked;
   state.missionsOff = !missionsEl.checked;
+  // v5.18: sem o campo (save antigo), a Baba Yaga aparece
+  if (yagaEl.checked) delete state.yagaOff; else state.yagaOff = true;
   state.santaReply = replyEl.value;
   const whereEl = document.querySelector('input[name="pp-where"]:checked');
   if (whereEl) state.where = whereEl.value;
@@ -1119,6 +1136,7 @@ function buildScene(d) {
   if (lucia) lucia.setup();
   if (silvana) silvana.setup();
   if (vila) vila.setup();
+  if (yaga) yaga.setup();
 
   if (DEBUG && params.has('open')) svg.querySelectorAll('.ctr').forEach((el) => el.classList.add('open'));
   if (DEBUG && params.has('extra')) {
@@ -1715,7 +1733,8 @@ function handleTap(target, cx, cy) {
   if (mess) { const pt = clientToSvg(cx, cy); playerNear(pt.x, pt.y); return onMess(mess, cx, cy); }
   // Casa de Praia: capivaras, conchas, caranguejo, piscina, churrasco...
   if (acts && acts.tap(target, cx, cy)) return null;
-  // Vila das Abóboras: enfeites que os morceguinhos esconderam e a Lanterninha
+  // Vila das Abóboras: a casinha da Vovó Yaga, os enfeites que os morceguinhos esconderam e a Lanterninha
+  if (yaga && G.loc === 'vila' && !G.camera && yaga.tap(target)) return null;
   if (vila && G.loc === 'vila' && !G.camera && vila.tap(target, cx, cy)) return null;
   if (beach && G.loc === 'praia' && !G.camera && beach.tap(target, cx, cy)) { thermo(cx, cy); return null; }
   // casa da Lúcia: os moradores e o Tomás
@@ -2160,11 +2179,13 @@ function walkToTree() {
     if (Math.abs(player.x - 540) > 40 || Math.abs(player.y - 470) > 30) player.walkTo(540, 470, go); else go();
   });
 }
+// v5.18: enfeites que ela ganhou de presente (a casinha da Vovó Yaga)
+const ornGifts = () => (state.unlocks.yaga || devAll() ? ['yagaHut'] : []);
 async function treeFlow() {
   markNew('arvore');
   if (G.loc !== 'casa') { toast('🎄 A árvore de Natal fica na sala da nossa casa!'); return; }
   await walkToTree();
-  const res = await openTreeEditor({ tree: state.tree, sfx: (n) => play(n), jackStar: !!state.unlocks.estrelaJack || devAll() });
+  const res = await openTreeEditor({ tree: state.tree, sfx: (n) => play(n), jackStar: !!state.unlocks.estrelaJack || devAll(), gifts: ornGifts() });
   if (!res) return;
   if (res === 'reset') delete state.tree; else state.tree = res;
   state.stats.tree = (state.stats.tree || 0) + 1;
@@ -2287,7 +2308,7 @@ async function pineFlow() {
   if (!yardReady('🌲 O pinheiro')) return;
   await walkInYard(300, -1);
   // a Estrela do Jack (presente do Natal) também pode ir na ponta do pinheiro, debaixo do céu estrelado
-  const res = await openTreeEditor({ tree: state.pine, kind: 'quintal', sfx: (n) => play(n), jackStar: !!state.unlocks.estrelaJack || devAll() });
+  const res = await openTreeEditor({ tree: state.pine, kind: 'quintal', sfx: (n) => play(n), jackStar: !!state.unlocks.estrelaJack || devAll(), gifts: ornGifts() });
   if (!res) return;
   if (res === 'reset') delete state.pine; else state.pine = res;
   state.stats.pine = (state.stats.pine || 0) + 1;
@@ -2919,6 +2940,9 @@ function tapToy(name) {
 }
 function roomActions(room) {
   const list = vila && locOf(room) === 'vila' ? vila.actions(room) : baseRoomActions(room);
+  // v5.18: a casinha da Vovó Yaga na Praça (antes do Mapa)
+  const yg = yaga && locOf(room) === 'vila' && yaga.action(room);
+  if (yg) { const mi = list.findIndex((a) => a.id === 'mapa'); list.splice(mi < 0 ? list.length : mi, 0, yg); }
   const nt = natal && natal.ctxAction(room);
   return nt ? [nt, ...list] : list;
 }
@@ -3760,6 +3784,7 @@ async function travelTo(loc, opts = {}) {
   if (lucia) lucia.stop();
   if (silvana) silvana.teardown();
   if (vila) vila.stop();
+  if (yaga) yaga.stop();
   stopSong();
   // para a Vila (ou saindo dela) é por mágica: portal de abóbora. Entre a nossa casa e a da Lúcia, de bike.
   // Para a praia (e voltando dela), de carro.
@@ -3835,6 +3860,7 @@ function enterVilaRoom(i) {
   if (cats) cats.stop();
   if (player) player.stop();
   if (vila) vila.stop();
+  if (yaga) yaga.stop();
   G.vroom = i;
   G.room = i;
   G.playerPos = { x: i * RW + VILA_LAND[i], y: 486 };
@@ -3926,7 +3952,7 @@ async function openCloset(who = 'eu', { create = false, cat: cat0 = null } = {})
     if (g.type === 'color') return `<button class="cl-sw ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" style="background:${it.c}" aria-label="${it.name}"></button>`;
     if (g.type === 'hair') return `<button class="cl-hair ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" aria-label="${it.name}">${headThumb(look, it.id)}</button>`;
     const icon = !has ? '🔒' : it.icon || (it.c ? `<i class="cl-dot" style="background:${it.c}"></i>` : '✨');
-    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : /^premio\d+$/.test(it.unlock || '') ? `🏅 ${it.unlock.slice(6)} medalhas` : '🎁 Novidade'}</em>`}</button>`;
+    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : it.unlock === 'yaga' ? '🧹 Vovó Yaga' : /^premio\d+$/.test(it.unlock || '') ? `🏅 ${it.unlock.slice(6)} medalhas` : '🎁 Novidade'}</em>`}</button>`;
   };
   const renderOpts = () => {
     if (tab === 'ch') {
@@ -4105,6 +4131,8 @@ const MEDALS = [
   { id: 'caracol', icon: '🛷', name: 'Escorrega caracol', desc: 'Escorregar 5 vezes no Morro Caracol', pg: 'vila', ...medalGoal(statN('vilaSlides'), 5), lv: [5, 15, 30], un: ['escorregada', 'escorregadas'] },
   { id: 'cacaEnfeites', icon: '🦇', name: 'Caça-enfeites', desc: 'Devolver 3 vezes os enfeites que os morceguinhos esconderam', pg: 'vila', ...medalGoal(statN('vilaPranks'), 3), un: ['vez', 'vezes'], nudge: false },
   { id: 'lanterninha', icon: '🐍', name: 'Amiga da Lanterninha', desc: 'Fazer 10 carinhos na Lanterninha, a cobrinha da Vila', pg: 'vila', ...medalGoal(statN('lantPets'), 10), lv: [10, 25, 50], un: ['carinho', 'carinhos'] },
+  // v5.18: o Voo do pilão com a Vovó Yaga (yaga.js, stats.yagaVoos)
+  { id: 'vovoYaga', icon: '🧹', name: 'Amiga da Vovó Yaga', desc: 'Voar de pilão com a Vovó Yaga e levar os biscoitos de mel para a Vila', pg: 'vila', ...medalGoal(statN('yagaVoos'), 1), nudge: false },
   // ❓ surpresas: até ela conquistar, o livrinho só mostra a dica da Charllotte
   { id: 'deuCerto', icon: '🍰', name: 'Deu certo!', desc: 'A torta da vó Silvana deu certo!', hint: 'A torta da vó quase nunca dá certo... mas um dia ela vai dar!', secret: true, pg: 'surpresa', ...medalGoal(statN('tortaCerta'), 1) },
   { id: 'saude', icon: '🤧', name: 'Saúde!', desc: 'Espirrar pertinho de uma gatinha', hint: 'Atchim! O que será que as gatas acham de um espirro bem pertinho delas?', secret: true, pg: 'surpresa', ...medalGoal(statN('sneezeCat'), 1) },
@@ -4709,6 +4737,19 @@ vila = initVila({
   goSpot: (name, room) => { const sp = spotFor(name, room); if (sp) goSpot(sp); },
   // visita do Ossinho na noite de Natal
   goRoom, cats: () => cats, photoToday: () => isFound(S.today), jackHere: () => features().has('jack'), quiet: quietTime,
+  ornGifts: () => ornGifts(), // v5.18: o enfeite da casinha da Vovó Yaga também vale na árvore torta
+});
+
+// ---------------- VOVÓ YAGA (v5.18) ----------------
+yaga = initYaga({
+  svg, get state() { return state; }, save, get G() { return G; }, player: () => player, play, toast, floatLabel, burst, openModal, closeModal,
+  svgToClient, speechAt, clearSpeech, closeBubble, bumpStat, checkMedals, nome, look: myLook, roomOpen,
+  speak: (t, kind) => { if (state.readAloud !== false) speak(t, kind); },
+  todayKey: () => keyOf(S.today),
+  quiet: quietTime,
+  mapOpen: () => !!(vila && vila.mapOpen),
+  ossRoom: () => (vila ? vila.ossRoom() : 7),
+  openCloset: () => openCloset('eu', { cat: 'acess' }),
 });
 
 // ---------------- NOITE DE NATAL (v5.12) ----------------
@@ -5392,13 +5433,13 @@ if (DEV_MODE) {
     G, get state() { return state; }, save, play, toast, enterGame, isFound, travelTo, goRoom, handleTap, completeMission, missionDone, updateMissionBtn,
     updateKeysChip, totalKeys, checkMedals, exitDev, player: () => player, today: () => S.today, totalDays: daysSoFar, dayTitle,
     silvana: () => silvana,
-    vila: () => vila, enterVilaRoom,
+    vila: () => vila, yaga: () => yaga, enterVilaRoom,
     natal: () => natal, natalClocks: CLOCKS, natalDay: (d) => (dayOnDate(d, 11, 24) ? '🌙' : dayOnDate(d, 11, 25) ? '🎄' : ''),
     snowFlow, pineFlow, birdVisit, birdSpots: () => pineBirdSpots(state.pine).length,
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get vila() { return vila; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get vila() { return vila; }, get yaga() { return yaga; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 
