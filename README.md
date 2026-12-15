@@ -129,6 +129,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
   - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
+  - **🎉 Cardápio de festa**: depois da primeira rodada completa, a barraca pergunta qual cardápio abrir: ☕ Chás da vó ou 🎉 Festa. Na festa tem **🍫 chocolate quente de Natal** (colheres de chocolate, leite na faixa dourada, mexer em círculos e cobertura: segurar para o chantilly crescer, marshmallows, canela e mel) e **🧋 chá de bolinhas** (cor e conchas de bolinhas, chá até o meio, leite até em cima, chacoalhar e escolher o canudão). Cada um da família tem a sua bebida preferida, mas as quantidades mudam toda vez. A partir do 3º cliente o pedido vira de costas depois de uns segundos: dá para espiar quando quiser, e quem lembra de cabeça ganha uma estrelinha a mais. Visitas: o Ossinho e, depois de conhecer, a Vovó Yaga (chocolate com mel). As gatinhas e o Jack continuam pedindo chá. Com 10 bebidas de festa chegam o **avental de barista** e a medalha **Barista da vovó**;
   - **📻 Rádio Biricutico FM**: uma faixa no alto da tela, a cada uns 2 minutos, com a vinheta e o tio Lucas anunciando as notícias da família. Cada anúncio chama um cliente para a barraca. A cada 3 anúncios (e sempre no programa do microfone) toca uma **vinheta gravada pela família** na Área dos pais, e às vezes tem a promoção da barraca: "se não comprar nada, o desconto é maior!";
   - **👻 Susto do vô Camargo**: depois da foto do dia, a luz pisca e cai para uma penumbra, aparece um fantasma de lençol (de óculos e chinelo!) e o caranguejo da vela colada passa pelo chão. Tocar no fantasma: "Buuu! Era o vô!"
 - **🚲 Bike** até a casa da Lúcia, **🚗 carro** até a praia (com túnel na serra) e até a vó Silvana (pela Ponte Rio-Niterói: toque nos golfinhos, nas barcas e na baleia!), e **🌀 portal** até a Vila.
@@ -140,7 +141,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **📔 Álbum de polaroides**: uma foto por dia, com adesivos. Dá para baixar o álbum inteiro.
 - **📷 Charllotte de verdade**: uma foto da elfa de pano, tirada com a câmera do celular, fica ao lado da foto do jogo, com moldura e adesivos.
 - **📮 Carta para o Papai Noel**: a criança escreve, e os pais respondem pela Área dos pais.
-- **📖 Livro de medalhas**: 76 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Nove medalhas sobem de bronze para prata e ouro, 7 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
+- **📖 Livro de medalhas**: 77 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Nove medalhas sobem de bronze para prata e ouro, 7 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
 - **✉️ Cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
 
 ## Área dos pais
@@ -233,6 +234,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── lucia-rooms.js   o apartamento da Lúcia
     ├── silvana.js       moradores da casa da vó Silvana, torta, poções, piscina, rádio do tio Lucas e o susto do fantasma
     ├── cha.js           barraca de chá (pedidos em desenhos, encher sem derramar e levar a bandeja)
+    ├── festa.js         cardápio de festa da barraca: pedidos, desenhos e estrelas do chocolate quente e do chá de bolinhas
     ├── vinhetas.js      vinhetas da rádio: gravar na Área dos pais e tocar na rádio do tio Lucas
     ├── silvana-rooms.js a casa da vó Silvana (varanda, sala, churrasqueira, piscina)
     ├── japa.js          jantar japonês e desafio do hashi
@@ -342,6 +344,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.17 | 13/12/2026 | Mais brincadeiras na Vila: guarda-roupa do Ossinho, guerra de bolinhas de neve no Morro Caracol, árvore torta da Praça para enfeitar e um pedido do Ossinho por dia depois das 8 aulas |
 | 5.18 | 13/12/2026 | A Vovó Yaga, uma Baba Yaga fofa e tímida, na casinha com pernas de galinha da Praça: palavras mágicas, conversa, a lenda da Vasilisa e o voo do pilão para levar biscoitos de mel à Vila, com lenço florido, enfeite da casinha e a medalha "Amiga da Vovó Yaga" (70 no total) |
 | 5.19 | 13/12/2026 | Medalhas das brincadeiras da Vila: Estilista do Ossinho, Guerra de neve (bronze, prata e ouro), Mira certeira, Árvore torta enfeitada, Pedidos do Ossinho e a surpresa "Bolinha no Ossinho" (76 no total) |
+| 5.20 | 15/12/2026 | Cardápio de festa na barraca de chá: chocolate quente de Natal (mexer e cobertura) e chá de bolinhas (duas camadas e chacoalhar), pedidos que mudam toda vez, pedido de cabeça a partir do 3º cliente, Vovó Yaga na fila, avental de barista e a medalha "Barista da vovó" (77 no total) |
 
 ## Créditos
 

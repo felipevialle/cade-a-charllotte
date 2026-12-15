@@ -1122,3 +1122,40 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 @keyframes ovpOut { to { transform: scale(0); opacity: 0; } }
 @keyframes ovpSpin { to { transform: rotate(360deg); } }
 .oss-visit { cursor: pointer; transition: opacity .35s ease; }
+
+/* ---------- barraca de chá: cardápio de festa (v5.20) ---------- */
+.trip.teastand .ts-fsteps { display: none; }
+.trip.teastand.ts-festa .ts-tabs { display: none; }
+.trip.teastand.ts-festa .ts-fsteps { display: flex; gap: 4px; flex-wrap: wrap; }
+.ts-fsteps i { font-style: normal; display: inline-flex; align-items: center; gap: 3px; background: #fff; border-radius: 12px; padding: 3px 8px; font-size: 12.5px; font-weight: 700; color: #9A8A80; box-shadow: 0 2px 0 rgba(0,0,0,.06); }
+.ts-fsteps i span { font-size: 14px; }
+.ts-fsteps i.now { background: var(--red); color: #fff; }
+.ts-fsteps i.ok { background: #DDF3E4; color: #3E8E5A; }
+.trip.teastand.ts-carrying .ts-fsteps { display: none; }
+.ts-items .te-it em { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--red); color: #fff; font-style: normal; font-weight: 800; font-size: 14px; line-height: 22px; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+.ts-items .te-it.off { opacity: .45; }
+.ts-items .te-it.tf-holdbtn { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tf-pad { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
+.tf-pad svg { width: 132px; height: 132px; touch-action: none; cursor: grab; }
+.tf-pad small, .tf-shake small { font-size: 13px; font-weight: 700; color: #7A5A50; text-align: center; }
+.tf-shake { width: 100%; display: flex; flex-direction: column; gap: 6px; align-items: stretch; padding: 10px 6px; border-radius: 18px; background: #FFF6EC; box-shadow: inset 0 0 0 3px #F3C9A8; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tf-bar { height: 16px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 2px #E3D7CC; overflow: hidden; }
+.tf-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7FC8A9, #FFD166); border-radius: 8px; transition: width .12s; }
+.tf-straws { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; }
+.tf-straws > small { font-size: 13px; font-weight: 800; color: #7A5A50; }
+.te-btns .ts-peek { flex: 0 0 auto; }
+.ts-menu-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.ts-mbtn { border: 0; background: #FFF6EC; border-radius: 22px; padding: 8px 10px 10px; width: 180px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; color: var(--ink); box-shadow: 0 5px 0 #E8D2BC, inset 0 0 0 3px #F3C9A8; cursor: pointer; }
+.ts-mbtn svg { width: 150px; height: 84px; }
+.ts-mbtn b { font-size: 16px; }
+.ts-mbtn.festa { background: #FFEFF4; box-shadow: 0 5px 0 #EFC3D3, inset 0 0 0 3px #F49AC1; }
+.ts-mbtn:active { transform: translateY(3px); }
+.ts-gift:empty { display: none; }
+.ts-gift { display: flex; flex-direction: column; align-items: center; margin: -4px 0 10px; }
+.ts-gift .ts-giftav { width: 96px; height: 110px; }
+.ts-gift small { font-size: 13px; color: #7A5A50; }
+@media (max-height: 430px) {
+  .ts-mbtn { width: 160px; }
+  .ts-mbtn svg { width: 130px; height: 70px; }
+  .tf-pad svg { width: 112px; height: 112px; }
+}

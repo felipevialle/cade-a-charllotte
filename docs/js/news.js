@@ -4,6 +4,21 @@
 
 export const CHANGES = [
   {
+    v: '5.20',
+    items: [
+      { id: 'festa', icon: '🎉', title: 'Cardápio de festa', text: 'A barraca da vovó ganhou um cardápio novo! Quando abrir, escolha ☕ Chás da vó ou 🎉 Cardápio de festa. Cada um da família tem a sua bebida preferida, mas o pedido muda toda vez... Preste atenção nos desenhos! 🎉', go: 'barraca', goLabel: '🎉 Abrir a barraca' },
+      { id: 'chocoQuente', icon: '🍫', title: 'Chocolate quente de Natal', text: 'Colheres de chocolate, leite até a faixa dourada e mexer, mexer, mexer em rodinha! Depois segure para o chantilly crescer e jogue marshmallows por cima. É o preferido da vovó! ☕' },
+      { id: 'chaBolinhas', icon: '🧋', title: 'Chá de bolinhas', text: 'Escolha a cor das bolinhas, coloque chá até o meio e leite até em cima. Depois é tampar e chacoalhar! Dá até para chacoalhar o celular de verdade. 🌀' },
+      { id: 'pedidoCabeca', icon: '🧠', title: 'Pedido de cabeça', text: 'Do 3º cliente em diante, o pedido vira de costas depois de um tempinho. Pode espiar quando quiser, mas quem lembra de cabeça ganha uma estrelinha a mais! E quem servir 10 bebidas de festa ganha um avental de barista. 🧋' },
+    ],
+    parents: [
+      '🎉 <b>Cardápio de festa</b> na barraca de chá: abre depois da primeira rodada completa. Ao abrir a barraca ela escolhe ☕ Chás da vó (o de sempre) ou 🎉 Festa. Cada bebida tem um gesto novo: no <b>chocolate quente</b>, mexer em círculos e segurar para o chantilly crescer; no <b>chá de bolinhas</b>, encher em duas camadas (chá até o meio, leite até em cima) e chacoalhar, arrastando o dedo ou balançando o celular (no iPhone ele pede licença para usar o movimento).',
+      '👵 Preferidos: vó Silvana pede chocolate quente, tio Lucas chá de bolinhas, e por enquanto o vô Camargo pede bolinhas de mate e a tia Mari bolinhas ou chocolate. A quantidade de colheres, chantilly, marshmallows, bolinhas e gelo muda toda vez. Visitas: o Ossinho e a Vovó Yaga (só depois de conhecê-la e se ela estiver ligada na Área dos pais). As gatinhas e o Jack continuam pedindo chá, nunca chocolate.',
+      '🧠 Do 3º cliente em diante, o cartão do pedido vira de costas depois de uns 6 segundos. O botão 👀 Espiar mostra de novo, sem perder nada; acertar tudo sem espiar dá uma estrelinha a mais. Com 10 bebidas de festa chegam o <b>Avental de barista</b> no guarda-roupa (aba Acessórios) e a medalha <b>Barista da vovó</b> na página Vó. Agora são 77 medalhas.',
+      '🌈 Na próxima versão chegam o chá arco-íris (para a tia Mari) e a vitamina no liquidificador (para o vô).',
+    ],
+  },
+  {
     v: '5.19',
     items: [
       { id: 'medalhasVila2', icon: '🏅', title: 'Mais medalhas na Vila', text: 'As brincadeiras novas da Vila ganharam medalha: vestir o Ossinho, jogar guerra de neve, enfeitar a árvore torta e fazer os pedidos dele! A da guerra de neve vira de prata e de ouro. 🎃', go: 'medalhasVila', goLabel: '📖 Ver as medalhas da Vila' },

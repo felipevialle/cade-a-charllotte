@@ -169,6 +169,7 @@ export const NECK = [
   { id: 'estrela', name: 'Colar de estrela', icon: '⭐', free: true },
   { id: 'cachecol', name: 'Cachecol listrado', icon: '🧣', nov: 'scarf' },
   { id: 'medalha', name: 'Medalha de ouro', icon: '🏅', unlock: 'medal' },
+  { id: 'avental', name: 'Avental de barista', icon: '🧋', unlock: 'barista' }, // v5.20: 10 bebidas do cardápio de festa
 ];
 export const WRIST = [
   { id: 'nenhum', name: 'Nada', icon: '✖️', free: true },
@@ -517,6 +518,22 @@ function neckSVG(id) {
       P(star(0, -100, 6, 2.6), '#FFF4B0');
     case 'cachecol': return P('M-22 -132 Q0 -122 22 -132 L24 -122 Q0 -110 -24 -122 Z', '#3E7CE0') + P('M8 -122 L20 -122 L22 -94 L10 -94 Z', '#3E7CE0') +
       L('M-16 -126 L-12 -120 M-4 -124 L0 -118 M8 -124 L12 -118 M10 -110 L22 -110 M10 -102 L22 -102', '#FFFFFF', 3) + L('M12 -94 v5 M16 -94 v5 M20 -94 v5', '#3E7CE0', 2);
+    // v5.20: avental de barista da barraca da vó (rosinha, com as bandeirinhas da barraca e uma xícara no bolso)
+    case 'avental': {
+      let s = L('M-12 -133 Q0 -124 12 -133', '#F49AC1', 3);
+      s += P('M-13 -127 L13 -127 L15 -100 L-15 -100 Z', '#FFF3F7', 'stroke="#F49AC1" stroke-width="1.5"');
+      s += P('M-22 -101 L22 -101 L27 -56 Q0 -50 -27 -56 Z', '#FFF3F7', 'stroke="#F49AC1" stroke-width="1.5"');
+      s += L('M-25 -100 L25 -100', '#F49AC1', 3.2) + L('M24 -100 Q30 -96 28 -88 M24 -100 Q32 -102 33 -94', '#F49AC1', 2.2);
+      ['#F49AC1', '#7FC8A9', '#FFD166', '#F49AC1', '#7FC8A9', '#FFD166'].forEach((col, i) => {
+        const x = -22.5 + i * 9;
+        s += P(`M${x - 4} -56.5 L${x + 4} -56.5 L${x} -49.5 Z`, col);
+      });
+      // o bolso com uma xicrinha
+      s += P('M-9 -90 L9 -90 L8 -74 Q0 -71 -8 -74 Z', '#FFE0EC', 'stroke="#F49AC1" stroke-width="1.2"');
+      s += P('M-5 -86 L5 -86 Q4.5 -79 0 -79 Q-4.5 -79 -5 -86 Z', '#FFFFFF', 'stroke="#E3D7CC" stroke-width="1"') + C(6.2, -83.5, 2.2, 'none', 'stroke="#E3D7CC" stroke-width="1.2"');
+      s += L('M-2 -89 q-2 -3 0 -6 M2 -89 q-2 -3 0 -6', '#FFFFFF', 1.2, 'opacity=".9"');
+      return s;
+    }
     default: return '';
   }
 }

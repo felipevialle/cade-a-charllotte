@@ -38,10 +38,11 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES, setOssLook } from './ossinho.js';
 import { initVila, VILA_LESSONS } from './vila.js';
 import { initYaga } from './yaga.js';
+import { yagaSVG } from './yaga-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.19';
+export const APP_VERSION = '5.20';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -554,7 +555,7 @@ function markNew(key) {
   save();
 }
 const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake', 'decor'];
-const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'barraca', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball', 'ctx:boneco': 'boneco', 'ctx:pinheiro': 'pinheiro' };
+const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'festa', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball', 'ctx:boneco': 'boneco', 'ctx:pinheiro': 'pinheiro' };
 const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : CTX_NEW[id] || null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');
 
@@ -3952,7 +3953,7 @@ async function openCloset(who = 'eu', { create = false, cat: cat0 = null } = {})
     if (g.type === 'color') return `<button class="cl-sw ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" style="background:${it.c}" aria-label="${it.name}"></button>`;
     if (g.type === 'hair') return `<button class="cl-hair ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" aria-label="${it.name}">${headThumb(look, it.id)}</button>`;
     const icon = !has ? '🔒' : it.icon || (it.c ? `<i class="cl-dot" style="background:${it.c}"></i>` : '✨');
-    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : it.unlock === 'yaga' ? '🧹 Vovó Yaga' : /^premio\d+$/.test(it.unlock || '') ? `🏅 ${it.unlock.slice(6)} medalhas` : '🎁 Novidade'}</em>`}</button>`;
+    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : it.unlock === 'yaga' ? '🧹 Vovó Yaga' : it.unlock === 'barista' ? '🧋 Barista' : /^premio\d+$/.test(it.unlock || '') ? `🏅 ${it.unlock.slice(6)} medalhas` : '🎁 Novidade'}</em>`}</button>`;
   };
   const renderOpts = () => {
     if (tab === 'ch') {
@@ -4118,6 +4119,8 @@ const MEDALS = [
   { id: 'jardineira', icon: '🌿', name: 'Jardineira', desc: 'Regar as plantas da vó 3 vezes', pg: 'vo', ...medalGoal(statN('plantas'), 3), un: ['vez', 'vezes'] },
   { id: 'churrasco', icon: '🧀', name: 'Churrasco do vô', desc: 'Ganhar um queijo coalho no churrasco do vô', pg: 'vo', ...medalGoal(statN('queijo'), 1) },
   { id: 'barraca', icon: '☕', name: 'Barraca de chá', desc: 'Servir chá para a família toda na casa da vó Silvana', pg: 'vo', ...medalGoal(statN('teaRounds'), 1) },
+  // v5.20: o cardápio de festa da barraca (stats.festaServed); com ela vem o avental de barista
+  { id: 'barista', icon: '🧋', name: 'Barista da vovó', desc: 'Servir 10 bebidas do cardápio de festa na barraca da vó', pg: 'vo', ...medalGoal(statN('festaServed'), 10), un: ['bebida', 'bebidas'] },
   { id: 'bruxinha', icon: '🧪', name: 'Bruxinha', desc: 'Fazer 3 poções com a tia Mari', pg: 'vo', ...medalGoal(statN('pocoes'), 3), un: ['poção', 'poções'] },
   { id: 'tchibum', icon: '🏊', name: 'Tchibum!', desc: 'Pular 3 vezes na piscina da vó', pg: 'vo', ...medalGoal(statN('svSwims'), 3), un: ['pulo', 'pulos'] },
   { id: 'fantasma', icon: '👻', name: 'Caça-fantasmas', desc: 'Descobrir quem é o fantasma da casa da vó', pg: 'vo', ...medalGoal(statN('ghosts'), 1) },
@@ -4719,7 +4722,17 @@ silvana = initSilvana({
   teaGuests: () => [
     ...(cats ? cats.list() : []).map((c) => ({ id: c.id, art: catPortrait(c).replace('<svg ', '<svg x="22" y="26" width="96" height="111" ') })),
     ...(roomOpen(7) ? [{ id: 'ossinho', art: `<svg x="14" y="8" width="112" height="130" viewBox="-125 -415 250 290">${ossinhoSVG()}</svg>` }] : []),
+    // v5.20: a Vovó Yaga vem no cardápio de festa, se elas já se conheceram (e os pais não desligaram)
+    ...(!state.yagaOff && state.yaga && state.yaga.met ? [{ id: 'yaga', art: `<svg x="10" y="6" width="120" height="132" viewBox="-96 -322 192 211">${yagaSVG('happy')}</svg>` }] : []),
   ],
+  // v5.20: o cardápio de festa abre depois da primeira rodada completa; o avental de barista vem com 10 bebidas de festa
+  festaOpen: () => devAll() || (state.stats.teaRounds || 0) >= 1,
+  baristaGift: () => {
+    if ((state.stats.festaServed || 0) < 10 || state.unlocks.barista) return null;
+    state.unlocks.barista = true;
+    save();
+    return `<svg class="ts-giftav" viewBox="-70 -250 140 260" aria-hidden="true">${avatarSVG({ ...myLook(), neck: 'avental' }, { hit: false })}</svg>`;
+  },
 });
 
 // ---------------- VILA DAS ABÓBORAS (v5.15) ----------------

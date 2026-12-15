@@ -758,6 +758,7 @@ export function initSilvana(api) {
       sayHead('Barraca de chá aberta! ☕');
       api.play('jingle');
       api.markNew('barraca');
+      api.markNew('festa');
       setTimeout(() => {
         if (!active) return;
         const first = teaNext;
@@ -766,6 +767,8 @@ export function initSilvana(api) {
           play: api.play, nome: api.nome, portrait: svPortrait, speak: api.speak, stopSpeaking: api.stopSpeaking, first,
           extra: api.teaGuests ? api.teaGuests() : [],
           served: () => api.bumpStat('teaServed'), round: () => api.bumpStat('teaRounds'),
+          // v5.20: o cardápio de festa
+          festa: api.festaOpen ? api.festaOpen() : false, festaServed: () => api.bumpStat('festaServed'), barista: api.baristaGift,
         }).then(({ served }) => {
           if (!active) return;
           if (served) myTea();
