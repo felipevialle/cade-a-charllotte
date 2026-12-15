@@ -1159,3 +1159,12 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
   .ts-mbtn svg { width: 130px; height: 70px; }
   .tf-pad svg { width: 112px; height: 112px; }
 }
+
+/* ---------- barraca de chá: chá arco-íris e vitamina (v5.21) ---------- */
+.trip.teastand.ts-tilt .ts-hold { min-height: 0; width: min(240px, 96%); padding: 4px 6px 6px; cursor: ns-resize; }
+.trip.teastand.ts-tilt .ts-hold svg.tf-lever { width: 220px; height: 90px; }
+.trip.teastand.ts-tilt .ts-hold:active { transform: none; box-shadow: 0 5px 0 #E8D2BC, inset 0 0 0 3px #F3C9A8; }
+.trip.teastand.ts-tilt .ts-hold small { font-size: 14px; }
+@media (max-height: 430px) {
+  .trip.teastand.ts-tilt .ts-hold svg.tf-lever { width: 205px; height: 84px; }
+}

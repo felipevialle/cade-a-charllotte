@@ -1,5 +1,5 @@
 // Service worker: funciona offline e busca a versão nova quando há internet.
-const CACHE = 'charllotte-v5.20';
+const CACHE = 'charllotte-v5.21';
 const CORE = [
   './',
   'index.html',

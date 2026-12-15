@@ -1,8 +1,8 @@
 // Cardápio de festa da barraca de chá (v5.20): bebidas com mais etapas, para quem já faz os chás de olhos fechados.
 // Cada pessoa tem a sua favorita, mas as quantidades e as coberturas mudam a cada pedido
 // (o pedido aparece em desenhos e números, sem precisar ler).
-// 5.20: 🍫 chocolate quente de Natal e 🧋 chá de bolinhas. Na 5.21 chegam o chá arco-íris e a vitamina.
-// Aqui ficam os desenhos, os pedidos e as estrelinhas; o passo a passo (encher, mexer, chacoalhar) fica em cha.js.
+// 5.20: 🍫 chocolate quente de Natal e 🧋 chá de bolinhas. 5.21: 🌈 chá arco-íris (camadas, devagarinho) e 🍓 vitamina no liquidificador.
+// Aqui ficam os desenhos, os pedidos e as estrelinhas; o passo a passo (encher, mexer, chacoalhar, bater) fica em cha.js.
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
 const e = (cx, cy, rx, ry, f, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${extra}/>`;
@@ -10,6 +10,7 @@ const p = (d, f, extra = '') => `<path d="${d}" fill="${f}" ${extra}/>`;
 const line = (d, col, w = 2, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const f1 = (v) => Number(v).toFixed(1);
 
 // mistura duas cores (#RRGGBB) na proporção t (0 = a, 1 = b)
@@ -33,40 +34,66 @@ export const STRAWS = {
   azul: { name: 'Azul', col: '#4EA8F0' },
   verde: { name: 'Verde', col: '#4FBF73' },
 };
+// as frutas da vitamina (v5.21)
+export const FRUITS = {
+  banana: { name: 'Banana', icon: '🍌', col: '#F2D86A', um: 'banana', varios: 'bananas', borda: 'rodela de banana' },
+  morango: { name: 'Morango', icon: '🍓', col: '#EE4F74', um: 'morango', varios: 'morangos', borda: 'morango' },
+  manga: { name: 'Manga', icon: '🥭', col: '#F7A12E', um: 'pedaço de manga', varios: 'pedaços de manga', borda: 'fatia de manga' },
+};
+export const FRUIT_IDS = Object.keys(FRUITS);
 // o passo a passo de cada bebida (os chips no alto do painel)
 export const DRINK_STEPS = {
   choco: [{ id: 'choc', icon: '🍫', name: 'Chocolate' }, { id: 'leite', icon: '🥛', name: 'Leite' }, { id: 'mexer', icon: '🥄', name: 'Mexer' }, { id: 'cobertura', icon: '🍦', name: 'Cobertura' }],
   bolha: [{ id: 'bolinhas', icon: '⚫', name: 'Bolinhas' }, { id: 'cha', icon: '🍵', name: 'Chá' }, { id: 'leite', icon: '🥛', name: 'Leite' }, { id: 'chacoalhar', icon: '🌀', name: 'Chacoalhar' }],
+  arco: [{ id: 'c1', icon: '1️⃣', name: 'Embaixo' }, { id: 'c2', icon: '2️⃣', name: 'No meio' }, { id: 'c3', icon: '3️⃣', name: 'Em cima' }],
+  vita: [{ id: 'frutas', icon: '🍌', name: 'Frutas' }, { id: 'leite', icon: '🥛', name: 'Leite' }, { id: 'bater', icon: '🌪️', name: 'Bater' }, { id: 'enfeite', icon: '🍓', name: 'Enfeite' }],
 };
-export const DRINK_NAME = { choco: 'chocolate quente', bolha: 'chá de bolinhas' };
+export const DRINK_NAME = { choco: 'chocolate quente', bolha: 'chá de bolinhas', arco: 'chá arco-íris', vita: 'vitamina' };
 // por dentro dos copos novos (0 = vazio, 1 = na borda), como INNER em cha.js
 export const FESTA_INNER = {
   caneca: { bot: -8, top: -62, w: 27, opaque: true },
   bolha: { clip: 'M-23.6 -108 L23.6 -108 L17.7 -3 L-17.7 -3 Z', bot: -3, top: -106, w: 22 },
+  arco: { clip: 'M-20 -112 L20 -112 L17.2 -9 L-17.2 -9 Z', bot: -9, top: -110, w: 19 },
+  liqui: { clip: 'M-18 -34 L18 -34 L26 -114 L-26 -114 Z', bot: -34, top: -112, w: 24 },
+  vitaCopo: { clip: 'M-18.6 -75 L18.6 -75 L15 -3 L-15 -3 Z', bot: -3, top: -74, w: 17 },
 };
-export const FESTA_CLIPS = `<clipPath id="tsClip-bolha" clipPathUnits="userSpaceOnUse"><path d="${FESTA_INNER.bolha.clip}"/></clipPath>`;
-// onde ficam as faixas douradas
-export const BANDS = { leite: 0.72, chaBolha: 0.45, leiteBolha: 0.85 };
+export const FESTA_CLIPS = Object.entries(FESTA_INNER).filter(([, v]) => v.clip).map(([k, v]) => `<clipPath id="tsClip-${k}" clipPathUnits="userSpaceOnUse"><path d="${v.clip}"/></clipPath>`).join('');
+// onde ficam as faixas douradas (arco: o meio de cada camada; bater: o ponto da vitamina)
+export const BANDS = { leite: 0.72, chaBolha: 0.45, leiteBolha: 0.85, arco: [0.28, 0.56, 0.84], leiteVita: 0.62, bater: 0.8 };
 
 // ---------- pedidos ----------
 // a favorita de cada um, com quantidades que mudam sempre. null = pede chazinho (o Jack e as gatinhas: nada de chocolate para gato)
 export function festaOrder(gid) {
   const choco = (o = {}) => ({ kind: 'choco', cup: 'caneca', spoons: rint(1, 3), chant: rint(0, 3), marsh: rint(0, 3), canela: Math.random() < 0.5, mel: Math.random() < 0.15, ...o });
   const bolha = (o = {}) => ({ kind: 'bolha', cup: 'bolha', pearl: pickOne(Object.keys(PEARLS)), scoops: rint(1, 3), tea: pickOne(TEA_IDS), ice: rint(0, 3), straw: pickOne(Object.keys(STRAWS)), ...o });
+  // arco-íris: 3 chás diferentes, em camadas (o primeiro fica embaixo)
+  const arco = () => ({ kind: 'arco', cup: 'arco', layers: shuffle(TEA_IDS).slice(0, 3) });
+  // vitamina: sempre com banana (a do vô), às vezes com mais uma fruta
+  const vita = () => {
+    const fruits = { banana: rint(1, 3), morango: 0, manga: 0 };
+    if (Math.random() < 0.45) fruits[pickOne(['morango', 'manga'])] = rint(1, 2);
+    return { kind: 'vita', cup: 'vitaCopo', fruits, ice: rint(0, 2), garnish: pickOne(FRUIT_IDS) };
+  };
   switch (gid) {
     case 'silvana': return choco({ chant: rint(1, 3) });
-    case 'camargo': return bolha({ tea: 'mate', ice: rint(1, 3) }); // 5.21: vitamina de banana
+    case 'camargo': return vita();
     case 'lucas': return bolha(Math.random() < 0.6 ? { tea: 'amora' } : {});
-    case 'mari': return Math.random() < 0.5 ? bolha({ tea: 'hortela' }) : choco(); // 5.21: chá arco-íris
-    case 'ossinho': return Math.random() < 0.5 ? bolha({ pearl: 'manga' }) : choco({ marsh: rint(1, 3) });
+    case 'mari': return arco();
+    case 'ossinho': { const k = Math.random(); return k < 0.34 ? bolha({ pearl: 'manga' }) : k < 0.67 ? choco({ marsh: rint(1, 3) }) : arco(); }
     case 'yaga': return choco({ canela: true, mel: true });
     default: return null;
   }
 }
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const joinE = (a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} e ${a[a.length - 1]}`);
-// o pedido em palavras (para a dica e para ler em voz alta). teaName: nome do chá (vem de cha.js)
-export function festaText(o, teaName = '') {
+// o pedido em palavras (para a dica e para ler em voz alta). T: os chás de cha.js ({ id: { name, icon, col } })
+export function festaText(o, T = {}) {
+  const tn = (id) => (T[id] ? T[id].name.toLowerCase() : id);
+  if (o.kind === 'arco') return `um chá arco-íris: ${tn(o.layers[0])} embaixo, ${tn(o.layers[1])} no meio e ${tn(o.layers[2])} em cima`;
+  if (o.kind === 'vita') {
+    const fr = FRUIT_IDS.filter((id) => o.fruits[id]).map((id) => plural(o.fruits[id], FRUITS[id].um, FRUITS[id].varios));
+    return `uma vitamina com ${joinE(fr)}, ${o.ice ? plural(o.ice, 'gelo', 'gelos') : 'sem gelo'} e ${FRUITS[o.garnish].borda} na borda`;
+  }
   if (o.kind === 'choco') {
     const it = [plural(o.spoons, 'colher de chocolate', 'colheres de chocolate')];
     if (o.chant) it.push(`chantilly de ${plural(o.chant, 'andar', 'andares')}`);
@@ -75,18 +102,22 @@ export function festaText(o, teaName = '') {
     if (o.mel) it.push('um fio de mel');
     return `um chocolate quente com ${joinE(it)}`;
   }
-  const it = [`${plural(o.scoops, 'colher', 'colheres')} de bolinhas de ${PEARLS[o.pearl].name.toLowerCase()}`, `chá de ${teaName.toLowerCase()}`];
+  const it = [`${plural(o.scoops, 'colher', 'colheres')} de bolinhas de ${PEARLS[o.pearl].name.toLowerCase()}`, `chá de ${tn(o.tea)}`];
   it.push(o.ice ? plural(o.ice, 'gelo', 'gelos') : 'sem gelo');
   it.push(`canudo ${STRAWS[o.straw].name.toLowerCase()}`);
   return `um chá de bolinhas com ${joinE(it)}`;
 }
 // quantas partes do pedido ela acertou (0 a 3)
 export function festaHits(o, m) {
+  if (o.kind === 'arco') return o.layers.filter((t, i) => m.layers[i] && m.layers[i].tea === t).length;
+  if (o.kind === 'vita') return [FRUIT_IDS.every((id) => (m.fruits[id] || 0) === (o.fruits[id] || 0)), m.ice === o.ice, m.garnish === o.garnish].filter(Boolean).length;
   if (o.kind === 'choco') return [m.spoons === o.spoons, m.chant === o.chant, m.marsh === o.marsh && !!m.canela === o.canela && !!m.mel === o.mel].filter(Boolean).length;
   return [m.pearl === o.pearl && m.scoops === o.scoops, m.tea === o.tea && m.ice === o.ice, m.straw === o.straw].filter(Boolean).length;
 }
 // o que ela começa a montar
 export function emptyMake(o) {
+  if (o.kind === 'arco') return { kind: 'arco', cup: 'arco', layers: [], cur: null };
+  if (o.kind === 'vita') return { kind: 'vita', cup: 'liqui', fruits: { banana: 0, morango: 0, manga: 0 }, ice: 0, milk: 0, blend: 0, foam: 0, garnish: null };
   if (o.kind === 'choco') return { kind: 'choco', cup: 'caneca', spoons: 0, milk: 0, mix: 0, stir: 0, spoonIn: false, chant: 0, marsh: 0, canela: false, mel: false };
   return { kind: 'bolha', cup: 'bolha', pearl: null, scoops: 0, ice: 0, tea: null, teaCol: null, teaLv: 0, milkLv: 0, shake: 0, lid: false, straw: null, jig: 0 };
 }
@@ -200,7 +231,143 @@ export function bolhaSVG(m, { big = true, tLv = null, mLv = null } = {}) {
   if (big && m.lid && sh >= 1) s += `<text x="30" y="-118" font-size="14">✨</text>`;
   return s;
 }
-export const drinkSVG = (m, opts = {}) => (m.kind === 'choco' ? canecaSVG(m, opts) : bolhaSVG(m, opts));
+// ---------- chá arco-íris (v5.21) ----------
+// o copo alto com as camadas. cur: { tea, col } a camada que está enchendo agora (até lv); mix: o quanto ela já misturou com a de baixo
+export function arcoSVG(m, { big = true, lv = null, mix = 0, cur = null } = {}) {
+  const IN = FESTA_INNER.arco;
+  const ly = (v) => IN.bot + (IN.top - IN.bot) * Math.max(0, Math.min(1, v));
+  const L = (m.layers || []).slice();
+  if (cur && lv != null) L.push({ ...cur, lv, mix });
+  let inside = '';
+  let prevLv = 0;
+  let prevCol = null;
+  L.forEach((x) => {
+    if (x.lv <= prevLv + 0.003) return;
+    const mx = x.mix || 0;
+    const shown = prevCol ? mixCol(x.col, prevCol, mx * 0.5) : x.col;
+    const y0 = ly(prevLv);
+    const y1 = ly(x.lv);
+    inside += r(-30, f1(y1), 60, f1(y0 - y1 + (prevCol ? 0.6 : 4)), shown, 0, 'opacity=".94"');
+    if (prevCol && mx > 0.03) {
+      // misturou: a divisa fica borrada, cada vez mais alta
+      const h = Math.min(y0 - y1, 4 + 30 * mx);
+      for (let k = 0; k < 6; k++) inside += r(-30, f1(y0 - (h * (k + 1)) / 6), 60, f1(h / 6 + 0.6), mixCol(prevCol, shown, (k + 1) / 7), 0, 'opacity=".94"');
+    } else if (prevCol) inside += line(`M-22 ${f1(y0)} L22 ${f1(y0)}`, '#FFFFFF', 0.9, 'opacity=".45"');
+    prevLv = x.lv;
+    prevCol = shown;
+  });
+  let s = `<g clip-path="url(#tsClip-arco)">${inside}</g>`;
+  s += p('M-22 -114 L22 -114 L19 -8 Q19 0 11 0 L-11 0 Q-19 0 -19 -8 Z', '#EAF4F7', 'opacity=".3" stroke="#9FB8C4" stroke-width="1.6"');
+  s += r(-16, -9, 32, 7, '#FFFFFF', 3, 'opacity=".35"');
+  s += line('M-16 -104 L-13 -14', '#FFFFFF', 2.6, 'opacity=".6"');
+  // as três cores certinhas, sem misturar: brilha
+  if (big && !cur && L.length >= 3 && L.every((x) => (x.mix || 0) < 0.25)) s += `<text x="20" y="-114" font-size="14">✨</text>`;
+  return s;
+}
+
+// ---------- vitamina no liquidificador (v5.21) ----------
+// a cor da vitamina: a mistura das frutas com o leite
+export function vitaCol(fr = {}) {
+  const tot = FRUIT_IDS.reduce((s0, id) => s0 + (fr[id] || 0), 0);
+  if (!tot) return MILK;
+  const rgb = [0, 0, 0];
+  FRUIT_IDS.forEach((id) => {
+    const n = fr[id] || 0;
+    if (n) [1, 3, 5].forEach((k, i) => { rgb[i] += (parseInt(FRUITS[id].col.slice(k, k + 2), 16) * n) / tot; });
+  });
+  return mixCol(MILK, `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`, 0.78);
+}
+// os pedacinhos de fruta (e o gelo) dentro do liquidificador, a partir do fundo
+const CHUNK_AT = [[-9, 0], [6, -1], [-2, -8], [11, -9], [-12, -10], [3, -16], [-7, -18], [13, -19], [-14, -22], [0, -25], [8, -27], [-6, -30]];
+function chunkSVG(id, x, y, k = 1, rot = 0) {
+  if (k <= 0.05) return '';
+  const tr = `transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)}) scale(${k.toFixed(2)})"`;
+  if (id === 'banana') return `<g ${tr}>${c(0, 0, 5.5, '#F8EDB8', 'stroke="#E2C96A" stroke-width="1.2"')}${c(0, 0, 1.4, '#C9A64A')}</g>`;
+  if (id === 'morango') return `<g ${tr}>${p('M0 6 C-7 1 -6 -5 -2 -5 C-1 -5 0 -4 0 -4 C0 -4 1 -5 2 -5 C6 -5 7 1 0 6 Z', '#E8455F')}${p('M-3 -5 L0 -8 L3 -5 L0 -4 Z', '#4FA35C')}${c(-2, 0, 0.7, '#FFE9A0')}${c(2, 1, 0.7, '#FFE9A0')}</g>`;
+  if (id === 'manga') return `<g ${tr}>${r(-4.5, -4.5, 9, 9, '#F7A12E', 2, 'stroke="#E08A18" stroke-width="1"')}</g>`;
+  return `<g ${tr}>${r(-5, -5, 10, 10, '#DFF6FF', 2.5, 'stroke="#FFFFFF" stroke-width="1.2" opacity=".9"')}</g>`;
+}
+// o liquidificador. lv: o leite enquanto ela enche; blend: o quanto já bateu (0 a 1); flow: batendo agora; foam: bateu demais
+export function liquiSVG(m, { lv = null, blend = null, flow = 0, foam = 0 } = {}) {
+  const IN = FESTA_INNER.liqui;
+  const ly = (v) => IN.bot + (IN.top - IN.bot) * Math.max(0, Math.min(1, v));
+  const milk = lv != null ? lv : m.milk || 0;
+  const bl = Math.min(1, blend != null ? blend : m.blend || 0);
+  const col = mixCol(MILK, vitaCol(m.fruits), bl);
+  const t = typeof performance !== 'undefined' ? performance.now() / 1000 : 0;
+  // as lâminas lá no fundo
+  let inside = line('M-10 -37 L10 -40 M-3 -43 L3 -35', '#9AA3AE', 2.4) + c(0, -38.5, 2.2, '#7D8590');
+  if (milk > 0.005) inside += r(-30, f1(ly(milk)), 60, f1(IN.bot - ly(milk) + 4), col, 0, 'opacity=".9"');
+  // os pedaços somem conforme bate (e rodam enquanto o motor gira)
+  const list = [];
+  FRUIT_IDS.forEach((id) => { for (let i = 0; i < ((m.fruits && m.fruits[id]) || 0); i++) list.push(id); });
+  for (let i = 0; i < (m.ice || 0); i++) list.push('gelo');
+  const k = Math.max(0, 1 - bl * 1.2);
+  list.slice(0, CHUNK_AT.length).forEach((id, i) => {
+    const [x0, y0] = CHUNK_AT[i];
+    const w = flow > 0.05 ? flow : 0;
+    const dx = w ? Math.sin(t * 14 + i * 1.3) * 4 * w : 0;
+    const dy = w ? Math.cos(t * 11 + i * 1.7) * 5 * w - 8 * w : 0;
+    inside += chunkSVG(id, x0 * 1.1 + dx, IN.bot - 8 + y0 * 1.4 + dy, k * 1.45, w ? (t * 500 * w + i * 40) % 360 : (i * 37) % 60 - 30);
+  });
+  // o redemoinho
+  if (flow > 0.05 && milk > 0.1) {
+    const y = ly(milk);
+    inside += `<g opacity="${Math.min(1, flow).toFixed(2)}">${e(0, f1(y + 3), 21, 4.2, mixCol(col, '#FFFFFF', 0.25))}${line(`M-15 ${f1(y + 3)} Q0 ${f1(y + 16)} 15 ${f1(y + 3)}`, '#FFFFFF', 1.6, 'opacity=".55"')}</g>`;
+  }
+  // bateu demais: espuma subindo
+  const fh = Math.min(1, (foam || m.foam || 0) / 0.3);
+  if (fh > 0.01 && milk > 0.1) {
+    const y = ly(milk);
+    const top = y - 6 - 34 * fh;
+    const edge = mixCol(col, '#FFFFFF', 0.25);
+    inside += r(-30, f1(top), 60, f1(y - top + 2), '#FFFFFF', 0, 'opacity=".96"');
+    for (let i = 0; i < 9; i++) inside += c(-24 + i * 6, f1(top + (i % 2) * 2), 3.6 + (i % 3), '#FFFFFF', `stroke="${edge}" stroke-width="1.2"`);
+    for (let i = 0; i < 7; i++) inside += c(-18 + i * 6, f1(top + 8 + ((i * 7) % 5) * 3), 2 + (i % 2), 'none', `stroke="${edge}" stroke-width="1"`);
+  }
+  let s = `<g clip-path="url(#tsClip-liqui)">${inside}</g>`;
+  // o copo do liquidificador (com alça e marquinhas), a tampa e o motor
+  s += line('M24 -104 Q40 -102 38 -78 Q36 -52 21 -50', '#DDE6EC', 6) + line('M24 -104 Q40 -102 38 -78 Q36 -52 21 -50', '#9FB8C4', 1.2);
+  s += p('M-20 -32 L20 -32 L28 -116 L-28 -116 Z', '#EAF4F7', 'opacity=".3" stroke="#9FB8C4" stroke-width="1.6"');
+  s += line('M-21 -108 L-14 -40', '#FFFFFF', 2.6, 'opacity=".6"');
+  [-60, -80, -100].forEach((y) => { s += line(`M13 ${y} L19 ${y}`, '#9FB8C4', 1.2, 'opacity=".8"'); });
+  s += r(-30, -124, 60, 9, '#E5414F', 4, 'stroke="#B81F33" stroke-width="1.4"') + r(-8, -130, 16, 7, '#B81F33', 3);
+  s += p('M-26 -32 L26 -32 L31 -4 Q31 0 27 0 L-27 0 Q-31 0 -31 -4 Z', '#F4F1EC', 'stroke="#D8CFC4" stroke-width="1.5"');
+  const ka = flow > 0.05 ? -40 + 80 * Math.min(1, flow) : -40;
+  s += c(0, -16, 7.5, '#E5414F', 'stroke="#B81F33" stroke-width="1.4"') + line(`M0 -16 L${f1(Math.sin((ka * Math.PI) / 180) * 5.5)} ${f1(-16 - Math.cos((ka * Math.PI) / 180) * 5.5)}`, '#FFFFFF', 1.8);
+  s += c(-19, -15, 2.6, flow > 0.05 ? '#7FC8A9' : '#C9C2B8') + c(19, -15, 2.6, '#C9C2B8');
+  return s;
+}
+// o enfeite na borda do copo (no ponto x, y)
+export function garnishSVG(id, x, y) {
+  if (id === 'banana') return c(x, y, 8, '#F8EDB8', 'stroke="#E8C840" stroke-width="2.2"') + [0, 120, 240].map((a) => c(f1(x + Math.cos((a * Math.PI) / 180) * 2.6), f1(y + Math.sin((a * Math.PI) / 180) * 2.6), 0.9, '#B89640')).join('');
+  if (id === 'morango') {
+    return p(`M${x} ${y + 9} C${x - 9} ${y + 3} ${x - 8} ${y - 6} ${x - 3} ${y - 6} C${x - 1} ${y - 6} ${x} ${y - 5} ${x} ${y - 5} C${x} ${y - 5} ${x + 1} ${y - 6} ${x + 3} ${y - 6} C${x + 8} ${y - 6} ${x + 9} ${y + 3} ${x} ${y + 9} Z`, '#E8455F')
+      + p(`M${x - 5} ${y - 6} L${x} ${y - 11} L${x + 5} ${y - 6} L${x} ${y - 4} Z`, '#4FA35C')
+      + [[-3, 0], [3, 1], [0, 4], [-1, -3], [3, -3]].map(([dx, dy]) => c(x + dx, y + dy, 0.8, '#FFE9A0')).join('');
+  }
+  return p(`M${x - 10} ${y + 2} Q${x} ${y - 13} ${x + 10} ${y + 2} Q${x} ${y - 4} ${x - 10} ${y + 2} Z`, '#F7A12E', 'stroke="#E08A18" stroke-width="1.2"');
+}
+// o copo americano com a vitamina pronta
+export function vitaCopoSVG(m) {
+  const IN = FESTA_INNER.vitaCopo;
+  const y = IN.bot + (IN.top - IN.bot) * 0.86;
+  const col = vitaCol(m.fruits);
+  let s = `<g clip-path="url(#tsClip-vitaCopo)">${r(-30, f1(y), 60, f1(IN.bot - y + 3), col, 0, 'opacity=".95"')}${e(0, f1(y), 18, 2.6, mixCol(col, '#FFFFFF', 0.55))}</g>`;
+  s += p('M-20 -76 L20 -76 L16 0 L-16 0 Z', '#EAF4F7', 'opacity=".3" stroke="#9FB8C4" stroke-width="1.6"');
+  s += line('M-19.2 -56 L19.2 -56', '#9FB8C4', 1.2, 'opacity=".55"');
+  // os gominhos do copo
+  for (let k = -3; k <= 3; k++) s += line(`M${f1(k * 5.2)} -54 L${f1(k * 4.3)} -4`, '#FFFFFF', 1.4, 'opacity=".4"');
+  if (m.garnish) s += garnishSVG(m.garnish, 17, -76);
+  return s;
+}
+
+export const drinkSVG = (m, opts = {}) => {
+  if (m.kind === 'choco') return canecaSVG(m, opts);
+  if (m.kind === 'arco') return arcoSVG(m, opts);
+  if (m.kind === 'vita') return m.cup === 'liqui' ? liquiSVG(m, opts) : vitaCopoSVG(m, opts);
+  return bolhaSVG(m, opts);
+};
 
 // a jarra de leite (origem no meio; o bico aponta para a esquerda, para o copo)
 export const JUG_SPOUT = [-31, -31];
@@ -221,11 +388,29 @@ const chantIcon = (x, y, n) => {
 };
 const canelaIcon = (x, y) => `<g transform="rotate(-30 ${x} ${y})">${r(x - 11, y - 3.5, 22, 7, '#A0522D', 3.5, 'stroke="#6E3415" stroke-width="1"')}${line(`M${x - 8} ${y} L${x + 8} ${y}`, '#6E3415', 1)}</g>`;
 const num = (x, y, n) => `<text x="${x}" y="${y}" font-size="15" font-weight="900" fill="#6B4A3A" font-family="Fredoka, Arial Rounded MT Bold, sans-serif">${n}</text>`;
-// o balão (128..292 × 44..132). teaIcon: o emoji do chá (vem de cha.js)
-export function festaBubble(o, teaIcon = '') {
+const iceCell = (n) => (x, y) => (n ? `<g transform="rotate(-10 ${x - 7} ${y})">${r(x - 14, y - 7, 14, 14, '#DFF6FF', 3, 'stroke="#9FC9DC" stroke-width="1.4"')}</g>${num(x + 3, y + 6, `×${n}`)}` : `<text x="${x}" y="${y + 5}" font-size="11" text-anchor="middle" fill="#9A8A80" font-weight="700">sem gelo</text>`);
+// o balão (128..292 × 44..132). T: os chás de cha.js ({ id: { name, icon, col } })
+export function festaBubble(o, T = {}) {
   let s = '';
   const cells = [];
-  if (o.kind === 'choco') {
+  if (o.kind === 'arco') {
+    const col = (id) => (T[id] ? T[id].col : '#CCCCCC');
+    s += `<g transform="translate(160 126) scale(.52)">${arcoSVG({ layers: o.layers.map((id, i) => ({ tea: id, col: col(id), lv: BANDS.arco[i], mix: 0 })) }, { big: false })}</g>`;
+    // as três camadas, de cima para baixo, com o chá de cada uma
+    [2, 1, 0].forEach((li, row) => {
+      const y = 51 + row * 25;
+      const id = o.layers[li];
+      s += r(198, y, 80, 22, col(id), 9, 'opacity=".9"') + `<text x="238" y="${y + 17}" font-size="16" text-anchor="middle">${T[id] ? T[id].icon : ''}</text>`;
+    });
+    return s;
+  }
+  if (o.kind === 'vita') {
+    s += `<g transform="translate(160 124) scale(.62)">${vitaCopoSVG({ fruits: o.fruits, garnish: o.garnish })}</g>`;
+    FRUIT_IDS.filter((id) => o.fruits[id]).forEach((id) => cells.push((x, y) => `<text x="${x - 7}" y="${y + 8}" font-size="19" text-anchor="middle">${FRUITS[id].icon}</text>${num(x + 4, y + 6, `×${o.fruits[id]}`)}`));
+    cells.push(iceCell(o.ice));
+    // o enfeite, na beirada de um copinho
+    cells.push((x, y) => line(`M${x - 14} ${y + 8} L${x + 2} ${y + 8} L${x + 1} ${y + 14}`, '#9FB8C4', 2) + garnishSVG(o.garnish, x + 2, y + 4));
+  } else if (o.kind === 'choco') {
     s += `<g transform="translate(160 122) scale(.62)">${canecaSVG({ ...emptyMake(o), spoons: o.spoons, milk: 0.72, mix: 1, chant: o.chant, marsh: o.marsh, canela: o.canela, mel: o.mel }, { big: false })}</g>`;
     cells.push((x, y) => spoonIcon(x - 6, y) + num(x + 7, y + 6, `×${o.spoons}`));
     if (o.chant) cells.push((x, y) => chantIcon(x, y - 2, o.chant));
@@ -236,11 +421,12 @@ export function festaBubble(o, teaIcon = '') {
     s += `<g transform="translate(160 126) scale(.52)">${bolhaSVG({ ...emptyMake(o), pearl: o.pearl, scoops: o.scoops, ice: o.ice, teaLv: 0.45, milkLv: 0.85, shake: 1, lid: true, straw: o.straw, teaCol: o.teaCol }, { big: false })}</g>`;
     const P = PEARLS[o.pearl];
     cells.push((x, y) => c(x - 6, y, 6, P.col) + c(x - 8, y - 2, 1.8, P.hi) + num(x + 3, y + 6, `×${o.scoops}`));
-    cells.push((x, y) => `<text x="${x}" y="${y + 8}" font-size="21" text-anchor="middle">${teaIcon}</text>`);
-    cells.push((x, y) => (o.ice ? `<g transform="rotate(-10 ${x - 7} ${y})">${r(x - 14, y - 7, 14, 14, '#DFF6FF', 3, 'stroke="#9FC9DC" stroke-width="1.4"')}</g>${num(x + 3, y + 6, `×${o.ice}`)}` : `<text x="${x}" y="${y + 5}" font-size="11" text-anchor="middle" fill="#9A8A80" font-weight="700">sem gelo</text>`));
+    cells.push((x, y) => `<text x="${x}" y="${y + 8}" font-size="21" text-anchor="middle">${T[o.tea] ? T[o.tea].icon : ''}</text>`);
+    cells.push(iceCell(o.ice));
   }
-  const xs = [204, 240, 274];
-  cells.forEach((fn, i) => { s += fn(xs[i % 3], i < 3 ? 76 : 110); });
+  // a vitamina tem desenhos mais largos (fruta + número): duas colunas
+  const xs = o.kind === 'vita' ? [214, 266] : [204, 240, 274];
+  cells.forEach((fn, i) => { s += fn(xs[i % xs.length], i < xs.length ? 76 : 110); });
   return s;
 }
 // o cartão virado (pedido de cabeça)

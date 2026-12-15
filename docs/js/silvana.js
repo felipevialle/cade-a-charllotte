@@ -759,6 +759,7 @@ export function initSilvana(api) {
       api.play('jingle');
       api.markNew('barraca');
       api.markNew('festa');
+      api.markNew('arcoiris');
       setTimeout(() => {
         if (!active) return;
         const first = teaNext;

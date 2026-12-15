@@ -4,6 +4,18 @@
 
 export const CHANGES = [
   {
+    v: '5.21',
+    items: [
+      { id: 'arcoiris', icon: '🌈', title: 'Chá arco-íris', text: 'A tia Mari quer um chá de três cores, uma em cima da outra! Escolha o chá de cada camada e arraste o bule para baixo bem devagarinho 🐢. Se for rápido demais, as cores se misturam!', go: 'barraca', goLabel: '🌈 Abrir a barraca' },
+      { id: 'vitamina', icon: '🍌', title: 'Vitamina do vô', text: 'O vô Camargo quer vitamina de banana! Conte as frutas, ponha o leite e segure para bater até a cor ficar igualzinha à do pedido. Depois é só enfeitar a borda do copo! 🍓' },
+    ],
+    parents: [
+      '🌈 <b>Chá arco-íris</b> (da tia Mari e, às vezes, do Ossinho): 3 chás diferentes em camadas, na ordem do desenho, de baixo para cima. Para encher, ela arrasta o bule para baixo: pouquinho é devagar (verde), muito é rápido demais (vermelho), e aí a cor nova se mistura com a de baixo. A estrelinha extra vem com as três camadas na faixa dourada e sem misturar.',
+      '🍌 <b>Vitamina</b> (do vô Camargo): contar as frutas (sempre banana, às vezes morango ou manga) e o gelo, pôr o leite até a faixa dourada, segurar para bater até a cor do pedido e escolher o enfeite da borda. Depois de soltar, o motor ainda gira um pouquinho; batendo demais, espuma, mas não perde nada.',
+      '☕ Agora cada um tem a sua bebida de festa: vó Silvana, chocolate quente; vô Camargo, vitamina; tio Lucas, chá de bolinhas; tia Mari, chá arco-íris. As bebidas novas também contam para o avental e a medalha Barista da vovó.',
+    ],
+  },
+  {
     v: '5.20',
     items: [
       { id: 'festa', icon: '🎉', title: 'Cardápio de festa', text: 'A barraca da vovó ganhou um cardápio novo! Quando abrir, escolha ☕ Chás da vó ou 🎉 Cardápio de festa. Cada um da família tem a sua bebida preferida, mas o pedido muda toda vez... Preste atenção nos desenhos! 🎉', go: 'barraca', goLabel: '🎉 Abrir a barraca' },
