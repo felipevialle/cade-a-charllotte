@@ -9,7 +9,7 @@
 // Com ?debug, conferirOntologia() avisa no console se algum id do código ficou sem verbete.
 
 export const ONTOLOGIA = {
-  versao: '5.25',
+  versao: '5.27',
 
   personagens: [
     { id: 'crianca', tipo: 'pessoa', nome: '{nome}', papel: 'a jogadora',

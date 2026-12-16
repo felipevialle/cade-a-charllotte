@@ -48,7 +48,7 @@ import { resmungoSVG } from './resmungo-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.25';
+export const APP_VERSION = '5.27';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -532,7 +532,7 @@ async function runGo(go) {
     if (G.room !== 0) goRoom(0);
     await wait(900);
     if (resmungo.finalWaiting()) { resmungo.finalFlow(); return; } // dia 24 com a carta já achada: direto para o brinquedo dele
-    if (resmungo.letterWaiting()) { toast('💌 Psiu! Tem uma cartinha velhinha brilhando na caixa de cartas da sala...', 4200); return; }
+    if (resmungo.letterWaiting()) { toast(resmungo.letterHint(), 4600); return; }
     if (resmungo.known() || !(await resmungo.doPrank({ force: true }))) resmungo.intro(true);
     return;
   }
@@ -5063,6 +5063,11 @@ resmungo = initResmungo({
   ossBusy: () => !!(vila && (vila.lessonReady() || vila.reqWaiting())) || giftIndexFor('ossinho') >= 0,
   devBike: () => travelTo(G.loc === 'lucia' ? 'casa' : 'lucia'),
 });
+// v5.27: o Resmungo na Fábrica (a cartinha perdida no tubo do Correio, a caverna na janela da Expedição, um dos 3 erros e o brinquedo do dia 24 no quadro)
+if (fabrica && resmungo) {
+  resmungo.setLetterSpot({ loc: 'fabrica', room: LOCATIONS.fabrica.first, x: 980, y: 146 });
+  fabrica.plug(resmungo.fabricaPlug());
+}
 
 // a rádio e o fantasma (v5.10) nunca entram na hora de achar a Charllotte nem na hora da foto
 function quietTime() {

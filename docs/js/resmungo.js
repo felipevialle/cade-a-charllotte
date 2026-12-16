@@ -806,7 +806,7 @@ export function initResmungo(api) {
     const g = G();
     const free = g.found && (!g.foundAt || Date.now() - g.foundAt > 20000) && !g.camera && !(api.quiet && api.quiet());
     if (free && !invited && finalWaiting()) { invited = true; inviteFinal(); schedule(30000); return; }
-    if (free && !hinted && letterWaiting() && !letterSpot && g.loc === 'casa') { hinted = true; api.toast('💌 Psiu! Tem uma cartinha velhinha brilhando na caixa de cartas da sala...', 4200); }
+    if (free && !hinted && letterWaiting() && (letterSpot || g.loc === 'casa')) { hinted = true; api.toast(letterHint(), 4600); }
     // no mínimo 90 s entre uma travessura e outra (contando as do modo dev e das Novidades), e nunca enquanto ele espia
     const gap = Date.now() - lastAt;
     if (gap < 90000) { schedule(90000 - gap + 500); return; }
@@ -909,8 +909,48 @@ export function initResmungo(api) {
     }
   }
 
+  // ======================= ganchos da Fábrica (v5.27) =======================
+  // a dica de onde está a cartinha perdida (tubo do Correio da Fábrica ou, sem a Fábrica, a caixa de cartas da sala)
+  const letterHint = () => (letterSpot ? '💌 Psiu! Os elfos disseram que tem uma cartinha velhinha presa no tubo do Correio da Fábrica...' : '💌 Psiu! Tem uma cartinha velhinha brilhando na caixa de cartas da sala...');
+  // a caverna de gelo vista pela janela da Expedição: antes de conhecer, só a pontinha verde; depois, ele espiando (ou acenando, se já são amigos)
+  function cavernaSVG() {
+    // no canto de cima à esquerda da janela (embaixo ficam a plaquinha "PRONTO" e a máquina de embrulho)
+    let g = `<path d="M56 84 Q90 66 124 80 L124 130 L56 130 Z" fill="#FFFFFF"/>` +
+      `<path d="M62 84 Q62 46 85 43 Q108 46 108 84 Z" fill="#CFEFFF" stroke="#9FD3EE" stroke-width="1.6"/>` +
+      `<path d="M71 84 Q71 56 85 54 Q99 56 99 84 Z" fill="#2E4A6B"/>` +
+      `<path d="M64 60 L68 66 L71 58 M99 58 L102 66 L106 60" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>`;
+    if (known()) g += `<g transform="translate(85 84) scale(.13)">${resmungoSVG(friend() ? 'happy' : 'peek', { tail: false })}</g>`;
+    else g += furTuftSVG(80, 82, 0.4) + furTuftSVG(91, 83, 0.32);
+    return `<g class="rs-cave">${g}<rect x="58" y="30" width="70" height="56" fill="#fff" fill-opacity="0"/></g>`;
+  }
+  function fabricaPlug() {
+    return {
+      setup() {
+        if (isOff()) { api.svg.querySelectorAll('[data-res="caverna"]').forEach((el) => { el.innerHTML = ''; }); placeLetter(); return; }
+        api.svg.querySelectorAll('[data-res="caverna"]').forEach((el) => { el.innerHTML = cavernaSVG(); });
+        placeLetter();
+      },
+      tap(target) {
+        if (isOff()) return false;
+        if (target.closest('[data-res="caverna"]')) {
+          const el = target.closest('[data-res="caverna"]');
+          const b = el.getBoundingClientRect();
+          api.play(friend() ? 'sparkle' : 'nope');
+          api.floatLabel(!known() ? '❄️ Tem alguém de pelo verde lá dentro...' : friend() ? 'Resmungo: Oi, Chefe! Fala baixinho, tá? 💚' : 'Resmungo: Bah! Barulho demais nesta Fábrica! 😾', b.x + b.width / 2, b.y + 10);
+          return true;
+        }
+        return false;
+      },
+      // um dos 3 erros do dia é dele (só depois que ela já conhece ele e enquanto não são amigos)
+      erros(ids) { return known() && !friend() && ids.length ? [ids.length - 1] : []; },
+      assina: (id, x, y) => furTuftSVG(x + 16, y - 12, 0.5),
+      achouErro: () => '😤 Esse foi o Resmungo! Tem um tufinho verde... Bah! — R.',
+      boardExtra: () => (finalWaiting() ? { icon: '🎁', label: 'Montar o brinquedo do Resmungo', run: () => finalFlow() } : null),
+    };
+  }
+
   return {
-    setup, start, stop, tap, camera, drop, doPrank, intro, letterFlow, finalFlow, setLetterSpot,
+    setup, start, stop, tap, camera, drop, doPrank, intro, letterFlow, finalFlow, setLetterSpot, letterHint, fabricaPlug,
     teaGood, known, friend, bikeRes, bikeDone, counts, devHTML, devRoom, devAct,
     letterWaiting, finalWaiting, st,
     active: () => active.map((a) => ({ type: a.type, room: a.room })),
