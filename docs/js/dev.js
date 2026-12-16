@@ -143,6 +143,7 @@ export function initDev(api) {
             <button class="dev-chip big" data-act="fquadro">📋 Quadro</button>
             <button class="dev-chip big" data-act="fmuseu">🏛️ Museu</button>
             <button class="dev-chip big" data-act="ferros">🔍 Novos 3 erros</button>
+            <button class="dev-chip big" data-act="fskires">🎿 Esquis com o Resmungo</button>
             <button class="dev-chip big" data-act="freset">♻️ Zerar a Fábrica</button>
           </div></div>
           ${api.resmungo && api.resmungo() ? api.resmungo().devHTML() : ''}
@@ -209,6 +210,10 @@ export function initDev(api) {
       await api.travelTo(here() === 'lucia' ? 'casa' : 'lucia');
     } else if (kind === 'portal') await api.travelTo(here() === 'vila' ? 'casa' : 'vila');
     else if (kind === 'globo') await api.travelTo(here() === 'fabrica' ? 'casa' : 'fabrica');
+    else if (kind === 'ski') {
+      if (here() === 'fabrica') await hop('casa');
+      await api.travelTo('fabrica');
+    }
   }
   // mostra a Charllotte do dia com um anel piscando (e, se pedir, já toca nela)
   async function where(find) {
@@ -372,6 +377,11 @@ export function initDev(api) {
         api.toast('♻️ A Baba Yaga voltou ao começo (encontro, voos, lenço e enfeite).');
         break;
       // v5.25: a Fábrica de Brinquedos do Polo Norte (fabrica.js)
+      // v5.28: a próxima descida de esquis tem o Resmungo de snowboard
+      case 'fskires':
+        if (api.resmungo && api.resmungo()) api.resmungo().devAct('bike');
+        await trip('ski');
+        break;
       case 'fconvite':
         close();
         ensureGame();

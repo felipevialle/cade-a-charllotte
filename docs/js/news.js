@@ -16,11 +16,12 @@ export const CHANGES = [
     v: '5.28',
     items: [
       { id: 'ski', icon: '🎿', title: 'Descida de esquis', top: 2, short: 'Indo para a Fábrica, você desce a montanha de esquis! Pegue as estrelinhas!',
-        text: 'Agora o globo de neve te deixa lá no alto da montanha, e você desce de esquis até a porta da Fábrica! 🎿 Gire o celular como um volante para desviar dos pinheiros, dos bonecos de neve e dos elfos distraídos, pegue as estrelinhas e pule nas rampinhas de neve. A Lila e o Biju ficam te esperando lá embaixo!',
+        text: 'Agora o globo de neve te deixa lá no alto da montanha, e você desce de esquis até a porta da Fábrica! 🎿 Gire o celular como um volante para desviar dos pinheiros, dos bonecos de neve e dos elfos distraídos, pegue as estrelinhas e pule nas rampinhas de neve. A Lila e o Biju ficam te esperando lá embaixo! E fique de olho em quem passa de snowboard... 👀',
         go: 'fabrica', goLabel: '🎿 Descer a montanha' },
     ],
     parents: [
       '🎿 <b>Descida de esquis</b> na ida para a Fábrica: depois do globo de neve, uns 30 segundos descendo a montanha até a porta. Ela desvia inclinando o celular como um volante, igual à bike (ou arrastando o dedo), pega estrelinhas e pula nas rampinhas. Bater num pinheiro, num boneco de neve ou num elfo só faz rodopiar e ir mais devagar, sem perder nada. O botão ⏩ Chegar logo pula a descida, e a volta é só pelo globo.',
+      '😾 Às vezes o <b>Resmungo desce de snowboard</b>: passa por ela e deixa bolas de neve na pista. Desviar de cada uma vale estrelinha (somam na mesma conta das bolinhas da bike) e encostar só faz rodopiar. Perto do fim ele cai de bumbum num monte de neve. A regra é a mesma das bolinhas da bike: só depois que ela conhece o Resmungo, em mais ou menos metade das descidas, e nunca nas noites de Natal, depois que ele vira amigo ou com ele desligado na Área dos pais.',
       '🏅 1 medalha nova na página de Natal: Descida do Polo Norte (descer a montanha uma vez, sem pular). O jogo também guarda o recorde de estrelinhas da descida.',
     ],
   },

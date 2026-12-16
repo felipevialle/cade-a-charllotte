@@ -5,9 +5,13 @@
 // Pega estrelinhas, pula nas rampinhas e desvia de pinheiros, bonecos de neve e elfos.
 // Não tem "fim de jogo": bater só faz rodopiar e ir mais devagar, sem perder nada.
 // A volta da Fábrica é só pelo globo (main.js chama a descida apenas na ida).
+// Às vezes (mesma regra das bolinhas da bike, decidida pelo resmungo.js) o Resmungo passa de snowboard,
+// deixa bolas de neve na pista (desviar vale estrelinha, encostar só faz rodopiar) e, perto do fim,
+// cai de bumbum num monte de neve.
 import { avatarSVG } from './avatar.js';
 import { KIT } from './art.js';
 import { elfSVG, LILA, BIJU } from './fabrica-rooms.js';
+import { resmungoSVG, furTuftSVG } from './resmungo-art.js';
 
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
@@ -30,9 +34,9 @@ const starD = (cx, cy, R1, r1) => {
 
 // ---------- medidas ----------
 const SKI_X = 250; // onde ela fica na tela
-const LANES = [268, 334, 400, 466];
-const Y_MIN = 250;
-const Y_MAX = 486;
+const LANES = [262, 326, 390, 452];
+const Y_MIN = 244;
+const Y_MAX = 470;
 const SPEED = 430; // ~30 s de descida
 const FINISH = 12400; // posição (no mundo) em que ela para, na frente da Fábrica
 const TILT = 4; // a pista desce um pouquinho para a direita
@@ -104,6 +108,26 @@ function elfThing(look) {
 
 function starThing() {
   return `${e(0, 2, 14, 4, '#3A5A80', 'opacity=".12"')}<g class="sk-star-in"><g transform="translate(0 -56)">${p(starD(0, 0, 19, 8.5), '#FFD23F', 'stroke="#E0A800" stroke-width="2.4" stroke-linejoin="round"')}${c(-5, -4, 3, '#FFF6C8', 'opacity=".9"')}</g></g>`;
+}
+
+// o Resmungo de snowboard (prancha roxa com listra laranja, das cores do cachecol)
+function resRideSVG() {
+  return `${e(0, 4, 84, 9, '#3A5A80', 'opacity=".14"')}
+    ${p('M-82 -3 Q-92 -9 -84 -16 L80 -16 Q92 -13 88 -3 Z', '#8E5CEB', 'stroke="#5E3AA8" stroke-width="2"')}${r(-74, -12, 150, 3.5, '#FFB347', 1.5)}
+    <g transform="translate(0 -12) scale(.5)">${resmungoSVG('grumpy', { run: true })}</g>`;
+}
+// caído de bumbum no monte de neve, com a prancha espetada e um "Bah!"
+function resFallSVG() {
+  return `${e(4, 4, 104, 11, '#3A5A80', 'opacity=".14"')}
+    <g transform="translate(66 -72) rotate(-72)">${p('M-82 -3 Q-92 -9 -84 -16 L80 -16 Q92 -13 88 -3 Z', '#8E5CEB', 'stroke="#5E3AA8" stroke-width="2"')}${r(-74, -12, 150, 3.5, '#FFB347', 1.5)}</g>
+    <g transform="translate(-4 -28) rotate(-14) scale(.5)">${resmungoSVG('caught', { tail: true })}</g>
+    ${p('M-104 2 Q-96 -40 -54 -40 Q-36 -62 -4 -48 Q24 -66 52 -44 Q92 -46 100 2 Z', '#FFFFFF', 'stroke="#BFD6EE" stroke-width="2.5"')}
+    ${e(-40, -22, 22, 7, '#E2EDF8')}${e(40, -18, 18, 6, '#E2EDF8')}
+    <g class="sk-bah">${r(-36, -178, 72, 34, '#FFFFFF', 17, 'stroke="#577300" stroke-width="3"')}${p('M-6 -146 L2 -132 L10 -146 Z', '#FFFFFF')}${T(0, -154, 'Bah!', 20, '#577300')}</g>`;
+}
+// bola de neve deixada por ele (com um tufinho verde de pelo, a assinatura do Resmungo)
+function ballSVG() {
+  return `${e(0, 2, 17, 4.5, '#3A5A80', 'opacity=".14"')}<g class="sk-ball-in">${c(0, -15, 16, '#FFFFFF', 'stroke="#BFD6EE" stroke-width="2"')}${e(5, -10, 8, 5, '#DCEBF8')}${furTuftSVG(-3, -28, 0.62)}</g>`;
 }
 
 function rampSVG() {
@@ -232,7 +256,13 @@ const CSS = `
 @keyframes skfall { from { transform: translate(0, -30px); } to { transform: translate(-90px, 600px); } }
 .ski .bk-prog i { background: #8EC9F2; }
 .ski .trip-arrive-card .sk-elves { display: flex; justify-content: center; gap: 6px; margin: 2px 0 4px; }
-@media (prefers-reduced-motion: reduce) { .sk-flake, .sk-star-in { animation: none; } }
+.sk-ball-in { transform-box: fill-box; transform-origin: 50% 100%; animation: skdrop .35s ease-out; }
+@keyframes skdrop { from { transform: scale(.2) translateY(-30px); } to { transform: none; } }
+.sk-res-sit.pop { transform-box: fill-box; transform-origin: 50% 100%; animation: skpop .5s ease-out; }
+@keyframes skpop { 0% { transform: scale(.6, 1.3); } 60% { transform: scale(1.12, .9); } 100% { transform: none; } }
+.sk-bah { animation: skbah 1.2s ease-in-out infinite alternate; }
+@keyframes skbah { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .sk-flake, .sk-star-in, .sk-bah { animation: none; } }
 `;
 function addCSS() {
   if (document.getElementById('sk-css')) return;
@@ -242,7 +272,8 @@ function addCSS() {
   document.head.appendChild(st);
 }
 
-// opts: { look, play, best, under }  (under = fecha a neve do globo que ficou embaixo)
+// opts: { look, play, best, under, res }  (under = fecha a neve do globo que ficou embaixo;
+//   res = o Resmungo passa de snowboard nesta descida) → Promise<{ stars, skipped, resDodged }>
 export function runSki(opts) {
   const { look, play } = opts;
   addCSS();
@@ -264,7 +295,7 @@ export function runSki(opts) {
       <g transform="rotate(${TILT} 550 300)">
         <g class="sk-far">${farBG()}</g>
         <g class="sk-world"><g class="sk-bg">${fieldBG()}</g><g class="sk-things">${things.map((o, i) =>
-    `<g class="sk-thing sk-${o.type}" data-i="${i}" transform="translate(${o.x.toFixed(0)} ${o.y.toFixed(0)})">${thingSVG(o)}</g>`).join('')}<g class="sk-skier">${skierSVG(look)}</g></g></g>
+    `<g class="sk-thing sk-${o.type}" data-i="${i}" transform="translate(${o.x.toFixed(0)} ${o.y.toFixed(0)})">${thingSVG(o)}</g>`).join('')}<g class="sk-skier">${skierSVG(look)}</g>${opts.res ? `<g class="sk-res" style="display:none"><g class="sk-res-ride">${resRideSVG()}</g><g class="sk-res-sit" style="display:none">${resFallSVG()}</g></g>` : ''}</g></g>
       </g>
       <g class="sk-snow">${snowFlakes()}</g>
     </svg>
@@ -324,6 +355,11 @@ export function runSki(opts) {
   let sayTimer = 0;
   let alertTimer = 0;
   const said = new Set();
+  // o Resmungo de snowboard (só quando opts.res)
+  const COURSE = FINISH - SKI_X;
+  const resG = opts.res ? $('.sk-res') : null;
+  const res = resG ? { phase: 'wait', x: 0, y: LANES[2], drops: 0, lastDrop: 0 } : null;
+  let resDodged = 0;
 
   const say = (txt, ms = 2200) => {
     clearTimeout(sayTimer);
@@ -446,6 +482,17 @@ export function runSki(opts) {
         }
         return;
       }
+      // bola de neve do Resmungo: passou sem encostar = estrelinha
+      if (o.type === 'ball' && !o.touched && hx - o.x > o.hw + 40) {
+        o.passed = true;
+        o.used = true;
+        stars += 1;
+        resDodged += 1;
+        showStars();
+        play('star');
+        plus('Desviou! +1 ⭐');
+        return;
+      }
       if (air || tNow < hitUntil) return;
       if (dx < o.hw + 34 && Math.abs(o.y - y) < o.hh + 10) {
         hitUntil = tNow + 1.2;
@@ -454,14 +501,75 @@ export function runSki(opts) {
         targetY = clamp(y + (y < o.y ? -64 : 64), Y_MIN, Y_MAX);
         play('boing');
         if (o.type === 'elf') { o.oops = true; o.el.classList.add('oops'); setTimeout(() => play('laugh'), 250); }
+        if (o.type === 'ball' || o.type === 'resPile') {
+          o.touched = true;
+          setTimeout(() => play('laugh'), 250);
+          say(o.type === 'ball' ? 'Resmungo: Bah! Ha, ha! 😾' : 'Resmungo: Bah! Olha por onde anda! 😾');
+          return;
+        }
         const lines = SAY_HIT[o.type] || SAY_HIT.pine;
         say(lines[Math.floor(Math.random() * lines.length)]);
       }
     });
+    if (res) updateRes(dt);
     const k = dist / (FINISH - SKI_X);
     if (!said.has('mid') && k > 0.5) { said.add('mid'); say('Lila: Já dá para ver a fumacinha da Fábrica! 💨', 2400); }
     if (!said.has('end') && FINISH - SKI_X - dist < 900) { said.add('end'); say('Lila: Olha a Fábrica! Freia devagarinho... chegamos! 🎁', 2600); }
     if (dist >= FINISH - SKI_X && !done) { done = true; setTimeout(arrive, 600); }
+  }
+
+  // ---------- o Resmungo de snowboard ----------
+  function addThing(o, svg) {
+    let idx = things.findIndex((t) => t.y > o.y);
+    if (idx < 0) idx = things.length;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', `sk-thing sk-${o.type}`);
+    g.setAttribute('transform', `translate(${o.x.toFixed(0)} ${o.y.toFixed(0)})`);
+    g.innerHTML = svg;
+    if (idx < things.length) thingsG.insertBefore(g, things[idx].el); else thingsG.appendChild(g);
+    o.el = g;
+    o.visible = true;
+    things.splice(idx, 0, o);
+  }
+  function updateRes(dt) {
+    const k = dist / COURSE;
+    const me = dist + SKI_X;
+    if (res.phase === 'wait') {
+      if (k < 0.16) return;
+      res.phase = 'ride';
+      res.x = me - 300;
+      res.y = y > 380 ? Y_MIN + 20 : Y_MAX - 20;
+      res.lastDrop = res.x;
+      resG.style.display = '';
+      play('whoosh');
+      say('Lila: Quem vem lá de snowboard?! É o Resmungo! 😾', 2800);
+      return;
+    }
+    if (res.phase === 'sit' && !said.has('resPass') && me > res.x + 80) { said.add('resPass'); say('Resmungo: Bah! Neve boba! 😾', 2400); }
+    if (res.phase !== 'ride') return;
+    const ahead = res.x - me;
+    // passa por ela e fica uns passos na frente, ziguezagueando pela pista
+    const want = ahead < 640 ? v + 320 : Math.max(120, v - 20);
+    res.x += want * dt;
+    res.y += (((Y_MIN + Y_MAX) / 2 + Math.sin(tNow * 0.95) * 104) - res.y) * Math.min(1, dt * 2.5);
+    if (ahead > 500 && res.x - res.lastDrop > 340 && res.drops < 9 && k < 0.78) {
+      res.lastDrop = res.x;
+      res.drops += 1;
+      addThing({ type: 'ball', x: res.x - 50, y: res.y, hw: 14, hh: 12 }, ballSVG());
+      play('pop');
+      if (res.drops === 1) say('Resmungo: Bah! Desvia dessas, Chefe! 😾', 2600);
+    }
+    // perto do fim ele cai de bumbum num monte de neve (e vira um montinho para desviar)
+    if (k > 0.8 && ahead > 380) {
+      res.phase = 'sit';
+      resG.querySelector('.sk-res-ride').style.display = 'none';
+      const sit = resG.querySelector('.sk-res-sit');
+      sit.style.display = '';
+      sit.classList.add('pop');
+      play('boing');
+      say('Lila: Ih! O Resmungo caiu de bumbum na neve! 😂', 2800);
+      things.push({ type: 'resPile', x: res.x, y: res.y, hw: 44, hh: 18, el: resG, visible: true, dyn: true });
+    }
   }
 
   let zBefore = undefined;
@@ -477,17 +585,28 @@ export function runSki(opts) {
     skierG.setAttribute('transform', `translate(${(dist + SKI_X).toFixed(1)} ${y.toFixed(1)})`);
     bodyG.setAttribute('transform', `translate(0 ${(-hop).toFixed(1)}) rotate(${(lean + (jt < JUMP ? -8 : 0)).toFixed(1)}) scale(${spin.toFixed(2)} 1)`);
     skierG.classList.toggle('blink', tNow < hitUntil);
+    if (res && res.phase !== 'wait') {
+      const bob = res.phase === 'ride' ? Math.sin(tNow * 9) * 2 : 0;
+      resG.setAttribute('transform', `translate(${res.x.toFixed(1)} ${(res.y + bob).toFixed(1)})`);
+    }
     // quem está mais perto (mais embaixo na tela) fica na frente
     let before = null;
+    let resBefore = null;
     things.forEach((o) => {
+      if (o.dyn) return;
       const sx = o.x - dist;
       const vis = sx > -260 && sx < 1360 && !o.got;
       if (vis !== o.visible) { o.visible = vis; o.el.style.display = vis ? '' : 'none'; }
       if (vis && o.type === 'elf' && !o.oops) o.el.setAttribute('transform', `translate(${o.x.toFixed(0)} ${o.y.toFixed(1)})`);
       // (os elfos andam um pouquinho, então a ordem usa só o que fica parado)
       if (!before && vis && o.y > y && o.type !== 'ramp' && o.type !== 'elf') before = o.el;
+      if (res && !resBefore && vis && o.y > res.y && o.type !== 'ramp' && o.type !== 'elf') resBefore = o.el;
     });
-    if (before !== zBefore || (before && skierG.nextSibling !== before)) {
+    const sib = (n) => { let s = n.nextSibling; while (s && s === skierG) s = s.nextSibling; return s; };
+    if (res && res.phase !== 'wait' && sib(resG) !== resBefore) thingsG.insertBefore(resG, resBefore);
+    // os dois no mesmo vão: quem está mais em cima na tela vai primeiro
+    if (res && res.phase !== 'wait' && before === resBefore && y < res.y) before = resG;
+    if (before !== zBefore || skierG.nextSibling !== before) {
       zBefore = before;
       thingsG.insertBefore(skierG, before);
     }
@@ -550,7 +669,7 @@ export function runSki(opts) {
     window.removeEventListener('keyup', onKey);
     el.classList.add('bye');
     setTimeout(() => el.remove(), 380);
-    if (resolveFn) resolveFn({ stars, skipped });
+    if (resolveFn) resolveFn({ stars, skipped, resDodged });
   }
 
   el.querySelectorAll('[data-b]').forEach((b) => b.addEventListener('click', (ev) => {

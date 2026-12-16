@@ -872,7 +872,7 @@ async function parentGate() {
 // v5.25: o contador do Resmungo para os pais medirem se cansa (feitas, desfeitas e flagras)
 function resCountHTML() {
   const c = resmungo ? resmungo.counts() : { feitas: 0, desfeitas: 0, flagras: 0, bolinhas: 0 };
-  return `<p class="small">😾 Travessuras do Resmungo: ${c.feitas} feitas, ${c.desfeitas} desfeitas, ${c.flagras} ${c.flagras === 1 ? 'flagra' : 'flagras'}${c.bolinhas ? `, ${c.bolinhas} bolinhas desviadas na bike` : ''}.</p>`;
+  return `<p class="small">😾 Travessuras do Resmungo: ${c.feitas} feitas, ${c.desfeitas} desfeitas, ${c.flagras} ${c.flagras === 1 ? 'flagra' : 'flagras'}${c.bolinhas ? `, ${c.bolinhas} bolinhas desviadas na bike e nos esquis` : ''}.</p>`;
 }
 async function parentPanel() {
   const letter = state.santa.sent ? paragraphs(state.santa.text) : '<p class="small">A criança ainda não escreveu a carta.</p>';
@@ -3965,7 +3965,9 @@ async function travelTo(loc, opts = {}) {
     closePortal = await fabrica.globe({ to: loc, from: G.loc });
     // v5.28: na ida, o globo deixa no alto da montanha e ela desce de esquis até a porta da Fábrica
     if (loc === 'fabrica') {
-      const res = await runSki({ look: myLook(), play, best: state.stats.skiBest || 0, under: closePortal });
+      // às vezes o Resmungo desce de snowboard (mesma regra das bolinhas da bike, decidida pelo resmungo.js)
+      const res = await runSki({ look: myLook(), play, best: state.stats.skiBest || 0, under: closePortal, res: !!(resmungo && resmungo.bikeRes()) });
+      if (res && resmungo) resmungo.bikeDone(res.resDodged || 0);
       closePortal = () => {}; // a neve do globo já foi embora; a chegada ainda ganha o brilho
       if (res && !res.skipped) {
         state.stats.skiBest = Math.max(state.stats.skiBest || 0, res.stars);
