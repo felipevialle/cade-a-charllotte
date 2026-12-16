@@ -4,6 +4,21 @@
 
 export const CHANGES = [
   {
+    v: '5.24',
+    items: [
+      { id: 'lojinha', icon: '🪙', title: 'Moedinhas e lojinha', text: 'Agora quem toma chá na barraca paga em moedinhas de chocolate! 🪙 Capriche e lembre o pedido de cabeça que ganha mais. Com as moedinhas, compre na lojinha enfeites para a barraca (toldo, pisca-pisca, placa com o seu nome...) e chás, coberturas e copos novos!', go: 'barraca', goLabel: '🛍️ Abrir a barraca' },
+      { id: 'receitaDela', icon: '✨', title: 'A sua receita', text: 'Toque em ✨ Inventar receita: escolha o copo, a base, uma cor mágica e até 3 coberturas, e dê um nome bem bonito. Às vezes alguém da família vai pedir a SUA receita! 🧪' },
+      { id: 'noelBarraca', icon: '🎅', title: 'Visita do Papai Noel', text: 'De 20 a 24 de dezembro o Papai Noel passa na barraca para tomar um chocolate quente para a viagem. Leve até o trenó, que ele deixa um presentinho para a árvore! 🎄' },
+      { id: 'luciaBarraca', icon: '🚲', title: 'A turma da Lúcia', text: 'A Lúcia, o Márcio e a Jéssica também vêm tomar alguma coisa na barraca da vovó! Cuidado que o Márcio vive querendo pendurar a conta... 😜' },
+    ],
+    parents: [
+      '🪙 <b>Moedinhas de chocolate</b> na barraca de chá: cada chá vale 2 e cada bebida de festa 3, mais 1 pelo capricho e mais 1 pelo pedido de cabeça. O Papai Noel deixa 3 de gorjeta. A conta é automática, e o progresso que já existia começa com a carteira vazia.',
+      '🛍️ <b>Lojinha</b> (no menu do começo da barraca e no cartão do fim): enfeites de 8 a 25 moedinhas que aparecem só na tela da barraca (toldo, bandeirinhas, pisca-pisca, placa com o nome dela, balcão, xícara gigante, vasinhos e um sininho que toca) e ingredientes de 12 a 20: chás de morango, maçã com canela e hibisco, marshmallow, bengalinha, caneca de rena e copo de estrela. O que ela compra passa a aparecer nos pedidos (as gatinhas e o Jack continuam sem doce).',
+      '✨ <b>Receita dela</b>: copo, base, cor mágica e até 3 coberturas, com um nome montado com palavras prontas (o 🎲 sorteia). Depois de salva, em mais da metade das rodadas alguém da família pede a receita dela, nunca o primeiro da fila.',
+      '🎅 De 20 a 24/12 o <b>Papai Noel</b> vem uma vez por dia no lugar da visita, até ser servido. Na primeira vez ele deixa a <b>Caneca do Papai Noel</b> no editor da árvore. A Lúcia, o Márcio e a Jéssica entram na fila depois que ela vai de bike até a casa da Lúcia. Não tem medalha nova.',
+    ],
+  },
+  {
     v: '5.23',
     items: [
       { id: 'corrente', icon: '🔗', title: 'Corrente do Natal', text: 'Até o Natal, tem uma corrente de papel na tela inicial, com um elo para cada dia! Toda noite eu voo até o Polo Norte. Puxe o elo do dia e eu conto tudo o que vi por lá! ❄️' },

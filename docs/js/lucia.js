@@ -115,6 +115,18 @@ export function adultSVG(id) {
   </g>`;
 }
 
+// v5.24: retrato (cabeça e ombros) para a barraca de chá da vó Silvana, no mesmo tamanho do svPortrait (silvana.js).
+// Corta tudo abaixo dos ombros (o cabelo comprido da Jéssica não fica solto no ar).
+export function luciaPortrait(id) {
+  const L = LOOKS[id];
+  let body = p('M-44 -250 Q-44 -264 -30 -266 L30 -266 Q44 -264 44 -250 L44 -240 L-44 -240 Z', L.shirt);
+  if (id === 'lucia') body += [-30, -20, -10, 0, 10, 20, 30].map((x) => line(`M${x} -265 L${x * 1.04} -240`, L.stripes, 2.2, 'opacity=".65"')).join('');
+  if (id === 'jessica') body += p('M-44 -250 Q-44 -264 -30 -266 L-13 -266 L-9 -240 L-44 -240 Z', L.top) + p('M44 -250 Q44 -264 30 -266 L13 -266 L9 -240 L44 -240 Z', L.top);
+  const neck = r(-9, -286, 18, 22, SKIN) + (id === 'marcio' ? e(0, -264, 12, 5, SKIN) : p('M-12 -266 L0 -248 L12 -266 Z', SKIN));
+  return `<defs><clipPath id="lcPortClip-${id}"><rect x="-80" y="-400" width="160" height="160"/></clipPath></defs>` +
+    `<g clip-path="url(#lcPortClip-${id})">${hairBackSVG(id, L)}${body}${neck}${faceSVG(id, L)}${hairFrontSVG(id, L)}</g>`;
+}
+
 // bebê Tomás (macacão azulzinho e touquinha)
 function babySVG({ held = false } = {}) {
   const face = `<g class="tb-calm">${c(-7, -114, 2.6, '#2A1A12')}${c(7, -114, 2.6, '#2A1A12')}${line('M-5 -104 Q0 -100 5 -104', '#B5485A', 2)}</g>

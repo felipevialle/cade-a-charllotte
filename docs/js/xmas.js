@@ -1,6 +1,6 @@
 // v5.8: enfeitar a árvore de Natal da sala e embrulhar presentes (que ela entrega para quem quiser).
 // Sem import de art.js (o art.js é que usa este arquivo para desenhar a árvore e os pacotes).
-import { jackStarSVG } from './natal-art.js';
+import { jackStarSVG, noelMugOrnSVG } from './natal-art.js';
 import { hutOrnSVG } from './yaga-art.js';
 
 const r = (x, y, w, h, fill, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
@@ -81,9 +81,11 @@ const ORN = {
     `${r(o.x - 10, o.y - 3, 20, 6, '#F7F4EE')}</g>` + p(`M${o.x} ${o.y} Q${o.x - 7} ${o.y - 8} ${o.x - 6} ${o.y + 1} Z M${o.x} ${o.y} Q${o.x + 7} ${o.y - 8} ${o.x + 6} ${o.y + 1} Z`, '#D9263D') + c(o.x, o.y, 2, '#A9182C'),
   // v5.18: presente da Vovó Yaga (a casinha de pernas de galinha); só aparece no editor depois de ganhar
   yagaHut: (o) => hutOrnSVG(o.x, o.y),
+  // v5.24: presente do Papai Noel na barraca de chá (a caneca dele)
+  noelMug: (o) => noelMugOrnSVG(o.x, o.y),
 };
 // enfeites de presente (gifts do openTreeEditor diz quais ela já ganhou); entram no fim da aba Enfeites
-export const ORN_GIFTS = [{ k: 'yagaHut', name: 'Casinha da Vovó Yaga', vb: '-20 -21 40 40' }];
+export const ORN_GIFTS = [{ k: 'yagaHut', name: 'Casinha da Vovó Yaga', vb: '-20 -21 40 40' }, { k: 'noelMug', name: 'Caneca do Papai Noel', vb: '-20 -21 40 40' }];
 export const ORN_VILA = [
   { k: 'vbat', name: 'Morceguinho' }, { k: 'vpump', name: 'Abobrinha' }, { k: 'vspider', name: 'Aranhinha' }, { k: 'vbone', name: 'Osso' }, { k: 'bell', name: 'Sininho' },
 ];

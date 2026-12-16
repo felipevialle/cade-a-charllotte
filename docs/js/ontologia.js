@@ -1,4 +1,4 @@
-// Ontologia do jogo (v5.11, atualizada na 5.22): o catálogo de quem e do que existe no mundo de "Cadê a Charllotte?".
+// Ontologia do jogo (v5.11, atualizada na 5.24): o catálogo de quem e do que existe no mundo de "Cadê a Charllotte?".
 // Serve de base de conhecimento: hoje os dois pinballs leem daqui nomes e bordões; amanhã, uma IA pode ler o arquivo inteiro.
 //
 // Regras do catálogo:
@@ -9,7 +9,7 @@
 // Com ?debug, conferirOntologia() avisa no console se algum id do código ficou sem verbete.
 
 export const ONTOLOGIA = {
-  versao: '5.22',
+  versao: '5.24',
 
   personagens: [
     { id: 'crianca', tipo: 'pessoa', nome: '{nome}', papel: 'a jogadora',
@@ -49,8 +49,8 @@ export const ONTOLOGIA = {
     { id: 'morcegos', tipo: 'bicho', nome: 'Morceguinhos travessos', descricao: 'Morceguinhos de cachecol colorido. Escondem os enfeites do Ossinho e adoram guerra de bolinha de neve.',
       mora_em: 'vila', regras: ['são travessos, nunca malvados'],
       bordoes: ['Hihihi! Peguei a bolinha! Vou levar para passear! 🦇', 'Hihihi! Olha só onde eu deixei a bolinha! 🦇'] },
-    { id: 'noel', tipo: 'personagem', nome: 'Papai Noel', descricao: 'Passa de trenó com as renas na noite de Natal e deixa os presentes. A Charllotte é uma elfa dele.',
-      desenho: 'sleighSVG() em natal-art.js', mora_em: 'polo-norte', regras: ['o trenó é puxado por renas'], bordoes: ['Ho ho ho! Feliz Natal!'] },
+    { id: 'noel', tipo: 'personagem', nome: 'Papai Noel', descricao: 'Passa de trenó com as renas na noite de Natal e deixa os presentes. A Charllotte é uma elfa dele. De 20 a 24/12 para na barraca de chá da vó para um chocolate quente para a viagem.',
+      desenho: 'sleighSVG() e noelPortraitSVG() em natal-art.js', mora_em: 'polo-norte', regras: ['o trenó é puxado por renas'], bordoes: ['Ho ho ho! Feliz Natal!'] },
     { id: 'passarinho', tipo: 'bicho', nome: 'Passarinho', descricao: 'Mora na casinha do quintal. Vem beliscar quando tem comedouro ou pinha no pinheiro.', mora_em: 'casa' },
     { id: 'papai', tipo: 'pessoa', nome: 'Papai', mora_em: 'casa', descricao: 'Tem medalhas de futebol na estante do escritório.' },
     { id: 'mamae', tipo: 'pessoa', nome: 'Mamãe', mora_em: 'casa', descricao: 'Os lugares das viagens dela estão no quadro do escritório.' },
@@ -98,6 +98,10 @@ export const ONTOLOGIA = {
     { id: 'pinball-vila', nome: 'Pinball da Vila', onde: 'casa', comodo: 'sotao',
       descricao: 'A segunda mesa da máquina do sótão: o mapa da Vila visto de cima, de noite. Pedidos do Ossinho, casinha da Vovó Yaga, xilofone do Coreto, pista de gelo do Morro, morceguinhos, Lanterninha e a Noite de Natal. Usa as mesmas 3 fichas do dia.',
       aparecem: ['charllotte', 'ossinho', 'jack', 'yaga', 'lanterninha', 'morcegos', 'noel', 'crianca'] },
+    { id: 'barraca', nome: 'Barraca de chá', onde: 'silvana', comodo: 'churrasqueira',
+      descricao: 'A família pede em desenhos (chás da vó ou cardápio de festa) e ela monta, enche e leva a bandeja. Os clientes pagam em moedinhas de chocolate, que compram enfeites e ingredientes na lojinha. Ela também inventa a receita dela, com nome e tudo.',
+      regras: ['gatas e Jack só pedem chá, nunca doce', 'sem relógio e sem errar: quanto mais parecido, mais estrelinhas'],
+      aparecem: ['silvana', 'camargo', 'lucas', 'mari', 'cereja', 'amora', 'jack', 'ossinho', 'yaga', 'lucia', 'marcio', 'jessica', 'noel'] },
     { id: 'boneco', nome: 'Boneco de neve', onde: 'casa', comodo: 'quintal', descricao: 'Ela monta o boneco de neve dela no quintal.' },
   ],
 

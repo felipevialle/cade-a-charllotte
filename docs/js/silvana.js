@@ -760,6 +760,7 @@ export function initSilvana(api) {
       api.markNew('barraca');
       api.markNew('festa');
       api.markNew('arcoiris');
+      api.markNew('lojinha');
       setTimeout(() => {
         if (!active) return;
         const first = teaNext;
@@ -770,6 +771,9 @@ export function initSilvana(api) {
           served: () => api.bumpStat('teaServed'), round: () => api.bumpStat('teaRounds'),
           // v5.20: o cardápio de festa
           festa: api.festaOpen ? api.festaOpen() : false, festaServed: () => api.bumpStat('festaServed'), barista: api.baristaGift,
+          // v5.24: moedinhas e lojinha, e o Papai Noel (de 20 a 24/12)
+          bank: api.teaBank ? api.teaBank() : null, saveBank: api.saveBank, allShop: api.teaAll ? api.teaAll() : false,
+          noel: api.noelDue ? api.noelDue() : false, noelServed: api.noelServed,
         }).then(({ served }) => {
           if (!active) return;
           if (served) myTea();

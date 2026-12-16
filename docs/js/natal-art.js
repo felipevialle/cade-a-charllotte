@@ -135,3 +135,38 @@ export function envelopeSVG() {
   return r(-20, -28, 40, 28, '#FFFFFF', 3, 'stroke="#E6D9C4" stroke-width="1.5"') + p('M-20 -28 L0 -12 L20 -28', 'none', 'stroke="#E6D9C4" stroke-width="1.5"') +
     p('M0 -10 C-6 -16 -9 -10 -4.5 -6.5 L0 -3 L4.5 -6.5 C9 -10 6 -16 0 -10 Z', '#D9263D') + e(0, 2, 20, 3, '#000', 'opacity=".1"');
 }
+
+// ======================= PAPAI NOEL NA BARRACA DE CHÁ (v5.24) =======================
+// busto de frente (o meio do rosto em 0,0; do gorro, em -50, até os ombros, em +48).
+// As classes sv-eo/sv-eh/sv-ms/sv-mo são as mesmas dos retratos da família: a barraca troca a carinha quando ele agradece.
+export function noelPortraitSVG() {
+  const SK = '#F7D2B0';
+  return `<g class="noel-bust">
+    ${p('M-38 48 Q-38 24 -18 20 L18 20 Q38 24 38 48 Z', '#D9263D')}${p('M18 20 Q38 24 38 48 L26 48 Q28 30 18 20 Z', '#B21D31', 'opacity=".7"')}
+    ${r(-5, 22, 10, 26, '#FFFFFF', 3)}${c(0, 32, 1.8, '#2B2B2B')}${c(0, 41, 1.8, '#2B2B2B')}
+    ${e(-37, 46, 7, 4, '#FFFFFF')}${e(37, 46, 7, 4, '#FFFFFF')}
+    ${p('M-25 -6 Q-30 20 -15 34 Q0 46 15 34 Q30 20 25 -6 Q14 4 0 4 Q-14 4 -25 -6 Z', '#FFFFFF', 'stroke="#E6E6EE" stroke-width="1.4"')}
+    ${ln('M-15 14 Q-12 26 -6 32 M15 14 Q12 26 6 32 M0 22 L0 36', '#E6E6EE', 1.4)}
+    ${c(0, -8, 20, SK)}${p('M12 -24 Q22 -16 20 -6 Q19 4 12 10 Q18 -8 12 -24 Z', '#E8B892', 'opacity=".35"')}
+    ${c(-11, -1, 4.2, '#FF9DA8', 'opacity=".55"')}${c(11, -1, 4.2, '#FF9DA8', 'opacity=".55"')}
+    <g class="sv-eo">${c(-7, -10, 2.6, '#3B2A2A')}${c(7, -10, 2.6, '#3B2A2A')}${c(-6.2, -10.9, 0.9, '#FFFFFF')}${c(7.8, -10.9, 0.9, '#FFFFFF')}</g>
+    <g class="sv-eh" display="none">${ln('M-10.5 -9 Q-7 -13.5 -3.5 -9 M3.5 -9 Q7 -13.5 10.5 -9', '#3B2A2A', 2)}</g>
+    ${e(-8, -16, 5.5, 2.6, '#FFFFFF', 'stroke="#E6E6EE" stroke-width=".8"')}${e(8, -16, 5.5, 2.6, '#FFFFFF', 'stroke="#E6E6EE" stroke-width=".8"')}
+    <g class="sv-ms">${ln('M-4 10 Q0 13 4 10', '#B5485A', 1.8)}</g>
+    <g class="sv-mo" display="none">${p('M-5 9 Q0 17 5 9 Q0 10.5 -5 9 Z', '#7A2E3C')}</g>
+    ${e(-7, 5, 8.5, 4.2, '#FFFFFF', 'transform="rotate(-12 -7 5)" stroke="#E6E6EE" stroke-width=".8"')}${e(7, 5, 8.5, 4.2, '#FFFFFF', 'transform="rotate(12 7 5)" stroke="#E6E6EE" stroke-width=".8"')}
+    ${c(0, -3, 4.2, '#F2A08A')}${c(-1.2, -4.4, 1.2, '#FFFFFF', 'opacity=".6"')}
+    ${p('M-20 -22 Q-17 -47 5 -49 Q28 -49 37 -29 Q25 -37 15 -34 Q20 -28 21 -22 Z', '#D9263D')}${p('M5 -49 Q28 -49 37 -29 Q25 -37 15 -34 Q14 -42 5 -49 Z', '#B21D31', 'opacity=".5"')}
+    ${r(-24, -28, 48, 10, '#FFFFFF', 5)}${c(38, -28, 6.5, '#FFFFFF')}
+  </g>`;
+}
+
+// ======================= CANECA DO PAPAI NOEL (enfeite da árvore que ele deixa na barraca; origem no meio, gancho em cima) =======================
+export function noelMugOrnSVG(x, y) {
+  return `<g transform="translate(${x} ${y})">${ln('M0 -17 L0 -12', '#C2922A', 1.6)}` +
+    c(10, 1, 4.6, 'none', 'stroke="#B21D31" stroke-width="2.6"') +
+    p('M-10 -10 L10 -10 L9 10 Q9 13 6 13 L-6 13 Q-9 13 -9 10 Z', '#D9263D', 'stroke="#B21D31" stroke-width="1"') +
+    r(-9.6, 1, 19.2, 4, '#2B2B2B') + r(-2.6, 0.3, 5.2, 5.4, '#F2C14E', 1) + r(-1.1, 1.8, 2.2, 2.4, '#2B2B2B') +
+    e(0, -10, 10, 2.6, '#6A3820') + e(-4, -12, 4.5, 2.6, '#FFFFFF') + e(3, -12.5, 4, 2.4, '#FFFFFF') + e(0, -14.2, 3.2, 2, '#FFFFFF') +
+    r(-9.8, -8, 19.6, 3.4, '#FFFFFF', 1.7) + c(-4, -2, 1.1, '#FFFFFF', 'opacity=".7"') + '</g>';
+}

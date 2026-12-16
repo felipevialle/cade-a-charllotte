@@ -7,9 +7,13 @@
 // A rodada começa fácil e aperta um pouquinho a cada cliente.
 // v5.20: ao abrir, ela escolhe os chás da vó ou o cardápio de festa (festa.js), com bebidas de várias etapas e pedido de cabeça.
 // v5.21: chá arco-íris (arrastar o bule para inclinar devagarinho, senão as cores misturam) e vitamina (segurar para bater até a cor do pedido).
+// v5.24: os clientes pagam em moedinhas de chocolate e ela compra na lojinha (loja.js) enfeites para a barraca e chás, extras e copos novos.
+// A família da Lúcia passa de vez em quando, o Papai Noel vem de 20 a 24/12 (chocolate quente para a viagem) e ela inventa a receita dela.
 import { MILK, PEARLS, STRAWS, DRINK_STEPS, FESTA_INNER, FESTA_CLIPS, BANDS, festaOrder, festaText, festaHits, emptyMake,
   canecaSVG, bolhaSVG, drinkSVG, JUG_SPOUT, jugSVG, festaBubble, cardBackSVG, mixCol,
   FRUITS, FRUIT_IDS, vitaCol, arcoSVG, liquiSVG, vitaCopoSVG, garnishSVG } from './festa.js';
+import { SHOP, SHOP_BY, PAY, awningSVG, buntingSVG, counterSVG, placaSVG, vasosSVG, sinoSVG, decoIcon, MAGIC, TOPS, TOP_IDS, NAME1, NAME2, NAME3, recipeName, recipeArt } from './loja.js';
+import { starD, noelPortraitSVG, noelMugOrnSVG } from './natal-art.js';
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
 const e = (cx, cy, rx, ry, f, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${extra}/>`;
@@ -23,20 +27,37 @@ export const CUPS = {
   taca: { name: 'Taça', na: 'na taça' },
   xicara: { name: 'Xícara', na: 'na xícara' },
   copo: { name: 'Copo', na: 'no copo' },
+  // v5.24: copos da lojinha (shop: só aparecem depois de comprados)
+  rena: { name: 'Caneca de rena', na: 'na caneca de rena', shop: true },
+  estrela: { name: 'Copo de estrela', na: 'no copo de estrela', shop: true },
 };
 export const TEAS = {
   amora: { name: 'Amora', icon: '🫐', col: '#9B2F74', de: 'um chá de amora', hot: true },
   camomila: { name: 'Camomila', icon: '🌼', col: '#E9B93A', de: 'um chá de camomila', hot: true },
   hortela: { name: 'Hortelã', icon: '🌿', col: '#5DB37E', de: 'um chá de hortelã', hot: true },
   mate: { name: 'Mate', icon: '🧉', col: '#C2813E', de: 'um mate', hot: false },
+  // v5.24: chás da lojinha
+  morango: { name: 'Morango', icon: '🍓', col: '#F58AAE', de: 'um chá de morango', hot: true, shop: true },
+  maca: { name: 'Maçã com canela', icon: '🍎', col: '#E0683A', de: 'um chá de maçã com canela', hot: true, shop: true },
+  hibisco: { name: 'Hibisco', icon: '🌺', col: '#C0144C', de: 'um chá de hibisco gelado', hot: false, shop: true },
 };
+// a bengalinha e o marshmallow desenhados (não tem emoji bom para eles); origem no meio
+const caneArt = (x, y, k = 1) => {
+  const d = `M${x + 4 * k} ${y + 11 * k} L${x + 4 * k} ${y - 4 * k} Q${x + 4 * k} ${y - 11 * k} ${x - 2 * k} ${y - 11 * k} Q${x - 8 * k} ${y - 11 * k} ${x - 8 * k} ${y - 5 * k}`;
+  return `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="${4.6 * k}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#E0213B" stroke-width="${4.6 * k}" stroke-dasharray="${3 * k} ${3 * k}"/>`;
+};
+const marshArt = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k}) rotate(-10)">${r(-8, -6.5, 16, 13, '#FFFFFF', 4.5, 'stroke="#E9A8C0" stroke-width="1.6"')}${r(-8, 1, 16, 5.5, '#FFD3E2', 2.5)}</g>`;
 export const EXTRAS = {
   mel: { name: 'Mel', icon: '🍯', com: 'mel' },
   gelo: { name: 'Gelo', icon: '🧊', com: 'gelo' },
   limao: { name: 'Limão', icon: '🍋', com: 'limão' },
   bolacha: { name: 'Bolachinha', icon: '🍪', com: 'bolachinha' },
+  // v5.24: extras da lojinha (art: o desenho no balão e no botão)
+  marsh: { name: 'Marsh\u00ADmallow', icon: '☁️', com: 'marshmallow', shop: true, art: marshArt },
+  bengala: { name: 'Bengalinha', icon: '🍬', com: 'bengalinha doce', shop: true, art: caneArt },
 };
-const EX_ORDER = ['mel', 'gelo', 'limao', 'bolacha'];
+const EX_ORDER = ['mel', 'gelo', 'limao', 'bolacha', 'marsh', 'bengala'];
+const CATS_IDS = ['jack', 'cereja', 'amora']; // gato não ganha doce (nem chocolate)
 
 // quem vem na barraca e o que costuma pedir
 const GUESTS = {
@@ -60,6 +81,17 @@ const GUESTS = {
   // v5.20: a Vovó Yaga só vem no cardápio de festa (e só depois que as duas já se conheceram na Vila)
   yaga: { leva: 'Leva pra mim, ajudante? Minhas pernas de vovó estão cansadas! 🧹', name: 'Vovó Yaga', thanks: 'Obrigada', orders: [],
     hi: ['Toc, toc! Posso entrar na fila? Trouxe um potinho de mel! 🍯 ', 'Que barraca mais cheirosa! '], yum: ['Hmmm! Combina com os meus biscoitos de mel! 🍪', 'Que delícia, ajudante! 🍯'] },
+  // v5.24: a família da Lúcia passa de vez em quando (depois que ela já foi de bike até lá; o desenho vem do lucia.js)
+  lucia: { leva: 'Leva lá pra mim? O Tomás dormiu no meu colo! 🤫', name: 'Lúcia', thanks: 'Obrigada', orders: [{ cup: 'xicara', tea: 'hortela', extras: ['mel'] }, { cup: 'xicara', tea: 'camomila', extras: ['bolacha'] }],
+    hi: ['Oi, querida! Vim de bike só pra provar! 🚲 ', 'Que barraca mais linda! '], yumF: ['Bolinhas! Igualzinho às do Japão! 🧋💛', 'Hmm! Que delícia, querida! 💛'], yum: ['Hmm! Que chazinho gostoso! 💛', 'Você é uma barista de verdade! 💛'] },
+  marcio: { leva: 'Leva lá pra mim? Estou vigiando a bike! 😎', name: 'Márcio', thanks: 'Valeu', orders: [{ cup: 'copo', tea: 'mate', extras: ['limao'] }, { cup: 'copo', tea: 'mate', extras: ['gelo', 'bolacha'] }],
+    hi: ['E aí, campeã? Pode anotar na minha conta! 😜 ', 'Hoje quem paga é a Lúcia, tá? Hehe! 😜 '], yumF: ['Quanto marshmallow! Tá aprovado! 😎', 'Hmm! Nota 10! 😜'], yum: ['Tá aprovado! 😎', 'Hmm! Nota 10! 😜'],
+    pays: 'Brincadeira, toma as suas moedinhas! 😜' },
+  jessica: { leva: 'Leva pra mim, linda? Estou com o Tomás no colo! 👶', name: 'Jéssica', thanks: 'Obrigada', orders: [{ cup: 'taca', tea: 'amora', extras: ['gelo'] }, { cup: 'copo', tea: 'hortela', extras: ['gelo', 'limao'] }],
+    hi: ['Oi, linda! ', 'Que barraca mais fofa! 💛 '], yumF: ['Vitamina de morango! A minha favorita! 🍓💛', 'Que delícia! Você é demais! 💛'], yum: ['Que delícia! Você é demais! 💛', 'Hmm! Perfeito! ✨'] },
+  // v5.24: de 20 a 24 de dezembro o Papai Noel passa na barraca: chocolate quente para a viagem (sempre pede para levar) e deixa gorjeta
+  noel: { leva: 'É para a viagem: leva até o trenó? As renas estão esperando! 🦌', always: true, tip: 3, name: 'Papai Noel', thanks: 'Obrigado', orders: [],
+    hi: ['Ho, ho, ho! Feliz Natal! 🎅 ', 'Ho, ho, ho! Até no Polo Norte falam desta barraca! '], yum: ['Ho, ho, ho! Agora tenho energia pra noite toda! 🎅✨', 'Ho, ho, ho! O melhor chocolate do mundo! 🎅'] },
 };
 
 const joinE = (a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} e ${a[a.length - 1]}`);
@@ -74,6 +106,8 @@ const INNER = {
   taca: { clip: 'M-23 -80 Q-25 -31 0 -30 Q25 -31 23 -80 Z', bot: -30, top: -80, w: 22 },
   copo: { clip: 'M-19.5 -91 L19.5 -91 L15.8 -3 L-15.8 -3 Z', bot: -3, top: -91, w: 19 },
   xicara: { bot: -8, top: -52, w: 28, opaque: true },
+  rena: { bot: -8, top: -54, w: 27, opaque: true },
+  estrela: { clip: 'M-20.5 -87 L20.5 -87 L16.6 -4 L-16.6 -4 Z', bot: -4, top: -87, w: 20 },
 };
 const INN = { ...INNER, ...FESTA_INNER }; // com os copos do cardápio de festa
 const scaleOf = (cup) => (cup === 'bolha' || cup === 'arco' || cup === 'liqui' ? 1 : 1.35); // os copos altos e o liquidificador ficam menores na bancada (não tampam o pedido)
@@ -86,12 +120,13 @@ const liquid = (cup, lv, col) => {
 };
 // a faixa dourada pontilhada no vidro
 const bandLine = (cup) => { const y = levelY(cup, BAND).toFixed(1); const w = INNER[cup].w; return line(`M${-w} ${y} L${w} ${y}`, '#E5B400', 2, 'stroke-dasharray="4 3" opacity=".9"'); };
-export const CLIP_DEFS = `<defs>${['taca', 'copo'].map((k) => `<clipPath id="tsClip-${k}" clipPathUnits="userSpaceOnUse"><path d="${INNER[k].clip}"/></clipPath>`).join('')}${FESTA_CLIPS}</defs>`;
+export const CLIP_DEFS = `<defs>${['taca', 'copo', 'estrela'].map((k) => `<clipPath id="tsClip-${k}" clipPathUnits="userSpaceOnUse"><path d="${INNER[k].clip}"/></clipPath>`).join('')}${FESTA_CLIPS}</defs>`;
 
 // o copo com o chá (origem embaixo, no meio). o = { cup, tea, extras: [] }
 // lv: enquanto ela enche (0 a 1); sem lv, o chá aparece na medida
 export function cupSVG(o, big = true, lv = null) {
-  const tea = o.tea ? TEAS[o.tea] : null;
+  // v5.24: a receita dela já vem com a cor pronta (o.col) em vez de um chá
+  const tea = o.col ? { col: o.col, hot: o.hot !== false } : o.tea ? TEAS[o.tea] : null;
   const ex = new Set(o.extras || []);
   let s = '';
   let rim = [0, -60];
@@ -111,6 +146,32 @@ export function cupSVG(o, big = true, lv = null) {
     if (lv != null && big) s += bandLine('copo');
     rim = [21, -92];
     surf = lv == null ? -66 : levelY('copo', lv);
+  } else if (o.cup === 'estrela') {
+    // v5.24: copo de estrela (vidro com estrelinhas douradas pintadas)
+    if (tea) s += lv == null ? p('M-19.5 -64 L19.5 -64 L16.5 -4 L-16.5 -4 Z', tea.col, 'opacity=".9"') : liquid('estrela', lv, tea.col);
+    s += p('M-22 -88 L22 -88 L18.4 -6 Q18 0 12 0 L-12 0 Q-18 0 -18.4 -6 Z', '#EAF4F7', 'opacity=".32" stroke="#9FB8C4" stroke-width="1.6"');
+    s += line('M-15 -80 L-12.4 -12', '#FFFFFF', 2.6, 'opacity=".7"');
+    [[-8, -30, 5.6], [9, -54, 4.8], [10, -17, 3.6], [-6, -72, 3.6]].forEach(([x, y, R]) => { s += p(starD(x, y, R, R * 0.45), '#FFD23F', 'stroke="#E5A800" stroke-width=".8"'); });
+    if (lv != null && big) s += bandLine('estrela');
+    rim = [22, -88];
+    surf = lv == null ? -64 : levelY('estrela', lv);
+  } else if (o.cup === 'rena') {
+    // v5.24: caneca de rena (o nariz é marrom: a rena é do jogo)
+    s += line('M-19 -52 L-24 -67 M-22.6 -61 L-30 -64 M-24 -67 L-21 -73', '#7A4A28', 3) + line('M19 -52 L24 -67 M22.6 -61 L30 -64 M24 -67 L21 -73', '#7A4A28', 3);
+    s += c(31, -30, 10, 'none', 'stroke="#A86B3C" stroke-width="6"') + c(31, -30, 10, 'none', 'stroke="#7A4A28" stroke-width="1.2"');
+    s += e(-28, -45, 6.5, 3.4, '#A86B3C', 'transform="rotate(-25 -28 -45)" stroke="#7A4A28" stroke-width="1"') + e(28, -45, 6.5, 3.4, '#A86B3C', 'transform="rotate(25 28 -45)" stroke="#7A4A28" stroke-width="1"');
+    s += p('M-27 -54 L27 -54 L25 -6 Q25 0 19 0 L-19 0 Q-25 0 -25 -6 Z', '#A86B3C', 'stroke="#7A4A28" stroke-width="1.5"');
+    s += e(0, -18, 15, 11, '#E3C39A') + c(-10, -34, 3.4, '#2B1A10') + c(10, -34, 3.4, '#2B1A10') + c(-9, -35.2, 1.1, '#FFFFFF') + c(11, -35.2, 1.1, '#FFFFFF');
+    s += e(0, -24, 6, 4.4, '#4A2A18') + c(-1.6, -25.4, 1.3, '#FFFFFF', 'opacity=".6"') + line('M-5 -14 Q0 -10 5 -14', '#5A3220', 1.8);
+    s += c(-17, -24, 3.4, '#FF9DB8', 'opacity=".5"') + c(17, -24, 3.4, '#FF9DB8', 'opacity=".5"');
+    if (lv == null) s += e(0, -54, 27, 6, tea ? tea.col : '#F4EEE8', 'stroke="#7A4A28" stroke-width="1.5"');
+    else {
+      const k = Math.max(0, Math.min(1, lv / BAND));
+      s += e(0, -54, 27, 6, '#F4EEE8', 'stroke="#7A4A28" stroke-width="1.5"');
+      if (tea && k > 0.02) s += e(0, (-54 + 1.6 * (1 - k)).toFixed(1), (25 * k).toFixed(1), (5.2 * k).toFixed(1), tea.col);
+    }
+    rim = [27, -54];
+    surf = -54;
   } else if (o.cup === 'xicara') {
     s += e(0, -1, 40, 7, '#FFFFFF', 'stroke="#E3D7CC" stroke-width="1.5"') + e(0, -3, 24, 3.4, '#F2E8DE');
     s += c(31, -34, 10, 'none', 'stroke="#FFFFFF" stroke-width="6"') + c(31, -34, 10, 'none', 'stroke="#E3D7CC" stroke-width="1.2"');
@@ -132,8 +193,9 @@ export function cupSVG(o, big = true, lv = null) {
     s += e(0, -2, 34, 6, '#FFFFFF', 'opacity=".7"') + line('M-24 -2 L24 -2', '#F49AC1', 2, 'stroke-dasharray="4 4"');
     return s;
   }
+  const opaque = o.cup === 'xicara' || o.cup === 'rena';
   if (tea && ex.has('gelo')) {
-    const cubes = o.cup === 'xicara' ? [[-12, -54], [8, -55]] : [[-10, surf + 4], [6, surf + 12], [-2, surf + 22]];
+    const cubes = opaque ? [[-12, surf - 2], [8, surf - 3]] : [[-10, surf + 4], [6, surf + 12], [-2, surf + 22]];
     cubes.forEach(([x, y], i) => { s += `<g transform="rotate(${i % 2 ? 12 : -10} ${x} ${y})">${r(x - 7, y - 7, 14, 14, '#DFF6FF', 3, 'opacity=".9" stroke="#FFFFFF" stroke-width="1.5"')}</g>`; });
   }
   if (tea && ex.has('mel')) {
@@ -145,11 +207,40 @@ export function cupSVG(o, big = true, lv = null) {
     s += c(lx, ly, 11, '#F7E25C', 'stroke="#E5C21A" stroke-width="2.4"') + [0, 60, 120, 180, 240, 300].map((a) => line(`M${lx} ${ly} L${(lx + Math.cos((a * Math.PI) / 180) * 8).toFixed(1)} ${(ly + Math.sin((a * Math.PI) / 180) * 8).toFixed(1)}`, '#FFFBD0', 1.4)).join('');
   }
   if (ex.has('bolacha')) {
-    const bx = o.cup === 'xicara' ? -30 : -38;
+    const bx = opaque ? -30 : -38;
     s += e(bx, -1, 15, 3.4, '#FFFFFF', 'stroke="#E3D7CC" stroke-width="1"') + c(bx, -8, 11, '#D9A15A', 'stroke="#B57A36" stroke-width="1.4"') + [[-4, -3], [3, 2], [4, -4], [-3, 4]].map(([dx, dy]) => c(bx + dx, -8 + dy, 1.6, '#5A3A1E')).join('');
   }
+  // v5.24: coberturas (a receita dela e os extras da lojinha)
+  const tw = Math.min(25, (INN[o.cup] ? INN[o.cup].w : 24) - 1);
+  let topY = surf;
+  if (tea && ex.has('chant')) {
+    s += e(0, surf - 2, tw, 5.5, '#FFFFFF', 'stroke="#EADFD2" stroke-width="1.2"') + e(0, surf - 8.5, tw * 0.7, 5, '#FFFFFF', 'stroke="#EADFD2" stroke-width="1.2"') +
+      e(0, surf - 14, tw * 0.42, 4, '#FFFFFF', 'stroke="#EADFD2" stroke-width="1.2"') + p(`M-4 ${surf - 16} Q0 ${surf - 25} 4 ${surf - 16} Z`, '#FFFFFF', 'stroke="#EADFD2" stroke-width="1.2"');
+    topY = surf - 15;
+  }
+  if (tea && ex.has('marsh')) [[-8, 1], [8, 0], [0, -4]].forEach(([x, dy], i) => { s += marshArt(x * (tw / 22), topY + dy - (ex.has('chant') ? 2 : 1), 0.62 + (i === 2 ? 0.08 : 0)); });
+  if (tea && ex.has('granul')) {
+    const GC = ['#FF5C7A', '#FFD23F', '#5DD39E', '#5DADE2', '#B38CFF'];
+    [[-12, 0, 20], [-6, -3, -40], [0, 1, 70], [6, -2, 10], [12, 0, -60], [-9, -6, 45], [3, -6, -15], [9, -5, 80], [-2, -9, 30]].forEach(([x, dy, a], i) => {
+      const X = (x * tw) / 22;
+      const Y = topY + dy - 2;
+      s += `<rect x="${(X - 2.2).toFixed(1)}" y="${(Y - 0.9).toFixed(1)}" width="4.4" height="1.8" rx=".9" fill="${GC[i % GC.length]}" transform="rotate(${a} ${X.toFixed(1)} ${Y.toFixed(1)})"/>`;
+    });
+  }
+  if (tea && ex.has('estrel')) [[-9, -3, 4.2], [8, -4, 3.6], [0, -10, 4.8]].forEach(([x, dy, R]) => { s += p(starD((x * tw) / 22, topY + dy - 2, R, R * 0.45), '#FFD23F', 'stroke="#E5A800" stroke-width=".7"'); });
+  if (ex.has('bengala')) {
+    const bx = -rim[0] + 8;
+    const y0 = opaque ? rim[1] + 4 : (INN[o.cup] ? INN[o.cup].bot - 8 : -10);
+    const d = `M${bx} ${y0} L${bx} ${rim[1] - 10} Q${bx} ${rim[1] - 21} ${bx - 8} ${rim[1] - 21} Q${bx - 16} ${rim[1] - 21} ${bx - 16} ${rim[1] - 13}`;
+    s += `<path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#E0213B" stroke-width="5" stroke-dasharray="4 4"/>`;
+  }
+  // a pitadinha de pó mágico brilha
+  if (tea && o.magic && (lv == null || lv > 0.3)) {
+    const pts = opaque ? [[-12, surf], [10, surf + 1], [0, surf - 2]] : [[-9, surf + 9], [8, surf + 18], [-2, surf + 28]];
+    s += `<g class="ts-tw">${pts.map(([x, y], i) => p(starD(x, y, i === 2 ? 3.6 : 2.8, 1.1), '#FFFFFF', 'opacity=".95"')).join('')}</g>`;
+  }
   // fumacinha do chá quente
-  if (tea && tea.hot && !ex.has('gelo') && big && (lv == null || lv > 0.4)) {
+  if (tea && tea.hot && !ex.has('gelo') && !ex.has('chant') && big && (lv == null || lv > 0.4)) {
     s += `<g class="ts-steam">${line(`M-8 ${rim[1] - 6} q-6 -8 0 -16 q6 -8 0 -16`, '#FFFFFF', 3, 'opacity=".8"')}${line(`M8 ${rim[1] - 4} q-6 -8 0 -16 q6 -8 0 -16`, '#FFFFFF', 3, 'opacity=".6"')}</g>`;
   }
   return s;
@@ -171,12 +262,54 @@ const traySVG = () => r(-64, 0, 128, 9, '#C9A06A', 4, 'stroke="#A87C46" stroke-w
 // os três copos pequenininhos nos botões e no balão do pedido
 const cupIcon = (cup, tea = null) => `<svg viewBox="-34 -100 68 106" aria-hidden="true">${cupSVG({ cup, tea, extras: [] }, false)}</svg>`;
 
+// ---------- a receita dela (v5.24) ----------
+// o = { cup, base: 'leite' | 'choco' | id de chá, magic: id da cor mágica (ou null), tops: [coberturas], name: [3 palavras] }
+const STEPS = { ...DRINK_STEPS, minha: [{ id: 'copo', icon: '🥤', name: 'Copo' }, { id: 'base', icon: '🫖', name: 'Base' }, { id: 'cor', icon: '✨', name: 'Cor mágica' }, { id: 'tops', icon: '🍦', name: 'Coberturas' }] };
+const BASE_COL = (b) => (b === 'leite' ? MILK : b === 'choco' ? '#8A5232' : TEAS[b] ? TEAS[b].col : MILK);
+const baseIcon = (b) => (b === 'leite' ? '🥛' : b === 'choco' ? '🍫' : TEAS[b] ? TEAS[b].icon : '🥛');
+const baseName = (b) => (b === 'leite' ? 'Leite' : b === 'choco' ? 'Chocolate' : TEAS[b] ? TEAS[b].name : 'Leite');
+const minhaCol = (o) => (o.magic && MAGIC[o.magic] ? mixCol(BASE_COL(o.base), MAGIC[o.magic].col, 0.55) : BASE_COL(o.base));
+// a receita desenhada no copo (o cupSVG desenha as coberturas como extras)
+const minhaCup = (o) => ({ cup: o.cup, col: o.base ? minhaCol(o) : null, hot: o.base === 'leite' || o.base === 'choco' || !!(TEAS[o.base] && TEAS[o.base].hot), extras: o.tops || [], magic: o.magic || null });
+const sameSet = (a = [], b = []) => a.length === b.length && a.every((x) => b.includes(x));
+const minhaHits = (o, m) => [m.cup === o.cup, m.base === o.base && (m.magic || null) === (o.magic || null), sameSet(m.tops, o.tops)].filter(Boolean).length;
+export const validRecipe = (rc) => !!(rc && typeof rc === 'object' && CUPS[rc.cup] && (rc.base === 'leite' || rc.base === 'choco' || TEAS[rc.base]) && Array.isArray(rc.tops) && Array.isArray(rc.name));
+const sv = (inner, vb = '-16 -16 32 32') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+// o desenho de cada cobertura (centrado em 0,0); null = emoji
+function topArt(id) {
+  if (id === 'chant') return e(0, 8, 13, 5, '#FFFFFF', 'stroke="#D9CCBE" stroke-width="1.2"') + e(0, 2, 10, 4.6, '#FFFFFF', 'stroke="#D9CCBE" stroke-width="1.2"') + e(0, -4, 7, 4, '#FFFFFF', 'stroke="#D9CCBE" stroke-width="1.2"') + p('M-3 -6 Q0 -14 3 -6 Z', '#FFFFFF', 'stroke="#D9CCBE" stroke-width="1.2"');
+  if (id === 'granul') return [[-8, -4, 20, '#FF5C7A'], [2, -7, -40, '#FFD23F'], [8, 2, 70, '#5DD39E'], [-3, 5, 10, '#5DADE2'], [-10, 6, -60, '#B38CFF'], [4, 9, 45, '#FF5C7A'], [10, -6, 15, '#5DADE2']].map(([x, y, a, col]) => `<rect x="${x - 4}" y="${y - 1.5}" width="8" height="3" rx="1.5" fill="${col}" transform="rotate(${a} ${x} ${y})"/>`).join('');
+  if (id === 'marsh') return marshArt(0, 0, 1);
+  if (id === 'bengala') return caneArt(1, 0, 1.15);
+  return null;
+}
+const topIcon = (id) => { const a = topArt(id); return a ? sv(a) : `<span class="gw-emo">${TOPS[id].icon}</span>`; };
+const topCell = (id, x, y) => { const a = topArt(id); return a ? `<g transform="translate(${x} ${y}) scale(.85)">${a}</g>` : `<text x="${x}" y="${y + 8}" font-size="20" text-anchor="middle">${TOPS[id].icon}</text>`; };
+const magicSwatch = (id) => (MAGIC[id] ? c(0, 0, 11, MAGIC[id].col, 'stroke="#FFFFFF" stroke-width="2"') + p(starD(5, -5, 5, 2), '#FFFFFF') : '');
+const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const FONT = 'font-family="Fredoka, Arial Rounded MT Bold, sans-serif"';
+
 // ---------- a barraca ----------
 // api: { play, nome, portrait(id), speak(text), stopSpeaking(), served(stars), round(),
 //        first: id de quem a rádio chamou (vem primeiro), extra: [{ id, art }] visitas possíveis (desenho pronto em SVG),
-//        v5.20: festa (o cardápio de festa já abriu?), festaServed() (mais uma bebida de festa), barista() (o desenho do avental, se ganhou agora) }
+//        v5.20: festa (o cardápio de festa já abriu?), festaServed() (mais uma bebida de festa), barista() (o desenho do avental, se ganhou agora),
+//        v5.24: bank (state.barraca: { coins, own, deco, recipe }), saveBank(), allShop (modo dev: tudo comprado),
+//               noel (o Papai Noel vem nesta rodada?), noelServed() (true se o presente dele é novo) }
 export function runTeaStand(api) {
   const extra = (api.extra || []).filter((x) => GUESTS[x.id]);
+  // v5.24: moedinhas e lojinha (o progresso antigo começa com a carteira vazia e sem nada comprado)
+  const B = api.bank || {};
+  if (!Number.isFinite(B.coins)) B.coins = 0;
+  if (!Array.isArray(B.own)) B.own = [];
+  if (!B.deco || typeof B.deco !== 'object') B.deco = {};
+  const has = (id) => !!api.allShop || B.own.includes(id);
+  const avail = (X, id) => !!X[id] && (!X[id].shop || has(id)); // o que é da lojinha só aparece depois de comprado
+  const teaIds = () => Object.keys(TEAS).filter((id) => avail(TEAS, id));
+  const saveB = () => { if (api.saveBank) api.saveBank(); };
+  let earned = 0; // moedinhas desta rodada
+  let noelGift = false;
+  let recipeAt = -1; // quem da família pede a receita dela nesta rodada (posição na fila)
+  let back = 'menu'; // para onde a lojinha e a receita voltam ('menu' ou 'end')
   let mode = 'cha'; // 'cha' (chás da vó) ou 'festa' (cardápio de festa, v5.20)
   let queue = [];
   let visit = null;
@@ -208,11 +341,11 @@ export function runTeaStand(api) {
   const el = document.createElement('div');
   el.className = 'trip teastand';
   el.innerHTML = `<div class="te-stage ts-stage"><svg class="ts-svg" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet">${CLIP_DEFS}
-      <g class="ts-bunting"></g><g class="ts-guest"></g><g class="ts-order"></g>
-      ${r(0, 236, 300, 64, '#B07A48')}${r(0, 236, 300, 8, '#C99260')}${r(0, 244, 300, 3, '#000', 0, 'opacity=".08"')}
+      <g class="ts-toldo"></g><g class="ts-bunting"></g><g class="ts-guest"></g><g class="ts-order"></g>
+      <g class="ts-back"></g><g class="ts-counter"></g><g class="ts-deco"></g>
       <g class="ts-puddle"></g><g class="ts-cup" transform="translate(160 262)"></g><g class="ts-pour"></g><g class="ts-carry"></g><g class="ts-fx"></g></svg></div>
     <div class="te-side">
-      <h2><span class="ts-name">☕ Barraca de chá</span> <span class="ts-stars">⭐ 0</span></h2>
+      <h2><span class="ts-name">☕ Barraca de chá</span> <span class="ts-stars">⭐ 0</span> <span class="ts-coins">🪙 0</span></h2>
       <div class="gw-steps ts-queue"></div>
       <p class="te-tip ts-tip"></p>
       <div class="ts-fsteps"></div>
@@ -222,34 +355,53 @@ export function runTeaStand(api) {
       <div class="ts-lift"><button data-lift="1" aria-label="Segurar o lado esquerdo">✋</button>
         <div class="ts-level"><i></i><b></b></div><button data-lift="-1" aria-label="Segurar o lado direito">✋</button></div>
       <div class="te-btns"><button class="big-btn grey" data-x="out">🚪 Fechar</button><button class="big-btn grey ts-peek hidden" data-x="peek">👀 Espiar</button><button class="big-btn red ts-serve" data-x="serve">🫖 Encher!</button></div>
+      <div class="ts-shop">
+        <h2>🛍️ Lojinha <span class="ts-coins">🪙 0</span></h2>
+        <div class="te-tabs"><button data-stab="deco">🎪 Barraca</button><button data-stab="ing">🍵 Ingredientes</button></div>
+        <p class="te-tip ts-stip"></p>
+        <div class="te-items ts-sitems"></div>
+        <div class="te-btns"><button class="big-btn grey" data-x="sback">⬅️ Voltar</button></div>
+      </div>
+      <div class="ts-rec">
+        <h2>✨ Minha receita</h2>
+        <div class="te-tabs"><button data-rtab="cup">Copo</button><button data-rtab="base">Base</button><button data-rtab="cor">Cor</button><button data-rtab="tops">Coberturas</button><button data-rtab="nome">Nome</button></div>
+        <p class="te-tip ts-rtip"></p>
+        <div class="te-items ts-ritems"></div>
+        <div class="te-btns"><button class="big-btn grey" data-x="rback">⬅️ Voltar</button><button class="big-btn red" data-x="rsave">💾 Guardar</button></div>
+      </div>
     </div>
     <div class="trip-arrive ts-menu hidden"><div class="trip-arrive-card"><div class="ta-icon">☕</div><h2>Qual cardápio hoje?</h2>
       <div class="ts-menu-btns">
         <button class="ts-mbtn" data-menu="cha"><svg viewBox="-110 -104 220 112" aria-hidden="true"><g transform="translate(-62 0)">${cupSVG({ cup: 'xicara', tea: 'camomila', extras: [] }, false)}</g><g transform="translate(2 0)">${cupSVG({ cup: 'taca', tea: 'amora', extras: [] }, false)}</g><g transform="translate(68 0)">${cupSVG({ cup: 'copo', tea: 'mate', extras: ['gelo'] }, false)}</g></svg><b>☕ Chás da vó</b></button>
         <button class="ts-mbtn festa" data-menu="festa"><svg viewBox="-124 -146 248 152" aria-hidden="true"><g transform="translate(-92 0) scale(.85)">${canecaSVG({ kind: 'choco', spoons: 2, milk: 0.72, mix: 1, chant: 2, marsh: 2, canela: true }, { big: false })}</g><g transform="translate(-32 0) scale(.85)">${arcoSVG({ layers: [['camomila', 0.28], ['hortela', 0.56], ['amora', 0.84]].map(([t, lv]) => ({ tea: t, col: TEAS[t].col, lv, mix: 0 })) }, { big: false })}</g><g transform="translate(28 0) scale(.85)">${bolhaSVG({ kind: 'bolha', pearl: 'tapioca', scoops: 2, ice: 1, teaCol: TEAS.amora.col, teaLv: 0.45, milkLv: 0.85, shake: 1, lid: true, straw: 'rosa' }, { big: false })}</g><g transform="translate(90 0) scale(1.05)">${vitaCopoSVG({ fruits: { banana: 2, morango: 1, manga: 0 }, garnish: 'morango' })}</g></svg><b>🎉 Cardápio de festa</b></button>
-      </div></div></div>
+      </div>
+      <p class="ts-mmsg"></p>
+      <div class="ts-menu-row"><button class="ts-mini" data-x="shop">🛍️ Lojinha <b class="ts-coins">🪙 0</b></button><button class="ts-mini" data-x="recipe">✨ <span class="ts-rlabel">Inventar receita</span></button><button class="ts-mini" data-x="mclose">🚪 Fechar</button></div></div></div>
     <div class="trip-arrive ts-end hidden"><div class="trip-arrive-card"><div class="ta-icon">☕</div><h2 class="ts-title"></h2><p class="ts-res"></p><div class="ts-gift"></div>
-      <button class="big-btn red" data-x="bye">Fechar a barraca</button></div></div>`;
+      <div class="ts-end-btns"><button class="big-btn grey" data-x="eshop">🛍️ Lojinha</button><button class="big-btn red" data-x="bye">Fechar a barraca</button></div></div></div>`;
   document.getElementById('app').appendChild(el);
   const $ = (s) => el.querySelector(s);
   // só no ?debug: para os testes lerem o pedido e o que ela montou
-  if (window.__dbg) el.__peek = () => ({ order, make, phase, fi, memo: { ...memo }, P: P && { level: P.level, center: P.center, band: P.band, tilt: P.tilt, mix: P.mix, flow: P.flow, fast: P.fast, spill: P.spill } });
+  if (window.__dbg) el.__peek = () => ({ order, make, phase, fi, queue, recipeAt, earned, coins: B.coins, memo: { ...memo }, P: P && { level: P.level, center: P.center, band: P.band, tilt: P.tilt, mix: P.mix, flow: P.flow, fast: P.fast, spill: P.spill } });
 
-  // bandeirinhas "CHÁ" iguais às da barraca de verdade
-  (() => {
-    const BF = ['#F49AC1', '#7FC8A9', '#FFD166', '#F49AC1', '#7FC8A9', '#FFD166', '#F49AC1'];
-    let s = line('M0 8 Q150 44 300 8', '#B9A07A', 1.5);
-    for (let i = 0; i < 7; i++) {
-      const t = (i + 0.5) / 7;
-      const x = 300 * t;
-      const y = (1 - t) * (1 - t) * 8 + 2 * t * (1 - t) * 44 + t * t * 8;
-      s += p(`M${(x - 13).toFixed(1)} ${(y - 1).toFixed(1)} L${(x + 13).toFixed(1)} ${(y - 1).toFixed(1)} L${x.toFixed(1)} ${(y + 24).toFixed(1)} Z`, BF[i]);
-      if (i >= 2 && i <= 4) s += `<text x="${x.toFixed(1)}" y="${(y + 12).toFixed(1)}" font-size="11" font-weight="900" fill="#fff" text-anchor="middle" font-family="Fredoka, Arial Rounded MT Bold, sans-serif">${['C', 'H', 'Á'][i - 2]}</text>`;
-    }
-    $('.ts-bunting').innerHTML = s;
-  })();
+  // ---------- os enfeites da barraca (v5.24: bandeirinhas "CHÁ" e balcão de madeira, ou o que ela escolheu na lojinha) ----------
+  const decoOn = (slot) => { const id = B.deco[slot]; return id && SHOP_BY[id] && SHOP_BY[id].slot === slot && has(id) ? id : null; };
+  function renderDeco() {
+    const toldo = decoOn('toldo');
+    $('.ts-toldo').innerHTML = awningSVG(toldo);
+    $('.ts-bunting').innerHTML = buntingSVG(decoOn('band'), !!decoOn('pisca'), toldo ? 12 : 0);
+    $('.ts-counter').innerHTML = counterSVG(decoOn('balcao'));
+    // a xícara gigante fica atrás do balcão, como uma placa (não confunde com o copo que ela está montando)
+    $('.ts-back').innerHTML = decoOn('xicara') ? `<g transform="translate(50 274) scale(1.7)">${cupSVG({ cup: 'xicara', tea: 'amora', extras: [] }, false)}</g>` : '';
+    $('.ts-deco').innerHTML = (decoOn('vasos') ? vasosSVG() : '') + (decoOn('placa') ? placaSVG(api.nome()) : '') + (decoOn('sino') ? sinoSVG() : '');
+  }
+  renderDeco();
+  const showCoins = () => el.querySelectorAll('.ts-coins').forEach((x) => { x.textContent = `🪙 ${B.coins}`; });
+  showCoins();
 
   const guest = () => GUESTS[queue[qi]];
+  // o desenho das visitas (o Papai Noel vem do natal-art.js; as outras, do main.js)
+  const visitArt = (id) => (id === 'noel' ? `<g transform="translate(70 70)">${noelPortraitSVG()}</g>` : (extra.find((x) => x.id === id) || {}).art || '');
   const say = (t, speakIt = false) => { $('.ts-tip').textContent = t; if (speakIt && api.speak) api.speak(t.replace(/^[^:]+: /, '')); };
   const isFesta = () => order && order.kind !== 'cha';
   function setNext(label, enabled, fn) {
@@ -261,12 +413,12 @@ export function runTeaStand(api) {
 
   function face(mood) {
     const g = $('.ts-guest');
-    const set = (sel, on) => { const n = g.querySelector(sel); if (n) n.setAttribute('display', on ? 'inline' : 'none'); };
-    set('.sv-eo', mood === 'o');
-    set('.sv-eh', mood === 'h');
-    set('.sv-ec', false);
-    set('.sv-ms', mood !== 'h');
-    set('.sv-mo', mood === 'h');
+    const set = (sel, on) => g.querySelectorAll(sel).forEach((n) => n.setAttribute('display', on ? 'inline' : 'none'));
+    set('.sv-eo, .lc-eo', mood === 'o');
+    set('.sv-eh, .lc-eh', mood === 'h');
+    set('.sv-ec, .lc-ec', false);
+    set('.sv-ms, .lc-ms', mood !== 'h');
+    set('.sv-mo, .lc-mo', mood === 'h');
   }
 
   // ---------- o pedido (em desenhos) ----------
@@ -275,10 +427,20 @@ export function runTeaStand(api) {
     let s = `${r(128, 44, 164, 88, '#FFFFFF', 20, 'stroke="#E8DCCF" stroke-width="2"')}${TAIL('#FFFFFF')}`;
     if (order.kind === 'cha') {
       s += `<g transform="translate(160 118) scale(.62)">${cupSVG({ cup: order.cup, tea: null, extras: [] }, false)}</g>`;
-      const icons = [TEAS[order.tea].icon, ...EX_ORDER.filter((k) => order.extras.includes(k)).map((k) => EXTRAS[k].icon)];
-      icons.forEach((ic, i) => { s += `<text x="${200 + i * 30}" y="${100}" font-size="24" text-anchor="middle">${ic}</text>`; });
+      const icons = [{ t: TEAS[order.tea].icon }, ...EX_ORDER.filter((k) => order.extras.includes(k)).map((k) => (EXTRAS[k].art ? { a: EXTRAS[k].art } : { t: EXTRAS[k].icon }))];
+      const gap = icons.length > 3 ? 27 : 30;
+      icons.forEach((ic, i) => { const x = 198 + i * gap; s += ic.a ? ic.a(x, 92, 1.05) : `<text x="${x}" y="${100}" font-size="24" text-anchor="middle">${ic.t}</text>`; });
       if (!order.extras.length) s += `<text x="222" y="96" font-size="13" fill="#9A8A80" font-weight="700">sem nada</text>`;
       if (order.leva) s += `<text x="270" y="126" font-size="18" text-anchor="middle">🛎️</text>`;
+    } else if (order.kind === 'minha') {
+      // v5.24: a receita dela (o copo pronto e, do lado, a base, a cor mágica e as coberturas)
+      s += `<g transform="translate(160 122) scale(.56)">${cupSVG(minhaCup(order), false)}</g>`;
+      const cells = [(x, y) => `<text x="${x}" y="${y + 8}" font-size="21" text-anchor="middle">${baseIcon(order.base)}</text>`,
+        (x, y) => (order.magic ? `<g transform="translate(${x} ${y})">${magicSwatch(order.magic)}</g>` : `<text x="${x}" y="${y + 4}" font-size="10" text-anchor="middle" fill="#9A8A80" font-weight="700">sem cor</text>`),
+        ...order.tops.map((t) => (x, y) => topCell(t, x, y))];
+      if (!order.tops.length) cells.push((x, y) => `<text x="${x}" y="${y + 4}" font-size="10" text-anchor="middle" fill="#9A8A80" font-weight="700">sem nada</text>`);
+      cells.forEach((fn, i) => { s += fn([204, 240, 274][i % 3], i < 3 ? 76 : 110); });
+      if (order.leva) s += `<text x="286" y="52" font-size="17" text-anchor="middle">🛎️</text>`;
     } else {
       s += festaBubble(order, TEAS);
       if (order.leva) s += `<text x="286" y="52" font-size="17" text-anchor="middle">🛎️</text>`;
@@ -287,7 +449,7 @@ export function runTeaStand(api) {
   }
   function renderGuest() {
     const id = queue[qi];
-    const art = GUESTS[id].family ? `<g transform="translate(70 262) scale(.62)">${api.portrait(id)}</g>` : visit.art;
+    const art = GUESTS[id].family ? `<g transform="translate(70 262) scale(.62)">${api.portrait(id)}</g>` : visitArt(id);
     $('.ts-guest').innerHTML = `<g class="ts-in">${art}</g>`;
     face('o');
     drawBubble();
@@ -327,9 +489,9 @@ export function runTeaStand(api) {
   function renderItems() {
     el.querySelectorAll('.ts-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     let h = '';
-    if (tab === 'cup') h = Object.entries(CUPS).map(([id, cu]) => `<button class="te-it ${make.cup === id ? 'on' : ''}" data-cup="${id}">${cupIcon(id, make.tea)}<small>${cu.name}</small></button>`).join('');
-    else if (tab === 'tea') h = Object.entries(TEAS).map(([id, t]) => `<button class="te-it ${make.tea === id ? 'on' : ''}" data-tea="${id}"><span class="gw-emo">${t.icon}</span><small>${t.name}</small></button>`).join('');
-    else h = Object.entries(EXTRAS).map(([id, x]) => `<button class="te-it ${make.extras.includes(id) ? 'on' : ''}" data-ex="${id}"><span class="gw-emo">${x.icon}</span><small>${x.name}</small></button>`).join('');
+    if (tab === 'cup') h = Object.entries(CUPS).filter(([id]) => avail(CUPS, id)).map(([id, cu]) => `<button class="te-it ${make.cup === id ? 'on' : ''}" data-cup="${id}">${cupIcon(id, make.tea)}<small>${cu.name}</small></button>`).join('');
+    else if (tab === 'tea') h = Object.entries(TEAS).filter(([id]) => avail(TEAS, id)).map(([id, t]) => `<button class="te-it ${make.tea === id ? 'on' : ''}" data-tea="${id}"><span class="gw-emo">${t.icon}</span><small>${t.name}</small></button>`).join('');
+    else h = Object.entries(EXTRAS).filter(([id]) => avail(EXTRAS, id)).map(([id, x]) => `<button class="te-it ${make.extras.includes(id) ? 'on' : ''}" data-ex="${id}">${x.art ? sv(x.art(0, 0, 1.1)) : `<span class="gw-emo">${x.icon}</span>`}<small>${x.name}</small></button>`).join('');
     $('.ts-items').innerHTML = h;
     el.querySelectorAll('[data-cup]').forEach((b) => b.addEventListener('click', () => { if (busy) return; api.play('pop'); make.cup = b.dataset.cup; renderCup(); tab = 'tea'; renderItems(); }));
     el.querySelectorAll('[data-tea]').forEach((b) => b.addEventListener('click', () => {
@@ -358,8 +520,13 @@ export function runTeaStand(api) {
     queue = shuffle(Object.keys(GUESTS).filter((id) => GUESTS[id].family));
     if (api.first && queue.includes(api.first)) queue.unshift(...queue.splice(queue.indexOf(api.first), 1));
     const pool = extra.filter((x) => mode === 'festa' || GUESTS[x.id].orders.length);
-    visit = pool.length ? pickOne(pool) : null;
+    // v5.24: de 20 a 24/12 o Papai Noel vem no lugar da visita (até ser servido naquele dia)
+    visit = api.noel ? { id: 'noel' } : pool.length ? pickOne(pool) : null;
     if (visit) queue.push(visit.id);
+    if (window.__dbg && window.__dbg.teaQueue) queue = window.__dbg.teaQueue.filter((id) => GUESTS[id]); // só no ?debug: a fila do teste
+    // v5.24: às vezes alguém da família pede a receita dela (nunca o primeiro da fila)
+    recipeAt = validRecipe(B.recipe) && Math.random() < 0.6 ? 1 + Math.floor(Math.random() * 3) : -1;
+    if (window.__dbg && window.__dbg.teaRecipeAt != null) recipeAt = window.__dbg.teaRecipeAt;
     $('.ts-queue').innerHTML = queue.map((id, i) => `<i data-q="${i}"></i>`).join('');
     $('.ts-name').textContent = mode === 'festa' ? '🎉 Cardápio de festa' : '☕ Barraca de chá';
     el.classList.toggle('ts-mode-festa', mode === 'festa');
@@ -371,13 +538,17 @@ export function runTeaStand(api) {
     if (qi >= queue.length) { finish(); return; }
     gen += 1;
     const G = guest();
-    const fo = mode === 'festa' ? festaOrder(queue[qi]) : null;
+    const gid = queue[qi];
+    let fo = null;
+    if (qi === recipeAt && validRecipe(B.recipe)) fo = recipeOrder();
+    else if (mode === 'festa' || !G.orders.length) fo = festaOrder(gid, teaIds()); // o Papai Noel pede chocolate quente nos dois cardápios
     order = fo || { kind: 'cha', ...pickOne(G.orders) };
+    if (order.kind === 'cha') spice(order, gid);
     if (order.kind === 'bolha') order.teaCol = TEAS[order.tea].col;
-    // às vezes o cliente pede para levar até ele (nunca o primeiro da rodada, no máximo 2 por rodada)
-    order.leva = !!G.leva && qi > 0 && levas < 2 && Math.random() < 0.4;
-    if (order.leva) levas += 1;
-    make = order.kind === 'cha' ? { kind: 'cha', cup: null, tea: null, extras: [] } : emptyMake(order);
+    // às vezes o cliente pede para levar até ele (nunca o primeiro da rodada, no máximo 2 por rodada); o Papai Noel sempre leva
+    order.leva = !!G.always || (!!G.leva && qi > 0 && levas < 2 && Math.random() < 0.4);
+    if (order.leva && !G.always) levas += 1;
+    make = order.kind === 'cha' ? { kind: 'cha', cup: null, tea: null, extras: [] } : order.kind === 'minha' ? { kind: 'minha', cup: null, base: null, magic: undefined, tops: [], level: 0 } : emptyMake(order);
     tab = 'cup';
     fi = 0;
     F = {};
@@ -401,14 +572,33 @@ export function runTeaStand(api) {
       phase = 'step';
       fRender();
     }
-    const said = order.kind === 'cha' ? orderText(order) : festaText(order, TEAS);
-    say(`${G.name}: ${pickOne((order.kind !== 'cha' && G.hiF) || G.hi)}${said.replace(/^u/, 'U')}, por favor!${order.leva ? ` ${G.leva}` : ''}`, true);
+    const said = order.kind === 'cha' ? orderText(order) : order.kind === 'minha' ? `Eu quero a receita da ${api.nome()}: ${recipeArt(order.name)} ${recipeName(order.name, api.nome())}` : festaText(order, TEAS);
+    // chá novo da lojinha no pedido: sem as falas que dizem o chá de sempre ("One mint tea", "Chá de amora pra Amora")
+    const his = (order.kind !== 'cha' && G.hiF) || G.hi;
+    const hiOk = order.newTea ? his.filter((h) => !/mint tea|chá de/i.test(h)) : his;
+    say(`${G.name}: ${pickOne(hiOk.length ? hiOk : his)}${said.replace(/^u/, 'U')}, por favor!${order.leva ? ` ${G.leva}` : ''}`, true);
     api.play('ring');
     if (memo.on) { const g0 = gen; memo.t = setTimeout(() => { if (g0 === gen) flipCard(); }, 6500); }
   }
 
+  // v5.24: o que ela comprou na lojinha aparece nos pedidos de chá (gato não ganha doce)
+  function spice(o, gid) {
+    const newTeas = Object.keys(TEAS).filter((id) => TEAS[id].shop && has(id));
+    if (newTeas.length && Math.random() < 0.35) { o.tea = pickOne(newTeas); o.newTea = true; }
+    const newCups = Object.keys(CUPS).filter((id) => CUPS[id].shop && has(id));
+    if (newCups.length && Math.random() < 0.3) o.cup = pickOne(newCups);
+    const sweets = Object.keys(EXTRAS).filter((id) => EXTRAS[id].shop && has(id));
+    if (sweets.length && !CATS_IDS.includes(gid) && Math.random() < 0.3) o.extras = [...o.extras, pickOne(sweets)];
+  }
+  // a receita dela como pedido (se algo da lojinha não está mais liberado, troca pelo básico)
+  function recipeOrder() {
+    const rc = B.recipe;
+    return { kind: 'minha', cup: avail(CUPS, rc.cup) ? rc.cup : 'xicara', base: rc.base === 'leite' || rc.base === 'choco' || avail(TEAS, rc.base) ? rc.base : 'leite',
+      magic: rc.magic && MAGIC[rc.magic] ? rc.magic : null, tops: rc.tops.filter((t) => TOPS[t] && (!TOPS[t].shop || has(t))).slice(0, 3), name: rc.name };
+  }
+
   // ---------- encher sem derramar (o bule ou a jarra de leite) ----------
-  const POUR = { taca: 0.42, xicara: 0.34, copo: 0.26 }; // quanto sobe por segundo (a taça enche rápido, o copo alto devagar)
+  const POUR = { taca: 0.42, xicara: 0.34, copo: 0.26, rena: 0.34, estrela: 0.3 }; // quanto sobe por segundo (a taça enche rápido, o copo alto devagar)
   const gy = (v) => 250 - 110 * v; // o medidor do lado do copo
   // o: { col, from, center, rate, pot: 'bule' | 'jarra' | 'liqui' (bater: sem bule, o liquidificador treme), draw(lv, P), done({ level, inBand, spill, mix }), tip,
   //      ctl: 'tilt' (v5.21: arrastar para inclinar o bule; rápido demais mistura com a camada de baixo), under: [{ from, to, col }] (camadas no medidor),
@@ -562,7 +752,8 @@ export function runTeaStand(api) {
   }
 
   // ---------- cardápio de festa: o passo a passo (v5.20) ----------
-  const drawMake = (opts = {}) => { $('.ts-cup').innerHTML = `<g transform="scale(${scaleOf(make.cup)})">${drinkSVG(make, opts)}</g>`; };
+  const drawArt = (m, opts = {}) => (m.kind === 'minha' ? cupSVG(minhaCup(m), opts.big !== false) : drinkSVG(m, opts));
+  const drawMake = (opts = {}) => { $('.ts-cup').innerHTML = `<g transform="scale(${scaleOf(make.cup)})">${drawArt(make, opts)}</g>`; };
   const items = (h) => { $('.ts-items').innerHTML = h; };
   const on = (sel, ev, fn) => el.querySelectorAll(sel).forEach((b) => b.addEventListener(ev, (x) => { if (!busy && phase === 'step') fn(b, x); }));
   const btn = (f, icon, label, extra2 = '', cls = '') => `<button class="te-it ${cls}" data-f="${f}">${icon.startsWith('<') ? icon : `<span class="gw-emo">${icon}</span>`}<small>${label}</small>${extra2}</button>`;
@@ -574,10 +765,10 @@ export function runTeaStand(api) {
   const strawIco = (id) => ico(`<g transform="rotate(14)">${r(-4, -15, 8, 30, STRAWS[id].col, 3)}${line('M-1.5 -12 L-1.5 12', '#FFFFFF', 1.6, 'opacity=".5"')}</g>`, '-16 -16 32 32');
 
   function chips() {
-    $('.ts-fsteps').innerHTML = DRINK_STEPS[order.kind].map((x, i) => `<i class="${i < fi ? 'ok' : i === fi ? 'now' : ''}"><span>${x.icon}</span>${x.name}</i>`).join('');
+    $('.ts-fsteps').innerHTML = STEPS[order.kind].map((x, i) => `<i class="${i < fi ? 'ok' : i === fi ? 'now' : ''}"><span>${x.icon}</span>${x.name}</i>`).join('');
   }
   function fRender() {
-    const steps = DRINK_STEPS[order.kind];
+    const steps = STEPS[order.kind];
     chips();
     const id = steps[fi].id;
     if (id !== 'leite' && !(id === 'cha' && phase === 'pour')) drawMake({ spoon: id === 'mexer' });
@@ -680,7 +871,7 @@ export function runTeaStand(api) {
       },
       cha() {
         if (phase === 'pour') return;
-        items(Object.entries(TEAS).map(([id, t]) => `<button class="te-it" data-tea2="${id}"><span class="gw-emo">${t.icon}</span><small>${t.name}</small></button>`).join(''));
+        items(Object.entries(TEAS).filter(([id]) => avail(TEAS, id)).map(([id, t]) => `<button class="te-it" data-tea2="${id}"><span class="gw-emo">${t.icon}</span><small>${t.name}</small></button>`).join(''));
         on('[data-tea2]', 'click', (b) => {
           make.tea = b.dataset.tea2;
           make.teaCol = TEAS[make.tea].col;
@@ -720,7 +911,7 @@ export function runTeaStand(api) {
       const TIPS = ['Primeiro a cor de baixo! 🐢', 'Agora a do meio, devagarinho... 🐢', 'E a de cima! Devagarinho... 🐢'];
       const layer = (i) => () => {
         if (phase === 'pour') return;
-        items(Object.entries(TEAS).map(([id, t]) => `<button class="te-it" data-tea3="${id}"><span class="gw-emo">${t.icon}</span><small>${t.name}</small></button>`).join(''));
+        items(Object.entries(TEAS).filter(([id]) => avail(TEAS, id)).map(([id, t]) => `<button class="te-it" data-tea3="${id}"><span class="gw-emo">${t.icon}</span><small>${t.name}</small></button>`).join(''));
         on('[data-tea3]', 'click', (b) => {
           const id = b.dataset.tea3;
           const col = TEAS[id].col;
@@ -738,7 +929,7 @@ export function runTeaStand(api) {
               F.layers = [...(F.layers || []), res];
               if (i < 2 && res.level < 0.95) { goStep(i + 1, i === 0 ? 'Qual é a cor do meio? 🌈' : 'E a cor de cima? 🌈'); return; }
               // pronto (ou o copo encheu antes da hora): vai servir
-              fi = DRINK_STEPS.arco.length;
+              fi = STEPS.arco.length;
               chips();
               items('');
               phase = 'step';
@@ -789,7 +980,54 @@ export function runTeaStand(api) {
         setNext('✅ Pronto!', !!make.garnish, festaDone);
       },
     },
+    // v5.24: a receita dela. Copo, a base (enchendo até a faixa dourada), a cor mágica e as coberturas
+    minha: {
+      copo() {
+        items(Object.keys(CUPS).filter((id) => avail(CUPS, id)).map((id) => `<button class="te-it ${make.cup === id ? 'on' : ''}" data-mcup="${id}">${cupIcon(id)}<small>${CUPS[id].name}</small></button>`).join(''));
+        on('[data-mcup]', 'click', (b) => { make.cup = b.dataset.mcup; api.play('pop'); fRender(); });
+        setNext('Próximo ➡️', !!make.cup, () => goStep(1, 'Qual é a base? 🫖'));
+      },
+      base() {
+        if (phase === 'pour') return;
+        items(baseButtons(make.base));
+        on('[data-mbase]', 'click', (b) => {
+          make.base = b.dataset.mbase;
+          const tea = !!TEAS[make.base];
+          api.play('bubble');
+          pourStart({ col: BASE_COL(make.base), from: 0, center: BAND, rate: POUR[make.cup] || 0.3, pot: tea ? 'bule' : 'jarra',
+            tip: tea ? 'Encha até a faixa dourada! 🫖' : `Segure a jarra de ${make.base === 'choco' ? 'chocolate' : 'leite'} e solte na faixa dourada! ✨`,
+            draw: (lv) => cupSVG({ ...minhaCup(make), extras: [], magic: null }, true, lv),
+            done: (res) => { make.level = res.level; F.base = res; goStep(2, 'Agora a cor mágica! ✨ Uma pitadinha de pó mágico.'); } });
+        });
+        setNext('Próximo ➡️', false, null);
+      },
+      cor() {
+        items(magicButtons(make.magic));
+        on('[data-mag]', 'click', (b) => { make.magic = b.dataset.mag || null; api.play('sparkle'); fRender(); });
+        setNext('Próximo ➡️', make.magic !== undefined, () => goStep(3, 'E as coberturas! 🍦'));
+      },
+      tops() {
+        items(topButtons(make.tops) + btn('reset', '↩️', 'Recomeçar'));
+        on('[data-top]', 'click', (b) => { if (toggleTop(make.tops, b.dataset.top)) fRender(); });
+        on('[data-f="reset"]', 'click', () => { make.tops = []; api.play('tap'); fRender(); });
+        setNext('✅ Pronto!', true, festaDone);
+      },
+    },
   };
+  // os botões da receita (usados no passo a passo e na hora de inventar)
+  const baseButtons = (sel, key = 'mbase') => ['leite', 'choco', ...teaIds()].map((b) => `<button class="te-it ${sel === b ? 'on' : ''}" data-${key}="${b}"><span class="gw-emo">${baseIcon(b)}</span><small>${baseName(b)}</small></button>`).join('');
+  const magicButtons = (sel) => `<button class="te-it ${sel === null ? 'on' : ''}" data-mag=""><span class="gw-emo">🚫</span><small>Sem cor</small></button>`
+    + Object.entries(MAGIC).map(([id, m]) => `<button class="te-it ${sel === id ? 'on' : ''}" data-mag="${id}">${sv(magicSwatch(id))}<small>${m.name}</small></button>`).join('');
+  const topButtons = (sel) => TOP_IDS.filter((id) => !TOPS[id].shop || has(id)).map((id) => `<button class="te-it ${sel.includes(id) ? 'on' : ''}" data-top="${id}">${topIcon(id)}<small>${TOPS[id].name}</small></button>`).join('');
+  // liga e desliga uma cobertura (no máximo 3)
+  function toggleTop(list, id) {
+    const i = list.indexOf(id);
+    if (i >= 0) { list.splice(i, 1); api.play('tap'); return true; }
+    if (list.length >= 3) { api.play('nope'); say('No máximo 3 coberturas! 😊'); return false; }
+    list.push(id);
+    api.play('pop');
+    return true;
+  }
 
   // ---------- chacoalhar: o celular de verdade ou o dedo arrastando o copo ----------
   function addShake(v) {
@@ -858,13 +1096,14 @@ export function runTeaStand(api) {
     phase = 'done';
     stopShake();
     clearInterval(chantT);
-    const hits = festaHits(order, make);
-    const spill = [F.milk, F.tea, ...(F.layers || [])].reduce((s0, x) => s0 + ((x && x.spill) || 0), 0);
+    const hits = order.kind === 'minha' ? minhaHits(order, make) : festaHits(order, make);
+    const spill = [F.milk, F.tea, F.base, ...(F.layers || [])].reduce((s0, x) => s0 + ((x && x.spill) || 0), 0);
     const foam = (F.blend && F.blend.spill) || 0; // vitamina: bateu demais
     let capricho;
     if (order.kind === 'choco') capricho = !!(F.milk && F.milk.inBand && spill < 0.02 && make.mix >= 1);
     else if (order.kind === 'bolha') capricho = !!(F.tea && F.milk && F.tea.inBand && F.milk.inBand && spill < 0.02 && make.shake >= 1);
     else if (order.kind === 'arco') capricho = !!(F.layers && F.layers.length === 3 && F.layers.every((x) => x.inBand && (x.mix || 0) < 0.25) && spill < 0.02);
+    else if (order.kind === 'minha') capricho = !!(F.base && F.base.inBand && spill < 0.02);
     else capricho = !!(F.milk && F.blend && F.milk.inBand && F.blend.inBand && spill + foam < 0.02);
     const bonus = { hits, pour: capricho, spilled: spill >= 0.02, foamy: foam >= 0.02 };
     drawMake();
@@ -880,6 +1119,7 @@ export function runTeaStand(api) {
     if (make.kind === 'bolha') return mixCol(make.teaCol || '#C2813E', MILK, 0.45);
     if (make.kind === 'arco') return make.layers.length ? make.layers[make.layers.length - 1].col : MILK;
     if (make.kind === 'vita') return vitaCol(make.fruits);
+    if (make.kind === 'minha') return make.base ? minhaCol(make) : MILK;
     return TEAS[make.tea].col;
   };
   const screenAngle = () => {
@@ -924,7 +1164,7 @@ export function runTeaStand(api) {
     $('.ts-order').setAttribute('display', 'none');
     $('.ts-cup').setAttribute('display', 'none');
     $('.ts-puddle').innerHTML = '';
-    const cup = make.kind === 'cha' ? cupSVG(make, false, make.level) : drinkSVG(make, { big: false });
+    const cup = make.kind === 'cha' ? cupSVG(make, false, make.level) : drawArt(make, { big: false });
     $('.ts-carry').innerHTML = `<g class="ts-tray"><g transform="translate(0 0)">${traySVG()}</g><g transform="scale(.95)">${cup}</g></g><g class="ts-drops"></g>`;
     window.addEventListener('devicemotion', onMotion);
     askMotion();
@@ -1006,7 +1246,15 @@ export function runTeaStand(api) {
       hits = (make.cup === order.cup ? 1 : 0) + (make.tea === order.tea ? 1 : 0) + (sameEx ? 1 : 0);
     }
     const memoStar = memo.on && !memo.peeked && hits === 3;
-    const got = Math.max(1, hits) + (bonus.pour && (!bonus.carried || bonus.carry) ? 1 : 0) + (memoStar ? 1 : 0);
+    const caprOK = !!bonus.pour && (!bonus.carried || bonus.carry);
+    const got = Math.max(1, hits) + (caprOK ? 1 : 0) + (memoStar ? 1 : 0);
+    // v5.24: paga em moedinhas de chocolate (a base, mais uma pelo capricho e mais uma pelo pedido de cabeça; o Papai Noel deixa gorjeta)
+    const coins = (order.kind === 'cha' ? PAY.cha : PAY.festa) + (caprOK ? 1 : 0) + (memoStar ? 1 : 0) + (G.tip || 0);
+    B.coins += coins;
+    earned += coins;
+    saveB();
+    showCoins();
+    if (queue[qi] === 'noel' && api.noelServed && api.noelServed()) noelGift = true;
     memoOff();
     busy = true;
     $('.ts-serve').disabled = true; // o cliente está agradecendo (o próximo cliente liga de novo)
@@ -1018,17 +1266,21 @@ export function runTeaStand(api) {
     face('h');
     // mostra o pedido de novo, para ela comparar
     if (!bonus.carried) drawBubble();
-    const yum = (isFesta() && G.yumF) || G.yum;
+    const rname = order.kind === 'minha' ? recipeName(order.name, api.nome()) : '';
+    const yum = order.kind === 'minha' ? [`Hmm! ${recipeArt(order.name).toUpperCase()} ${rname} é a minha bebida favorita agora! 💖`, 'Que receita mais criativa! Quero de novo amanhã! ✨'] : (isFesta() && G.yumF) || G.yum;
     const line1 = hits === 3 ? pickOne(yum) : hits === 2 ? 'Hmm, ficou bem parecido com o que eu pedi! 😄' : 'Hmm, não era bem esse... mas ficou gostoso! 😄';
     const capr = { choco: 'Mexido no capricho! ✨', bolha: 'Chacoalhado no capricho! ✨', arco: 'Camadas certinhas, sem misturar! 🌈', vita: 'Batida no ponto! ✨' }[order.kind] || 'Na medida certinha! ✨';
     const notes = [bonus.pour ? capr : bonus.spilled ? 'Derramou um pouquinho, mas tudo bem!' : bonus.foamy ? 'Espumou um pouquinho, mas tudo bem! 🫧' : '',
       bonus.carried ? (bonus.carry ? 'Que entrega caprichada! 🛎️' : 'Pingou um pouquinho no caminho, mas chegou! 😄') : '',
-      memoStar ? 'E você lembrou de tudo de cabeça! 🧠' : ''].filter(Boolean).join(' ');
-    say(`${G.name}: ${line1}${notes ? ` ${notes}` : ''} ${G.thanks}, ${api.nome()}!`, true);
+      memoStar ? 'E você lembrou de tudo de cabeça! 🧠' : '',
+      queue[qi] === 'noel' && noelGift ? 'Deixei um presente para a sua árvore de Natal! 🎁' : ''].filter(Boolean).join(' ');
+    say(`${G.name}: ${line1}${notes ? ` ${notes}` : ''} ${G.thanks}, ${api.nome()}!${G.pays ? ` ${G.pays}` : ''}`, true);
     const st = '⭐'.repeat(got);
     const fx = bonus.carried ? 235 : 70;
     $('.ts-fx').innerHTML = `<text class="ts-pop" x="${fx}" y="40" font-size="${got >= 5 ? 18 : got > 3 ? 22 : 26}" text-anchor="middle">${st}</text>` +
-      ['💖', '✨', '💖'].map((ch, i) => `<text class="ts-pop" x="${fx + (i - 1) * 34}" y="${150 - (i % 2) * 16}" font-size="22" text-anchor="middle" style="animation-delay:${0.15 + i * 0.08}s">${ch}</text>`).join('');
+      ['💖', '✨', '💖'].map((ch, i) => `<text class="ts-pop" x="${fx + (i - 1) * 34}" y="${150 - (i % 2) * 16}" font-size="22" text-anchor="middle" style="animation-delay:${0.15 + i * 0.08}s">${ch}</text>`).join('') +
+      `<text class="ts-pop ts-coinpop" x="${fx}" y="190" font-size="20" font-weight="900" text-anchor="middle" style="animation-delay:.5s">+${coins} 🪙</text>`;
+    setTimeout(() => api.play('coin'), 1000);
     if (!bonus.carried) $('.ts-cup').classList.add('ts-go');
     $('.ts-stars').textContent = `⭐ ${stars}`;
     setTimeout(() => api.play('nham'), 600);
@@ -1050,11 +1302,16 @@ export function runTeaStand(api) {
     if (all) api.round();
     api.play(all ? 'reward' : 'pop');
     $('.ts-title').textContent = all ? (mode === 'festa' ? 'Festa para a família toda! 🎉✨' : 'Chá para a família toda! ☕✨') : 'Barraca fechada!';
-    $('.ts-res').textContent = served ? `Você serviu ${served} ${served === 1 ? 'bebida' : 'bebidas'} e ganhou ${stars} ${stars === 1 ? 'estrelinha' : 'estrelinhas'}! ⭐ ${all ? 'Todo mundo amou! 💖' : 'Volte quando quiser abrir de novo! 😊'}` : 'Volte quando quiser abrir de novo! 😊';
-    // o avental de barista (10 bebidas de festa)
+    const coinTxt = earned ? ` E ${earned} ${earned === 1 ? 'moedinha' : 'moedinhas'} de chocolate! 🪙` : '';
+    $('.ts-res').textContent = served ? `Você serviu ${served} ${served === 1 ? 'bebida' : 'bebidas'} e ganhou ${stars} ${stars === 1 ? 'estrelinha' : 'estrelinhas'}! ⭐${coinTxt} ${all ? 'Todo mundo amou! 💖' : 'Volte quando quiser abrir de novo! 😊'}` : 'Volte quando quiser abrir de novo! 😊';
+    // o avental de barista (10 bebidas de festa) e, v5.24, a caneca que o Papai Noel deixou para a árvore
     const gift = mode === 'festa' && api.barista ? api.barista() : null;
-    $('.ts-gift').innerHTML = gift ? `${gift}<b>🎁 Avental de barista!</b><small>Ele está no guarda-roupa.</small>` : '';
-    if (gift) setTimeout(() => api.play('gift'), 500);
+    const gifts = [];
+    if (gift) gifts.push(`<div class="ts-gi">${gift}<b>🎁 Avental de barista!</b><small>Ele está no guarda-roupa.</small></div>`);
+    if (noelGift) gifts.push(`<div class="ts-gi"><svg class="ts-giftorn" viewBox="-20 -21 40 40" aria-hidden="true">${noelMugOrnSVG(0, 0)}</svg><b>🎅 Presente do Papai Noel!</b><small>Uma caneca para enfeitar a árvore.</small></div>`);
+    noelGift = false;
+    $('.ts-gift').innerHTML = gifts.join('');
+    if (gifts.length) setTimeout(() => api.play('gift'), 500);
     $('.ts-end').classList.remove('hidden');
   }
 
@@ -1070,10 +1327,187 @@ export function runTeaStand(api) {
     if (api.stopSpeaking) api.stopSpeaking();
     el.classList.add('bye');
     setTimeout(() => el.remove(), 380);
-    if (resolveFn) resolveFn({ served, stars, all: served >= queue.length });
+    if (resolveFn) resolveFn({ served, stars, all: served >= queue.length, coins: earned });
+  }
+
+  // ---------- menu do começo (v5.24: com a lojinha e a receita) ----------
+  function showMenu(msg = '') {
+    phase = 'menu';
+    $('[data-menu="festa"]').classList.toggle('hidden', !api.festa);
+    $('.ts-rlabel').textContent = validRecipe(B.recipe) ? 'Minha receita' : 'Inventar receita';
+    $('.ts-mmsg').textContent = msg;
+    showCoins();
+    $('.ts-menu').classList.remove('hidden');
+  }
+  // a lojinha e a receita usam o painel do lado; a barraca mostra os enfeites e a bebida
+  function sidePanel(cls, from) {
+    back = from;
+    el.classList.add(cls);
+    $('.ts-menu').classList.add('hidden');
+    $('.ts-end').classList.add('hidden');
+    $('.ts-guest').setAttribute('display', 'none');
+    $('.ts-order').innerHTML = '';
+    $('.ts-cup').innerHTML = '';
+    $('.ts-cup').setAttribute('transform', 'translate(160 262)');
+    api.play('page');
+  }
+  function leaveSide(msg = '') {
+    el.classList.remove('ts-shopping', 'ts-recipe');
+    $('.ts-guest').removeAttribute('display');
+    $('.ts-order').innerHTML = '';
+    $('.ts-cup').innerHTML = '';
+    api.play('tap');
+    if (back === 'end') { phase = 'end'; $('.ts-end').classList.remove('hidden'); } else showMenu(msg);
+  }
+
+  // ---------- lojinha (v5.24) ----------
+  let stab = 'deco';
+  const shopSay = (t) => { $('.ts-stip').textContent = t; };
+  const shopIcon = (it) => {
+    if (it.slot === 'xicara') return cupIcon('xicara', 'amora');
+    if (it.tab === 'deco') return decoIcon(it.id, api.nome());
+    if (it.kind === 'tea') return `<span class="gw-emo">${TEAS[it.id].icon}</span>`;
+    if (it.kind === 'extra') return sv(EXTRAS[it.id].art(0, 0, 1.1));
+    return cupIcon(it.id);
+  };
+  // um ingrediente na bancada, para ela ver como fica
+  const preview = (it) => (it.kind === 'cup' ? { cup: it.id, tea: 'camomila', extras: [] } : it.kind === 'tea' ? { cup: TEAS[it.id].hot ? 'xicara' : 'copo', tea: it.id, extras: TEAS[it.id].hot ? [] : ['gelo'] } : { cup: 'xicara', tea: 'camomila', extras: [it.id] });
+  function openShop(from) {
+    phase = 'shop';
+    sidePanel('ts-shopping', from);
+    shopSay(B.coins ? 'Toque para comprar! Os enfeites aparecem na barraca. 🎪' : 'Sirva a família para ganhar moedinhas de chocolate! 🪙');
+    renderShop();
+  }
+  function renderShop() {
+    el.querySelectorAll('[data-stab]').forEach((b) => b.classList.toggle('on', b.dataset.stab === stab));
+    $('.ts-sitems').innerHTML = SHOP.filter((it) => it.tab === stab).map((it) => {
+      const own = has(it.id);
+      const using = !!it.slot && decoOn(it.slot) === it.id;
+      const tag = own ? (it.slot ? (using ? '✅ Usando' : 'Usar') : '✅ Já tem') : `🪙 ${it.price}`;
+      return `<button class="te-it ts-sit ${using ? 'on' : ''} ${own ? 'own' : B.coins < it.price ? 'poor' : ''}" data-buy="${it.id}">${shopIcon(it)}<small>${it.name}</small><em>${tag}</em></button>`;
+    }).join('');
+    el.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => buy(b.dataset.buy)));
+    showCoins();
+  }
+  function buy(id) {
+    const it = SHOP_BY[id];
+    if (!it || phase !== 'shop') return;
+    if (!has(id)) {
+      if (B.coins < it.price) { api.play('nope'); shopSay(`Faltam ${it.price - B.coins} moedinhas! Sirva mais clientes para ganhar. ☕🪙`); return; }
+      B.coins -= it.price;
+      B.own.push(id);
+      if (it.slot) B.deco[it.slot] = id;
+      saveB();
+      api.play('coin');
+      setTimeout(() => api.play('sparkle'), 250);
+      shopSay(it.slot ? `Comprou: ${it.name}! 🎉 Olha como ficou a barraca!` : `Comprou: ${it.name}! 🎉 Agora a família pode pedir!`);
+      $('.ts-fx').innerHTML = `<text class="ts-pop" x="150" y="150" font-size="30" text-anchor="middle">🎉</text>`;
+    } else if (it.slot) {
+      if (B.deco[it.slot] === id) delete B.deco[it.slot];
+      else B.deco[it.slot] = id;
+      saveB();
+      api.play('pop');
+      shopSay(B.deco[it.slot] ? `${it.name} na barraca! ✨` : `Guardou: ${it.name}.`);
+    } else {
+      api.play('tap');
+      shopSay(`Você já tem: ${it.name}! 😊`);
+    }
+    $('.ts-cup').innerHTML = it.tab === 'ing' ? `<g transform="scale(1.35)">${cupSVG(preview(it))}</g>` : '';
+    renderDeco();
+    renderShop();
+  }
+
+  // ---------- inventar a receita (v5.24) ----------
+  let R = null;
+  let rtab = 'cup';
+  const RTIPS = { cup: 'Escolha o copo da sua receita! 🥤', base: 'Qual é a base? 🫖', cor: 'Uma pitadinha de pó mágico muda a cor! ✨', tops: 'Escolha até 3 coberturas! 🍦', nome: 'Toque nas palavras para trocar o nome! 🎲' };
+  function openRecipe() {
+    phase = 'recipe';
+    sidePanel('ts-recipe', 'menu');
+    const old = validRecipe(B.recipe) ? B.recipe : null;
+    R = old ? { cup: avail(CUPS, old.cup) ? old.cup : 'xicara', base: old.base === 'leite' || old.base === 'choco' || avail(TEAS, old.base) ? old.base : 'leite', magic: old.magic || null,
+      tops: old.tops.filter((t) => TOPS[t] && (!TOPS[t].shop || has(t))).slice(0, 3), name: old.name.slice(0, 3) }
+      : { cup: 'xicara', base: 'leite', magic: 'rosa', tops: ['chant'], name: ['cha', 'magico', 'eu'] };
+    rtab = 'cup';
+    renderRecipe();
+  }
+  function renderRecipe() {
+    el.querySelectorAll('[data-rtab]').forEach((b) => b.classList.toggle('on', b.dataset.rtab === rtab));
+    $('.ts-rtip').textContent = RTIPS[rtab];
+    $('.ts-cup').innerHTML = `<g transform="scale(${scaleOf(R.cup)})">${cupSVG(minhaCup(R), true)}</g>`;
+    const nm = recipeName(R.name, api.nome());
+    const fs = Math.min(17, 236 / (nm.length * 0.56));
+    $('.ts-order').innerHTML = r(24, 36, 252, 52, '#FFFFFF', 22, 'stroke="#F49AC1" stroke-width="2.4"')
+      + `<text x="150" y="55" font-size="11" font-weight="700" fill="#B07A9A" text-anchor="middle" ${FONT}>✨ a receita da ${esc(api.nome())} ✨</text>`
+      + `<text x="150" y="77" font-size="${fs.toFixed(1)}" font-weight="900" fill="#D9263D" text-anchor="middle" ${FONT}>${esc(nm)}</text>`;
+    let h = '';
+    if (rtab === 'cup') h = Object.keys(CUPS).filter((id) => avail(CUPS, id)).map((id) => `<button class="te-it ${R.cup === id ? 'on' : ''}" data-rcup="${id}">${cupIcon(id)}<small>${CUPS[id].name}</small></button>`).join('');
+    else if (rtab === 'base') h = baseButtons(R.base, 'rbase');
+    else if (rtab === 'cor') h = magicButtons(R.magic);
+    else if (rtab === 'tops') h = topButtons(R.tops);
+    else {
+      const g = NAME1.find((x) => x.id === R.name[0]) || NAME1[0];
+      const w2 = NAME2.find((x) => x.id === R.name[1]) || NAME2[0];
+      const w3 = NAME3.find((x) => x.id === R.name[2]) || NAME3[0];
+      h = `<div class="ts-names"><button class="ts-nm" data-nm="0">${g.w}</button><button class="ts-nm" data-nm="1">${w2[g.g]}</button>`
+        + `<button class="ts-nm" data-nm="2">${esc(typeof w3.w === 'function' ? w3.w(api.nome()) : w3.w)}</button><button class="ts-nm dice" data-nm="r" aria-label="Sortear">🎲</button></div>`;
+    }
+    $('.ts-ritems').innerHTML = h;
+    const onR = (sel, fn) => el.querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => { if (phase === 'recipe') fn(b); }));
+    onR('[data-rcup]', (b) => { R.cup = b.dataset.rcup; api.play('pop'); renderRecipe(); });
+    onR('[data-rbase]', (b) => { R.base = b.dataset.rbase; api.play('bubble'); renderRecipe(); });
+    onR('[data-mag]', (b) => { R.magic = b.dataset.mag || null; api.play('sparkle'); renderRecipe(); });
+    onR('[data-top]', (b) => { if (toggleTopR(b.dataset.top)) renderRecipe(); });
+    onR('[data-nm]', (b) => {
+      const LISTS = [NAME1, NAME2, NAME3];
+      if (b.dataset.nm === 'r') R.name = LISTS.map((L) => pickOne(L).id);
+      else {
+        const k = +b.dataset.nm;
+        const L = LISTS[k];
+        const i = L.findIndex((x) => x.id === R.name[k]);
+        R.name[k] = L[(i + 1) % L.length].id;
+      }
+      api.play('click');
+      renderRecipe();
+    });
+  }
+  function toggleTopR(id) {
+    const i = R.tops.indexOf(id);
+    if (i >= 0) { R.tops.splice(i, 1); api.play('tap'); return true; }
+    if (R.tops.length >= 3) { api.play('nope'); $('.ts-rtip').textContent = 'No máximo 3 coberturas! Tire uma para trocar. 😊'; return false; }
+    R.tops.push(id);
+    api.play('pop');
+    return true;
+  }
+  function saveRecipe() {
+    if (phase !== 'recipe' || !R) return;
+    B.recipe = { cup: R.cup, base: R.base, magic: R.magic || null, tops: R.tops.slice(0, 3), name: R.name.slice(0, 3) };
+    saveB();
+    api.play('magic');
+    const nm = recipeName(B.recipe.name, api.nome());
+    leaveSide(`💖 Receita guardada! Agora a família vai pedir ${recipeArt(B.recipe.name)} ${nm}!`);
   }
 
   el.querySelectorAll('.ts-tabs button').forEach((b) => b.addEventListener('click', () => { api.play('tap'); tab = b.dataset.tab; renderItems(); }));
+  el.querySelectorAll('[data-stab]').forEach((b) => b.addEventListener('click', () => { api.play('tap'); stab = b.dataset.stab; $('.ts-cup').innerHTML = ''; renderShop(); }));
+  el.querySelectorAll('[data-rtab]').forEach((b) => b.addEventListener('click', () => { api.play('tap'); rtab = b.dataset.rtab; renderRecipe(); }));
+  $('[data-x="shop"]').addEventListener('click', () => openShop('menu'));
+  $('[data-x="eshop"]').addEventListener('click', () => openShop('end'));
+  $('[data-x="recipe"]').addEventListener('click', openRecipe);
+  $('[data-x="mclose"]').addEventListener('click', close); // o menu cobre o 🚪 Fechar de baixo
+  $('[data-x="sback"]').addEventListener('click', () => leaveSide());
+  $('[data-x="rback"]').addEventListener('click', () => leaveSide());
+  $('[data-x="rsave"]').addEventListener('click', saveRecipe);
+  // o sininho do balcão toca (menos enquanto ela enche ou leva a bandeja)
+  $('.ts-deco').addEventListener('pointerdown', (ev) => {
+    const bell = ev.target.closest && ev.target.closest('.ts-bell');
+    if (!bell || phase === 'pour' || phase === 'carry') return;
+    ev.stopPropagation();
+    api.play('ring');
+    bell.classList.remove('ring');
+    void bell.getBoundingClientRect();
+    bell.classList.add('ring');
+  });
   $('[data-x="serve"]').addEventListener('click', () => {
     if (busy || !onNext) return;
     // entrando no chacoalhar: o iPhone pede licença para o sensor num toque
@@ -1120,7 +1554,7 @@ export function runTeaStand(api) {
   window.addEventListener('keydown', keyDown);
   window.addEventListener('keyup', keyUp);
   $('[data-x="bye"]').addEventListener('click', close);
-  // o cardápio de festa abre depois da primeira rodada completa
-  if (api.festa) { setNext('🫖 Encher!', false, null); $('.ts-menu').classList.remove('hidden'); } else start('cha');
+  // o cardápio de festa abre depois da primeira rodada completa; v5.24: o menu também aparece quando ela já tem moedinhas, compras ou receita
+  if (api.festa || B.coins > 0 || B.own.length || validRecipe(B.recipe) || api.allShop) { setNext('🫖 Encher!', false, null); showMenu(); } else start('cha');
   return new Promise((res) => { resolveFn = res; });
 }

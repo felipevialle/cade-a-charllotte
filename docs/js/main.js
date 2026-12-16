@@ -17,7 +17,7 @@ import { pinballOrnSVG } from './pinball-cab.js';
 import { conferirOntologia } from './ontologia.js';
 import { missionFor, missionById } from './missions.js';
 import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, DEFAULT_TREE, pineBirdSpots, BIRD_PERCH } from './xmas.js';
-import { initNatal, setClock, CLOCKS, NATAL_SPOTS } from './natal.js';
+import { initNatal, setClock, CLOCKS, NATAL_SPOTS, daysToEve, natalYear } from './natal.js';
 import { initContagem, ctDate } from './contagem.js';
 import { openSnowGame, snowmanSVG } from './boneco.js';
 import { openDecorMode, decorLayerInner, DECOR_SPECIALS, DECOR_PRIZES } from './decor.js';
@@ -30,7 +30,7 @@ import { initDev } from './dev.js';
 import { initBeach } from './beach.js';
 import { initActs, SING_SONGS, FACES } from './acts.js';
 import { runBike, BIKE_MEDAL_STARS } from './bike.js';
-import { initLucia, LC } from './lucia.js';
+import { initLucia, LC, luciaPortrait } from './lucia.js';
 import { LUCIA_HIDEOUTS } from './lucia-rooms.js';
 import { initSilvana, svPortrait } from './silvana.js';
 import { SILVANA_HIDEOUTS } from './silvana-rooms.js';
@@ -45,7 +45,7 @@ import { yagaSVG } from './yaga-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.23';
+export const APP_VERSION = '5.24';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -103,6 +103,8 @@ state.tried = state.tried || {};
 state.medalLv = state.medalLv || {};
 // v5.15: Vila das Abóboras (aulas do Ossinho, brinquedos, xilofone...): state.vila começa vazio (vila.js completa o resto)
 state.vila = state.vila || {};
+// v5.24: barraca de chá (moedinhas de chocolate, o que comprou na lojinha, os enfeites escolhidos e a receita dela): começa vazio
+state.barraca = state.barraca && typeof state.barraca === 'object' && !Array.isArray(state.barraca) ? state.barraca : {};
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const paragraphs = (t) => String(t).split(/\n\s*\n/).map((x) => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
@@ -577,7 +579,7 @@ function markNew(key) {
   save();
 }
 const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake', 'decor'];
-const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'arcoiris', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball', 'ctx:boneco': 'boneco', 'ctx:pinheiro': 'pinheiro' };
+const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'lojinha', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball', 'ctx:boneco': 'boneco', 'ctx:pinheiro': 'pinheiro' };
 // v5.22: depois que a Vila abre, o NOVO da máquina do sótão é da mesa nova
 const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : id === 'ctx:pinball' && roomOpen(7) ? 'pinVila' : CTX_NEW[id] || null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');
@@ -2263,7 +2265,8 @@ function walkToTree() {
   });
 }
 // v5.18: enfeites que ela ganhou de presente (a casinha da Vovó Yaga)
-const ornGifts = () => (state.unlocks.yaga || devAll() ? ['yagaHut'] : []);
+// v5.24: e a caneca que o Papai Noel deixou na barraca de chá
+const ornGifts = () => [...(state.unlocks.yaga || devAll() ? ['yagaHut'] : []), ...(state.unlocks.noelMug || devAll() ? ['noelMug'] : [])];
 async function treeFlow() {
   markNew('arvore');
   if (G.loc !== 'casa') { toast('🎄 A árvore de Natal fica na sala da nossa casa!'); return; }
@@ -4802,6 +4805,23 @@ lucia = initLucia({
   elevator: (to) => elevatorWalk(to),
   sing: (id) => acts && acts.sing(id),
 });
+// v5.24: a carteira da barraca de chá (o progresso antigo não tem nada disso: tudo começa vazio)
+function teaBank() {
+  const b = state.barraca;
+  if (!Number.isFinite(b.coins)) b.coins = 0;
+  if (!Array.isArray(b.own)) b.own = [];
+  if (!b.deco || typeof b.deco !== 'object') b.deco = {};
+  return b;
+}
+// v5.24: o Papai Noel passa na barraca de 20 a 24/12, até ser servido naquele dia (?debug&noel força a visita)
+const noelKey = () => `${natalYear()}-${daysToEve()}`;
+function noelDue() {
+  if (DEBUG && params.has('noel')) return true;
+  const d = daysToEve();
+  return d >= 1 && d <= 5 && teaBank().noelDay !== noelKey();
+}
+// a família da Lúcia passa na barraca depois que ela já foi lá (de bike)
+const luciaMet = () => devAll() || !!state.lucia || (state.stats.bikeTrips || 0) > 0 || state.where === 'lucia';
 silvana = initSilvana({
   svg, state, save, get G() { return G; }, player: () => player, play, playSong, stopSong, floatLabel, burst, toast, speechAt, svgToClient, clientToSvg,
   actorsLayer, depthSort, headClient, checkMedals, closeBubble, bubbleAt, isNew, markNew, bumpStat, nome, clampGround,
@@ -4820,7 +4840,18 @@ silvana = initSilvana({
     ...(roomOpen(7) ? [{ id: 'ossinho', art: `<svg x="14" y="8" width="112" height="130" viewBox="-125 -415 250 290">${ossinhoSVG()}</svg>` }] : []),
     // v5.20: a Vovó Yaga vem no cardápio de festa, se elas já se conheceram (e os pais não desligaram)
     ...(!state.yagaOff && state.yaga && state.yaga.met ? [{ id: 'yaga', art: `<svg x="10" y="6" width="120" height="132" viewBox="-96 -322 192 211">${yagaSVG('happy')}</svg>` }] : []),
+    // v5.24: a Lúcia, o Márcio e a Jéssica (no mesmo tamanho dos retratos da família da vó)
+    ...(luciaMet() ? ['lucia', 'marcio', 'jessica'].map((id) => ({ id, art: `<g transform="translate(70 262) scale(.62)">${luciaPortrait(id)}</g>` })) : []),
   ],
+  // v5.24: lojinha da barraca e o Papai Noel
+  teaBank, saveBank: save, teaAll: () => devAll(), noelDue,
+  noelServed: () => {
+    teaBank().noelDay = noelKey();
+    const gift = !state.unlocks.noelMug;
+    state.unlocks.noelMug = true;
+    save();
+    return gift;
+  },
   // v5.20: o cardápio de festa abre depois da primeira rodada completa; o avental de barista vem com 10 bebidas de festa
   festaOpen: () => devAll() || (state.stats.teaRounds || 0) >= 1,
   baristaGift: () => {

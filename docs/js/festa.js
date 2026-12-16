@@ -2,6 +2,7 @@
 // Cada pessoa tem a sua favorita, mas as quantidades e as coberturas mudam a cada pedido
 // (o pedido aparece em desenhos e números, sem precisar ler).
 // 5.20: 🍫 chocolate quente de Natal e 🧋 chá de bolinhas. 5.21: 🌈 chá arco-íris (camadas, devagarinho) e 🍓 vitamina no liquidificador.
+// 5.24: as favoritas da família da Lúcia e do Papai Noel (a receita inventada por ela fica em cha.js, nos copos de lá).
 // Aqui ficam os desenhos, os pedidos e as estrelinhas; o passo a passo (encher, mexer, chacoalhar, bater) fica em cha.js.
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
@@ -63,11 +64,13 @@ export const BANDS = { leite: 0.72, chaBolha: 0.45, leiteBolha: 0.85, arco: [0.2
 
 // ---------- pedidos ----------
 // a favorita de cada um, com quantidades que mudam sempre. null = pede chazinho (o Jack e as gatinhas: nada de chocolate para gato)
-export function festaOrder(gid) {
+// teas: os chás que a barraca tem (v5.24: os da lojinha entram nos pedidos depois de comprados)
+export function festaOrder(gid, teas = TEA_IDS) {
+  const T = teas && teas.length >= 3 ? teas : TEA_IDS;
   const choco = (o = {}) => ({ kind: 'choco', cup: 'caneca', spoons: rint(1, 3), chant: rint(0, 3), marsh: rint(0, 3), canela: Math.random() < 0.5, mel: Math.random() < 0.15, ...o });
-  const bolha = (o = {}) => ({ kind: 'bolha', cup: 'bolha', pearl: pickOne(Object.keys(PEARLS)), scoops: rint(1, 3), tea: pickOne(TEA_IDS), ice: rint(0, 3), straw: pickOne(Object.keys(STRAWS)), ...o });
+  const bolha = (o = {}) => ({ kind: 'bolha', cup: 'bolha', pearl: pickOne(Object.keys(PEARLS)), scoops: rint(1, 3), tea: pickOne(T), ice: rint(0, 3), straw: pickOne(Object.keys(STRAWS)), ...o });
   // arco-íris: 3 chás diferentes, em camadas (o primeiro fica embaixo)
-  const arco = () => ({ kind: 'arco', cup: 'arco', layers: shuffle(TEA_IDS).slice(0, 3) });
+  const arco = () => ({ kind: 'arco', cup: 'arco', layers: shuffle(T).slice(0, 3) });
   // vitamina: sempre com banana (a do vô), às vezes com mais uma fruta
   const vita = () => {
     const fruits = { banana: rint(1, 3), morango: 0, manga: 0 };
@@ -81,6 +84,11 @@ export function festaOrder(gid) {
     case 'mari': return arco();
     case 'ossinho': { const k = Math.random(); return k < 0.34 ? bolha({ pearl: 'manga' }) : k < 0.67 ? choco({ marsh: rint(1, 3) }) : arco(); }
     case 'yaga': return choco({ canela: true, mel: true });
+    // v5.24: a família da Lúcia (bolinhas pra Lúcia, muito marshmallow pro Márcio, vitamina de morango pra Jéssica) e o Papai Noel
+    case 'lucia': return bolha(Math.random() < 0.5 ? { pearl: 'morango' } : {});
+    case 'marcio': return choco({ marsh: rint(2, 3) });
+    case 'jessica': return { kind: 'vita', cup: 'vitaCopo', fruits: { banana: rint(0, 1), morango: rint(2, 3), manga: 0 }, ice: rint(0, 2), garnish: 'morango' };
+    case 'noel': return choco({ chant: rint(1, 3), marsh: rint(0, 2), canela: Math.random() < 0.6 });
     default: return null;
   }
 }

@@ -1177,3 +1177,45 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 @media (max-height: 430px) {
   .trip.teastand.ts-tilt .ts-hold svg.tf-lever { width: 205px; height: 84px; }
 }
+
+/* ---------- barraca de chá: moedinhas, lojinha, enfeites e a receita dela (v5.24) ---------- */
+.ts-coins { font-size: 15px; color: #8A5232; background: #FFF3D6; border-radius: 12px; padding: 2px 8px; margin-left: 2px; vertical-align: middle; }
+.ts-bulb { animation: tsBlink 1.1s steps(1) infinite; }
+.ts-bulb.b1 { animation-delay: .55s; }
+@keyframes tsBlink { 50% { opacity: .35; } }
+.ts-tw { animation: tsTw 1.3s ease-in-out infinite; }
+@keyframes tsTw { 50% { opacity: .2; } }
+.ts-bell { cursor: pointer; }
+.ts-bell-top { transform-box: fill-box; transform-origin: 50% 100%; }
+.ts-bell.ring .ts-bell-top { animation: tsBell .5s ease-in-out; }
+@keyframes tsBell { 25% { transform: rotate(-14deg); } 50% { transform: rotate(12deg); } 75% { transform: rotate(-6deg); } }
+.trip.teastand .ts-shop, .trip.teastand .ts-rec { display: none; }
+.trip.teastand.ts-shopping .te-side > :not(.ts-shop), .trip.teastand.ts-recipe .te-side > :not(.ts-rec) { display: none !important; }
+.trip.teastand.ts-shopping .ts-shop, .trip.teastand.ts-recipe .ts-rec { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; }
+.ts-shop h2, .ts-rec h2 { margin: 0; font-size: 20px; color: var(--red); white-space: nowrap; }
+.ts-sit { width: 78px; }
+.ts-sit svg { background: #FFF3E6; }
+.ts-sit em { font-style: normal; font-size: 11px; font-weight: 800; color: #8A5232; background: #FFF3D6; border-radius: 8px; padding: 0 5px; margin-top: 1px; white-space: nowrap; }
+.ts-sit.own em { background: #DDF3E4; color: #3E8E5A; }
+.ts-sit.poor em { opacity: .55; }
+.ts-menu-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.ts-mini { border: 0; background: #FFF6EC; border-radius: 16px; padding: 8px 14px; font: inherit; font-weight: 700; font-size: 15px; color: var(--ink); box-shadow: 0 4px 0 #E8D2BC, inset 0 0 0 2px #F3C9A8; cursor: pointer; }
+.ts-mini b { font-size: 13px; color: #8A5232; background: #FFF3D6; border-radius: 10px; padding: 1px 6px; margin-left: 4px; }
+.ts-mini:active { transform: translateY(2px); }
+.ts-mmsg:empty { display: none; }
+.ts-mmsg { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--red); }
+.ts-end-btns { display: flex; gap: 8px; justify-content: center; }
+.ts-end-btns .big-btn { width: auto; margin: 0; padding: 10px 16px; }
+.ts-gift { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.ts-gi { display: flex; flex-direction: column; align-items: center; }
+.ts-gift .ts-giftorn { width: 70px; height: 70px; }
+.ts-names { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; align-items: stretch; }
+.ts-nm { flex: 1 1 28%; min-width: 0; border: 0; background: #fff; border-radius: 16px; padding: 12px 6px; font: inherit; font-size: 17px; font-weight: 800; color: var(--red); box-shadow: 0 3px 0 rgba(0,0,0,.08), inset 0 0 0 3px #F49AC1; cursor: pointer; }
+.ts-nm.dice { flex: 0 0 56px; font-size: 24px; }
+.ts-nm:active { transform: scale(.95); }
+.ts-coinpop { fill: #8A5232; }
+@media (max-height: 430px) {
+  .ts-menu-row { margin-top: 8px; }
+  .ts-mini { padding: 6px 12px; font-size: 14px; }
+  .trip.teastand .ts-menu .ta-icon, .trip.teastand .ts-end .ta-icon { display: none; }
+}
