@@ -71,9 +71,10 @@ Toque em **✈️ Viajar** para abrir o mapa.
 | 🏢 **Casa da Lúcia** (Botafogo, Rio) | Portaria com lago de carpas, sala, quarto da Lúcia e quarto do bebê Tomás | Minijogo de bike: incline o celular para desviar |
 | 🏡 **Casa da vó Silvana** (Piratininga, Niterói) | Varanda com jardim, sala com escada caracol, churrasqueira com a barraca de chá e piscina | Carro pela Ponte Rio-Niterói no pôr do sol, com golfinhos e, às vezes, uma baleia. Abre com 20 chaves |
 | 🎃 **Vila das Abóboras** | Uma ilha mágica que flutua nas nuvens, escolhida num mapa visto de cima: a Praça (com a casinha da Vovó Yaga), a Oficina do Ossinho, o Coreto e o Morro Caracol (os três abrem com as aulas de Natal do Ossinho) | Portal mágico. Abre com 25 chaves e a chave de abóbora do sótão |
+| 🏭 **Fábrica de Brinquedos** (Polo Norte) | Correio das Cartinhas, Linha de Montagem e Expedição (com o hangar do trenó) | Sacudir o globo de neve: balance o celular ou toque em ❄️ Sacudir! |
 | 👵 Casa da vó Rosanne | No mapa, ainda trancada | Em breve |
 
-Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se esconde nesse lugar.
+Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se esconde nesse lugar. Na Fábrica ela nunca se esconde: está em missão especial, e o jogo avisa onde ela espera.
 
 ### Quem mora no jogo
 
@@ -84,6 +85,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **Jack**, de "smoking" preto e branco com coleira de estrela, mora no céu estrelado e vem visitar. Ele brinca de varinha de pena, de bolinha de lã e de petisco com truque (senta, dá a patinha e rola), e tira soneca juntinho dela, sonhando com estrelas.
 - **Ossinho**, um esqueletinho fofo vestido de Papai Noel, mora na Vila das Abóboras. É um personagem original do jogo.
 - **Vovó Yaga**, a Baba Yaga dos contos russos numa versão fofa: uma bruxinha tímida de nariz comprido, verruga e lenço florido, que mora na Praça da Vila numa casinha com pernas de galinha. A casinha cochila, dança e dá um passo para o lado quando a Charllotte está escondida na Praça.
+- **Na Fábrica de Brinquedos** trabalham os elfos, que chamam a criança de **"Chefe!"**: a **Lila**, assistente calma com a prancheta, o **Biju**, aprendiz desastrado, e as renas Pipoca, Biscoito, Nevasca e Faísca. O Papai Noel nunca aparece de frente: só a porta da sala dele, o sino e um "Ho ho ho!".
 - **Na casa da Lúcia** moram a Lúcia, o Márcio (implicante, mas divertido), a Jéssica e o bebê Tomás, que chora de vez em quando e precisa de colo. As gatinhas não vão lá: o Tomás ainda não pode ficar perto de bichos.
 - **Na casa da vó Silvana** moram a vó Silvana (a da famosa Torta Que Não Deu Certo) e o vô Camargo, o rei do churrasco. O tio Lucas (o locutor da família, sempre com o microfone e a Rádio Biricutico FM, "Calma aí que vou pegar um biricutico!" e "Só mais 5 minutos de Marinha!") e a tia Mari (pontas do cabelo azuis, fala muito inglês e faz poções de bruxinha) estão sempre por lá. As gatinhas vão junto, mas ficam dentro de casa.
 
@@ -136,6 +138,14 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **🧹 Vovó Yaga**: o Ossinho apresenta e ela decide quando bater. Fala as palavras mágicas para a casinha virar, bate 3 vezes e a vovó, morrendo de medo, pergunta se ela tem medo de bruxa (qualquer resposta é bem-vinda). Depois conta a lenda ("baba" quer dizer vovó, e ela ajudou a Vasilisa) e conversa um pouquinho;
   - **🍪 voo do pilão**: voar com a Vovó Yaga e soltar um biscoito de mel em cada uma das 8 chaminés da Vila, inclinando o celular, com as setas ou arrastando o dedo. Não dá para perder: depois de 2 tentativas a vovó solta sozinha. O 1º voo dá o **lenço florido** para o provador e o enfeite **casinha da Vovó Yaga** para as árvores;
   - **🏅 19 medalhas da Vila** no livro: achar a Charllotte lá, as 8 aulas, a prateleira cheia, a banda dos ossinhos, o escorregador, os enfeites dos morceguinhos, a Lanterninha, as caras de abóbora, o papo com o Ossinho, as roupas do Ossinho, a guerra de neve (e a mira certeira), a árvore torta, os pedidos do dia, voar com a Vovó Yaga e as 4 do pinball da Vila.
+- **🏭 Na Fábrica de Brinquedos do Polo Norte**:
+  - **⭐ Elfa-Chefe**: na primeira visita a Lila dá as boas-vindas, o **gorro de Elfa-Chefe** vai para o provador e o **certificado** com o nome dela fica na Montagem. A mesa da Charllotte está vazia, com a plaquinha "Em missão especial" e as últimas fotos do álbum;
+  - **🔧 Montagem livre**: corpo, jeito de andar, braços, olhos, cor e estampa. Brinquedo maluco (como um ursinho-helicóptero) vai para o **🤪 Museu dos Brinquedos Malucos**;
+  - **📮 Siga um brinquedo**: ela escolhe uma cartinha de uma criança de outro país (com a bandeirinha) e acompanha o brinquedo pela esteira: montagem, pintura, aprovação, teste (às vezes dá trapalhada!), embrulho, etiqueta e saco;
+  - **📋 Quadro da semana**, de 17 a 24/12 de verdade: uma tarefa da Chefe por dia (separar cartinhas, aprovar um brinquedo, embrulhar, cenoura para as renas, decorar biscoitos, polir o trenó, traçar a rota e carregar o saco). Se ela chegar atrasada, os elfos já fizeram os dias anteriores. Depois do Natal os elfos tiram férias e a montagem continua aberta;
+  - **🔍 Jogo dos 3 erros**: todo dia, 3 coisas fora do lugar pela Fábrica. Tocar nos elfos também rende trapalhadas;
+  - o trenó fica coberto no hangar até a noite do dia 24, e a cartinha dela aparece só como um envelope fechado (nenhum presente dela é mostrado);
+  - **🏅 5 medalhas** na página do Natal: Elfa-Chefe, Museu Maluco (bronze, prata e ouro), Cartinha no saco, Olho de Chefe e Semana da Chefe.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
   - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
@@ -143,7 +153,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **🪙 Moedinhas e lojinha**: cada cliente paga em moedinhas de chocolate (2 por chá, 3 por bebida de festa, mais 1 pelo capricho e 1 pelo pedido de cabeça). Na **🛍️ lojinha** (no menu do começo e no cartão do fim) ela compra enfeites que aparecem na tela da barraca (toldos, bandeirinhas, pisca-pisca, placa com o nome dela, balcões, xícara gigante, vasinhos e um sininho que toca) e ingredientes novos que passam a aparecer nos pedidos: chás de morango, maçã com canela e hibisco, marshmallow, bengalinha, caneca de rena e copo de estrela. Em **✨ Inventar receita** ela cria a bebida dela (copo, base, cor mágica e até 3 coberturas) e monta o nome com palavras prontas; depois, às vezes alguém da família pede a receita dela. Depois da primeira ida de bike até a Lúcia, a **Lúcia, o Márcio e a Jéssica** também entram na fila. De 20 a 24/12 o **🎅 Papai Noel** passa uma vez por dia para um chocolate quente para a viagem, deixa gorjeta e, na primeira vez, a **Caneca do Papai Noel** para enfeitar a árvore;
   - **📻 Rádio Biricutico FM**: uma faixa no alto da tela, a cada uns 2 minutos, com a vinheta e o tio Lucas anunciando as notícias da família. Cada anúncio chama um cliente para a barraca. A cada 3 anúncios (e sempre no programa do microfone) toca uma **vinheta gravada pela família** na Área dos pais, e às vezes tem a promoção da barraca: "se não comprar nada, o desconto é maior!";
   - **👻 Susto do vô Camargo**: depois da foto do dia, a luz pisca e cai para uma penumbra, aparece um fantasma de lençol (de óculos e chinelo!) e o caranguejo da vela colada passa pelo chão. Tocar no fantasma: "Buuu! Era o vô!"
-- **🚲 Bike** até a casa da Lúcia, **🚗 carro** até a praia (com túnel na serra) e até a vó Silvana (pela Ponte Rio-Niterói: toque nos golfinhos, nas barcas e na baleia!), e **🌀 portal** até a Vila.
+- **🚲 Bike** até a casa da Lúcia, **🚗 carro** até a praia (com túnel na serra) e até a vó Silvana (pela Ponte Rio-Niterói: toque nos golfinhos, nas barcas e na baleia!), **🌀 portal** até a Vila e **❄️ globo de neve** até a Fábrica (sacudir o celular; no iPhone ele pede licença no primeiro toque).
 - **📞 Chamada de vídeo com o Polo Norte**, **✏️ quadro branco** para desenhar e **📚 guias de viagem** que dão cartões-postais.
 - **🎶 Músicas de Natal** de domínio público pela casa. No balão da árvore tem O Pinheirinho, com o pisca-pisca!
 
@@ -152,7 +162,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **📔 Álbum de polaroides**: uma foto por dia, com adesivos. Dá para baixar o álbum inteiro.
 - **📷 Charllotte de verdade**: uma foto da elfa de pano, tirada com a câmera do celular, fica ao lado da foto do jogo, com moldura e adesivos.
 - **📮 Carta para o Papai Noel**: a criança escreve, e os pais respondem pela Área dos pais.
-- **📖 Livro de medalhas**: 81 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Nove medalhas sobem de bronze para prata e ouro, 7 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
+- **📖 Livro de medalhas**: 86 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Dez medalhas sobem de bronze para prata e ouro, 7 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
 - **✉️ Cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
 
 ## Área dos pais
@@ -206,6 +216,7 @@ Quando há internet, o jogo busca a versão nova sozinho e a Charllotte avisa co
   | 8–13 | Casa de Praia |
   | 14–17 | Casa da Lúcia |
   | 18–21 | Casa da vó Silvana (18 varanda, 19 sala, 20 churrasqueira, 21 piscina) |
+  | 24–26 | Fábrica de Brinquedos (24 Correio das Cartinhas, 25 Linha de Montagem, 26 Expedição) |
 
 - **As fotos** recortam um pedaço da cena SVG e viram uma polaroide JPEG num `<canvas>`.
 - **Funciona offline** com um *service worker* que busca primeiro na rede (para pegar atualizações) e cai no cache sem internet.
@@ -257,6 +268,10 @@ docs/                    ← publicado pelo GitHub Pages
     ├── natal.js         Noite de Natal: pratinho, trenó, Jack na estrela, presentes e cartinha do dia 25
     ├── natal-art.js     desenhos do Natal (trenó com renas, estrela do Jack, pratinho, envelope, enfeite, Papai Noel na barraca e a caneca dele)
     ├── contagem.js      contagem para o Natal: corrente de papel da tela inicial, notícias do Polo Norte e casinha das portinhas da sala
+    ├── fabrica.js       Fábrica de Brinquedos: chegada, quadro da semana, 3 erros, siga um brinquedo, museu, certificado e ganchos para outros módulos
+    ├── fabrica-rooms.js a Fábrica (Correio, Montagem, Expedição), os elfos, o certificado e as bandeirinhas
+    ├── fabrica-montagem.js  montagem de brinquedos (peças, brinquedos malucos e o desenho do brinquedo)
+    ├── fabrica-tarefas.js   as 8 tarefas da Chefe (17 a 24/12) e o globo de neve da viagem
     ├── vila.js          Vila das Abóboras: aulas do Ossinho, brinquedos, escorregador, xilofone, morceguinhos e a visita na noite de Natal
     ├── vila-rooms.js    a Oficina do Ossinho, o Morro Caracol e os enfeites e esconderijos da Vila
     ├── vila-mapa.js     o mapa de cima da Vila das Abóboras
@@ -363,6 +378,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.22 | 16/12/2026 | Pinball da Vila, a segunda mesa da máquina do sótão: a Vila das Abóboras de noite, pedidos do Ossinho e a Noite de Natal (trenó e estrela do Jack), casinha de pernas de galinha com chuva de biscoitos (e a Vovó Yaga de pilão), Jingle Bones no Coreto, pista de gelo no Morro, morceguinhos, Lanterninha, 4 medalhas (81 no total) e o enfeite "Mesa da Vila" |
 | 5.23 | 16/12/2026 | Contagem para o Natal (17 a 24/12): corrente de papel na tela inicial com um elo por dia e as notícias do Polo Norte, casinha das portinhas na sala com um adesivo de Natal por dia, missões de Natal com a família e a corrente como enfeite do modo decorar |
 | 5.24 | 16/12/2026 | Barraca de chá maior: moedinhas de chocolate e lojinha (enfeites para a barraca e chás, coberturas e copos novos nos pedidos), a receita inventada por ela (com nome), a Lúcia, o Márcio e a Jéssica na fila e o Papai Noel de 20 a 24/12 (chocolate quente para a viagem e a Caneca do Papai Noel para a árvore) |
+| 5.25 | 16/12/2026 | Fábrica de Brinquedos do Polo Norte, viajando pelo globo de neve: ela é a Elfa-Chefe (gorro e certificado), com a Lila e o Biju, montagem livre com o Museu dos Brinquedos Malucos, siga um brinquedo da cartinha até o saco, quadro da semana com uma tarefa por dia de 17 a 24/12, jogo dos 3 erros e 5 medalhas (86 no total) |
 
 ## Créditos
 

@@ -149,6 +149,8 @@ export const HEADWEAR = [
   { id: 'louros', name: 'Coroa de louros', icon: '🌿', unlock: 'premio30' },
   // v5.18: presente da Vovó Yaga depois do Voo do pilão
   { id: 'lencoFlorido', name: 'Lenço florido', icon: '🌼', unlock: 'yaga' },
+  // v5.25: presente da Fábrica de Brinquedos do Polo Norte (ela é a Elfa-Chefe)
+  { id: 'gorroChefe', name: 'Gorro de Elfa-Chefe', icon: '⭐', unlock: 'chefe' },
 ];
 export const EARS = [
   { id: 'normal', name: 'Orelhas normais', icon: '👂', free: true },
@@ -433,6 +435,12 @@ function headwear(id) {
       P(star(-80, -164, 11, 5), '#FFD23F', 'stroke="#F2A900" stroke-width="1.8" stroke-linejoin="round"');
     case 'lacoPresente': return `<g transform="translate(0 -226)">${P('M0 0 C-30 -24 -40 4 -32 12 C-24 18 -8 8 0 0 Z', '#D9263D')}${P('M0 0 C30 -24 40 4 32 12 C24 18 8 8 0 0 Z', '#D9263D')}${P('M-4 2 L-14 22 L-6 20 Z M4 2 L14 22 L6 20 Z', '#B01E31')}${C(0, 1, 7, '#F2C14E')}</g>`;
     // v5.13: tiara dourada com 3 estrelas (10 medalhas) e coroa de louros dourada (30 medalhas)
+    // v5.25: gorro de Elfa-Chefe: verde, caído para o lado, com faixa dourada, a estrela de Chefe e um sininho na ponta
+    case 'gorroChefe': return P('M-46 -196 C-40 -232 -6 -252 30 -258 C52 -262 70 -254 82 -238 C70 -244 56 -244 46 -236 C40 -226 44 -210 46 -196 Z', '#2FA35F', 'stroke="#23804A" stroke-width="1.6" stroke-linejoin="round"') +
+      L('M-26 -214 C-12 -238 14 -250 40 -252', '#5CCB86', 3, 'opacity=".7"') +
+      P('M-50 -202 C-30 -216 30 -216 50 -202 L50 -188 C30 -202 -30 -202 -50 -188 Z', '#F2C14E', 'stroke="#C9962E" stroke-width="1.4"') +
+      P(star(0, -203, 11, 4.6), '#D9263D', 'stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"') +
+      C(84, -235, 8, '#F2C14E', 'stroke="#C9962E" stroke-width="1.4"') + C(84, -232, 2.2, '#8A5A00');
     case 'tiaraEstrelas': return L('M-42 -186 C-38 -222 38 -222 42 -186', '#F2C14E', 5.5) + L('M-36 -203 C-24 -218 24 -218 36 -203', '#FFF1B8', 1.6, 'opacity=".8"') +
       P(star(-25, -214, 8, 3.4), '#FFD23F', 'stroke="#E0A800" stroke-width="1.4" stroke-linejoin="round"') +
       P(star(0, -226, 11, 4.6), '#FFD23F', 'stroke="#E0A800" stroke-width="1.6" stroke-linejoin="round"') +

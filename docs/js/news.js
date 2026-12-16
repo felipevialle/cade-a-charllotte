@@ -4,6 +4,29 @@
 
 export const CHANGES = [
   {
+    v: '5.25',
+    items: [
+      { id: 'fabrica', icon: '🏭', title: 'Fábrica de Brinquedos', top: 3, short: 'Você é a Elfa-Chefe da Fábrica de Brinquedos! Sacuda o globo de neve no mapa.',
+        text: 'Lembra do seu certificado de Elfa-Chefe? A Fábrica de Brinquedos do Polo Norte abriu para você! Toque em ✈️ Viajar, escolha o Polo Norte lá no alto do mapa e sacuda o globo de neve. A Lila, a sua assistente, vai te receber, e os elfos não param de chamar você de Chefe! ⭐ Eu fico aqui, escondida na sua casa: a minha mesa lá na Fábrica está vazia.',
+        go: 'fabrica', goLabel: '🏭 Ir para a Fábrica' },
+      { id: 'montagem', icon: '🔧', title: 'Montagem e Museu Maluco', short: 'Monte brinquedos do seu jeito: os mais malucos vão para o Museu!',
+        text: 'Na Linha de Montagem você escolhe o corpo, o jeito de andar, os braços, os olhos e a cor, e faz o teste! Um ursinho-helicóptero? Um foguete de mola? Os elfos rolam de rir e ele vai para o Museu dos Brinquedos Malucos. E dá para escolher uma cartinha de uma criança do mundo e seguir o brinquedo dela até o saco do Papai Noel! 🎁',
+        go: 'montagem', goLabel: '🔧 Montar um brinquedo' },
+      { id: 'quadroFab', icon: '📋', title: 'Semana da Chefe', short: 'De 17 a 24 de dezembro, uma tarefa de Chefe por dia no quadro.',
+        text: 'Na semana mais agitada do ano, cada dia uma parte da Fábrica fica agitada e tem uma tarefa só para a Chefe: separar cartinhas, embrulhar, dar cenoura às renas, decorar os biscoitos da Mamãe Noel, polir o trenó (sem espiar embaixo da lona! 🤫), traçar a rota e carregar o saco.',
+        go: 'quadroFab', goLabel: '📋 Ver o quadro' },
+      { id: 'tresErros', icon: '🔍', title: 'Os 3 erros', short: 'Todo dia os elfos aprontam 3 coisas erradas pela Fábrica. Ache todas!',
+        text: 'Os elfos são muito brincalhões: todo dia eles escondem 3 coisas erradas pela Fábrica (um pato de cabeça para baixo, uma rena de óculos escuros...). Olho de Chefe acha todas! E quando você toca neles, eles aprontam. 😂' },
+    ],
+    parents: [
+      '🏭 <b>Fábrica de Brinquedos do Polo Norte</b>, lugar novo no alto do mapa de viagens (3 cômodos: Correio das Cartinhas, Linha de Montagem e Expedição). A viagem é sacudindo o celular, com um globo de neve na tela (no iPhone ele pede permissão para o sensor de movimento; também dá para só tocar no botão ❄️). Na primeira ida vem um convite da Charllotte e, na chegada, a elfa Lila entrega o <b>Gorro de Elfa-Chefe</b> (no provador, em Acessórios).',
+      '🔍 A <b>Charllotte não se esconde na Fábrica</b>: a mesa dela fica vazia, com a plaquinha "Em missão especial na casa da" + o nome dela e as últimas fotos do álbum. Na chegada um aviso diz em que lugar ela está esperando hoje (só o lugar, nunca o cômodo). As gatas ficam em casa.',
+      '📋 <b>Quadro da semana</b> de 17 a 24/12 pela data do celular (o dia vira às 6h): uma tarefa de Chefe por dia, de 1 a 2 minutos. Se ela chegar atrasada, as tarefas dos dias anteriores aparecem como feitas pelos elfos. Depois do Natal os elfos entram de férias (rede e pijama) e a Montagem continua aberta. O trenó fica coberto com uma lona até a noite do dia 24; depois, o hangar fica vazio. O Papai Noel não aparece na Fábrica: só a porta do escritório entreaberta, as botas, a caneca e o "Ho ho ho!".',
+      '✉️ As cartinhas são de crianças inventadas de lugares das viagens da mamãe (Nova York, Londres, Paris, Praga, Chile, Argentina e Japão). A cartinha dela aparece só como um envelope fechado no mural, e nenhum presente dela é mostrado. Não existe lista de comportado/levado.',
+      '🏅 5 medalhas novas na página de Natal: visitar a Fábrica, 3 brinquedos malucos no Museu, seguir um brinquedo até o saco, achar os 3 erros em 3 dias e fazer 4 tarefas de Chefe.',
+    ],
+  },
+  {
     v: '5.24',
     items: [
       { id: 'lojinha', icon: '🪙', title: 'Moedinhas e lojinha', text: 'Agora quem toma chá na barraca paga em moedinhas de chocolate! 🪙 Capriche e lembre o pedido de cabeça que ganha mais. Com as moedinhas, compre na lojinha enfeites para a barraca (toldo, pisca-pisca, placa com o seu nome...) e chás, coberturas e copos novos!', go: 'barraca', goLabel: '🛍️ Abrir a barraca' },

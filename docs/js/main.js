@@ -41,11 +41,12 @@ import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES, setOssLook } from './ossinho.js';
 import { initVila, VILA_LESSONS } from './vila.js';
 import { initYaga } from './yaga.js';
+import { initFabrica } from './fabrica.js';
 import { yagaSVG } from './yaga-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.24';
+export const APP_VERSION = '5.25';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -178,6 +179,9 @@ function features() {
   F.vilaL = new Set((state.vila && state.vila.lessons) || []);
   F.vilaTree = (state.vila && state.vila.tree) || null; // v5.17: a árvore torta da Praça enfeitada por ela
   F.vilaToys = (state.vila && state.vila.toys) || [];
+  // v5.25: a Fábrica de Brinquedos (quadro da semana, museu, 3 erros, trenó coberto) e o nome no certificado e na mesa da Charllotte
+  F.fab = fabrica ? fabrica.sceneData() : null;
+  F.nome = nome();
   return F;
 }
 function pendingGifts() {
@@ -231,6 +235,7 @@ const VILA_DAYS = [20, 22, 23];
 const VILA_LAND = { 7: 220, 22: 200, 23: 600 };
 let vila = null; // v5.15: mapa e brincadeiras da Vila das Abóboras (initVila, mais abaixo)
 let yaga = null; // v5.18: a Vovó Yaga na Praça da Vila (initYaga, mais abaixo)
+let fabrica = null; // v5.25: a Fábrica de Brinquedos do Polo Norte (initFabrica, mais abaixo)
 let cats = null;
 let beach = null; // brincadeiras da Casa de Praia (initBeach, mais abaixo)
 let lucia = null; // moradores da casa da Lúcia (initLucia, mais abaixo)
@@ -441,6 +446,13 @@ async function runGo(go) {
     return;
   }
   if (go === 'album') { renderAlbum(); return; }
+  // v5.25: a Fábrica de Brinquedos do Polo Norte (montagem, quadro da semana, museu)
+  if (['fabrica', 'montagem', 'quadroFab', 'museu'].includes(go) && fabrica) {
+    if (G.loc !== 'fabrica') { await fabricaTrip(); if (G.loc !== 'fabrica') return; await wait(700); }
+    if (go === 'montagem' || go === 'museu') { if (G.room !== 25) goRoom(25); await wait(700); }
+    if (go === 'montagem') fabrica.montagemFlow(); else if (go === 'museu') fabrica.openMuseum(); else if (go === 'quadroFab') fabrica.openBoard();
+    return;
+  }
   if (go === 'arvore' || go === 'presente') {
     if (G.loc !== 'casa') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
     if (G.room !== 0) goRoom(0);
@@ -1155,7 +1167,8 @@ function buildScene(d) {
         : G.loc === 'vila' ? [[G.room * RW + 300, 486], [G.room * RW + 720, 506], [G.room * RW + 460, 496]] : [[250, 474], [790, 508], [RW + 330, 490]],
     nooks: atBeach || atVo ? [] : [{ x: 4 * RW + 220, y: 350, z: 404 }],
     // na casa da Lúcia não tem gatas: o Tomás ainda não pode ter contato com animais
-    away: G.loc === 'lucia',
+    // na Fábrica do Polo Norte as gatas ficam em casa (v5.25)
+    away: G.loc === 'lucia' || G.loc === 'fabrica',
     // as gatas não param na frente da Charllotte do dia (v5.10)
     avoid: hideX,
   });
@@ -1167,6 +1180,7 @@ function buildScene(d) {
   if (silvana) silvana.setup();
   if (vila) vila.setup();
   if (yaga) yaga.setup();
+  if (fabrica) fabrica.setup();
 
   if (DEBUG && params.has('open')) svg.querySelectorAll('.ctr').forEach((el) => el.classList.add('open'));
   if (DEBUG && params.has('extra')) {
@@ -1774,6 +1788,8 @@ function handleTap(target, cx, cy) {
   if (lucia && G.loc === 'lucia' && !G.camera && lucia.tap(target, cx, cy)) { thermo(cx, cy); return null; }
   // casa da vó Silvana: a família e a piscina
   if (silvana && G.loc === 'silvana' && !G.camera && silvana.tap(target, cx, cy)) { thermo(cx, cy); return null; }
+  // v5.25: Fábrica de Brinquedos: elfos, máquinas, quadro, museu, os 3 erros
+  if (fabrica && G.loc === 'fabrica' && !G.camera && fabrica.tap(target, cx, cy)) return null;
   const box = target.closest('.ctr');
   if (box && box.dataset.ctr === 'closet') {
     const sp = spotFor('closet', G.room);
@@ -1870,7 +1886,7 @@ function thermo(cx, cy) {
   let label;
   let hot = false;
   if (locOf(h.room) !== G.loc) {
-    label = '🧊 Geladíssimo! Nem estou nesta casa!';
+    label = G.loc === 'fabrica' ? '🧊 Geladíssimo! Estou em missão especial na sua casa!' : '🧊 Geladíssimo! Nem estou nesta casa!';
   } else if (G.room !== h.room) {
     label = '🧊 Gelado! Não estou neste cômodo';
   } else {
@@ -3031,7 +3047,7 @@ function tapToy(name) {
   handleTap(el.querySelector('path, rect, circle, ellipse') || el, b.x + b.width / 2, b.y + b.height / 2);
 }
 function roomActions(room) {
-  const list = vila && locOf(room) === 'vila' ? vila.actions(room) : baseRoomActions(room);
+  const list = vila && locOf(room) === 'vila' ? vila.actions(room) : fabrica && locOf(room) === 'fabrica' ? fabrica.actions(room) : baseRoomActions(room);
   // v5.18: a casinha da Vovó Yaga na Praça (antes do Mapa)
   const yg = yaga && locOf(room) === 'vila' && yaga.action(room);
   if (yg) { const mi = list.findIndex((a) => a.id === 'mapa'); list.splice(mi < 0 ? list.length : mi, 0, yg); }
@@ -3794,7 +3810,7 @@ async function openTravel() {
   const sOpen = silvanaOpen();
   const sReady = !sOpen && totalKeys() >= SILVANA_KEYS_NEED;
   const silv = { open: sOpen || sReady, ready: sReady, sub: sReady ? '🗝️ usar as chaves!' : undefined, novo: (sOpen || sReady) && isNew('silvana') };
-  const p = openModal(`<div class="travel"><h2>✈️ Para onde vamos?</h2>${travelMapSVG(G.loc, { vila, lucia: { novo: isNew('lucia') }, silvana: silv })}
+  const p = openModal(`<div class="travel"><h2>✈️ Para onde vamos?</h2>${travelMapSVG(G.loc, { vila, lucia: { novo: isNew('lucia') }, silvana: silv, fabrica: { novo: isNew('fabrica') } })}
     <p class="small tm-msg">Toque num lugar do mapa para viajar.</p>
     <button class="big-btn grey" data-answer="no">Ficar aqui</button></div>`, 'wide travel-modal');
   const card = $('#modal-card');
@@ -3820,6 +3836,7 @@ async function openTravel() {
   const a = await p;
   if (a === 'vila' && !roomOpen(7)) { await unlockVila(); travelTo('vila'); return; }
   if (a === 'silvana' && !silvanaOpen()) { await unlockSilvana(); travelTo('silvana'); return; }
+  if (a === 'fabrica' && G.loc !== 'fabrica') { fabricaTrip(); return; }
   if (['casa', 'praia', 'vila', 'lucia', 'silvana'].includes(a) && a !== G.loc) travelTo(a);
 }
 
@@ -3867,6 +3884,7 @@ async function travelTo(loc, opts = {}) {
   if (!state.traveled) { state.traveled = true; save(); }
   if (loc === 'lucia') markNew('lucia');
   if (loc === 'silvana') markNew('silvana');
+  if (loc === 'fabrica') markNew('fabrica');
   document.querySelectorAll('.travel-tip').forEach((t) => t.remove());
   closeBubble();
   clearSpeech();
@@ -3879,13 +3897,17 @@ async function travelTo(loc, opts = {}) {
   if (silvana) silvana.teardown();
   if (vila) vila.stop();
   if (yaga) yaga.stop();
+  if (fabrica) fabrica.stop();
   stopSong();
+  // v5.25: para a Fábrica do Polo Norte (e voltando dela), pelo globo de neve
+  const globo = loc === 'fabrica' || G.loc === 'fabrica';
   // para a Vila (ou saindo dela) é por mágica: portal de abóbora. Entre a nossa casa e a da Lúcia, de bike.
   // Para a praia (e voltando dela), de carro.
-  const magic = loc === 'vila' || G.loc === 'vila';
-  const byBike = !magic && [loc, G.loc].sort().join() === 'casa,lucia';
+  const magic = !globo && (loc === 'vila' || G.loc === 'vila');
+  const byBike = !magic && !globo && [loc, G.loc].sort().join() === 'casa,lucia';
   let closePortal = null;
-  if (opts.skip) { /* modo dev: direto, sem viagem */ } else if (magic) closePortal = await runPortal({ look: myLook(), play });
+  if (opts.skip) { /* modo dev: direto, sem viagem */ } else if (globo && fabrica) closePortal = await fabrica.globe({ to: loc, from: G.loc });
+  else if (magic) closePortal = await runPortal({ look: myLook(), play });
   else if (byBike) {
     const res = await runBike({ to: loc, look: myLook(), play, best: state.stats.bikeBest || 0 });
     if (res && !res.skipped) {
@@ -3931,7 +3953,7 @@ async function travelTo(loc, opts = {}) {
   if (closePortal) {
     closePortal();
     const pt = svgToClient(player.x, player.y - 120);
-    burst(pt.x, pt.y, ['✨', '🎃', '⭐', '🦇'], 16);
+    burst(pt.x, pt.y, globo ? ['❄️', '✨', '⭐', '🎁'] : ['✨', '🎃', '⭐', '🦇'], 16);
     if (loc !== 'vila') player.doAct('twirl');
   }
   // v5.15: o mapa de cima da Vila abre na chegada (no modo dev, goTo de um lugar da Vila vai direto)
@@ -3942,6 +3964,15 @@ async function travelTo(loc, opts = {}) {
   else if (loc === 'silvana') setTimeout(() => toast('🏡 Chegamos na casa da vó Silvana! A vovó está na sala esperando você. 💚', 3400), 900);
   if (vila && loc === 'casa') vila.maybeVisit(4000);
   checkMedals();
+  // v5.25: na Fábrica, a Lila recebe a Chefe (na 1ª vez, com o gorro de Elfa-Chefe)
+  if (loc === 'fabrica' && fabrica) await fabrica.arrive();
+}
+
+// v5.25: a primeira ida à Fábrica começa com o convite da Charllotte
+async function fabricaTrip() {
+  if (!fabrica || G.loc === 'fabrica') return;
+  if (!(state.fabrica && state.fabrica.invited)) await fabrica.invite();
+  await travelTo('fabrica');
 }
 
 // v5.15: na Vila das Abóboras ela troca de lugar pelo mapa de cima (cada lugar é um cenário sozinho)
@@ -4046,7 +4077,7 @@ async function openCloset(who = 'eu', { create = false, cat: cat0 = null } = {})
     if (g.type === 'color') return `<button class="cl-sw ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" style="background:${it.c}" aria-label="${it.name}"></button>`;
     if (g.type === 'hair') return `<button class="cl-hair ${on ? 'on' : ''}" data-k="${g.key}" data-v="${it.id}" aria-label="${it.name}">${headThumb(look, it.id)}</button>`;
     const icon = !has ? '🔒' : it.icon || (it.c ? `<i class="cl-dot" style="background:${it.c}"></i>` : '✨');
-    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : it.unlock === 'yaga' ? '🧹 Vovó Yaga' : it.unlock === 'barista' ? '🧋 Barista' : /^premio\d+$/.test(it.unlock || '') ? `🏅 ${it.unlock.slice(6)} medalhas` : '🎁 Novidade'}</em>`}</button>`;
+    return `<button class="cl-it ${on ? 'on' : ''} ${has ? '' : 'locked'}" data-k="${g.key}" data-v="${it.id}" ${has ? '' : 'disabled'}><span>${icon}</span><small>${it.name}</small>${has ? '' : `<em>${it.unlock === 'natal' ? '🎅 Natal' : it.unlock === 'yaga' ? '🧹 Vovó Yaga' : it.unlock === 'barista' ? '🧋 Barista' : it.unlock === 'chefe' ? '⭐ Fábrica' : /^premio\d+$/.test(it.unlock || '') ? `🏅 ${it.unlock.slice(6)} medalhas` : '🎁 Novidade'}</em>`}</button>`;
   };
   const renderOpts = () => {
     if (tab === 'ch') {
@@ -4194,6 +4225,12 @@ const MEDALS = [
   // v5.13: o boneco de neve e o pinheiro do quintal
   { id: 'boneco', icon: '☃️', name: 'Boneco de neve', desc: 'Montar o seu boneco de neve no quintal', pg: 'natal', ...medalGoal(statN('snowBuilds'), 1) },
   { id: 'pinheiro', icon: '🌲', name: 'Pinheiro enfeitado', desc: 'Enfeitar o pinheiro do quintal', pg: 'natal', ...medalGoal(statN('pine'), 1) },
+  // v5.25: a Fábrica de Brinquedos do Polo Norte (ela é a Elfa-Chefe)
+  { id: 'elfaChefe', icon: '⭐', name: 'Elfa-Chefe', desc: 'Visitar a Fábrica de Brinquedos do Polo Norte', pg: 'natal', ...medalGoal(statN('fabVisits'), 1) },
+  { id: 'museuMaluco', icon: '🤪', name: 'Brinquedos malucos', desc: 'Levar 3 brinquedos malucos para o Museu da Fábrica', pg: 'natal', ...medalGoal(statN('fabCrazy'), 3), lv: [3, 8, 15], un: ['brinquedo maluco', 'brinquedos malucos'] },
+  { id: 'cartinhaSaco', icon: '📮', name: 'Da cartinha ao saco', desc: 'Acompanhar um brinquedo da cartinha até o saco do Papai Noel', pg: 'natal', ...medalGoal(statN('fabSent'), 1) },
+  { id: 'olhoChefe', icon: '🔍', name: 'Olho de Chefe', desc: 'Achar os 3 erros da Fábrica em 3 dias diferentes', pg: 'natal', ...medalGoal(statN('fabErroDays'), 3), un: ['dia', 'dias'], nudge: false },
+  { id: 'semanaChefe', icon: '📋', name: 'Semana da Chefe', desc: 'Fazer 4 tarefas de Chefe do quadro da semana', pg: 'natal', ...medalGoal(statN('fabTasks'), 4), un: ['tarefa', 'tarefas'], nudge: false },
   // 🏖️ praia
   { id: 'capivara', icon: '🐾', name: 'Amiga das capivaras', desc: 'Fazer 5 carinhos nas capivaras da praia', pg: 'praia', ...medalGoal(statN('capy'), 5), un: ['carinho', 'carinhos'] },
   { id: 'capiEstrada', icon: '🚗', name: 'Capivaras na estrada', desc: 'Contar 10 capivaras na viagem de carro para a praia', pg: 'praia', ...medalGoal(statN('roadCapy'), 10), un: ['capivara', 'capivaras'] },
@@ -4900,6 +4937,27 @@ yaga = initYaga({
   openCloset: () => openCloset('eu', { cat: 'acess' }),
 });
 
+// ---------------- FÁBRICA DE BRINQUEDOS DO POLO NORTE (v5.23) ----------------
+const FAB_WHERE = { casa: 'em casa', praia: 'na Casa de Praia', lucia: 'na casa da Lúcia', silvana: 'na casa da vó Silvana', vila: 'na Vila das Abóboras' };
+fabrica = initFabrica({
+  svg, get state() { return state; }, save, get G() { return G; }, player: () => player, play, toast, floatLabel, burst, openModal, closeModal,
+  svgToClient, clientToSvg, speechAt, closeBubble, bubbleAt, bumpStat, checkMedals, rebuildScene, goRoom, stage, nome, look: myLook, avatarSVG,
+  openLetter, letterHTML,
+  speak: (t, kind) => { if (state.readAloud !== false) speak(t, kind); },
+  // onde a Charllotte espera hoje (só o lugar, nunca o cômodo); vazio se ela já foi achada
+  huntWhere: () => (G.found || !G.h ? '' : FAB_WHERE[locOf(G.h.room)] || ''),
+  // as últimas fotos do álbum (da Charllotte) pregadas na mesa dela
+  polaroids: async (n, cache) => {
+    const out = [];
+    for (const d of range(daysSoFar()).filter(isFound).slice(-n).reverse()) {
+      const k = keyOf(d);
+      if (!cache.has(k)) { const b = await getPhoto(k); cache.set(k, b ? URL.createObjectURL(b) : null); }
+      if (cache.get(k)) out.push(cache.get(k));
+    }
+    return out;
+  },
+});
+
 // ---------------- NOITE DE NATAL (v5.12) ----------------
 // a data de teste: ?natal=d23|d24|n24|m25 (com ?debug ou no modo dev)
 if ((DEBUG || DEV_MODE) && CLOCKS[params.get('natal')]) setClock(params.get('natal'));
@@ -5597,12 +5655,13 @@ if (DEV_MODE) {
     updateKeysChip, totalKeys, checkMedals, exitDev, player: () => player, today: () => S.today, totalDays: daysSoFar, dayTitle,
     silvana: () => silvana,
     vila: () => vila, yaga: () => yaga, enterVilaRoom,
+    fabrica: () => fabrica,
     natal: () => natal, contagem: () => contagem, natalClocks: CLOCKS, natalDay: (d) => (dayOnDate(d, 11, 24) ? '🌙' : dayOnDate(d, 11, 25) ? '🎄' : ''),
     snowFlow, pineFlow, birdVisit, birdSpots: () => pineBirdSpots(state.pine).length,
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get contagem() { return contagem; }, get vila() { return vila; }, get yaga() { return yaga; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get contagem() { return contagem; }, get vila() { return vila; }, get yaga() { return yaga; }, get fabrica() { return fabrica; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 
