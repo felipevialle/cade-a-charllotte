@@ -160,14 +160,15 @@ export function normalizeSnowman(sm) {
   return s;
 }
 
-// o boneco inteiro, no lugar dele no quintal (grupos .sm-hop, .sm-eo/.sm-es e .sm-armL para ele ganhar vida)
+// o boneco inteiro, no lugar dele no quintal (grupos .sm-hop, .sm-eo/.sm-es e .sm-armL para ele ganhar vida;
+// v5.25: .sm-nose e .sm-hat para o Resmungo esconder o nariz e o chapéu só por cima, sem mudar o boneco salvo)
 export function snowmanSVG(smIn) {
   const sm = normalizeSnowman(smIn);
   const arms = ARMS[sm.arms];
   const ex = EXTRAS[sm.extra];
   return `<g class="sm-hop">${bodySVG()}<g class="sm-eo">${EYES[sm.eyes].svg()}</g><g class="sm-es" display="none">${EYES_SHUT}</g>` +
-    (ex.layer === 'face' ? ex.svg() : '') + MOUTHS[sm.mouth].svg() + NOSES[sm.nose].svg() + buttonsSVG(sm.extra === 'balas') + scarfSVG(sm.scarf) +
-    (ex.layer === 'chest' ? ex.svg() : '') + HATS[sm.hat].svg() +
+    (ex.layer === 'face' ? ex.svg() : '') + MOUTHS[sm.mouth].svg() + `<g class="sm-nose">${NOSES[sm.nose].svg()}</g>` + buttonsSVG(sm.extra === 'balas') + scarfSVG(sm.scarf) +
+    (ex.layer === 'chest' ? ex.svg() : '') + `<g class="sm-hat">${HATS[sm.hat].svg()}</g>` +
     `<g class="sm-armL">${arms.L()}${ex.layer === 'hand' ? ex.svg(arms.hand) : ''}</g><g class="sm-armR">${arms.R()}</g></g>`;
 }
 

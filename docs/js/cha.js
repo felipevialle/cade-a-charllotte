@@ -92,6 +92,14 @@ const GUESTS = {
   // v5.24: de 20 a 24 de dezembro o Papai Noel passa na barraca: chocolate quente para a viagem (sempre pede para levar) e deixa gorjeta
   noel: { leva: 'É para a viagem: leva até o trenó? As renas estão esperando! 🦌', always: true, tip: 3, name: 'Papai Noel', thanks: 'Obrigado', orders: [],
     hi: ['Ho, ho, ho! Feliz Natal! 🎅 ', 'Ho, ho, ho! Até no Polo Norte falam desta barraca! '], yum: ['Ho, ho, ho! Agora tenho energia pra noite toda! 🎅✨', 'Ho, ho, ho! O melhor chocolate do mundo! 🎅'] },
+  // v5.25: o Resmungo (depois que ela já conhece ele). Pede tudo complicado e sempre reclama... mas bebe tudo escondido.
+  // As estrelinhas contam igual. No dia 24 (e depois que viram amigos) ele finalmente diz que ficou bom (bah: reclamando, good: elogiando)
+  resmungo: { leva: 'Leva lá fora pra mim? Aqui dentro tem barulho demais! 🧣', name: 'Resmungo', thanks: 'Hunf... obrigado',
+    orders: [{ cup: 'copo', tea: 'mate', extras: ['mel', 'gelo', 'limao', 'bolacha'] }, { cup: 'taca', tea: 'camomila', extras: ['gelo', 'limao', 'bolacha'] }, { cup: 'xicara', tea: 'hortela', extras: ['mel', 'limao', 'bolacha'] }, { cup: 'taca', tea: 'amora', extras: ['mel', 'gelo', 'bolacha'] }],
+    hi: ['Bah! Natal é barulhento demais! ', 'Hunf. Nem quero nada... tá, eu quero. ', 'Bah! Tô só de passagem, tá? '], hiF: ['Bah! Natal é barulhento demais! ', 'Hunf. Duvido que você consiga fazer este. ', 'Bah! Quero o mais difícil do cardápio. '],
+    bah: ['Bah! Doce demais. Gelado demais. Bonito demais. *glub, glub, glub* ...Só bebi tudo pra não desperdiçar! 😾', 'Hunf! Já tomei melhores. *glub, glub* ...Onde? Ah, deixa pra lá! 😾', 'Bah! Isso não tem graça nenhuma! *glub, glub, glub* ...Amanhã eu volto, só pra reclamar de novo! 😾'],
+    good: ['Hmm... tá bom. Tá MUITO bom! Mas fala baixinho, tá? 💚', 'Bah... tá. Admito. É a melhor bebida do mundo inteiro. Não conta pra ninguém! 💚'],
+    yum: ['Bah!'] },
 };
 
 const joinE = (a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} e ${a[a.length - 1]}`);
@@ -1268,7 +1276,8 @@ export function runTeaStand(api) {
     if (!bonus.carried) drawBubble();
     const rname = order.kind === 'minha' ? recipeName(order.name, api.nome()) : '';
     const yum = order.kind === 'minha' ? [`Hmm! ${recipeArt(order.name).toUpperCase()} ${rname} é a minha bebida favorita agora! 💖`, 'Que receita mais criativa! Quero de novo amanhã! ✨'] : (isFesta() && G.yumF) || G.yum;
-    const line1 = hits === 3 ? pickOne(yum) : hits === 2 ? 'Hmm, ficou bem parecido com o que eu pedi! 😄' : 'Hmm, não era bem esse... mas ficou gostoso! 😄';
+    let line1 = hits === 3 ? pickOne(yum) : hits === 2 ? 'Hmm, ficou bem parecido com o que eu pedi! 😄' : 'Hmm, não era bem esse... mas ficou gostoso! 😄';
+    if (G.bah && order.kind !== 'minha') line1 = visit && visit.good ? pickOne(G.good) : pickOne(G.bah); // v5.25: o Resmungo nunca fica satisfeito (até o dia 24)
     const capr = { choco: 'Mexido no capricho! ✨', bolha: 'Chacoalhado no capricho! ✨', arco: 'Camadas certinhas, sem misturar! 🌈', vita: 'Batida no ponto! ✨' }[order.kind] || 'Na medida certinha! ✨';
     const notes = [bonus.pour ? capr : bonus.spilled ? 'Derramou um pouquinho, mas tudo bem!' : bonus.foamy ? 'Espumou um pouquinho, mas tudo bem! 🫧' : '',
       bonus.carried ? (bonus.carry ? 'Que entrega caprichada! 🛎️' : 'Pingou um pouquinho no caminho, mas chegou! 😄') : '',

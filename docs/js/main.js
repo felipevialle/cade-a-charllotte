@@ -42,10 +42,12 @@ import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES, setOssLook } f
 import { initVila, VILA_LESSONS } from './vila.js';
 import { initYaga } from './yaga.js';
 import { yagaSVG } from './yaga-art.js';
+import { initResmungo } from './resmungo.js';
+import { resmungoSVG } from './resmungo-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.24';
+export const APP_VERSION = '5.25';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -253,6 +255,7 @@ const tuneHideout = (h) => (h && !h.ctr && LEVEL().size !== 1 ? { ...h, s: +(h.s
 let acts = null; // brincadeiras do balão (initActs, mais abaixo)
 let natal = null; // v5.12: Noite de Natal nas datas de verdade (initNatal, mais abaixo)
 let contagem = null; // v5.23: contagem para o Natal, de 17 a 24/12 (initContagem, mais abaixo)
+let resmungo = null; // v5.25: o Resmungo, o travesso do Natal (initResmungo, mais abaixo)
 function show(id) {
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('hidden', el.id !== id));
   if (cats) { if (id === 'game') cats.start(); else cats.stop(); }
@@ -262,6 +265,7 @@ function show(id) {
     if (id === 'game') natal.start(); else natal.stop();
     if (id === 'home') natal.homeStart($('#home')); else natal.homeStop($('#home'));
   }
+  if (resmungo) { if (id === 'game') resmungo.start(); else resmungo.stop(); }
   if (id !== 'game') closeBubble();
 }
 
@@ -486,6 +490,17 @@ async function runGo(go) {
     else if (G.room !== room) enterVilaRoom(room);
     await wait(900);
     if (vila) vila[fn]();
+    return;
+  }
+  // v5.25: o Resmungo. Leva para a sala: se ela ainda não conhece, ele apronta na hora (e se apresenta); se já conhece, mostra quem ele é
+  if (go === 'resmungo') {
+    if (state.resmungoOff || !resmungo) { toast('😾 O Resmungo está quietinho. Os pais podem deixar ele aprontar de novo na Área dos pais.', 4200); return; }
+    if (G.loc !== 'casa') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
+    if (G.room !== 0) goRoom(0);
+    await wait(900);
+    if (resmungo.finalWaiting()) { resmungo.finalFlow(); return; } // dia 24 com a carta já achada: direto para o brinquedo dele
+    if (resmungo.letterWaiting()) { toast('💌 Psiu! Tem uma cartinha velhinha brilhando na caixa de cartas da sala...', 4200); return; }
+    if (resmungo.known() || !(await resmungo.doPrank({ force: true }))) resmungo.intro(true);
     return;
   }
   // v5.18: a casinha da Vovó Yaga, na Praça da Vila (a Área dos pais pode ter desligado)
@@ -820,6 +835,11 @@ async function parentGate() {
   else if (a === 'wrong') toast('Resposta errada!');
 }
 
+// v5.25: o contador do Resmungo para os pais medirem se cansa (feitas, desfeitas e flagras)
+function resCountHTML() {
+  const c = resmungo ? resmungo.counts() : { feitas: 0, desfeitas: 0, flagras: 0, bolinhas: 0 };
+  return `<p class="small">😾 Travessuras do Resmungo: ${c.feitas} feitas, ${c.desfeitas} desfeitas, ${c.flagras} ${c.flagras === 1 ? 'flagra' : 'flagras'}${c.bolinhas ? `, ${c.bolinhas} bolinhas desviadas na bike` : ''}.</p>`;
+}
 async function parentPanel() {
   const letter = state.santa.sent ? paragraphs(state.santa.text) : '<p class="small">A criança ainda não escreveu a carta.</p>';
   const p = openModal(`<div class="parent">
@@ -831,6 +851,8 @@ async function parentPanel() {
         ${state.unlockAll && !DEV_MODE ? '<label class="check"><input type="checkbox" id="pp-unlock" checked/> Liberar todos os dias e cômodos (para testar)</label>' : ''}
         <label class="check"><input type="checkbox" id="pp-missions" ${state.missionsOff ? '' : 'checked'}/> 🎯 Missões do mundo real (depois de achar a Charllotte)</label>
         <label class="check"><input type="checkbox" id="pp-yaga" ${state.yagaOff ? '' : 'checked'}/> 🧹 A Baba Yaga aparece na Vila</label>
+        <label class="check"><input type="checkbox" id="pp-resmungo" ${state.resmungoOff ? '' : 'checked'}/> 😾 O Resmungo apronta</label>
+        ${resCountHTML()}
         <div class="field">📍 Onde a família está? <span class="small">(a Charllotte se esconde lá)</span></div>
         <div class="where-row">${['casa', 'praia', 'lucia', 'silvana'].map((w) => `<label class="where-opt"><input type="radio" name="pp-where" value="${w}" ${(state.where || 'casa') === w ? 'checked' : ''}/> ${DESTINOS[w].icon} ${DESTINOS[w].name}</label>`).join('')}</div>
         <div class="field">🎯 Dificuldade da caça</div>
@@ -913,6 +935,7 @@ async function parentPanel() {
   const readEl = $('#pp-read');
   const missionsEl = $('#pp-missions');
   const yagaEl = $('#pp-yaga');
+  const resEl = $('#pp-resmungo');
   const replyEl = $('#pp-reply');
   await p;
   if (unwireVin) unwireVin();
@@ -922,6 +945,8 @@ async function parentPanel() {
   state.missionsOff = !missionsEl.checked;
   // v5.18: sem o campo (save antigo), a Baba Yaga aparece
   if (yagaEl.checked) delete state.yagaOff; else state.yagaOff = true;
+  // v5.25: sem o campo (save antigo), o Resmungo apronta
+  if (resEl.checked) delete state.resmungoOff; else state.resmungoOff = true;
   state.santaReply = replyEl.value;
   const whereEl = document.querySelector('input[name="pp-where"]:checked');
   if (whereEl) state.where = whereEl.value;
@@ -1179,6 +1204,8 @@ function buildScene(d) {
   if (natal) natal.setup();
   // v5.23: a casinha das portinhas na sala (de 17/12 até o fim de janeiro)
   if (contagem) contagem.setup();
+  // v5.25: as travessuras do Resmungo que ainda não foram desfeitas (só por cima da cena)
+  if (resmungo) resmungo.setup();
   if (DEBUG && params.has('all')) {
     HIDEOUTS.forEach((o, i) => {
       if (i === d) return;
@@ -1716,6 +1743,8 @@ function handleTap(target, cx, cy) {
   if (pri && !target.closest('.charllotte, .decoy, .gkey, .mess')) target = pri;
   // v5.15: o Ossinho visitando a casa na noite de Natal (um toque = ele segue o passeio)
   if (vila && target.closest('.oss-visit')) { vila.visitTap(); return null; }
+  // v5.25: o Resmungo (um toque desfaz a travessura; tocar nele espiando = flagra)
+  if (resmungo && !G.camera && resmungo.tap(target, cx, cy)) return null;
   const exitEl = target.closest('.exit');
   if (exitEl) return onExit(+exitEl.dataset.go);
   if (target.closest('.player')) return onPlayerTap();
@@ -2250,6 +2279,8 @@ function refreshXmas() {
   if (top) top.innerHTML = parts.top;
   const pile = room0.querySelector('.wgifts');
   if (pile) pile.innerHTML = giftPileInner(state.gifts || []);
+  // v5.25: a árvore e a pilha mudaram: as travessuras do Resmungo em cima delas saem sem contar
+  if (resmungo) resmungo.drop(['etiquetas', 'carvao', 'meias', 'disco'], 0);
 }
 function toggleTreeSong(t, cx, cy) {
   // luzes acesas + O Pinheirinho; de novo: apaga e para a música
@@ -2296,6 +2327,7 @@ function refreshYard() {
   if (!room) return;
   const sm = room.querySelector('[data-toy="snowman"]');
   if (sm) sm.innerHTML = snowmanSVG(state.snowman);
+  if (resmungo) resmungo.drop(['boneco', 'disco'], YARD);
   const pine = room.querySelector('[data-toy="pine"]');
   if (!pine) return;
   const parts = treeParts(state.pine, 'quintal');
@@ -2549,6 +2581,7 @@ function renderAllDecor() { Object.keys(state.decor || {}).forEach((i) => render
 const specialsUnlocked = () => (devAll() ? DECOR_SPECIALS.length : 0) || Math.min(DECOR_SPECIALS.length, missionsOn() ? Object.keys(state.missions || {}).length : foundCount());
 async function decorFlow() {
   markNew('decor');
+  if (resmungo) resmungo.drop(['meias']); // v5.25: o modo decorar mostra os enfeites de verdade
   if (!player || G.camera || G.decorating) return;
   closeBubble();
   clearSpeech();
@@ -3887,7 +3920,9 @@ async function travelTo(loc, opts = {}) {
   let closePortal = null;
   if (opts.skip) { /* modo dev: direto, sem viagem */ } else if (magic) closePortal = await runPortal({ look: myLook(), play });
   else if (byBike) {
-    const res = await runBike({ to: loc, look: myLook(), play, best: state.stats.bikeBest || 0 });
+    // v5.25: às vezes o Resmungo joga bolinhas de papel de presente na ciclovia (desviar vale estrela)
+    const res = await runBike({ to: loc, look: myLook(), play, best: state.stats.bikeBest || 0, res: !!(resmungo && resmungo.bikeRes()) });
+    if (res && resmungo) resmungo.bikeDone(res.resDodged || 0);
     if (res && !res.skipped) {
       state.stats.bikeBest = Math.max(state.stats.bikeBest || 0, res.stars);
       state.stats.bikeTrips = (state.stats.bikeTrips || 0) + 1;
@@ -4194,6 +4229,9 @@ const MEDALS = [
   // v5.13: o boneco de neve e o pinheiro do quintal
   { id: 'boneco', icon: '☃️', name: 'Boneco de neve', desc: 'Montar o seu boneco de neve no quintal', pg: 'natal', ...medalGoal(statN('snowBuilds'), 1) },
   { id: 'pinheiro', icon: '🌲', name: 'Pinheiro enfeitado', desc: 'Enfeitar o pinheiro do quintal', pg: 'natal', ...medalGoal(statN('pine'), 1) },
+  // v5.25: o Resmungo (achar ele espiando depois de uma travessura; montar o brinquedo dele no dia 24)
+  { id: 'flagraRes', icon: '😾', name: 'Peguei o Resmungo!', desc: 'Achar o Resmungo espiando escondido depois de uma travessura', pg: 'natal', ...medalGoal(statN('resFlagras'), 1), lv: [1, 5, 12], un: ['flagra', 'flagras'], nudge: false },
+  { id: 'amigaRes', icon: '💚', name: 'Amiga do Resmungo', desc: 'Montar o brinquedo do Resmungo no dia 24', pg: 'natal', ...medalGoal(statN('resAmigo'), 1), nudge: false },
   // 🏖️ praia
   { id: 'capivara', icon: '🐾', name: 'Amiga das capivaras', desc: 'Fazer 5 carinhos nas capivaras da praia', pg: 'praia', ...medalGoal(statN('capy'), 5), un: ['carinho', 'carinhos'] },
   { id: 'capiEstrada', icon: '🚗', name: 'Capivaras na estrada', desc: 'Contar 10 capivaras na viagem de carro para a praia', pg: 'praia', ...medalGoal(statN('roadCapy'), 10), un: ['capivara', 'capivaras'] },
@@ -4842,6 +4880,12 @@ silvana = initSilvana({
     ...(!state.yagaOff && state.yaga && state.yaga.met ? [{ id: 'yaga', art: `<svg x="10" y="6" width="120" height="132" viewBox="-96 -322 192 211">${yagaSVG('happy')}</svg>` }] : []),
     // v5.24: a Lúcia, o Márcio e a Jéssica (no mesmo tamanho dos retratos da família da vó)
     ...(luciaMet() ? ['lucia', 'marcio', 'jessica'].map((id) => ({ id, art: `<g transform="translate(70 262) scale(.62)">${luciaPortrait(id)}</g>` })) : []),
+    // v5.25: o Resmungo vira cliente (pedidos difíceis e nunca fica satisfeito... até o dia 24). Vem duas vezes no sorteio: ele é insistente!
+    ...(resmungo && resmungo.known() ? [0, 1].map(() => {
+      const good = resmungo.teaGood();
+      // .sv-eo / .sv-eh: a barraca troca a cara quando serve (rabugento sempre; feliz só quando ele finalmente gosta)
+      return { id: 'resmungo', good, art: `<svg x="8" y="8" width="124" height="138" viewBox="-112 -238 224 248"><g class="sv-eo">${resmungoSVG('grumpy', { tail: false })}</g><g class="sv-eh" display="none">${resmungoSVG(good ? 'happy' : 'grumpy', { tail: false })}</g></svg>` };
+    }) : []),
   ],
   // v5.24: lojinha da barraca e o Papai Noel
   teaBank, saveBank: save, teaAll: () => devAll(), noelDue,
@@ -4927,6 +4971,20 @@ contagem = initContagem({
   openModal, openLetter, letterHTML, playerNear, renderHome,
 });
 
+// ---------------- RESMUNGO (v5.25) ----------------
+resmungo = initResmungo({
+  svg, get state() { return state; }, save, get G() { return G; }, player: () => player, play, toast, floatLabel, burst, openModal,
+  svgToClient, speechAt, closeBubble, bubbleAt, bumpStat, headClient, nome, letterHTML, hideX,
+  speak: (t, kind) => { if (state.readAloud !== false) speak(t, kind); },
+  quiet: quietTime,
+  dayKey: () => keyOf(S.today),
+  giftName: (i) => giftTo(((state.gifts || [])[i] || {}).to).name,
+  ossRoom: () => (vila ? vila.ossRoom() : 7),
+  ossAt: (room) => OSS_AT[room] || null,
+  ossBusy: () => !!(vila && (vila.lessonReady() || vila.reqWaiting())) || giftIndexFor('ossinho') >= 0,
+  devBike: () => travelTo(G.loc === 'lucia' ? 'casa' : 'lucia'),
+});
+
 // a rádio e o fantasma (v5.10) nunca entram na hora de achar a Charllotte nem na hora da foto
 function quietTime() {
   if (G.camera || G.busy || (vila && vila.visiting)) return true;
@@ -4964,6 +5022,7 @@ function enterCamera() {
   const sr = stage.getBoundingClientRect();
   const mid = clientToSvg(sr.left + (fa.x0 + fa.x1) / 2, sr.top + fa.H / 2);
   G.camera = true;
+  if (resmungo) resmungo.camera(true);
   $('#game').classList.add('camera-mode');
   $('#btn-back').textContent = '✖';
   camBtn();
@@ -4976,6 +5035,7 @@ function enterCamera() {
 
 function exitCamera() {
   G.camera = false;
+  if (resmungo) resmungo.camera(false);
   $('#game').classList.remove('camera-mode');
   $('#btn-back').textContent = '🏠';
   const cx = vb.x + vb.w / 2;
@@ -5599,10 +5659,11 @@ if (DEV_MODE) {
     vila: () => vila, yaga: () => yaga, enterVilaRoom,
     natal: () => natal, contagem: () => contagem, natalClocks: CLOCKS, natalDay: (d) => (dayOnDate(d, 11, 24) ? '🌙' : dayOnDate(d, 11, 25) ? '🎄' : ''),
     snowFlow, pineFlow, birdVisit, birdSpots: () => pineBirdSpots(state.pine).length,
+    resmungo: () => resmungo,
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get contagem() { return contagem; }, get vila() { return vila; }, get yaga() { return yaga; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get contagem() { return contagem; }, get vila() { return vila; }, get yaga() { return yaga; }, get resmungo() { return resmungo; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 

@@ -89,6 +89,14 @@ export function festaOrder(gid, teas = TEA_IDS) {
     case 'marcio': return choco({ marsh: rint(2, 3) });
     case 'jessica': return { kind: 'vita', cup: 'vitaCopo', fruits: { banana: rint(0, 1), morango: rint(2, 3), manga: 0 }, ice: rint(0, 2), garnish: 'morango' };
     case 'noel': return choco({ chant: rint(1, 3), marsh: rint(0, 2), canela: Math.random() < 0.6 });
+    // v5.25: o Resmungo pede tudo no máximo (e reclama mesmo assim)
+    case 'resmungo': {
+      const k = Math.random();
+      if (k < 0.3) return choco({ spoons: 3, chant: 3, marsh: 3, canela: true, mel: true });
+      if (k < 0.55) return { kind: 'vita', cup: 'vitaCopo', fruits: { banana: rint(2, 3), morango: rint(1, 2), manga: rint(1, 2) }, ice: 2, garnish: pickOne(FRUIT_IDS) };
+      if (k < 0.8) return bolha({ scoops: 3, ice: 3 });
+      return arco();
+    }
     default: return null;
   }
 }

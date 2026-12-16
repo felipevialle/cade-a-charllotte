@@ -131,6 +131,7 @@ export function initDev(api) {
             <button class="dev-chip big" data-act="yvoo">🧹 Voo do pilão</button>
             <button class="dev-chip big" data-act="yreset">♻️ Zerar a Baba Yaga</button>
           </div></div>
+          ${api.resmungo && api.resmungo() ? api.resmungo().devHTML() : ''}
           <div class="dev-sec"><h3>🔓 Liberar tudo</h3><p>Desligue para testar os cadeados, as chaves e a cartinha da vó.</p><div class="dev-row">
             <button class="dev-chip big${st.unlockAll ? ' on' : ''}" data-act="unlock">${st.unlockAll ? '🔓 Tudo liberado' : '🔒 Com cadeados'}</button>
           </div></div>
@@ -216,6 +217,16 @@ export function initDev(api) {
   }
   async function act(id) {
     const st = api.state;
+    // v5.25: atalhos do Resmungo (res:<travessura> vai até o cômodo dela antes)
+    if (id && id.startsWith('res:') && api.resmungo && api.resmungo()) {
+      const R = api.resmungo();
+      const k = id.slice(4);
+      const at = R.devRoom(k);
+      if (at) { await goTo(at.room); await wait(700); } else { close(); ensureGame(); }
+      if (k === 'bike') { R.devAct('bike'); await trip('bike'); return; }
+      await R.devAct(k);
+      return;
+    }
     switch (id) {
       case 'close': close(); break;
       case 'where': where(false); break;

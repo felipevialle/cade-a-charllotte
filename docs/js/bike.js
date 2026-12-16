@@ -4,6 +4,7 @@
 // Não tem "fim de jogo": batida só faz a bike balançar e perder uma estrelinha.
 // Sem sensor de movimento (computador), dá para arrastar o dedo ou usar as setas do teclado.
 import { SKINS, HAIR_COLORS, TOPS, DRESSES, normalizeLook } from './avatar.js';
+import { paperBallSVG, furTuftSVG } from './resmungo-art.js';
 
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
@@ -180,7 +181,8 @@ function homeBuilding(x) {
 }
 
 // ---------- o mundo (estático + coisas que se mexem ou batem) ----------
-function buildWorld(toLucia) {
+// res (v5.25): o Resmungo jogou bolinhas de papel de presente na ciclovia
+function buildWorld(toLucia, res = false) {
   const R = rng(toLucia ? 2024 : 1225);
   // na volta o caminho é espelhado: o prédio da Lúcia fica no começo e a nossa casa no fim
   const M = (x) => (toLucia ? x : FINISH + 270 - x);
@@ -266,6 +268,8 @@ function buildWorld(toLucia) {
     if (inCiclo(x)) {
       // ciclovia: caminho seguro cheio de estrelinhas
       for (let k = 0; k < 3; k++) add({ type: 'star', x: x + k * 110, y: LANES[2] + Math.sin(k) * 8 });
+      // v5.25: bolinha de papel de presente do Resmungo logo depois das estrelinhas (Math.random para não mudar o resto do caminho)
+      if (res && Math.random() < 0.75) add({ type: 'paper', x: x + 330, y: LANES[2] + (Math.random() - 0.5) * 16, hw: 20, hh: 18, soft: true, paper: true, col: pick(Math.random, [['#E0213B', '#F2C14E'], ['#2E9E5B', '#FFFFFF'], ['#4C78E6', '#F2C14E'], ['#B58CF2', '#FFFFFF']]) });
       if (R() < 0.35) add({ type: 'puddle', x: x + 160, y: pick(R, [LANES[0], LANES[1]]), hw: 40, hh: 18, soft: true });
       continue;
     }
@@ -309,6 +313,7 @@ function thingSVG(o) {
     case 'cones': return conesSVG();
     case 'star': return starSVG();
     case 'light': return lightSVG();
+    case 'paper': return `<g transform="scale(1.5)">${paperBallSVG(o.col[0], o.col[1])}${furTuftSVG(12, 10, 0.6)}</g>`;
     default: return '';
   }
 }
@@ -317,11 +322,11 @@ const SAY_HIT = ['Opa! Cuidado! 😅', 'Ufa! Essa foi por pouco!', 'Devagar, fil
 const SAY_START = ['Segura firme, filhota! 🚲', 'Capacete? Ok! Partiu! 🪖', 'Bora ver a Lúcia! 🚲'];
 
 // ---------- a viagem ----------
-// opts: { to: 'lucia' | 'casa', look, play } → Promise<{ stars, skipped }>
+// opts: { to: 'lucia' | 'casa', look, play, res (v5.25: bolinhas do Resmungo) } → Promise<{ stars, skipped, resDodged }>
 export function runBike(opts) {
   const { to, look, play } = opts;
   const toLucia = to === 'lucia';
-  const W = buildWorld(toLucia);
+  const W = buildWorld(toLucia, !!opts.res);
   const destName = toLucia ? 'Casa da Lúcia' : 'Nossa casa';
 
   // celular/tablet (tela de toque) ou computador (mouse e teclado)?
@@ -392,6 +397,7 @@ export function runBike(opts) {
   let alertTimer = 0;
   let lightAlert = null;
   let skipped = false;
+  let resDodged = 0; // v5.25: bolinhas do Resmungo que ela desviou
   const said = new Set();
 
   const say = (txt, ms = 2200) => {
@@ -628,6 +634,13 @@ export function runBike(opts) {
         return;
       }
       if (!o.hw) return;
+      // v5.25: bolinha do Resmungo. Passou sem encostar = estrelinha; encostar não tira nada
+      if (o.paper) {
+        if (!said.has('res') && o.x - hx < 420) { said.add('res'); say('Papai: Bolinhas de papel de presente na ciclovia?! Tem tufinho verde... foi o Resmungo! Desvia delas! 🎁', 3000); }
+        if (!o.touched && Math.abs(o.x - hx) < o.hw + 50 && Math.abs(o.y - y) < o.hh + 22) { o.touched = true; play('pop'); plus('Ploft! 🎁', hx, y - 40); }
+        if (!o.touched && hx - o.x > o.hw + 50) { o.got = true; stars += 1; resDodged += 1; showStars(); play('star'); plus('Desviou! +1 ⭐', hx, y - 40); }
+        return;
+      }
       if (Math.abs(o.x - hx) < o.hw + 70 && Math.abs(o.y - y) < o.hh + 20) {
         if (o.soft) {
           if (!o.splashed) { o.splashed = true; play('splash'); plus('Splash! 💦', hx, y - 40); }
@@ -732,7 +745,7 @@ export function runBike(opts) {
     window.removeEventListener('keyup', onKey);
     el.classList.add('bye');
     setTimeout(() => el.remove(), 380);
-    if (resolveFn) resolveFn({ stars, skipped });
+    if (resolveFn) resolveFn({ stars, skipped, resDodged });
   }
 
   el.querySelectorAll('[data-b]').forEach((b) => b.addEventListener('click', (ev) => {

@@ -4,6 +4,20 @@
 
 export const CHANGES = [
   {
+    v: '5.25',
+    items: [
+      // 5A (dono, 16/12): o Resmungo não é anunciado para a criança, só uma pista (sem nome, sem explicação e sem botão)
+      { id: 'resmungo', icon: '👀', title: 'Psiu...', top: 2, short: 'Alguém de pelo verde anda aprontando por aí... 👀', text: 'Alguém de pelo verde anda aprontando por aí... Fique de olho! 👀' },
+    ],
+    parents: [
+      '😾 <b>O Resmungo</b> é um personagem nosso: uma criatura de neve verde, rabugenta, com sobrancelhas de gelo, cachecol listrado e chinelos de pelúcia. Ele apronta <b>travessuras só por cima da cena</b> no cômodo em que ela está (meias e espinhas no lugar dos enfeites, nariz e chapéu do boneco escondidos no quintal, pinball desligado, etiquetas trocadas, carvão em cima dos presentes, pisca-pisca no modo discoteca, sal no lugar do açúcar da barraca, uma tecla do piano desafinada e bobagens ensinadas ao Ossinho). Um toque desfaz e nada do que ela fez muda no progresso: as travessuras somem ao fechar o jogo.',
+      '🛡️ Ele nunca apronta perto do esconderijo do dia, com a câmera aberta, com minijogo ou janela aberta, nem antes de ela achar a Charllotte no primeiro dia. No máximo 3 travessuras de uma vez, com pelo menos 90 segundos entre uma e outra. Ele não mexe na Charllotte, no Jack, nas gatinhas, no álbum, na carta do Papai Noel nem no trenó e nos presentes da Noite de Natal (nas noites de 24 e 25 ele fica quietinho).',
+      '💌 <b>A história</b>: de 22/12 em diante aparece uma cartinha velhinha na caixa de cartas da sala. Era o pedido dele, de quando era pequenininho, que nunca foi respondido. No dia 24 ela monta o brinquedo dele (uma caixinha de música que toca bem baixinho), ele devolve tudo e vira amigo: depois do Natal só deixa um mimo por dia (chocolate quente, floquinho de papel, coração de gelo). Se ela chegar depois, a história continua de onde parou.',
+      '🤫 Na cartinha de novidades ele aparece só como uma pista ("Alguém de pelo verde anda aprontando por aí..."), sem nome, para ser surpresa: ela descobre quem é na primeira travessura.',
+      '☕🚲 Na barraca de chá ele pede tudo complicado e sempre reclama (as estrelinhas e moedinhas contam igual); só no dia 24 diz que ficou bom. Na bike para a casa da Lúcia, às vezes tem bolinhas de papel de presente na ciclovia: desviar vale estrelinha, encostar não tira nada. 2 medalhas novas (<b>Peguei o Resmungo!</b> e <b>Amiga do Resmungo</b>). Na Área dos pais: <b>😾 O Resmungo apronta</b> (ligado) e os contadores.',
+    ],
+  },
+  {
     v: '5.24',
     items: [
       { id: 'lojinha', icon: '🪙', title: 'Moedinhas e lojinha', text: 'Agora quem toma chá na barraca paga em moedinhas de chocolate! 🪙 Capriche e lembre o pedido de cabeça que ganha mais. Com as moedinhas, compre na lojinha enfeites para a barraca (toldo, pisca-pisca, placa com o seu nome...) e chás, coberturas e copos novos!', go: 'barraca', goLabel: '🛍️ Abrir a barraca' },
