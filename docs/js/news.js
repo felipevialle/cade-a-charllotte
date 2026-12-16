@@ -4,6 +4,21 @@
 
 export const CHANGES = [
   {
+    v: '5.22',
+    items: [
+      { id: 'pinVila', icon: '🎃', title: 'Pinball da Vila', text: 'A máquina do sótão ganhou uma mesa NOVA: a Vila das Abóboras inteirinha, de noite, em cima das nuvens! Na hora de jogar, escolha a mesa da Vila ou a de Natal. E eu me escondo lá dentro também: me ache com a bolinha e tire a foto pela câmera! 📸', go: 'pinVila', goLabel: '🎃 Jogar na mesa nova' },
+      { id: 'pedidosPin', icon: '📜', title: 'Pedidos do Ossinho', text: 'Jogue a bolinha na casa do Ossinho e ele faz um pedido bem rapidinho: tocar os ossinhos do Coreto, escorregar no Morro, levar a bolinha até a Oficina... Faça TODOS e chega a Noite de Natal, com o trenó do Papai Noel e a estrela do Jack! 🌟' },
+      { id: 'surpresasPin', icon: '🦴', title: 'Mesa cheia de surpresas', text: 'Os ossinhos do Coreto tocam Jingle Bells, o Morro tem pista de gelo, a Lanterninha devolve a bolinha e os morceguinhos brincalhões adoram levar ela para passear! E tem um esconderijo que abre com 3 batidas e faz chover biscoito de mel... 🍪' },
+      { id: 'medalhasPinVila', icon: '🏅', title: 'Medalhas e enfeite', text: 'São 4 medalhas novas na página da Vila! E quem fizer 10.000 pontos numa partida ganha a mesinha da Vila para o modo decorar. 🎨', go: 'medalhasVila', goLabel: '📖 Ver as medalhas da Vila' },
+    ],
+    parents: [
+      '🎃 <b>Pinball da Vila</b>: depois que a Vila abre, a máquina do sótão pergunta, a cada partida, qual mesa ela quer: Vila ou Natal. As <b>3 fichas do dia</b> são as mesmas para as duas mesas. A mesa de Natal continua igual, com o seu recorde, e antes de a Vila abrir a máquina vai direto para ela.',
+      '📜 A casa do Ossinho na mesa dá um <b>pedido</b> de uns 30 segundos (são 7 tipos). Os pedidos cumpridos ficam guardados de uma partida para a outra. Quando ela cumpre todos, vem a <b>Noite de Natal</b>: o trenó do Papai Noel passa e o Jack acende a estrela dele, que depois fica acesa na mesa. Aí os pedidos recomeçam.',
+      '🧹 A Vovó Yaga só aparece na mesa, voando de pilão, se ela já conheceu a vovó na Vila. Com a Vovó Yaga desligada na Área dos pais, a casinha de pernas de galinha vira uma abóbora gigante. O Ossinho narra a partida com a roupa escolhida no cabideiro da Oficina.',
+      '🏅 4 medalhas novas na página Vila (agora são 81) e o enfeite <b>Mesa da Vila</b> para o modo decorar (10.000 pontos numa partida na mesa da Vila). A ajuda invisível, o modo de um dedo e o giro da tela funcionam como na mesa de Natal.',
+    ],
+  },
+  {
     v: '5.21',
     items: [
       { id: 'arcoiris', icon: '🌈', title: 'Chá arco-íris', text: 'A tia Mari quer um chá de três cores, uma em cima da outra! Escolha o chá de cada camada e arraste o bule para baixo bem devagarinho 🐢. Se for rápido demais, as cores se misturam!', go: 'barraca', goLabel: '🌈 Abrir a barraca' },

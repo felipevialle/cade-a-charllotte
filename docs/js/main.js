@@ -12,6 +12,8 @@ import { exportBackup, readBackup, applyBackup } from './backup.js';
 import { vinhetasHTML, wireVinhetas, loadVinheta, playVinheta, stopVinheta } from './vinhetas.js';
 import { openPianoLesson, LESSONS } from './piano.js';
 import { openPinball } from './pinball.js';
+import { openPinballVila, pinVilaOrnSVG } from './pinball-vila.js';
+import { pinballOrnSVG } from './pinball-cab.js';
 import { conferirOntologia } from './ontologia.js';
 import { missionFor, MISSIONS } from './missions.js';
 import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, DEFAULT_TREE, pineBirdSpots, BIRD_PERCH } from './xmas.js';
@@ -42,7 +44,7 @@ import { yagaSVG } from './yaga-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.21';
+export const APP_VERSION = '5.22';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -92,6 +94,8 @@ state.nov = state.nov || {};
 state.jackPhotos = state.jackPhotos || [];
 // v5.11: pinball (recorde, fichas do dia, ajuda automática): state.pinball começa vazio
 ['stats', 'medals', 'postcards', 'unlocks', 'pinball'].forEach((k) => { state[k] = state[k] || {}; });
+// v5.22: a mesa da Vila do pinball (recorde, pedidos do Ossinho já feitos, noites de Natal...): state.pinVila começa vazio
+state.pinVila = state.pinVila || {};
 // v5.13: state.tried = o que ela já fez pelo menos uma vez ('sing:jingle', 'face:laugh'...); state.hintDay = o último dia em que usou a dica
 state.tried = state.tried || {};
 // v5.13: state.medalLv = nível das medalhas que sobem (2 prata, 3 ouro; sem registro = bronze)
@@ -530,6 +534,14 @@ async function runGo(go) {
     pinballFlow();
     return;
   }
+  // v5.22: a mesa da Vila (a mesma máquina do sótão, já escolhendo a mesa nova)
+  if (go === 'pinVila') {
+    if (G.loc !== 'casa') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
+    if (!roomOpen(6)) { toast('🎰 O pinball está no sótão. Continue me procurando que o sótão abre logo! 🔑', 3400); return; }
+    if (G.room !== 6) { goRoom(6); await wait(800); }
+    pinballFlow(roomOpen(7) ? 'vila' : null);
+    return;
+  }
   // v5.12: onde ficam o pratinho e os presentes de Natal (onde a família está)
   if (go === 'natal') {
     const loc = NATAL_SPOTS[state.where] ? state.where : 'casa';
@@ -556,7 +568,8 @@ function markNew(key) {
 }
 const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake', 'decor'];
 const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'arcoiris', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball', 'ctx:boneco': 'boneco', 'ctx:pinheiro': 'pinheiro' };
-const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : CTX_NEW[id] || null);
+// v5.22: depois que a Vila abre, o NOVO da máquina do sótão é da mesa nova
+const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : id === 'ctx:pinball' && roomOpen(7) ? 'pinVila' : CTX_NEW[id] || null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');
 
 function showIntro() {
@@ -2090,7 +2103,26 @@ function lightPinball() {
   const cab = svg && svg.querySelector('.pb-cab');
   if (cab && pinballLit()) cab.classList.add('on');
 }
-async function pinballFlow() {
+// v5.22: depois que a Vila abre, a máquina tem 2 mesas. As 3 fichas do dia valem nas duas; ela escolhe a cada partida
+async function pickPinTable() {
+  const nova = !state.pinVila.plays;
+  const f = pinFichas();
+  const fich = f === Infinity ? 'Fichas à vontade! 🪙' : `Você tem ${f} ficha${f === 1 ? '' : 's'} hoje: ${f === 1 ? 'ela vale' : 'elas valem'} nas duas mesas! 🪙`;
+  const rec = (n) => (n ? `🏆 ${n.toLocaleString('pt-BR')}` : 'sem recorde ainda');
+  const orn = (s) => `<svg viewBox="-50 -52 100 100" aria-hidden="true">${s}</svg>`;
+  const say = nova ? 'Chegou uma mesa NOVA! A Vila das Abóboras inteira virou pinball!' : 'Qual mesa você quer jogar agora?';
+  if (state.readAloud !== false) speak(say, 'oss');
+  return openModal(`<div class="vl-card"><div class="vl-oss">${ossinhoPortrait()}</div><div class="vl-body">
+    <h2>🎰 Pinball do sótão</h2>
+    <p class="vl-say">${say}</p>
+    <div class="vl-opts">
+      <button class="vl-opt pv-pick" data-answer="vila">${nvTag(nova)}<span>${orn(pinVilaOrnSVG())}</span><small>Vila das Abóboras</small><small class="pv-rec">${rec(state.pinVila.best)}</small></button>
+      <button class="vl-opt pv-pick" data-answer="natal"><span>${orn(pinballOrnSVG())}</span><small>Natal</small><small class="pv-rec">${rec(state.pinball.best)}</small></button>
+    </div>
+    <p class="pv-fich">${fich}</p>
+    <button class="big-btn grey vl-later" data-answer="">Agora não</button></div></div>`, 'wide vl-modal');
+}
+async function pinballFlow(table) {
   markNew('pinball');
   closeBubble();
   if (!pinballLit()) {
@@ -2104,6 +2136,10 @@ async function pinballFlow() {
       if (Math.abs(player.x - px) > 30 || Math.abs(player.y - 470) > 30) player.walkTo(px, 470, res); else res();
     });
   }
+  if (roomOpen(7) && table !== 'vila' && table !== 'natal') table = await pickPinTable();
+  if (!roomOpen(7)) table = 'natal';
+  if (table === 'vila') { pinVilaFlow(); return; }
+  if (table !== 'natal') return;
   let ornNow = false;
   await openPinball({
     play: (n) => play(n),
@@ -2125,6 +2161,35 @@ async function pinballFlow() {
   setTimeout(() => {
     checkMedals();
     if (ornNow) toast('🎰 Você ganhou o <b>enfeite de pinball</b>!<br>Ele está no 🎨 modo decorar, nos especiais.', 4200);
+  }, 700);
+}
+// v5.22: a mesa da Vila (pinball-vila.js). Ossinho narra com a roupa que ela escolheu; a Vovó Yaga só aparece
+// se ela já conheceu a vovó e os pais não desligaram (senão a casinha vira uma abóbora gigante)
+async function pinVilaFlow() {
+  markNew('pinVila');
+  let ornNow = false;
+  await openPinballVila({
+    play: (n) => play(n),
+    speak: (t) => speak(t),
+    nome: nome(),
+    look: state.avatarMade ? myLook() : null,
+    ossLook: (state.vila && state.vila.look) || null,
+    yaga: state.yagaOff ? 'off' : state.yaga && state.yaga.met ? 'met' : 'hut',
+    data: state.pinVila,
+    helpStart: state.pinball.help,
+    oneStart: state.pinball.one,
+    persist: save,
+    fichas: pinFichas,
+    useFicha: pinUseFicha,
+    isTouch: IS_TOUCH,
+    onGameEnd: (sum) => {
+      if (!sum.quit && sum.score >= PIN_ORN_SCORE && !state.pinVila.orn) { state.pinVila.orn = Date.now(); ornNow = true; save(); }
+    },
+    relock: () => goLandscape(),
+  });
+  setTimeout(() => {
+    checkMedals();
+    if (ornNow) toast('🎃 Você ganhou o <b>enfeite da mesa da Vila</b>!<br>Ele está no 🎨 modo decorar, nos especiais.', 4200);
   }, 700);
 }
 
@@ -2487,6 +2552,9 @@ async function decorFlow() {
     // v5.11: enfeite de pinball
     pinOrn: () => devAll() || !!state.pinball.orn,
     pinHint: () => `🎰 Faça ${PIN_ORN_SCORE.toLocaleString('pt-BR')} pontos numa partida de pinball do sótão para ganhar este enfeite!`,
+    // v5.22: enfeite da mesa da Vila
+    pinVOrn: () => devAll() || !!state.pinVila.orn,
+    pinVHint: () => `🎃 Faça ${PIN_ORN_SCORE.toLocaleString('pt-BR')} pontos numa partida na mesa da Vila do pinball para ganhar este enfeite!`,
     // v5.12: enfeite de trenó (presente do Papai Noel)
     trenoOrn: () => devAll() || !!state.unlocks.enfeiteTreno,
     trenoHint: () => '🎅 Este enfeite chega de presente do Papai Noel, na manhã de Natal!',
@@ -4049,6 +4117,7 @@ const pageOf = (m) => MEDAL_PAGES.find((p) => p.id === m.pg) || MEDAL_PAGES[1];
 const medalGoal = (n, g) => ({ n, goal: g, ok: () => n() >= g });
 const statN = (name) => () => state.stats[name] || 0;
 const pinN = (name) => () => state.pinball[name] || 0;
+const pvN = (name) => () => (state.pinVila && state.pinVila[name]) || 0;
 const threeStars = () => Object.values(state.found).filter((f) => f && f.stars >= 3).length;
 const triedN = (kind, list) => () => list.filter((x) => state.tried[`${kind}:${x.id}`]).length;
 const medalCount = () => MEDALS.filter((m) => m.id !== 'colecionadora' && state.medals[m.id]).length;
@@ -4142,6 +4211,11 @@ const MEDALS = [
   { id: 'miraNeve', icon: '🎯', name: 'Mira certeira', desc: 'Acertar 15 bolinhas numa guerra de neve só', pg: 'vila', ...medalGoal(() => (state.vila && state.vila.snowBest) || 0, 15), un: ['bolinha', 'bolinhas'], nudge: false },
   { id: 'arvoreTorta', icon: '🎄', name: 'Árvore torta enfeitada', desc: 'Enfeitar a árvore torta da Praça', pg: 'vila', ...medalGoal(statN('vilaTree'), 1) },
   { id: 'pedidosOss', icon: '📜', name: 'Pedidos do Ossinho', desc: 'Fazer 5 pedidos do Ossinho', pg: 'vila', ...medalGoal(statN('ossPedidos'), 5), un: ['pedido', 'pedidos'], nudge: false },
+  // v5.22: a mesa da Vila do pinball (pinball-vila.js, state.pinVila)
+  { id: 'pinVila', icon: '🎰', name: 'Pinball da Vila', desc: 'Jogar uma partida inteira na mesa da Vila do pinball', pg: 'vila', ...medalGoal(pvN('plays'), 1) },
+  { id: 'pinCasinha', icon: '🍪', name: 'Chuva de biscoitos', desc: 'Abrir a porta da casinha no pinball e levar os biscoitos até as chaminés', pg: 'vila', ...medalGoal(pvN('pilao'), 1), nudge: false },
+  { id: 'pinJingle', icon: '🦴', name: 'Jingle Bones', desc: 'Acender os 5 ossinhos do Coreto no pinball e tocar Jingle Bones', pg: 'vila', ...medalGoal(pvN('jingles'), 1), nudge: false },
+  { id: 'pinFinal', icon: '🌟', name: 'Noite de Natal na Vila', desc: 'Fazer todos os pedidos do Ossinho no pinball e ver a Noite de Natal', pg: 'vila', ...medalGoal(pvN('finais'), 1), nudge: false },
   // ❓ surpresas: até ela conquistar, o livrinho só mostra a dica da Charllotte
   { id: 'deuCerto', icon: '🍰', name: 'Deu certo!', desc: 'A torta da vó Silvana deu certo!', hint: 'A torta da vó quase nunca dá certo... mas um dia ela vai dar!', secret: true, pg: 'surpresa', ...medalGoal(statN('tortaCerta'), 1) },
   { id: 'saude', icon: '🤧', name: 'Saúde!', desc: 'Espirrar pertinho de uma gatinha', hint: 'Atchim! O que será que as gatas acham de um espirro bem pertinho delas?', secret: true, pg: 'surpresa', ...medalGoal(statN('sneezeCat'), 1) },

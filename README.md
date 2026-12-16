@@ -66,7 +66,7 @@ Toque em **✈️ Viajar** para abrir o mapa.
 
 | Lugar | Cômodos | Como chega |
 |---|---|---|
-| 🏠 **Nossa casa** | Sala, cozinha, banheiro, quarto, escritório, quintal (abre com 6 chaves) e sótão (abre com 15 chaves, e tem a máquina de pinball) | É onde tudo começa |
+| 🏠 **Nossa casa** | Sala, cozinha, banheiro, quarto, escritório, quintal (abre com 6 chaves) e sótão (abre com 15 chaves, e tem a máquina de pinball com as mesas de Natal e da Vila) | É onde tudo começa |
 | 🏖️ **Casa de Praia** (Frade, Angra dos Reis) | Quarto, suíte, sala, gramado com marina e churrasqueira, piscina com a Sorveteria Rochinha e praia | Viagem de carro, com túnel na serra |
 | 🏢 **Casa da Lúcia** (Botafogo, Rio) | Portaria com lago de carpas, sala, quarto da Lúcia e quarto do bebê Tomás | Minijogo de bike: incline o celular para desviar |
 | 🏡 **Casa da vó Silvana** (Piratininga, Niterói) | Varanda com jardim, sala com escada caracol, churrasqueira com a barraca de chá e piscina | Carro pela Ponte Rio-Niterói no pôr do sol, com golfinhos e, às vezes, uma baleia. Abre com 20 chaves |
@@ -105,6 +105,12 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **apagão**: a luz da mesa cai, o caranguejo da vela ilumina o caminho e aparece um fantasma de óculos e chinelo... é o vô Camargo!;
   - **ajuda invisível**: quando ela perde muitas bolinhas, a mesa fica mais gentil sem avisar; quando ela fica craque, a ajuda diminui. Em celular lento, alguns brilhos desligam sozinhos;
   - recorde, 3 medalhas e, com 10.000 pontos numa partida, o **enfeite de pinball** para o modo decorar.
+- **🎃 Pinball da Vila**, a segunda mesa da mesma máquina: depois que a Vila abre, a máquina pergunta a cada partida qual mesa ela quer, e as 3 fichas do dia valem nas duas. A mesa é a Vila das Abóboras vista de cima, de noite, em cima das nuvens, e o Ossinho narra com a roupa que ela escolheu. A missão principal continua sendo achar a Charllotte (atrás da casinha, dentro da abóbora, no alto do Morro, na janela da Oficina ou atrás da árvore torta) e fotografar com a câmera. E mais:
+  - **📜 pedidos do Ossinho**: a casa dele dá pedidos de uns 30 segundos (tocar os ossinhos, escorregar no Morro, bater na casinha, levar a bolinha à Oficina, acertar as abóboras, deixar um morceguinho levar a bolinha, achar a Charllotte). Os pedidos cumpridos ficam guardados entre as partidas e, com todos, vem a **Noite de Natal**: o trenó do Papai Noel passa e o Jack acende a estrela dele;
+  - **🍪 casinha de pernas de galinha**: 3 batidas, ela vira, abre a porta e chovem biscoitos de mel para levar às chaminés da Oficina, da casa do Ossinho e do Morro. Se ela já conheceu a Vovó Yaga, a vovó passa voando de pilão; com a Vovó Yaga desligada na Área dos pais, a casinha vira uma abóbora gigante;
+  - **🦴 Jingle Bones**: os 5 ossinhos do Coreto tocam Jingle Bells, um pedaço por ossinho aceso, e o Ossinho dança;
+  - **⛰️ pista de gelo** no Morro Caracol, um flipper pequenininho perto dele, **morceguinhos brincalhões** que levam a bolinha para passear, a **Lanterninha** que devolve a bolinha da esquerda e a máquina de brinquedos da Oficina, que dá um prêmio surpresa;
+  - recorde, 4 medalhas e, com 10.000 pontos numa partida, o enfeite **Mesa da Vila** para o modo decorar.
 - **🎅 Noite de Natal**, nas datas de verdade (quem manda é o relógio do celular):
   - **dias 23 e 24**: no balão, perto da árvore, ela deixa um **pratinho** com biscoitos, leite e uma cenoura para as renas (nos outros lugares, na sala);
   - **noite do dia 24** (das 18h às 6h): o **trenó do Papai Noel** cruza o céu de todos os lugares, ao entrar e mais ou menos a cada 1 minuto e meio, e o **Jack acena** sentadinho numa estrela grande. Tocar no trenó dá "Ho ho ho!" e a medalha 🛷 Vi o Papai Noel!; tocar no Jack, ele ronrona. O trenó só passa no alto, nunca na frente do esconderijo nem com a câmera aberta. Antes de achar a Charllotte só aparecem estrelinhas no alto; depois da foto, a noite fica azulada;
@@ -125,7 +131,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **📜 pedido do dia**: depois das 8 aulas, o Ossinho pede uma coisinha por dia (o "!" em cima dele avisa);
   - **🧹 Vovó Yaga**: o Ossinho apresenta e ela decide quando bater. Fala as palavras mágicas para a casinha virar, bate 3 vezes e a vovó, morrendo de medo, pergunta se ela tem medo de bruxa (qualquer resposta é bem-vinda). Depois conta a lenda ("baba" quer dizer vovó, e ela ajudou a Vasilisa) e conversa um pouquinho;
   - **🍪 voo do pilão**: voar com a Vovó Yaga e soltar um biscoito de mel em cada uma das 8 chaminés da Vila, inclinando o celular, com as setas ou arrastando o dedo. Não dá para perder: depois de 2 tentativas a vovó solta sozinha. O 1º voo dá o **lenço florido** para o provador e o enfeite **casinha da Vovó Yaga** para as árvores;
-  - **🏅 15 medalhas da Vila** no livro: achar a Charllotte lá, as 8 aulas, a prateleira cheia, a banda dos ossinhos, o escorregador, os enfeites dos morceguinhos, a Lanterninha, as caras de abóbora, o papo com o Ossinho, as roupas do Ossinho, a guerra de neve (e a mira certeira), a árvore torta, os pedidos do dia e voar com a Vovó Yaga.
+  - **🏅 19 medalhas da Vila** no livro: achar a Charllotte lá, as 8 aulas, a prateleira cheia, a banda dos ossinhos, o escorregador, os enfeites dos morceguinhos, a Lanterninha, as caras de abóbora, o papo com o Ossinho, as roupas do Ossinho, a guerra de neve (e a mira certeira), a árvore torta, os pedidos do dia, voar com a Vovó Yaga e as 4 do pinball da Vila.
 - **🍣 Jantar japonês** na casa da Lúcia: montar onigiri, sushi, temaki ou ramen, e o desafio do hashi.
 - **Na casa da vó Silvana**: a Torta Que Não Deu Certo da vó (torta de limão com o merengue meio derretido; de vez em quando ela dá certo!), poções de bruxinha com a tia Mari (dois ingredientes no caldeirão, mexer e "Abracadabra!"), pular na piscina de boia, nadar e mergulhar e o queijo coalho do churrasco do vô. E mais:
   - **☕ Barraca de chá**: a família faz o pedido em desenhos (copo, chá e extras) e ela monta. Sem relógio e sem errar: quanto mais parecido, mais estrelinhas. Depois ela enche segurando o bule e solta na faixa dourada (sem derramar, mais uma estrelinha; a taça enche rápido e o copo alto devagar). Quando o cliente toca o 🛎️, ela leva a bandeja girando o celular como um volante (ou segurando as mãozinhas da tela). A cada cliente fica um pouquinho mais difícil. Às vezes chega uma visita, uma das gatinhas ou o Ossinho;
@@ -141,7 +147,7 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
 - **📔 Álbum de polaroides**: uma foto por dia, com adesivos. Dá para baixar o álbum inteiro.
 - **📷 Charllotte de verdade**: uma foto da elfa de pano, tirada com a câmera do celular, fica ao lado da foto do jogo, com moldura e adesivos.
 - **📮 Carta para o Papai Noel**: a criança escreve, e os pais respondem pela Área dos pais.
-- **📖 Livro de medalhas**: 77 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Nove medalhas sobem de bronze para prata e ouro, 7 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
+- **📖 Livro de medalhas**: 81 medalhas em 8 páginas (Caça, Casa, Natal, Praia, Lúcia, Vó, Vila e Surpresas), com uma barrinha do quanto falta. Nove medalhas sobem de bronze para prata e ouro, 7 são surpresa (só aparece uma dica até conseguir) e a cada 5 medalhas chega um presente: enfeites para o modo decorar ou roupas para o provador. Quando falta pouco para uma medalha, a Charllotte avisa depois da foto do dia.
 - **✉️ Cartões-postais** e **✨ cartinhas de novidades**: a cada versão nova, a Charllotte conta o que chegou.
 
 ## Área dos pais
@@ -253,7 +259,8 @@ docs/                    ← publicado pelo GitHub Pages
     ├── yaga-voo.js      minijogo do voo do pilão (biscoitos de mel nas chaminés da Vila)
     ├── pinball.js       minijogo de pinball de Natal (mesa em pé, física, rampa do trenó, apagão)
     ├── pinball-cab.js   a máquina de pinball do sótão e o enfeite de pinball
-    ├── ontologia.js     quem é quem no jogo (lugares, família, bordões), usado pelo pinball e conferido no debug
+    ├── pinball-vila.js  a mesa da Vila do pinball (pedidos do Ossinho, casinha, Jingle Bones, Noite de Natal) e o enfeite da mesa
+    ├── ontologia.js     quem é quem no jogo (lugares, família, bordões), usado pelas mesas de pinball e conferido no debug
     ├── missions.js      missões do mundo real
     ├── news.js          cartinhas "Chegou coisa nova!" de cada versão
     ├── photo.js         foto polaroide a partir da cena
@@ -346,6 +353,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.19 | 13/12/2026 | Medalhas das brincadeiras da Vila: Estilista do Ossinho, Guerra de neve (bronze, prata e ouro), Mira certeira, Árvore torta enfeitada, Pedidos do Ossinho e a surpresa "Bolinha no Ossinho" (76 no total) |
 | 5.20 | 15/12/2026 | Cardápio de festa na barraca de chá: chocolate quente de Natal (mexer e cobertura) e chá de bolinhas (duas camadas e chacoalhar), pedidos que mudam toda vez, pedido de cabeça a partir do 3º cliente, Vovó Yaga na fila, avental de barista e a medalha "Barista da vovó" (77 no total) |
 | 5.21 | 15/12/2026 | Mais duas bebidas no cardápio de festa: chá arco-íris da tia Mari (três camadas, arrastando o bule devagarinho para as cores não misturarem) e vitamina do vô no liquidificador (frutas, leite, segurar para bater até a cor do pedido e enfeite na borda) |
+| 5.22 | 16/12/2026 | Pinball da Vila, a segunda mesa da máquina do sótão: a Vila das Abóboras de noite, pedidos do Ossinho e a Noite de Natal (trenó e estrela do Jack), casinha de pernas de galinha com chuva de biscoitos (e a Vovó Yaga de pilão), Jingle Bones no Coreto, pista de gelo no Morro, morceguinhos, Lanterninha, 4 medalhas (81 no total) e o enfeite "Mesa da Vila" |
 
 ## Créditos
 

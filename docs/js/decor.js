@@ -1,6 +1,7 @@
 // v5.8: modo decorar. Ela coloca enfeites em qualquer cômodo de qualquer lugar (nunca mexe nos móveis).
 // Cada enfeite fica salvo em state.decor[cômodo] = [{ id, x, y, s, r }] (coordenadas do cômodo).
 import { pinballOrnSVG } from './pinball-cab.js';
+import { pinVilaOrnSVG } from './pinball-vila.js';
 import { trenoOrnSVG } from './natal-art.js';
 import { ossOrnSVG } from './ossinho.js';
 
@@ -96,6 +97,8 @@ export const DECOR_SPECIALS = ['🦌', '🎅', '🍭', '🐍', '🧸', '🦄', '
 }));
 // v5.11: o enfeite de pinball (como o enfeite de árvore da máquina): ganha com 10.000 pontos no pinball do sótão
 export const DECOR_PIN = { id: 'spPin', name: 'Pinball', special: true, pin: true, hit: 40, svg: pinballOrnSVG() };
+// v5.22: a mesinha da Vila (10.000 pontos numa partida na mesa da Vila)
+export const DECOR_PINV = { id: 'spPinV', name: 'Mesa da Vila', special: true, pinv: true, hit: 40, svg: pinVilaOrnSVG() };
 // v5.12: o enfeite de trenó, presente do Papai Noel na manhã de Natal
 export const DECOR_TRENO = { id: 'spTreno', name: 'Trenó', special: true, xmas: true, wide: true, hit: 44, svg: trenoOrnSVG() };
 // v5.13: presentes da Charllotte por juntar medalhas (5, 15, 25 e 35 medalhas); prize = quantas medalhas
@@ -134,7 +137,7 @@ export const DECOR_PRIZES = [
 ];
 // v5.15: o enfeite do Ossinho, presente dele na manhã de Natal (se a Vila já abriu)
 export const DECOR_OSS = { id: 'spOss', name: 'Ossinho', special: true, oss: true, hit: 40, svg: ossOrnSVG() };
-const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO, DECOR_OSS, ...DECOR_PRIZES];
+const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN, DECOR_PINV, DECOR_TRENO, DECOR_OSS, ...DECOR_PRIZES];
 const byId = (id) => ALL.find((d) => d.id === id);
 export const MAX_DECOR = 20;
 
@@ -192,7 +195,7 @@ export function openDecorMode(api) {
       const ossOk = !!(api.ossOrn && api.ossOrn());
       const prizeOk = (d) => !!(api.prizeOrn && api.prizeOrn(d));
       // os presentes de Natal (trenó e Ossinho), quando liberados, vêm primeiro (o índice das missões continua o mesmo)
-      const items = (tab === 'orn' ? DECOR_ITEMS : [...DECOR_SPECIALS, DECOR_PIN, DECOR_TRENO, DECOR_OSS]).map((d, i) => [d, i]);
+      const items = (tab === 'orn' ? DECOR_ITEMS : [...DECOR_SPECIALS, DECOR_PIN, DECOR_PINV, DECOR_TRENO, DECOR_OSS]).map((d, i) => [d, i]);
       if (tab !== 'orn') {
         const front = items.filter(([d]) => (d.xmas && trenoOk) || (d.oss && ossOk));
         const rest = items.filter((it) => !front.includes(it));
@@ -203,15 +206,15 @@ export function openDecorMode(api) {
         items.push(...DECOR_PRIZES.filter((d) => !prizeOk(d)).map((d) => [d, -1]));
       }
       $('.dc-items').innerHTML = items.map(([d, i]) => {
-        const locked = d.special && (d.prize ? !prizeOk(d) : d.pin ? !(api.pinOrn && api.pinOrn()) : d.xmas ? !trenoOk : d.oss ? !ossOk : i >= n);
+        const locked = d.special && (d.prize ? !prizeOk(d) : d.pin ? !(api.pinOrn && api.pinOrn()) : d.pinv ? !(api.pinVOrn && api.pinVOrn()) : d.xmas ? !trenoOk : d.oss ? !ossOk : i >= n);
         const vb = d.wide ? '-90 -45 180 90' : '-45 -45 90 90';
-        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.prize ? `🏅 ${d.prize} medalhas` : d.pin ? '🎰 Pinball' : d.xmas ? '🎅 Natal' : d.oss ? '🎃 Natal' : `Missão ${i + 1}`) : d.name}</small></button>`;
+        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.prize ? `🏅 ${d.prize} medalhas` : d.pin ? '🎰 Pinball' : d.pinv ? '🎃 Pinball' : d.xmas ? '🎅 Natal' : d.oss ? '🎃 Natal' : `Missão ${i + 1}`) : d.name}</small></button>`;
       }).join('');
       $('.dc-items').querySelectorAll('.dc-it').forEach((b) => b.addEventListener('click', () => {
         if (b.classList.contains('locked')) {
           api.play('locked');
           const pz = DECOR_PRIZES.find((d) => d.id === b.dataset.id);
-          api.toast(pz && api.prizeHint ? api.prizeHint(pz) : b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : b.dataset.id === DECOR_TRENO.id && api.trenoHint ? api.trenoHint() : b.dataset.id === DECOR_OSS.id && api.ossHint ? api.ossHint() : api.specialHint(), 3800);
+          api.toast(pz && api.prizeHint ? api.prizeHint(pz) : b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : b.dataset.id === DECOR_PINV.id && api.pinVHint ? api.pinVHint() : b.dataset.id === DECOR_TRENO.id && api.trenoHint ? api.trenoHint() : b.dataset.id === DECOR_OSS.id && api.ossHint ? api.ossHint() : api.specialHint(), 3800);
           return;
         }
         add(b.dataset.id);

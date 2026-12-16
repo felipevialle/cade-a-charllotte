@@ -1066,6 +1066,12 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
 .vl-opt.ok { background: #DFF5E3; box-shadow: 0 5px 0 rgba(0,0,0,.12), inset 0 0 0 3px #3FB56A; animation: vlOk .6s ease; }
 .vl-opt.shake { animation: pnshake .4s ease; }
 @keyframes vlOk { 40% { transform: scale(1.12); } }
+/* v5.22: escolha da mesa do pinball (Vila ou Natal) */
+.vl-opt.pv-pick { position: relative; width: 168px; }
+.vl-opt.pv-pick span { width: 74px; height: 74px; display: block; }
+.vl-opt.pv-pick span svg { width: 100%; height: 100%; display: block; }
+.vl-opt.pv-pick .pv-rec { font-size: 12px; color: #8A7CA8; font-weight: 500; }
+.pv-fich { margin: 0 0 8px; font-size: 14px; color: #5B3B8C; }
 .vl-later { margin: 0 auto; width: auto; display: inline-block; padding: 6px 22px; font-size: 14px; }
 .vl-book { text-align: center; }
 .vl-book h2 { margin: 0 0 8px; color: #5B3B8C; }
@@ -1080,6 +1086,9 @@ input, textarea { user-select: text; -webkit-user-select: text; font-family: inh
   .vl-q { font-size: 15px; margin-bottom: 6px; }
   .vl-opt { width: 124px; padding: 6px 4px; }
   .vl-opt span { font-size: 30px; }
+  .vl-opt.pv-pick { width: 140px; }
+  .vl-opt.pv-pick span { width: 56px; height: 56px; }
+  .pv-fich { font-size: 13px; margin-bottom: 4px; }
   .vl-page { padding: 4px 2px; }
   .vl-page span { font-size: 22px; }
 }

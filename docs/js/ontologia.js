@@ -1,5 +1,5 @@
-// Ontologia do jogo (v5.11): o catálogo de quem e do que existe no mundo de "Cadê a Charllotte?".
-// Serve de base de conhecimento: hoje o pinball lê daqui nomes e bordões; amanhã, uma IA pode ler o arquivo inteiro.
+// Ontologia do jogo (v5.11, atualizada na 5.22): o catálogo de quem e do que existe no mundo de "Cadê a Charllotte?".
+// Serve de base de conhecimento: hoje os dois pinballs leem daqui nomes e bordões; amanhã, uma IA pode ler o arquivo inteiro.
 //
 // Regras do catálogo:
 // - o `id` é sempre o mesmo do código (CATS, LOCATIONS, svPortrait, adultSVG...);
@@ -9,7 +9,7 @@
 // Com ?debug, conferirOntologia() avisa no console se algum id do código ficou sem verbete.
 
 export const ONTOLOGIA = {
-  versao: '5.11',
+  versao: '5.22',
 
   personagens: [
     { id: 'crianca', tipo: 'pessoa', nome: '{nome}', papel: 'a jogadora',
@@ -33,8 +33,25 @@ export const ONTOLOGIA = {
       bordoes: ['Miaau! Eu sou a Amora! 💜'] },
     { id: 'ossinho', tipo: 'personagem', nome: 'Ossinho', papel: 'esqueletinho fofo vestido de Papai Noel',
       descricao: 'Crânio redondo, olhos brilhantes, nariz de coração, barba fofa e cachecol laranja e preto.',
-      desenho: 'ossinhoSVG() em ossinho.js', mora_em: 'vila', chega_por: 'portal de abóbora',
-      regras: ['personagem original do jogo (não é o Jack Skellington)'], bordoes: ['Ho ho ho! Feliz Natal!'] },
+      desenho: 'ossinhoSVG(look) em ossinho.js', mora_em: 'vila', chega_por: 'portal de abóbora',
+      veste: 'a roupa que ela escolhe no cabideiro da Oficina (state.vila.look); sem escolha, vestido de Papai Noel',
+      gosta_de: ['aprender o Natal com ela', 'dançar', 'fazer brinquedos na Oficina'],
+      regras: ['personagem original do jogo (não é o Jack Skellington)', 'aparece sempre com o desenho do jogo e a roupa escolhida'],
+      bordoes: ['Ho ho ho! Feliz Natal!', 'Quando eu danço, meus ossos fazem plim-plom! 🎶'] },
+    { id: 'yaga', tipo: 'personagem', nome: 'Vovó Yaga', papel: 'a vizinha do Ossinho (a Baba Yaga dos contos, bem fofinha)',
+      descricao: 'Vovó de lenço florido vermelho, nariz comprido com verruga, xale verde e avental. Mora na casinha de pernas de galinha, no fundo da Praça, e faz biscoitos de mel.',
+      desenho: "yagaSVG(mood) em yaga-art.js", mora_em: 'vila', anda_de: 'pilão voador',
+      regras: ['só aparece depois que ela conhece a vovó na Praça', 'nada de susto, escuro ou barulho alto', 'os pais podem fazer ela descansar na Área dos pais (state.yagaOff)'],
+      bordoes: ['Antes ninguém me visitava. Agora eu tenho você! 🍪'] },
+    { id: 'lanterninha', tipo: 'bicho', nome: 'Lanterninha', papel: 'a cobrinha da Vila',
+      descricao: 'Cobrinha laranja e preta com a pontinha do rabo acesa como uma abóbora. Passeia junto com ela pela Vila.', mora_em: 'vila',
+      bordoes: ['Sss! Eu devolvo a bolinha! 🎃', 'Sss... o meu rabinho ilumina o caminho! ✨'] },
+    { id: 'morcegos', tipo: 'bicho', nome: 'Morceguinhos travessos', descricao: 'Morceguinhos de cachecol colorido. Escondem os enfeites do Ossinho e adoram guerra de bolinha de neve.',
+      mora_em: 'vila', regras: ['são travessos, nunca malvados'],
+      bordoes: ['Hihihi! Peguei a bolinha! Vou levar para passear! 🦇', 'Hihihi! Olha só onde eu deixei a bolinha! 🦇'] },
+    { id: 'noel', tipo: 'personagem', nome: 'Papai Noel', descricao: 'Passa de trenó com as renas na noite de Natal e deixa os presentes. A Charllotte é uma elfa dele.',
+      desenho: 'sleighSVG() em natal-art.js', mora_em: 'polo-norte', regras: ['o trenó é puxado por renas'], bordoes: ['Ho ho ho! Feliz Natal!'] },
+    { id: 'passarinho', tipo: 'bicho', nome: 'Passarinho', descricao: 'Mora na casinha do quintal. Vem beliscar quando tem comedouro ou pinha no pinheiro.', mora_em: 'casa' },
     { id: 'papai', tipo: 'pessoa', nome: 'Papai', mora_em: 'casa', descricao: 'Tem medalhas de futebol na estante do escritório.' },
     { id: 'mamae', tipo: 'pessoa', nome: 'Mamãe', mora_em: 'casa', descricao: 'Os lugares das viagens dela estão no quadro do escritório.' },
     { id: 'lucia', tipo: 'pessoa', nome: 'Lúcia', mora_em: 'lucia', desenho: "adultSVG('lucia') em lucia.js" },
@@ -60,7 +77,12 @@ export const ONTOLOGIA = {
 
   lugares: [
     { id: 'casa', nome: 'Nossa casa', descricao: 'Sala, cozinha, banheiro, quarto, escritório, quintal e sótão (com o pinball).' },
-    { id: 'vila', nome: 'Vila das Abóboras', descricao: 'Ilha mágica que flutua nas nuvens.', chega_por: 'portal de abóbora' },
+    { id: 'vila', nome: 'Vila das Abóboras', descricao: 'Ilha mágica que flutua nas nuvens, vista num mapa de cima.', chega_por: 'portal de abóbora',
+      regras: ['nada de fantasma, vilão, caixão, lápide ou cientista maluco', 'nada de trenó puxado por morcegos'] },
+    { id: 'praca', nome: 'Praça das Abóboras', parte_de: 'vila', descricao: 'A casa do Ossinho, a abóbora gigante, a árvore torta e a casinha de pernas de galinha da Vovó Yaga.' },
+    { id: 'oficina', nome: 'Oficina do Ossinho', parte_de: 'vila', descricao: 'Onde ele faz brinquedos na máquina e guarda o cabideiro de roupas.' },
+    { id: 'coreto', nome: 'Coreto da Banda', parte_de: 'vila', descricao: 'O xilofone de ossinhos.' },
+    { id: 'morro', nome: 'Morro Caracol', parte_de: 'vila', descricao: 'O escorregador de gelo em caracol e a guerra de bolinhas de neve.' },
     { id: 'praia', nome: 'Casa de Praia', descricao: 'No Frade, em Angra dos Reis. Tem capivaras e a Sorveteria Rochinha.', chega_por: 'carro com túnel na serra' },
     { id: 'lucia', nome: 'Casa da Lúcia', descricao: 'Apartamento em Botafogo, Rio, com lago de carpas na portaria.', chega_por: 'bike' },
     { id: 'silvana', nome: 'Casa da vó Silvana', descricao: 'Em Piratininga, Niterói, com piscina e churrasqueira.', chega_por: 'carro pela Ponte Rio-Niterói' },
@@ -73,6 +95,10 @@ export const ONTOLOGIA = {
     { id: 'pinball', nome: 'Pinball de Natal', onde: 'casa', comodo: 'sotao',
       descricao: 'Liga depois de achar a Charllotte do dia (3 fichas). Ela se esconde na mesa: acertar acha, a câmera fotografa.',
       aparecem: ['charllotte', 'cereja', 'amora', 'jack', 'ossinho', 'lucas', 'mari', 'silvana', 'camargo', 'marcio', 'jessica', 'tomas', 'crianca'] },
+    { id: 'pinball-vila', nome: 'Pinball da Vila', onde: 'casa', comodo: 'sotao',
+      descricao: 'A segunda mesa da máquina do sótão: o mapa da Vila visto de cima, de noite. Pedidos do Ossinho, casinha da Vovó Yaga, xilofone do Coreto, pista de gelo do Morro, morceguinhos, Lanterninha e a Noite de Natal. Usa as mesmas 3 fichas do dia.',
+      aparecem: ['charllotte', 'ossinho', 'jack', 'yaga', 'lanterninha', 'morcegos', 'noel', 'crianca'] },
+    { id: 'boneco', nome: 'Boneco de neve', onde: 'casa', comodo: 'quintal', descricao: 'Ela monta o boneco de neve dela no quintal.' },
   ],
 
   regras: [
