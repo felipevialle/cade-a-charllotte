@@ -45,7 +45,7 @@ const TRIPS = [
   ['serra', '🚗', 'Serra (praia)'],
   ['bike', '🚲', 'Bike (Lúcia)'],
   ['portal', '🎃', 'Portal (Vila)'],
-  ['globo', '❄️', 'Globo (Fábrica)'],
+  ['globo', '❄️', 'Globo e esquis (Fábrica)'],
 ];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 

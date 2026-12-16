@@ -42,13 +42,14 @@ import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES, setOssLook } f
 import { initVila, VILA_LESSONS } from './vila.js';
 import { initYaga } from './yaga.js';
 import { initFabrica } from './fabrica.js';
+import { runSki } from './ski.js';
 import { yagaSVG } from './yaga-art.js';
 import { initResmungo } from './resmungo.js';
 import { resmungoSVG } from './resmungo-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.27';
+export const APP_VERSION = '5.28';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -3960,7 +3961,18 @@ async function travelTo(loc, opts = {}) {
   const magic = !globo && (loc === 'vila' || G.loc === 'vila');
   const byBike = !magic && !globo && [loc, G.loc].sort().join() === 'casa,lucia';
   let closePortal = null;
-  if (opts.skip) { /* modo dev: direto, sem viagem */ } else if (globo && fabrica) closePortal = await fabrica.globe({ to: loc, from: G.loc });
+  if (opts.skip) { /* modo dev: direto, sem viagem */ } else if (globo && fabrica) {
+    closePortal = await fabrica.globe({ to: loc, from: G.loc });
+    // v5.28: na ida, o globo deixa no alto da montanha e ela desce de esquis até a porta da Fábrica
+    if (loc === 'fabrica') {
+      const res = await runSki({ look: myLook(), play, best: state.stats.skiBest || 0, under: closePortal });
+      closePortal = () => {}; // a neve do globo já foi embora; a chegada ainda ganha o brilho
+      if (res && !res.skipped) {
+        state.stats.skiBest = Math.max(state.stats.skiBest || 0, res.stars);
+        state.stats.skiTrips = (state.stats.skiTrips || 0) + 1;
+      }
+    }
+  }
   else if (magic) closePortal = await runPortal({ look: myLook(), play });
   else if (byBike) {
     // v5.25: às vezes o Resmungo joga bolinhas de papel de presente na ciclovia (desviar vale estrela)
@@ -4290,6 +4302,8 @@ const MEDALS = [
   // v5.25: o Resmungo (achar ele espiando depois de uma travessura; montar o brinquedo dele no dia 24)
   { id: 'flagraRes', icon: '😾', name: 'Peguei o Resmungo!', desc: 'Achar o Resmungo espiando escondido depois de uma travessura', pg: 'natal', ...medalGoal(statN('resFlagras'), 1), lv: [1, 5, 12], un: ['flagra', 'flagras'], nudge: false },
   { id: 'amigaRes', icon: '💚', name: 'Amiga do Resmungo', desc: 'Montar o brinquedo do Resmungo no dia 24', pg: 'natal', ...medalGoal(statN('resAmigo'), 1), nudge: false },
+  // v5.28: a descida de esquis até a Fábrica
+  { id: 'descidaPolo', icon: '🎿', name: 'Descida do Polo Norte', desc: 'Descer de esquis do alto da montanha até a Fábrica', pg: 'natal', ...medalGoal(statN('skiTrips'), 1) },
   // 🏖️ praia
   { id: 'capivara', icon: '🐾', name: 'Amiga das capivaras', desc: 'Fazer 5 carinhos nas capivaras da praia', pg: 'praia', ...medalGoal(statN('capy'), 5), un: ['carinho', 'carinhos'] },
   { id: 'capiEstrada', icon: '🚗', name: 'Capivaras na estrada', desc: 'Contar 10 capivaras na viagem de carro para a praia', pg: 'praia', ...medalGoal(statN('roadCapy'), 10), un: ['capivara', 'capivaras'] },
