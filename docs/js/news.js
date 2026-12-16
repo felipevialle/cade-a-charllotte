@@ -1,15 +1,24 @@
 // "✨ Chegou coisa nova!": as grandes novidades de cada versão, contadas pela Charllotte numa cartinha.
 // Aparece uma vez depois de cada atualização (antes do bilhete do dia) e fica no botão "Novidades" da tela inicial.
 // go = para onde o botão "Experimentar" leva (o main.js sabe fazer cada um).
+// v5.24.1: a cartinha é curta. Ela mostra no máximo 3 destaques e o resto vira uma linha "E mais".
+//   short = a frase curta do destaque (até ~80 letras, na voz da Charllotte). Sem ela, o destaque mostra só o título.
+//   top   = nível de destaque (o maior vem primeiro; sem top = 0):
+//           3 = lugar novo ou coisa que depende da data (Fábrica, Corrente);
+//           2 = destaque da versão;
+//           1 = não é destaque, mas vem primeiro na linha "E mais".
+//   No empate, vem a versão mais nova e, dentro dela, a ordem dos itens.
+//   text  = o texto longo, que fica no "Ver tudo" do botão Novidades da tela inicial.
+//   O botão go só aparece nos destaques (e no "Ver tudo").
 
 export const CHANGES = [
   {
     v: '5.24',
     items: [
-      { id: 'lojinha', icon: '🪙', title: 'Moedinhas e lojinha', text: 'Agora quem toma chá na barraca paga em moedinhas de chocolate! 🪙 Capriche e lembre o pedido de cabeça que ganha mais. Com as moedinhas, compre na lojinha enfeites para a barraca (toldo, pisca-pisca, placa com o seu nome...) e chás, coberturas e copos novos!', go: 'barraca', goLabel: '🛍️ Abrir a barraca' },
-      { id: 'receitaDela', icon: '✨', title: 'A sua receita', text: 'Toque em ✨ Inventar receita: escolha o copo, a base, uma cor mágica e até 3 coberturas, e dê um nome bem bonito. Às vezes alguém da família vai pedir a SUA receita! 🧪' },
-      { id: 'noelBarraca', icon: '🎅', title: 'Visita do Papai Noel', text: 'De 20 a 24 de dezembro o Papai Noel passa na barraca para tomar um chocolate quente para a viagem. Leve até o trenó, que ele deixa um presentinho para a árvore! 🎄' },
-      { id: 'luciaBarraca', icon: '🚲', title: 'A turma da Lúcia', text: 'A Lúcia, o Márcio e a Jéssica também vêm tomar alguma coisa na barraca da vovó! Cuidado que o Márcio vive querendo pendurar a conta... 😜' },
+      { id: 'lojinha', icon: '🪙', title: 'Moedinhas e lojinha', top: 2, short: 'Na barraca, o chá agora vale moedinhas de chocolate para a lojinha! 🪙', text: 'Agora quem toma chá na barraca paga em moedinhas de chocolate! 🪙 Capriche e lembre o pedido de cabeça que ganha mais. Com as moedinhas, compre na lojinha enfeites para a barraca (toldo, pisca-pisca, placa com o seu nome...) e chás, coberturas e copos novos!', go: 'barraca', goLabel: '🛍️ Abrir a barraca' },
+      { id: 'receitaDela', icon: '✨', title: 'A sua receita', short: 'Invente a sua receita na barraca e dê um nome a ela! ✨', text: 'Toque em ✨ Inventar receita: escolha o copo, a base, uma cor mágica e até 3 coberturas, e dê um nome bem bonito. Às vezes alguém da família vai pedir a SUA receita! 🧪' },
+      { id: 'noelBarraca', icon: '🎅', title: 'Visita do Papai Noel', short: 'De 20 a 24/12, o Papai Noel passa na barraca! 🎅', text: 'De 20 a 24 de dezembro o Papai Noel passa na barraca para tomar um chocolate quente para a viagem. Leve até o trenó, que ele deixa um presentinho para a árvore! 🎄' },
+      { id: 'luciaBarraca', icon: '🚲', title: 'A turma da Lúcia', short: 'A turma da Lúcia também vem tomar chá! 🚲', text: 'A Lúcia, o Márcio e a Jéssica também vêm tomar alguma coisa na barraca da vovó! Cuidado que o Márcio vive querendo pendurar a conta... 😜' },
     ],
     parents: [
       '🪙 <b>Moedinhas de chocolate</b> na barraca de chá: cada chá vale 2 e cada bebida de festa 3, mais 1 pelo capricho e mais 1 pelo pedido de cabeça. O Papai Noel deixa 3 de gorjeta. A conta é automática, e o progresso que já existia começa com a carteira vazia.',
@@ -21,9 +30,9 @@ export const CHANGES = [
   {
     v: '5.23',
     items: [
-      { id: 'corrente', icon: '🔗', title: 'Corrente do Natal', text: 'Até o Natal, tem uma corrente de papel na tela inicial, com um elo para cada dia! Toda noite eu voo até o Polo Norte. Puxe o elo do dia e eu conto tudo o que vi por lá! ❄️' },
-      { id: 'casinha', icon: '🏠', title: 'Casinha das portinhas', text: 'Apareceu uma casinha com 8 portinhas na sala! Abra uma por dia e ganhe um adesivo de Natal para as fotos. Mas psiu: a de amanhã não abre! 🤫', go: 'casinha', goLabel: '🏠 Ver a casinha' },
-      { id: 'missaoNatal', icon: '🎄', title: 'Missões de Natal', text: 'Até a véspera de Natal, as missões secretas viram preparativos para fazer com a família: cartão para as vovós, biscoitos, pratinho para o Papai Noel... 🍪' },
+      { id: 'corrente', icon: '🔗', title: 'Corrente do Natal', top: 3, short: 'Puxe um elo por dia e eu conto o que vi no Polo Norte! ❄️', text: 'Até o Natal, tem uma corrente de papel na tela inicial, com um elo para cada dia! Toda noite eu voo até o Polo Norte. Puxe o elo do dia e eu conto tudo o que vi por lá! ❄️' },
+      { id: 'casinha', icon: '🏠', title: 'Casinha das portinhas', top: 1, short: 'Tem uma casinha de portinhas na sala: abra uma por dia! 🏠', text: 'Apareceu uma casinha com 8 portinhas na sala! Abra uma por dia e ganhe um adesivo de Natal para as fotos. Mas psiu: a de amanhã não abre! 🤫', go: 'casinha', goLabel: '🏠 Ver a casinha' },
+      { id: 'missaoNatal', icon: '🎄', title: 'Missões de Natal', short: 'Até a véspera, as missões viram preparativos de Natal! 🎄', text: 'Até a véspera de Natal, as missões secretas viram preparativos para fazer com a família: cartão para as vovós, biscoitos, pratinho para o Papai Noel... 🍪' },
     ],
     parents: [
       '🔗 <b>Contagem para o Natal</b>, de 17 a 24/12 pela data do celular (o dia vira às 6h): na tela inicial, em cima do botão Procurar, uma corrente de papel com 8 elos e quantas noites faltam. Ela puxa o elo do dia, ele estoura em confete e abre a notícia do Polo Norte daquela noite (os preparativos do Papai Noel, sem contar do trenó no céu nem dos presentes). Se um dia ela não jogar, nada se perde: no dia seguinte tem dois elos. Quando sai o último elo, a corrente vira um enfeite do 🎨 modo decorar (aba ⭐).',
@@ -35,10 +44,10 @@ export const CHANGES = [
   {
     v: '5.22',
     items: [
-      { id: 'pinVila', icon: '🎃', title: 'Pinball da Vila', text: 'A máquina do sótão ganhou uma mesa NOVA: a Vila das Abóboras inteirinha, de noite, em cima das nuvens! Na hora de jogar, escolha a mesa da Vila ou a de Natal. E eu me escondo lá dentro também: me ache com a bolinha e tire a foto pela câmera! 📸', go: 'pinVila', goLabel: '🎃 Jogar na mesa nova' },
-      { id: 'pedidosPin', icon: '📜', title: 'Pedidos do Ossinho', text: 'Jogue a bolinha na casa do Ossinho e ele faz um pedido bem rapidinho: tocar os ossinhos do Coreto, escorregar no Morro, levar a bolinha até a Oficina... Faça TODOS e chega a Noite de Natal, com o trenó do Papai Noel e a estrela do Jack! 🌟' },
-      { id: 'surpresasPin', icon: '🦴', title: 'Mesa cheia de surpresas', text: 'Os ossinhos do Coreto tocam Jingle Bells, o Morro tem pista de gelo, a Lanterninha devolve a bolinha e os morceguinhos brincalhões adoram levar ela para passear! E tem um esconderijo que abre com 3 batidas e faz chover biscoito de mel... 🍪' },
-      { id: 'medalhasPinVila', icon: '🏅', title: 'Medalhas e enfeite', text: 'São 4 medalhas novas na página da Vila! E quem fizer 10.000 pontos numa partida ganha a mesinha da Vila para o modo decorar. 🎨', go: 'medalhasVila', goLabel: '📖 Ver as medalhas da Vila' },
+      { id: 'pinVila', icon: '🎃', title: 'Pinball da Vila', top: 2, short: 'O pinball do sótão ganhou a mesa da Vila! 🎃', text: 'A máquina do sótão ganhou uma mesa NOVA: a Vila das Abóboras inteirinha, de noite, em cima das nuvens! Na hora de jogar, escolha a mesa da Vila ou a de Natal. E eu me escondo lá dentro também: me ache com a bolinha e tire a foto pela câmera! 📸', go: 'pinVila', goLabel: '🎃 Jogar na mesa nova' },
+      { id: 'pedidosPin', icon: '📜', title: 'Pedidos do Ossinho', short: 'Na mesa da Vila, o Ossinho faz pedidos rapidinhos! 📜', text: 'Jogue a bolinha na casa do Ossinho e ele faz um pedido bem rapidinho: tocar os ossinhos do Coreto, escorregar no Morro, levar a bolinha até a Oficina... Faça TODOS e chega a Noite de Natal, com o trenó do Papai Noel e a estrela do Jack! 🌟' },
+      { id: 'surpresasPin', icon: '🦴', title: 'Mesa cheia de surpresas', short: 'A mesa nova está cheia de surpresas! 🦴', text: 'Os ossinhos do Coreto tocam Jingle Bells, o Morro tem pista de gelo, a Lanterninha devolve a bolinha e os morceguinhos brincalhões adoram levar ela para passear! E tem um esconderijo que abre com 3 batidas e faz chover biscoito de mel... 🍪' },
+      { id: 'medalhasPinVila', icon: '🏅', title: 'Medalhas e enfeite', short: '4 medalhas novas na página da Vila! 🏅', text: 'São 4 medalhas novas na página da Vila! E quem fizer 10.000 pontos numa partida ganha a mesinha da Vila para o modo decorar. 🎨', go: 'medalhasVila', goLabel: '📖 Ver as medalhas da Vila' },
     ],
     parents: [
       '🎃 <b>Pinball da Vila</b>: depois que a Vila abre, a máquina do sótão pergunta, a cada partida, qual mesa ela quer: Vila ou Natal. As <b>3 fichas do dia</b> são as mesmas para as duas mesas. A mesa de Natal continua igual, com o seu recorde, e antes de a Vila abrir a máquina vai direto para ela.',
@@ -301,16 +310,48 @@ export function pendingChanges(seen) {
   return CHANGES.filter((c) => cmpVersion(c.v, seen) > 0);
 }
 
-// corpo da cartinha: os itens (com o botão de experimentar) e o quadrinho para os pais
-export function newsBody(list) {
-  const items = list.flatMap((c) => c.items);
-  return `<p>Enquanto você dormia, o Papai Noel mandou umas coisas novas para a gente brincar:</p>
-    <div class="news-list">${items.map((it) => `<div class="news-item"><div class="news-icon">${it.icon}</div>
-      <div class="news-txt"><b>${it.title}</b><span>${it.text}</span></div>
-      ${it.go ? `<button class="news-go" data-answer="go:${it.go}">${it.goLabel}</button>` : ''}</div>`).join('')}</div>`;
+// v5.24.1: os itens em ordem de destaque (top maior primeiro; no empate, a versão mais nova)
+export const NEWS_TOP = 3; // destaques na cartinha
+export const NEWS_MORE = 4; // nomes na linha "E mais"
+export function newsPick(list) {
+  const all = list.flatMap((c) => c.items.map((it, i) => ({ it, v: c.v, i })));
+  all.sort((a, b) => (b.it.top || 0) - (a.it.top || 0) || cmpVersion(b.v, a.v) || a.i - b.i);
+  const items = all.map((x) => x.it);
+  return { top: items.slice(0, NEWS_TOP), more: items.slice(NEWS_TOP) };
 }
+
+const goBtn = (it) => (it.go ? `<button class="news-go" data-answer="go:${it.go}">${it.goLabel}</button>` : '');
+
+// a cartinha curta: até 3 destaques (título + frase curta + Experimentar) e a linha "E mais".
+// A voz lê só a saudação e os destaques: o que tem .no-read fica de fora (ver speakCard no main.js).
+// all = mostra o botão "Ver tudo" (só no botão Novidades da tela inicial)
+export function newsBody(list, { all = false } = {}) {
+  const { top, more } = newsPick(list);
+  const names = more.slice(0, NEWS_MORE).map((it) => `<span class="nm">${it.icon} ${it.title}</span>`);
+  const rest = more.length - names.length;
+  let line = '';
+  if (names.length) {
+    const last = rest > 0 ? `${names.join(', ')} e mais ${rest === 1 ? '1 surpresinha' : `${rest} surpresinhas`}!`
+      : names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}.` : `${names[0]}.`;
+    line = `<b>E mais:</b> ${last}`;
+  }
+  const btnAll = all ? '<button class="news-all" data-answer="all">📜 Ver tudo</button>' : '';
+  return `<p class="news-intro">Olha só o que chegou:</p>
+    <div class="news-list news-short">${top.map((it) => `<div class="news-item"><div class="news-icon">${it.icon}</div>
+      <div class="news-txt">${it.title ? `<b>${it.title}</b>` : ''}${it.short ? `<span>${it.short}</span>` : ''}</div>
+      ${goBtn(it)}</div>`).join('')}</div>
+    ${line || btnAll ? `<div class="news-more no-read">${line ? `<span>${line}</span>` : ''}${btnAll}</div>` : ''}`;
+}
+// o "Ver tudo": todos os itens com o texto longo
+export function newsAll(list) {
+  const items = list.flatMap((c) => c.items);
+  return `<div class="news-list">${items.map((it) => `<div class="news-item"><div class="news-icon">${it.icon}</div>
+      <div class="news-txt"><b>${it.title}</b><span>${it.text}</span></div>
+      ${goBtn(it)}</div>`).join('')}</div>`;
+}
+// o quadrinho para os pais começa fechado e abre com um toque
 export function newsParents(list) {
   const lines = list.flatMap((c) => c.parents || []);
   if (!lines.length) return '';
-  return `<div class="news-parents"><b>👨‍👩‍👧 Para os pais</b><ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
+  return `<details class="news-parents"><summary>👨‍👩‍👧 Para os pais</summary><ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul></details>`;
 }

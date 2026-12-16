@@ -35,7 +35,7 @@ import { LUCIA_HIDEOUTS } from './lucia-rooms.js';
 import { initSilvana, svPortrait } from './silvana.js';
 import { SILVANA_HIDEOUTS } from './silvana-rooms.js';
 import { INSIDE_HIDEOUTS } from './inside-hideouts.js';
-import { CHANGES, pendingChanges, newsBody, newsParents, cmpVersion } from './news.js';
+import { CHANGES, pendingChanges, newsBody, newsAll, newsParents, cmpVersion } from './news.js';
 import { createPlayer, GROUND_MIN, clampGround } from './player.js';
 import { OBJECTS, USES, objSVG, objArt, spotFor, overlaySVG } from './props.js';
 import { ossinhoSVG, ossinhoPortrait, ossinhoHead, OSSINHO_LINES, setOssLook } from './ossinho.js';
@@ -351,9 +351,11 @@ function stopSpeaking() {
   try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch { /* */ }
 }
 function speakCard(card, kind) {
-  const parts = [...card.querySelectorAll('.letter-greet, .letter-body, .letter-sign')].map((el) => {
+  // v5.24.1: o que tem .no-read não é lido (na cartinha de novidades: a linha "E mais" e a assinatura)
+  const parts = [...card.querySelectorAll('.letter-greet, .letter-body, .letter-sign:not(.no-read)')].map((el) => {
     const cl = el.cloneNode(true);
-    cl.querySelectorAll('button, .news-parents').forEach((b) => b.remove());
+    cl.querySelectorAll('button, .news-parents, .no-read').forEach((b) => b.remove());
+    cl.querySelectorAll('.news-txt > *').forEach((t) => t.append('. ')); // pausa entre o título e a frase
     return cl.textContent;
   });
   speak(parts.join('. ').replace('Beijinhos,', 'Beijinhos, '), kind);
@@ -368,10 +370,11 @@ function openLetter(html, kind = 'elf') {
 const miniFace = () => `<svg class="mini-face" viewBox="-60 -175 120 120" aria-hidden="true">${charllotte({ arms: 'none', legs: 'none', eyes: 'happy', mouth: 'open', body: false })}</svg>`;
 const santaFace = () => `<div class="mini-face santa-face" aria-hidden="true">🎅</div>`;
 
-function letterHTML({ title, greet, body, sign = 'Beijinhos,<br>Charllotte', button = 'Vou te achar!', face = miniFace(), extra = '', voice = 'elf' }) {
-  return `<div class="letter">
+// cls = classe a mais na carta; speakBtn = mostra o 🔊 Ouvir
+function letterHTML({ title, greet, body, sign = 'Beijinhos,<br>Charllotte', button = 'Vou te achar!', face = miniFace(), extra = '', voice = 'elf', cls = '', speakBtn = true }) {
+  return `<div class="letter${cls ? ` ${cls}` : ''}">
     <div class="letter-stripe"></div>
-    <div class="letter-head">${face}<div class="letter-title">${title}</div><button class="speak-btn" data-speak="${voice}" aria-label="Ouvir">🔊 Ouvir</button>${greet ? `<p class="letter-greet">${esc(greet)}</p>` : ''}</div>
+    <div class="letter-head">${face}<div class="letter-title">${title}</div>${speakBtn ? `<button class="speak-btn" data-speak="${voice}" aria-label="Ouvir">🔊 Ouvir</button>` : ''}${greet ? `<p class="letter-greet">${esc(greet)}</p>` : ''}</div>
     <div class="letter-main">
       <div class="letter-body">${body}</div>
       ${sign ? `<p class="letter-sign">${sign}</p>` : ''}
@@ -410,16 +413,34 @@ function showLetter(d) {
 
 // ---- "✨ Chegou coisa nova!" (depois de cada atualização e no botão Novidades) ----
 // devolve para onde ela quer ir ("go:lucia"...) ou null
-async function showNews(list) {
+// v5.24.1: cartinha curta (3 destaques + "E mais"); all = tem o botão "Ver tudo" com os textos longos
+async function showNews(list, { all = false } = {}) {
   if (!list.length) return null;
   play('gift');
-  const a = await openLetter(letterHTML({
+  let a = await openLetter(letterHTML({
     title: '✨ Chegou coisa nova!',
     greet: `Psiu, ${nome()}!`,
-    body: newsBody(list),
-    extra: newsParents(list),
+    body: newsBody(list, { all }),
+    // o quadrinho dos pais (fechado) e a assinatura na mesma linha, para a cartinha caber sem rolar
+    extra: `<div class="news-foot">${newsParents(list)}<p class="letter-sign no-read">Beijinhos, Charllotte</p></div>`,
     button: 'Oba! Vamos brincar!',
+    cls: 'news-card',
+    sign: '',
   }));
+  if (a === 'all') {
+    // o "Ver tudo" não é lido em voz alta
+    play('page');
+    a = await openModal(letterHTML({
+      title: '📜 Todas as novidades',
+      greet: '',
+      body: newsAll(list),
+      extra: newsParents(list),
+      button: 'Oba! Vamos brincar!',
+      cls: 'news-card',
+      speakBtn: false,
+      sign: '',
+    }), 'paper');
+  }
   state.seenVersion = APP_VERSION;
   save();
   updateNewsDot();
@@ -765,10 +786,10 @@ $('#btn-play').addEventListener('click', () => {
   startDay(S.today);
 });
 $('#btn-album').addEventListener('click', () => { play('tap'); renderAlbum(); });
-// rever as novidades a qualquer hora (as últimas versões)
+// rever as novidades a qualquer hora (as últimas versões), com o "Ver tudo"
 $('#btn-news').addEventListener('click', async () => {
   play('tap');
-  const go = await showNews(CHANGES.slice(0, 3));
+  const go = await showNews(CHANGES.slice(0, 3), { all: true });
   if (go) { G.pendingGo = go; startDay(S.today); }
 });
 $('#btn-santa').addEventListener('click', () => { play('tap'); santaFlow(); });
