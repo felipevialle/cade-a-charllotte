@@ -4,6 +4,20 @@
 
 export const CHANGES = [
   {
+    v: '5.23',
+    items: [
+      { id: 'corrente', icon: '🔗', title: 'Corrente do Natal', text: 'Até o Natal, tem uma corrente de papel na tela inicial, com um elo para cada dia! Toda noite eu voo até o Polo Norte. Puxe o elo do dia e eu conto tudo o que vi por lá! ❄️' },
+      { id: 'casinha', icon: '🏠', title: 'Casinha das portinhas', text: 'Apareceu uma casinha com 8 portinhas na sala! Abra uma por dia e ganhe um adesivo de Natal para as fotos. Mas psiu: a de amanhã não abre! 🤫', go: 'casinha', goLabel: '🏠 Ver a casinha' },
+      { id: 'missaoNatal', icon: '🎄', title: 'Missões de Natal', text: 'Até a véspera de Natal, as missões secretas viram preparativos para fazer com a família: cartão para as vovós, biscoitos, pratinho para o Papai Noel... 🍪' },
+    ],
+    parents: [
+      '🔗 <b>Contagem para o Natal</b>, de 17 a 24/12 pela data do celular (o dia vira às 6h): na tela inicial, em cima do botão Procurar, uma corrente de papel com 8 elos e quantas noites faltam. Ela puxa o elo do dia, ele estoura em confete e abre a notícia do Polo Norte daquela noite (os preparativos do Papai Noel, sem contar do trenó no céu nem dos presentes). Se um dia ela não jogar, nada se perde: no dia seguinte tem dois elos. Quando sai o último elo, a corrente vira um enfeite do 🎨 modo decorar (aba ⭐).',
+      '🏠 <b>Casinha das portinhas</b> na sala de casa, no chão embaixo da janela (longe de todos os esconderijos): 8 portinhas, uma por dia, cada uma com o adesivo do objeto da notícia daquele dia (📮 🔨 🎁 🦌 🍪 ✨ 🗺️ 🌙). As dos próximos dias não abrem. A casinha fica até o fim de janeiro.',
+      '🎄 De 17 a 24/12 de verdade, a missão secreta depois da foto vira um preparativo de Natal com a família: cartão para as vovós, flocos de neve de papel, ajudar a embrulhar um presente, cantar para as renas, biscoitos, arrumar a casa, o pratinho de verdade (dia 23) e procurar o trenó no céu (dia 24). Cada uma tem um adesivo novo. A opção da Área dos pais continua desligando as missões.',
+      '🛠️ No modo dev, a seção 🎅 Noite de Natal ganhou os dias 17 a 22/12, e o botão ♻️ Repor também zera a corrente e as portinhas.',
+    ],
+  },
+  {
     v: '5.22',
     items: [
       { id: 'pinVila', icon: '🎃', title: 'Pinball da Vila', text: 'A máquina do sótão ganhou uma mesa NOVA: a Vila das Abóboras inteirinha, de noite, em cima das nuvens! Na hora de jogar, escolha a mesa da Vila ou a de Natal. E eu me escondo lá dentro também: me ache com a bolinha e tire a foto pela câmera! 📸', go: 'pinVila', goLabel: '🎃 Jogar na mesa nova' },

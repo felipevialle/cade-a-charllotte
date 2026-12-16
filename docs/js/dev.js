@@ -109,13 +109,13 @@ export function initDev(api) {
             <button class="dev-chip big" data-act="pine">🌲 Pinheiro</button>
             <button class="dev-chip big" data-act="bird">🐦 Passarinho</button>
           </div></div>
-          <div class="dev-sec"><h3>🎅 Noite de Natal</h3><p>Troca só a data do Natal (a caça continua no dia escolhido acima; 🌙 = dia 24 e 🎄 = dia 25 de verdade).</p><div class="dev-row">
+          <div class="dev-sec"><h3>🎅 Noite de Natal</h3><p>Troca só a data do Natal (a caça continua no dia escolhido acima; 🌙 = dia 24 e 🎄 = dia 25 de verdade). De 17 a 24/12 aparecem a corrente de papel na tela inicial e a casinha das portinhas na sala; pule um dia para ver dois elos.</p><div class="dev-row">
             ${Object.entries(api.natalClocks || {}).map(([id, C]) => `<button class="dev-chip${api.natal().clockId() === id ? ' on' : ''}" data-natal="${id}">${C.label}</button>`).join('')}
             <button class="dev-chip${api.natal().clockId() ? '' : ' on'}" data-natal="real">🕰️ Data real</button>
           </div><div class="dev-row" style="margin-top:4px">
             <button class="dev-chip big" data-act="sleigh">🛷 Trenó agora</button>
             <button class="dev-chip big" data-act="ossvisit">🎃 Visita do Ossinho</button>
-            <button class="dev-chip big" data-act="natalReset">♻️ Repor pratinho e presentes</button>
+            <button class="dev-chip big" data-act="natalReset">♻️ Repor contagem, pratinho e presentes</button>
           </div></div>
           <div class="dev-sec"><h3>🎃 Vila das Abóboras</h3><p>Aulas do Ossinho: ${(st.vila && st.vila.lessons ? st.vila.lessons.length : 0)}/8.</p><div class="dev-row">
             <button class="dev-chip big" data-act="vmap">🗺️ Mapa</button>
@@ -363,6 +363,8 @@ export function initDev(api) {
         break;
       case 'natalReset':
         close();
+        // v5.23: a corrente e as portinhas da contagem também voltam ao começo (o natal.devReset monta a tela de novo)
+        if (api.contagem && api.contagem()) api.contagem().devReset();
         api.natal().devReset();
         break;
       case 'keys':

@@ -37,7 +37,24 @@ export const MISSIONS = [
   { id: 'janela', icon: '🎄', text: 'Conte quantas bolinhas tem uma árvore de Natal de verdade.', sticker: '🎄' },
 ];
 
+// v5.23: nos dias 17 a 24/12 de verdade, a missão vira um preparativo de Natal para fazer com a família
+// (uma por dia, na ordem da contagem; a lista de cima não muda, para as missões dos outros dias continuarem as mesmas)
+export const NATAL_MISSIONS = [
+  { id: 'nt17', xmas: true, icon: '💌', text: 'Faça um cartão de Natal bem bonito para as vovós, com desenho e tudo!', sticker: '📨' },
+  { id: 'nt18', xmas: true, icon: '❄️', text: 'Faça flocos de neve de papel com alguém da família e cole na janela!', sticker: '✂️' },
+  { id: 'nt19', xmas: true, icon: '🎁', text: 'Ajude alguém da família a embrulhar um presente (você pode segurar a fita!).', sticker: '📦' },
+  { id: 'nt20', xmas: true, icon: '🦌', text: 'Cante uma música de Natal com a família, bem alto, para as renas ouvirem lá do Polo Norte!', sticker: '🎤' },
+  { id: 'nt21', xmas: true, icon: '🍪', text: 'Faça biscoitos (ou um lanchinho de Natal) junto com alguém da família.', sticker: '🥣' },
+  { id: 'nt22', xmas: true, icon: '✨', text: 'Ajude a deixar a casa pronta para o Natal: arrume um cantinho bem caprichado!', sticker: '🧽' },
+  { id: 'nt23', xmas: true, icon: '🥕', text: 'Prepare com a família um pratinho de verdade para o Papai Noel: biscoitos, leite e uma cenoura para as renas!', sticker: '🥕' },
+  { id: 'nt24', xmas: true, icon: '🌙', text: 'Hoje à noite, olhe pela janela com a família e procure o trenó do Papai Noel no céu!', sticker: '🌠' },
+];
+
 // a missão de cada dia (32 missões, 7 é primo com 32: não repete por 32 dias)
-export function missionFor(d) {
+// date = a data de verdade daquele dia (v5.23: de 17 a 24/12 vem a missão de Natal)
+export function missionFor(d, date = null) {
+  if (date && date.getMonth() === 11 && date.getDate() >= 17 && date.getDate() <= 24) return NATAL_MISSIONS[date.getDate() - 17];
   return MISSIONS[(d * 7 + 3) % MISSIONS.length];
 }
+// a missão pelo id que ficou salvo em state.missions
+export const missionById = (id) => MISSIONS.find((m) => m.id === id) || NATAL_MISSIONS.find((m) => m.id === id) || null;

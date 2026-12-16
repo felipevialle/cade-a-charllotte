@@ -17,7 +17,14 @@ const DAY_STARTS_AT = 6; // o dia do jogo vira às 6h
 const NIGHT_FROM = 18; // a noite do dia 24 começa às 18h
 
 // ======================= relógio (o modo dev pode trocar) =======================
+// v5.23: 17 a 22/12 para testar a contagem para o Natal (contagem.js)
 export const CLOCKS = {
+  d17: { m: 11, d: 17, h: 15, label: '📅 17/12' },
+  d18: { m: 11, d: 18, h: 15, label: '📅 18/12' },
+  d19: { m: 11, d: 19, h: 15, label: '📅 19/12' },
+  d20: { m: 11, d: 20, h: 15, label: '📅 20/12' },
+  d21: { m: 11, d: 21, h: 15, label: '📅 21/12' },
+  d22: { m: 11, d: 22, h: 15, label: '📅 22/12' },
   d23: { m: 11, d: 23, h: 15, label: '📅 23/12' },
   d24: { m: 11, d: 24, h: 15, label: '☀️ Dia 24' },
   n24: { m: 11, d: 24, h: 20, label: '🌙 Noite do 24' },
@@ -556,7 +563,7 @@ export function initNatal(api) {
     if (s.vila) delete s.vila.visitY;
     api.save();
     api.refresh();
-    api.toast('♻️ Pratinho, presentes e cartinha de Natal voltaram ao começo.', 3000);
+    api.toast('♻️ Contagem, pratinho, presentes e cartinha de Natal voltaram ao começo.', 3000);
   }
 
   return {

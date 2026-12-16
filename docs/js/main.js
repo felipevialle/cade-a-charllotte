@@ -15,9 +15,10 @@ import { openPinball } from './pinball.js';
 import { openPinballVila, pinVilaOrnSVG } from './pinball-vila.js';
 import { pinballOrnSVG } from './pinball-cab.js';
 import { conferirOntologia } from './ontologia.js';
-import { missionFor, MISSIONS } from './missions.js';
+import { missionFor, missionById } from './missions.js';
 import { openTreeEditor, openGiftWrap, openGiftReveal, giftPileInner, treeParts, MAX_GIFTS, DEFAULT_TREE, pineBirdSpots, BIRD_PERCH } from './xmas.js';
 import { initNatal, setClock, CLOCKS, NATAL_SPOTS } from './natal.js';
+import { initContagem, ctDate } from './contagem.js';
 import { openSnowGame, snowmanSVG } from './boneco.js';
 import { openDecorMode, decorLayerInner, DECOR_SPECIALS, DECOR_PRIZES } from './decor.js';
 import { renderRegion, composePolaroid, downloadPhoto, sharePhoto, canShareFiles, EMOJI_FONT } from './photo.js';
@@ -44,7 +45,7 @@ import { yagaSVG } from './yaga-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.22';
+export const APP_VERSION = '5.23';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -249,6 +250,7 @@ const LEVEL = () => LEVELS[state.level] || LEVELS.medio;
 const tuneHideout = (h) => (h && !h.ctr && LEVEL().size !== 1 ? { ...h, s: +(h.s * LEVEL().size).toFixed(3) } : h);
 let acts = null; // brincadeiras do balão (initActs, mais abaixo)
 let natal = null; // v5.12: Noite de Natal nas datas de verdade (initNatal, mais abaixo)
+let contagem = null; // v5.23: contagem para o Natal, de 17 a 24/12 (initContagem, mais abaixo)
 function show(id) {
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('hidden', el.id !== id));
   if (cats) { if (id === 'game') cats.start(); else cats.stop(); }
@@ -453,6 +455,14 @@ async function runGo(go) {
     return;
   }
   if (go === 'decor') { await wait(300); decorFlow(); return; }
+  // v5.23: a casinha das portinhas, na sala de casa
+  if (go === 'casinha') {
+    if (G.loc !== 'casa') { await travelTo('casa'); if (G.loc !== 'casa') return; await wait(600); }
+    if (G.room !== 0) goRoom(0);
+    await wait(700);
+    if (contagem) contagem.openHouse();
+    return;
+  }
   // v5.14: o livro de medalhas (em casa, passa no escritório para ela ver os quadros atrás do livro)
   // v5.16: medalhasVila = o livrinho aberto na página da Vila
   if (go === 'medalhas' || go === 'surpresas' || go === 'medalhasVila') {
@@ -631,7 +641,9 @@ function unlockedStickers() {
   openedNovelties().filter((n) => n.kind === 'stickers').forEach((n) => list.push(...(n.stickers || STICKER_PACKS[n.id] || [])));
   PLACES.filter((pl) => state.postcards[pl.id]).forEach((pl) => list.push(pl.icon));
   // missões cumpridas dão o adesivo da missão
-  Object.values(state.missions || {}).forEach((m) => { const ms = MISSIONS.find((x) => x.id === m.id); if (ms) list.push(ms.sticker); });
+  Object.values(state.missions || {}).forEach((m) => { const ms = m && missionById(m.id); if (ms) list.push(ms.sticker); });
+  // v5.23: as portinhas da casinha da sala (contagem para o Natal) dão um adesivo de Natal por dia
+  if (contagem) list.push(...contagem.stickers());
   return [...new Set(list)];
 }
 
@@ -719,7 +731,9 @@ function renderHome() {
     btn.textContent = 'Procurar a Charllotte!';
   }
   // v5.12: contagem para o Natal e os presentes do Papai Noel
-  const nl = natal ? natal.homeLine() : '';
+  // v5.23: de 17 a 24/12, a corrente de papel em cima do botão já mostra quantas noites faltam (no lugar da linha do dia 23 e 24)
+  const chain = contagem ? contagem.homeRender(st) : false;
+  const nl = natal && !(chain && ['d23', 'd24'].includes(natal.phase())) ? natal.homeLine() : '';
   if (nl) st.innerHTML = `${nl}<br>${st.innerHTML}`;
   const nx = natal ? natal.homeExtra() : '';
   if (nx) extra.push(nx);
@@ -1161,6 +1175,8 @@ function buildScene(d) {
   }
   // v5.12: o pratinho do Papai Noel e os presentes da manhã de Natal
   if (natal) natal.setup();
+  // v5.23: a casinha das portinhas na sala (de 17/12 até o fim de janeiro)
+  if (contagem) contagem.setup();
   if (DEBUG && params.has('all')) {
     HIDEOUTS.forEach((o, i) => {
       if (i === d) return;
@@ -1728,6 +1744,7 @@ function handleTap(target, cx, cy) {
   const wg = target.closest('.wgift');
   if (wg && !G.camera) { onWrappedGift(wg, cx, cy); return null; }
   if (natal && target.closest('.nt-layer') && natal.tap(target, cx, cy)) return null;
+  if (contagem && target.closest('.ct-layer') && contagem.tap(target)) return null;
   const pianoEl = target.closest('.piano');
   if (pianoEl) {
     const pt = clientToSvg(cx, cy);
@@ -2564,6 +2581,9 @@ async function decorFlow() {
     // v5.15: enfeite do Ossinho (presente dele na manhã de Natal, se a Vila já abriu)
     ossOrn: () => devAll() || !!state.unlocks.enfeiteOssinho,
     ossHint: () => '🎃 Este enfeite é um presente do Ossinho, na manhã de Natal!',
+    // v5.23: a corrente de papel da contagem para o Natal (vira enfeite quando sai o último elo)
+    chainOrn: () => devAll() || !!state.unlocks.enfeiteCorrente,
+    chainHint: () => '🔗 Puxe todos os elos da corrente de papel da tela inicial (um por dia, até o dia 24) e ela vira este enfeite!',
     clientToSvg, play, toast, render: (i) => renderDecor(i),
   });
   G.decorating = false;
@@ -3013,7 +3033,9 @@ function roomActions(room) {
   const yg = yaga && locOf(room) === 'vila' && yaga.action(room);
   if (yg) { const mi = list.findIndex((a) => a.id === 'mapa'); list.splice(mi < 0 ? list.length : mi, 0, yg); }
   const nt = natal && natal.ctxAction(room);
-  return nt ? [nt, ...list] : list;
+  // v5.23: a casinha das portinhas, quando tem portinha esperando
+  const ct = contagem && contagem.ctxAction(room);
+  return [...(nt ? [nt] : []), ...(ct ? [ct] : []), ...list];
 }
 function baseRoomActions(room) {
   const A = (id, icon, label, run) => ({ id, icon, label, run });
@@ -4867,6 +4889,13 @@ natal = initNatal({
   },
 });
 
+// ---------------- CONTAGEM PARA O NATAL (v5.23) ----------------
+// corrente de papel na tela inicial e casinha das portinhas na sala, de 17 a 24/12 (o modo dev usa os relógios do Natal)
+contagem = initContagem({
+  get state() { return state; }, save, play, toast, nome, svg, RW, get G() { return G; },
+  openModal, openLetter, letterHTML, playerNear, renderHome,
+});
+
 // a rádio e o fantasma (v5.10) nunca entram na hora de achar a Charllotte nem na hora da foto
 function quietTime() {
   if (G.camera || G.busy || (vila && vila.visiting)) return true;
@@ -5076,6 +5105,14 @@ async function saveFlow(blob, stars) {
 // ---------------- missões do mundo real (v5.7) ----------------
 const missionsOn = () => !state.missionsOff;
 const missionDone = (d) => !!(state.missions && state.missions[keyOf(d)]);
+// v5.23: a missão do dia d: a que ela já cumpriu (pelo id salvo) ou a do dia; de 17 a 24/12 de verdade, uma missão de Natal
+// (hoje segue o relógio do Natal, que o modo dev troca; os outros dias, a data daquele dia da aventura)
+function missionOf(d) {
+  const done = state.missions && state.missions[keyOf(d)];
+  const m = done && missionById(done.id);
+  if (m) return m;
+  return missionFor(d, d === S.today ? ctDate() : dateOfDay(state.startDate || isoOf(effDay()), d));
+}
 // só a missão de hoje, e só depois de achar a Charllotte
 const missionOpen = (d) => missionsOn() && d === S.today && !!state.stk[keyOf(d)] && !missionDone(d);
 function updateMissionBtn() {
@@ -5086,17 +5123,17 @@ function updateMissionBtn() {
   if (hb) hb.classList.toggle('hidden', !missionOpen(S.today));
 }
 async function showMission(d, fresh = false) {
-  const m = missionFor(d);
+  const m = missionOf(d);
   const k = keyOf(d);
   if (!(state.missionSeen || {})[k]) { state.missionSeen = { ...(state.missionSeen || {}), [k]: true }; save(); }
   play('page');
   const done = missionDone(d);
   const hasPhoto = !!(state.misPhotos || {})[k];
   const a = await openLetter(letterHTML({
-    title: `🎯 Missão secreta · ${dayTitle(d)}`,
+    title: `${m.xmas ? '🎄 Missão de Natal' : '🎯 Missão secreta'} · ${dayTitle(d)}`,
     greet: fresh ? `Psiu, ${nome()}! Antes de eu ir...` : `Oi, ${nome()}!`,
     body: `<div class="mission-box"><span class="mission-icon">${m.icon}</span><p><b>${esc(m.text)}</b></p></div>
-      <p class="small">${done ? `Você já cumpriu essa missão! ${m.sticker} Obrigada, elfa ajudante!` : `É uma missão do mundo de verdade, fora da tela. Quando terminar, toque em <b>Missão cumprida!</b> e ganhe o adesivo ${m.sticker} para as fotos.`}</p>`,
+      <p class="small">${done ? `Você já cumpriu essa missão! ${m.sticker} Obrigada, elfa ajudante!` : `${m.xmas ? 'É um preparativo de Natal para fazer com a família, fora da tela.' : 'É uma missão do mundo de verdade, fora da tela.'} Quando terminar, toque em <b>Missão cumprida!</b> e ganhe o adesivo ${m.sticker} para as fotos.`}</p>`,
     button: done ? 'Fechar' : '✅ Missão cumprida!',
     extra: done ? `<div class="row mission-btns"><button class="big-btn blue" data-answer="photo">📷 ${hasPhoto ? 'Trocar a foto da missão' : 'Foto da missão'}</button></div>`
       : '<div class="row mission-btns"><button class="big-btn grey" data-answer="later">⏰ Vou fazer depois</button></div>',
@@ -5107,7 +5144,7 @@ async function showMission(d, fresh = false) {
   updateMissionBtn();
 }
 async function completeMission(d) {
-  const m = missionFor(d);
+  const m = missionOf(d);
   state.missions = { ...(state.missions || {}), [keyOf(d)]: { id: m.id, t: Date.now() } };
   save();
   const spNew = DECOR_SPECIALS[Object.keys(state.missions).length - 1];
@@ -5127,7 +5164,7 @@ async function completeMission(d) {
 // kind: 'real' = a Charllotte de verdade do dia; 'mis' = a foto da missão
 const REAL_KIND = {
   real: { field: 'realPhotos', icon: '📷', label: 'Charllotte de verdade', caption: () => 'A Charllotte de verdade! 💖' },
-  mis: { field: 'misPhotos', icon: '🎯', label: 'Foto da missão', caption: (d) => `Missão cumprida! ${missionFor(d).sticker}` },
+  mis: { field: 'misPhotos', icon: '🎯', label: 'Foto da missão', caption: (d) => `Missão cumprida! ${missionOf(d).sticker}` },
 };
 const realKey = (kind, d) => `${kind}-${keyOf(d)}`;
 const hasReal = (kind, d) => !!(state[REAL_KIND[kind].field] || {})[keyOf(d)];
@@ -5529,12 +5566,12 @@ if (DEV_MODE) {
     updateKeysChip, totalKeys, checkMedals, exitDev, player: () => player, today: () => S.today, totalDays: daysSoFar, dayTitle,
     silvana: () => silvana,
     vila: () => vila, yaga: () => yaga, enterVilaRoom,
-    natal: () => natal, natalClocks: CLOCKS, natalDay: (d) => (dayOnDate(d, 11, 24) ? '🌙' : dayOnDate(d, 11, 25) ? '🎄' : ''),
+    natal: () => natal, contagem: () => contagem, natalClocks: CLOCKS, natalDay: (d) => (dayOnDate(d, 11, 24) ? '🌙' : dayOnDate(d, 11, 25) ? '🎄' : ''),
     snowFlow, pineFlow, birdVisit, birdSpots: () => pineBirdSpots(state.pine).length,
   });
 }
 
-if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get vila() { return vila; }, get yaga() { return yaga; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
+if (DEBUG) window.__dbg = { G, state, get player() { return player; }, get cats() { return cats; }, get beach() { return beach; }, get acts() { return acts; }, get lucia() { return lucia; }, get silvana() { return silvana; }, get natal() { return natal; }, get contagem() { return contagem; }, get vila() { return vila; }, get yaga() { return yaga; }, enterVilaRoom, setClock, OBJ, spotFor, startSpot, goRoom, useHeld, pickUp, openCloset, handleTap, svgToClient, travelTo, openMedals, checkMedals, medalNudge, toast, pinballFlow, snowFlow, pineFlow, birdVisit, refreshYard, snowAlive };
 // v5.11: a ontologia avisa no console se algum lugar ou gata do código ficou sem verbete
 if (DEBUG) conferirOntologia({ lugares: Object.keys(LOCATIONS), personagens: CATS.map((k) => k.id) });
 

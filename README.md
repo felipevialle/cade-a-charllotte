@@ -111,6 +111,10 @@ Os pais escolhem, na Área dos pais, **onde a família está**. A Charllotte se 
   - **🦴 Jingle Bones**: os 5 ossinhos do Coreto tocam Jingle Bells, um pedaço por ossinho aceso, e o Ossinho dança;
   - **⛰️ pista de gelo** no Morro Caracol, um flipper pequenininho perto dele, **morceguinhos brincalhões** que levam a bolinha para passear, a **Lanterninha** que devolve a bolinha da esquerda e a máquina de brinquedos da Oficina, que dá um prêmio surpresa;
   - recorde, 4 medalhas e, com 10.000 pontos numa partida, o enfeite **Mesa da Vila** para o modo decorar.
+- **🔗 Contagem para o Natal**, de 17 a 24/12 de verdade (o dia vira às 6h):
+  - **corrente de papel** na tela inicial, em cima do botão Procurar: 8 elos coloridos, um por dia, e quantas noites faltam. Ela puxa o elo do dia, ele estoura em confete e abre a **notícia do Polo Norte** daquela noite (a Charllotte voa até lá toda noite: cartinhas, oficina, embrulhos, renas, biscoitos, pó de estrela, mapa e a lua do dia 24). Se um dia ela não jogar, no dia seguinte tem dois elos. Quando sai o último, a corrente vira um **enfeite** do modo decorar (aba ⭐);
+  - **casinha das portinhas** na sala de casa, no chão embaixo da janela: 8 portinhas, uma por dia, cada uma com um adesivo de Natal para as fotos (📮 🔨 🎁 🦌 🍪 ✨ 🗺️ 🌙). A de amanhã não abre ("Psiu! Essa é de amanhã!");
+  - **missões de Natal**: a missão secreta depois da foto vira um preparativo com a família (cartão para as vovós, flocos de neve de papel, ajudar a embrulhar, cantar para as renas, biscoitos, arrumar um cantinho, o pratinho de verdade e procurar o trenó no céu), cada uma com um adesivo.
 - **🎅 Noite de Natal**, nas datas de verdade (quem manda é o relógio do celular):
   - **dias 23 e 24**: no balão, perto da árvore, ela deixa um **pratinho** com biscoitos, leite e uma cenoura para as renas (nos outros lugares, na sala);
   - **noite do dia 24** (das 18h às 6h): o **trenó do Papai Noel** cruza o céu de todos os lugares, ao entrar e mais ou menos a cada 1 minuto e meio, e o **Jack acena** sentadinho numa estrela grande. Tocar no trenó dá "Ho ho ho!" e a medalha 🛷 Vi o Papai Noel!; tocar no Jack, ele ronrona. O trenó só passa no alto, nunca na frente do esconderijo nem com a câmera aberta. Antes de achar a Charllotte só aparecem estrelinhas no alto; depois da foto, a noite fica azulada;
@@ -158,14 +162,14 @@ Na tela inicial, **toque 5 vezes no título "Cadê a Charllotte?"** e responda u
 |---|---|
 | Nome da criança | Aparece nos bilhetes, na plaquinha do quarto e nas fotos |
 | Ler em voz alta | A Charllotte lê os bilhetes com a voz do celular |
-| 🎯 Missões do mundo real | Liga ou desliga as missões depois de achar a elfa |
+| 🎯 Missões do mundo real | Liga ou desliga as missões depois de achar a elfa. De 17 a 24/12 de verdade, elas viram preparativos de Natal com a família |
 | 🧹 A Baba Yaga aparece na Vila | Ligada. Desligada, a casinha da Vovó Yaga some da Praça (o que ela já ganhou continua guardado) |
 | 📍 Onde a família está? | Casa, Casa de Praia, Casa da Lúcia ou Casa da vó Silvana: a Charllotte se esconde lá. Escolher a vó Silvana já abre a casa dela, mesmo sem as 20 chaves |
 | 🎯 Dificuldade da caça | **Fácil**, **Médio** (padrão) ou **Difícil**. Muda o tamanho da elfa, as charadas, a demora da dica, as falsas e os esconderijos dentro dos móveis |
 | 💾 Cópia do progresso | **Salvar uma cópia** baixa um arquivo `.json` com tudo, inclusive as fotos e as vinhetas da rádio. **Restaurar cópia** leva o jogo para outro celular |
 | 📮 Carta do Papai Noel | Mostra a carta da criança; a resposta escrita aqui aparece no dia 24/12 |
 | 🎙️ Vinhetas da rádio | Escreva a frase, grave a voz no celular (até 12 segundos, no máximo 12 vinhetas) e guarde. A Rádio Biricutico FM do tio Lucas toca uma delas de vez em quando. A voz fica só neste celular (junto das fotos) e vai na cópia do progresso |
-| 🛠️ Modo dev | Para os pais testarem tudo sem juntar chaves nem cumprir missões. Usa um **progresso de teste separado** (começa como cópia do de verdade), com uma faixa listrada no alto e o botão **🛠️ MODO DEV**, que abre o painel: ir direto para qualquer lugar e cômodo, ver as viagens (a ponte sempre com baleia), trocar o dia, achar a Charllotte, cumprir a missão, ganhar chaves, ligar ou desligar os cadeados e testar a rádio, a barraca de chá, o fantasma, as brincadeiras do Jack e a Vovó Yaga (encontro, voo e recomeçar). Na seção **🎅 Noite de Natal** dá para fingir o dia 23, o dia 24, a noite do 24 ou a manhã do 25, chamar o trenó na hora e repor o pratinho e os presentes. Ao sair, o progresso de verdade volta igualzinho |
+| 🛠️ Modo dev | Para os pais testarem tudo sem juntar chaves nem cumprir missões. Usa um **progresso de teste separado** (começa como cópia do de verdade), com uma faixa listrada no alto e o botão **🛠️ MODO DEV**, que abre o painel: ir direto para qualquer lugar e cômodo, ver as viagens (a ponte sempre com baleia), trocar o dia, achar a Charllotte, cumprir a missão, ganhar chaves, ligar ou desligar os cadeados e testar a rádio, a barraca de chá, o fantasma, as brincadeiras do Jack e a Vovó Yaga (encontro, voo e recomeçar). Na seção **🎅 Noite de Natal** dá para fingir os dias 17 a 22 (contagem), o dia 23, o dia 24, a noite do 24 ou a manhã do 25, chamar o trenó na hora e repor a contagem (corrente e portinhas), o pratinho e os presentes. Ao sair, o progresso de verdade volta igualzinho |
 | Apagar tudo | Para recomeçar (no modo dev, só zera o progresso de teste) |
 
 > 💡 Vale salvar uma cópia de vez em quando. Limpar os dados do navegador apaga o progresso, e com a cópia dá para recuperar.
@@ -250,6 +254,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── decor.js         modo decorar
     ├── natal.js         Noite de Natal: pratinho, trenó, Jack na estrela, presentes e cartinha do dia 25
     ├── natal-art.js     desenhos do Natal (trenó com renas, estrela do Jack, pratinho, envelope, enfeite)
+    ├── contagem.js      contagem para o Natal: corrente de papel da tela inicial, notícias do Polo Norte e casinha das portinhas da sala
     ├── vila.js          Vila das Abóboras: aulas do Ossinho, brinquedos, escorregador, xilofone, morceguinhos e a visita na noite de Natal
     ├── vila-rooms.js    a Oficina do Ossinho, o Morro Caracol e os enfeites e esconderijos da Vila
     ├── vila-mapa.js     o mapa de cima da Vila das Abóboras
@@ -261,7 +266,7 @@ docs/                    ← publicado pelo GitHub Pages
     ├── pinball-cab.js   a máquina de pinball do sótão e o enfeite de pinball
     ├── pinball-vila.js  a mesa da Vila do pinball (pedidos do Ossinho, casinha, Jingle Bones, Noite de Natal) e o enfeite da mesa
     ├── ontologia.js     quem é quem no jogo (lugares, família, bordões), usado pelas mesas de pinball e conferido no debug
-    ├── missions.js      missões do mundo real
+    ├── missions.js      missões do mundo real (e as missões de Natal, de 17 a 24/12)
     ├── news.js          cartinhas "Chegou coisa nova!" de cada versão
     ├── photo.js         foto polaroide a partir da cena
     ├── backup.js        salvar e restaurar a cópia do progresso
@@ -293,7 +298,7 @@ Junte na URL, por exemplo `http://127.0.0.1:8765/?debug&day=5&room=3`:
 | `&all` | Mostra todos os esconderijos ao mesmo tempo |
 | `&extra` | Mostra os esconderijos reserva |
 | `&locks` | Mantém os cadeados mesmo no modo debug |
-| `&natal=X` | Finge a data do Natal (com `?debug` ou `?dev`): `d23` dia 23, `d24` dia 24, `n24` noite do 24, `m25` manhã do 25 |
+| `&natal=X` | Finge a data do Natal (com `?debug` ou `?dev`): `d17` a `d22` dias 17 a 22 (contagem), `d23` dia 23, `d24` dia 24, `n24` noite do 24, `m25` manhã do 25 |
 
 Com `?debug` ou no modo dev, o pinball tem fichas sem fim.
 
@@ -354,6 +359,7 @@ O GitHub Pages publica a pasta **`docs/` da branch `main`**. Para cada versão:
 | 5.20 | 15/12/2026 | Cardápio de festa na barraca de chá: chocolate quente de Natal (mexer e cobertura) e chá de bolinhas (duas camadas e chacoalhar), pedidos que mudam toda vez, pedido de cabeça a partir do 3º cliente, Vovó Yaga na fila, avental de barista e a medalha "Barista da vovó" (77 no total) |
 | 5.21 | 15/12/2026 | Mais duas bebidas no cardápio de festa: chá arco-íris da tia Mari (três camadas, arrastando o bule devagarinho para as cores não misturarem) e vitamina do vô no liquidificador (frutas, leite, segurar para bater até a cor do pedido e enfeite na borda) |
 | 5.22 | 16/12/2026 | Pinball da Vila, a segunda mesa da máquina do sótão: a Vila das Abóboras de noite, pedidos do Ossinho e a Noite de Natal (trenó e estrela do Jack), casinha de pernas de galinha com chuva de biscoitos (e a Vovó Yaga de pilão), Jingle Bones no Coreto, pista de gelo no Morro, morceguinhos, Lanterninha, 4 medalhas (81 no total) e o enfeite "Mesa da Vila" |
+| 5.23 | 16/12/2026 | Contagem para o Natal (17 a 24/12): corrente de papel na tela inicial com um elo por dia e as notícias do Polo Norte, casinha das portinhas na sala com um adesivo de Natal por dia, missões de Natal com a família e a corrente como enfeite do modo decorar |
 
 ## Créditos
 

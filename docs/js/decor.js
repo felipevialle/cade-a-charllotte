@@ -4,6 +4,7 @@ import { pinballOrnSVG } from './pinball-cab.js';
 import { pinVilaOrnSVG } from './pinball-vila.js';
 import { trenoOrnSVG } from './natal-art.js';
 import { ossOrnSVG } from './ossinho.js';
+import { chainOrnSVG } from './contagem.js';
 
 const r = (x, y, w, h, fill, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
 const c = (cx, cy, rr, fill, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${fill}" ${extra}/>`;
@@ -137,7 +138,9 @@ export const DECOR_PRIZES = [
 ];
 // v5.15: o enfeite do Ossinho, presente dele na manhã de Natal (se a Vila já abriu)
 export const DECOR_OSS = { id: 'spOss', name: 'Ossinho', special: true, oss: true, hit: 40, svg: ossOrnSVG() };
-const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN, DECOR_PINV, DECOR_TRENO, DECOR_OSS, ...DECOR_PRIZES];
+// v5.23: a corrente de papel da contagem para o Natal (chega quando ela puxa o último elo)
+export const DECOR_CORRENTE = { id: 'spCorrente', name: 'Corrente', special: true, chain: true, wide: true, hit: 60, svg: chainOrnSVG() };
+const ALL = [...DECOR_ITEMS, ...DECOR_SPECIALS, DECOR_PIN, DECOR_PINV, DECOR_TRENO, DECOR_OSS, ...DECOR_PRIZES, DECOR_CORRENTE];
 const byId = (id) => ALL.find((d) => d.id === id);
 export const MAX_DECOR = 20;
 
@@ -193,11 +196,12 @@ export function openDecorMode(api) {
       const n = api.specials();
       const trenoOk = !!(api.trenoOrn && api.trenoOrn());
       const ossOk = !!(api.ossOrn && api.ossOrn());
+      const chainOk = !!(api.chainOrn && api.chainOrn());
       const prizeOk = (d) => !!(api.prizeOrn && api.prizeOrn(d));
-      // os presentes de Natal (trenó e Ossinho), quando liberados, vêm primeiro (o índice das missões continua o mesmo)
-      const items = (tab === 'orn' ? DECOR_ITEMS : [...DECOR_SPECIALS, DECOR_PIN, DECOR_PINV, DECOR_TRENO, DECOR_OSS]).map((d, i) => [d, i]);
+      // os presentes de Natal (trenó, Ossinho e a corrente), quando liberados, vêm primeiro (o índice das missões continua o mesmo)
+      const items = (tab === 'orn' ? DECOR_ITEMS : [...DECOR_SPECIALS, DECOR_PIN, DECOR_PINV, DECOR_TRENO, DECOR_OSS, DECOR_CORRENTE]).map((d, i) => [d, i]);
       if (tab !== 'orn') {
-        const front = items.filter(([d]) => (d.xmas && trenoOk) || (d.oss && ossOk));
+        const front = items.filter(([d]) => (d.chain && chainOk) || (d.xmas && trenoOk) || (d.oss && ossOk));
         const rest = items.filter((it) => !front.includes(it));
         items.splice(0, items.length, ...front, ...rest);
         // v5.13: os presentes das medalhas que ela já ganhou vêm primeiro; os que faltam, no fim
@@ -206,15 +210,15 @@ export function openDecorMode(api) {
         items.push(...DECOR_PRIZES.filter((d) => !prizeOk(d)).map((d) => [d, -1]));
       }
       $('.dc-items').innerHTML = items.map(([d, i]) => {
-        const locked = d.special && (d.prize ? !prizeOk(d) : d.pin ? !(api.pinOrn && api.pinOrn()) : d.pinv ? !(api.pinVOrn && api.pinVOrn()) : d.xmas ? !trenoOk : d.oss ? !ossOk : i >= n);
+        const locked = d.special && (d.prize ? !prizeOk(d) : d.pin ? !(api.pinOrn && api.pinOrn()) : d.pinv ? !(api.pinVOrn && api.pinVOrn()) : d.chain ? !chainOk : d.xmas ? !trenoOk : d.oss ? !ossOk : i >= n);
         const vb = d.wide ? '-90 -45 180 90' : '-45 -45 90 90';
-        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.prize ? `🏅 ${d.prize} medalhas` : d.pin ? '🎰 Pinball' : d.pinv ? '🎃 Pinball' : d.xmas ? '🎅 Natal' : d.oss ? '🎃 Natal' : `Missão ${i + 1}`) : d.name}</small></button>`;
+        return `<button class="dc-it${locked ? ' locked' : ''}" data-id="${d.id}">${locked ? '<span class="dc-lock">🔒</span>' : `<svg viewBox="${vb}" aria-hidden="true">${d.svg}</svg>`}<small>${locked ? (d.prize ? `🏅 ${d.prize} medalhas` : d.pin ? '🎰 Pinball' : d.pinv ? '🎃 Pinball' : d.chain ? '🔗 Dia 24' : d.xmas ? '🎅 Natal' : d.oss ? '🎃 Natal' : `Missão ${i + 1}`) : d.name}</small></button>`;
       }).join('');
       $('.dc-items').querySelectorAll('.dc-it').forEach((b) => b.addEventListener('click', () => {
         if (b.classList.contains('locked')) {
           api.play('locked');
           const pz = DECOR_PRIZES.find((d) => d.id === b.dataset.id);
-          api.toast(pz && api.prizeHint ? api.prizeHint(pz) : b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : b.dataset.id === DECOR_PINV.id && api.pinVHint ? api.pinVHint() : b.dataset.id === DECOR_TRENO.id && api.trenoHint ? api.trenoHint() : b.dataset.id === DECOR_OSS.id && api.ossHint ? api.ossHint() : api.specialHint(), 3800);
+          api.toast(pz && api.prizeHint ? api.prizeHint(pz) : b.dataset.id === DECOR_PIN.id && api.pinHint ? api.pinHint() : b.dataset.id === DECOR_PINV.id && api.pinVHint ? api.pinVHint() : b.dataset.id === DECOR_TRENO.id && api.trenoHint ? api.trenoHint() : b.dataset.id === DECOR_OSS.id && api.ossHint ? api.ossHint() : b.dataset.id === DECOR_CORRENTE.id && api.chainHint ? api.chainHint() : api.specialHint(), 3800);
           return;
         }
         add(b.dataset.id);
