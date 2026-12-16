@@ -45,6 +45,7 @@ const TRIPS = [
   ['serra', '🚗', 'Serra (praia)'],
   ['bike', '🚲', 'Bike (Lúcia)'],
   ['portal', '🎃', 'Portal (Vila)'],
+  ['globo', '❄️', 'Globo (Fábrica)'],
 ];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -131,6 +132,19 @@ export function initDev(api) {
             <button class="dev-chip big" data-act="yvoo">🧹 Voo do pilão</button>
             <button class="dev-chip big" data-act="yreset">♻️ Zerar a Baba Yaga</button>
           </div></div>
+          <div class="dev-sec"><h3>🏭 Fábrica de Brinquedos</h3><p>Quadro da semana: ${fabLabel()}. Museu: ${(st.fabrica && st.fabrica.museum ? st.fabrica.museum.length : 0)} brinquedo(s) maluco(s).</p><div class="dev-row">
+            ${['antes', 17, 18, 19, 20, 21, 22, 23, 24, 'ferias'].map((v) => `<button class="dev-chip${api.fabrica() && api.fabrica().dev.day() === v ? ' on' : ''}" data-fabday="${v}">${v === 'antes' ? '⏳ Antes' : v === 'ferias' ? '🏖️ Férias' : `${v}/12`}</button>`).join('')}
+            <button class="dev-chip${api.fabrica() && api.fabrica().dev.day() == null ? ' on' : ''}" data-fabday="real">🕰️ Data real</button>
+          </div><div class="dev-row" style="margin-top:4px">
+            <button class="dev-chip big" data-act="fconvite">✉️ Convite</button>
+            <button class="dev-chip big" data-act="fmontar">🔧 Montagem</button>
+            <button class="dev-chip big" data-act="fcarta">📮 Siga um brinquedo</button>
+            <button class="dev-chip big" data-act="ftarefa">⭐ Tarefa do dia</button>
+            <button class="dev-chip big" data-act="fquadro">📋 Quadro</button>
+            <button class="dev-chip big" data-act="fmuseu">🏛️ Museu</button>
+            <button class="dev-chip big" data-act="ferros">🔍 Novos 3 erros</button>
+            <button class="dev-chip big" data-act="freset">♻️ Zerar a Fábrica</button>
+          </div></div>
           ${api.resmungo && api.resmungo() ? api.resmungo().devHTML() : ''}
           <div class="dev-sec"><h3>🔓 Liberar tudo</h3><p>Desligue para testar os cadeados, as chaves e a cartinha da vó.</p><div class="dev-row">
             <button class="dev-chip big${st.unlockAll ? ' on' : ''}" data-act="unlock">${st.unlockAll ? '🔓 Tudo liberado' : '🔒 Com cadeados'}</button>
@@ -147,11 +161,24 @@ export function initDev(api) {
       if (b.dataset.room) goTo(+b.dataset.room);
       else if (b.dataset.trip) trip(b.dataset.trip);
       else if (b.dataset.day) { close(); api.enterGame(+b.dataset.day, api.isFound(+b.dataset.day)); }
-      else if (b.dataset.natal) { close(); api.natal().devClock(b.dataset.natal === 'real' ? null : b.dataset.natal); }
+      else if (b.dataset.fabday) {
+        close();
+        const v = b.dataset.fabday;
+        if (api.fabrica()) api.fabrica().dev.setDay(v === 'real' ? null : /^\d+$/.test(v) ? +v : v);
+        api.toast(`🏭 Quadro da Fábrica: ${fabLabel()}`);
+      } else if (b.dataset.natal) { close(); api.natal().devClock(b.dataset.natal === 'real' ? null : b.dataset.natal); }
       else act(b.dataset.act);
     });
   }
 
+  // o dia do quadro da Fábrica (o modo dev pode trocar)
+  function fabLabel() {
+    const f = api.fabrica && api.fabrica();
+    if (!f) return '—';
+    const C = f.cal();
+    const tag = f.dev.day() == null ? ' (data real)' : '';
+    return (C.phase === 'antes' ? 'antes do dia 17' : C.phase === 'ferias' ? 'férias dos elfos' : `dia ${C.day}/12`) + tag;
+  }
   // ---------- atalhos ----------
   async function goTo(i) {
     close();
@@ -181,6 +208,7 @@ export function initDev(api) {
       if (here() !== 'casa' && here() !== 'lucia') await hop('casa');
       await api.travelTo(here() === 'lucia' ? 'casa' : 'lucia');
     } else if (kind === 'portal') await api.travelTo(here() === 'vila' ? 'casa' : 'vila');
+    else if (kind === 'globo') await api.travelTo(here() === 'fabrica' ? 'casa' : 'fabrica');
   }
   // mostra a Charllotte do dia com um anel piscando (e, se pedir, já toca nela)
   async function where(find) {
@@ -342,6 +370,41 @@ export function initDev(api) {
         close();
         api.yaga().dev.reset();
         api.toast('♻️ A Baba Yaga voltou ao começo (encontro, voos, lenço e enfeite).');
+        break;
+      // v5.25: a Fábrica de Brinquedos do Polo Norte (fabrica.js)
+      case 'fconvite':
+        close();
+        ensureGame();
+        await api.fabrica().invite();
+        break;
+      case 'fmontar':
+      case 'fmuseu':
+      case 'fquadro':
+      case 'fcarta':
+      case 'ftarefa': {
+        const f = api.fabrica();
+        await goTo(id === 'fcarta' ? 24 : 25);
+        await wait(500);
+        if (id === 'fmontar') f.montagemFlow();
+        else if (id === 'fmuseu') f.openMuseum();
+        else if (id === 'fquadro') f.openBoard();
+        else if (id === 'fcarta') f.followFlow();
+        else {
+          const C = f.cal();
+          if (C.phase !== 'semana') api.toast('⭐ Tarefa só de 17 a 24/12: escolha um dia no quadro do painel.', 3200);
+          else f.taskFlow(C.day);
+        }
+        break;
+      }
+      case 'ferros':
+        close();
+        api.fabrica().dev.newErros();
+        api.toast('🔍 Os elfos esconderam 3 erros novos pela Fábrica.');
+        break;
+      case 'freset':
+        close();
+        api.fabrica().dev.reset();
+        api.toast('♻️ A Fábrica voltou ao começo (convite, museu, tarefas e 3 erros). O gorro de Chefe continua no provador.');
         break;
       case 'ossvisit':
         close();

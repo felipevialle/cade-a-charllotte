@@ -11,6 +11,7 @@ import { treeParts, giftPileSVG } from './xmas.js';
 import { pinballCabSVG } from './pinball-cab.js';
 import { vilaRooms, vilaPracaDecor, VILA_CSS, VILA_KEYS } from './vila-rooms.js';
 import { snowmanSVG } from './boneco.js';
+import { fabricaRooms, FABRICA_CSS } from './fabrica-rooms.js';
 
 export const RW = 1100;
 export const RH = 540;
@@ -46,6 +47,10 @@ export const ROOMS = [
   // Vila das Abóboras, os lugares novos do mapa (v5.15): abrem com as aulas de Natal do Ossinho (lesson = quantas aulas)
   { id: 'vOficina', loc: 'vila', name: 'Oficina do Ossinho', art: 'a', prep: 'na oficina do Ossinho, na Vila das Abóboras', icon: '🛠️', cost: 0, lesson: 1, short: 'Oficina' },
   { id: 'vMorro', loc: 'vila', name: 'Morro Caracol', art: 'o', prep: 'no Morro Caracol, na Vila das Abóboras', icon: '⛰️', cost: 0, lesson: 5, short: 'Morro' },
+  // Fábrica de Brinquedos do Polo Norte (v5.25): chega sacudindo o globo de neve. Não tem esconderijo: a Charllotte nunca se esconde lá
+  { id: 'fCorreio', loc: 'fabrica', name: 'Correio das Cartinhas', art: 'o', prep: 'no Correio das Cartinhas da Fábrica', icon: '📮', cost: 0, short: 'Correio' },
+  { id: 'fMontagem', loc: 'fabrica', name: 'Linha de Montagem', art: 'a', prep: 'na Linha de Montagem da Fábrica', icon: '🔧', cost: 0, short: 'Montagem' },
+  { id: 'fExpedicao', loc: 'fabrica', name: 'Expedição', art: 'a', prep: 'na Expedição da Fábrica', icon: '🛷', cost: 0, short: 'Expedição' },
 ];
 
 // lugares que dá para visitar (cada um é uma faixa de cômodos lado a lado)
@@ -59,6 +64,8 @@ export const LOCATIONS = {
   lucia: { id: 'lucia', name: 'Casa da Lúcia', first: 14, last: 17, start: 14 },
   // chega de carro pela ponte Rio–Niterói e estaciona na frente da casa
   silvana: { id: 'silvana', name: 'Casa da vó Silvana', first: 18, last: 21, start: 18 },
+  // v5.25: a Fábrica de Brinquedos do Polo Norte (globo de neve). A esteira atravessa os 3 cômodos
+  fabrica: { id: 'fabrica', name: 'Fábrica de Brinquedos', first: 24, last: 26, start: 24 },
 };
 export const locOf = (room) => (ROOMS[room] && ROOMS[room].loc) || 'casa';
 
@@ -1268,12 +1275,15 @@ export function houseSVG(F = new Set()) {
   const beach = [...beachInside(KIT, F), ...beachOutside(KIT, F)].map((s, k) => wrap(s, LOCATIONS.praia.first + k)).join('');
   const luciaHouse = luciaRooms(KIT, F).map((s, k) => wrap(s, LOCATIONS.lucia.first + k)).join('');
   const silvanaHouse = silvanaRooms(KIT, F).map((s, k) => wrap(s, LOCATIONS.silvana.first + k)).join('');
-  return `<style>${SCENE_CSS}${CAT_CSS}${BEACH_IN_CSS}${BEACH_OUT_CSS}${LUCIA_CSS}${SILVANA_CSS}${VILA_CSS}</style>${defs}${outside()}` +
-    `<g data-loc="casa">${home}</g><g data-loc="vila">${vilaRoom}</g><g data-loc="praia">${beach}</g><g data-loc="lucia">${luciaHouse}</g><g data-loc="silvana">${silvanaHouse}</g><g id="cats"></g>` +
+  const fabrica = fabricaRooms(KIT, F).map((s, k) => wrap(s, LOCATIONS.fabrica.first + k)).join('');
+  const fabOff = F.fab && F.fab.phase === 'ferias' ? ' class="fb-off"' : '';
+  return `<style>${SCENE_CSS}${CAT_CSS}${BEACH_IN_CSS}${BEACH_OUT_CSS}${LUCIA_CSS}${SILVANA_CSS}${VILA_CSS}${FABRICA_CSS}</style>${defs}${outside()}` +
+    `<g data-loc="casa">${home}</g><g data-loc="vila">${vilaRoom}</g><g data-loc="praia">${beach}</g><g data-loc="lucia">${luciaHouse}</g><g data-loc="silvana">${silvanaHouse}</g><g data-loc="fabrica"${fabOff}>${fabrica}<g class="fb-runner-layer"></g></g><g id="cats"></g>` +
     `<g data-loc="casa">${frame(0, 7)}</g><g data-loc="vila">${[7, 22, 23].map((i) => `<g data-vframe="${i}">${frame(i, 1, '#4A3470', '#3A2858', '#F3E1CF', '#E2C8AF', '#B9A3D6')}</g>`).join('')}</g>` +
     `<g data-loc="praia">${frame(8, 6, '#8A929C', '#737B86', '#F4F1EC', '#E2DDD5', '#C9C2B6')}</g>` +
     `<g data-loc="lucia">${frame(14, 4, '#56657A', '#46536A', '#F4F1EC', '#E2DDD5', '#C9C2B6')}</g>` +
-    `<g data-loc="silvana">${frame(18, 4, '#B8603A', '#9C4E2E', '#F6EEDF', '#E6D8C2', '#CDB99C')}</g>`;
+    `<g data-loc="silvana">${frame(18, 4, '#B8603A', '#9C4E2E', '#F6EEDF', '#E6D8C2', '#CDB99C')}</g>` +
+    `<g data-loc="fabrica">${frame(24, 3, '#2F6FA8', '#255A8A', '#FFFFFF', '#DCEAF4', '#BFD6E6')}</g>`;
 }
 
 // kit de desenho para os cômodos que moram em outros arquivos (Casa de Praia)

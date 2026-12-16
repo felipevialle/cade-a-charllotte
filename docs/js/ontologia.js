@@ -9,7 +9,7 @@
 // Com ?debug, conferirOntologia() avisa no console se algum id do código ficou sem verbete.
 
 export const ONTOLOGIA = {
-  versao: '5.24',
+  versao: '5.25',
 
   personagens: [
     { id: 'crianca', tipo: 'pessoa', nome: '{nome}', papel: 'a jogadora',
@@ -50,7 +50,17 @@ export const ONTOLOGIA = {
       mora_em: 'vila', regras: ['são travessos, nunca malvados'],
       bordoes: ['Hihihi! Peguei a bolinha! Vou levar para passear! 🦇', 'Hihihi! Olha só onde eu deixei a bolinha! 🦇'] },
     { id: 'noel', tipo: 'personagem', nome: 'Papai Noel', descricao: 'Passa de trenó com as renas na noite de Natal e deixa os presentes. A Charllotte é uma elfa dele. De 20 a 24/12 para na barraca de chá da vó para um chocolate quente para a viagem.',
-      desenho: 'sleighSVG() e noelPortraitSVG() em natal-art.js', mora_em: 'polo-norte', regras: ['o trenó é puxado por renas'], bordoes: ['Ho ho ho! Feliz Natal!'] },
+      desenho: 'sleighSVG() e noelPortraitSVG() em natal-art.js', mora_em: 'polo-norte', regras: ['o trenó é puxado por renas', 'na Fábrica ele nunca aparece de frente: só a porta entreaberta, as botas, a caneca e o "Ho ho ho!"'], bordoes: ['Ho ho ho! Feliz Natal!'] },
+    // v5.25: a Fábrica de Brinquedos do Polo Norte
+    { id: 'lila', tipo: 'personagem', nome: 'Lila', papel: 'a assistente da Elfa-Chefe na Fábrica',
+      descricao: 'Elfa calma de túnica verde-água, óculos, trancinhas e prancheta. Anota tudo e conta a tarefa do dia.',
+      desenho: 'elfSVG(KIT, LILA) em fabrica-rooms.js', mora_em: 'fabrica',
+      regras: ['chama a criança de "Chefe"', 'ninguém na Fábrica tem título maior que o da Elfa-Chefe'], bordoes: ['Tudo anotado na prancheta, Chefe! ✔️'] },
+    { id: 'biju', tipo: 'personagem', nome: 'Biju', papel: 'o aprendiz atrapalhado da Fábrica',
+      descricao: 'Elfo de túnica laranja e gorro verde grande demais, que cai por cima dos olhos. Tropeça e ri de si mesmo.',
+      desenho: 'elfSVG(KIT, BIJU) em fabrica-rooms.js', mora_em: 'fabrica', bordoes: ['Tropecei no meu gorro... de novo! Tá tudo bem, Chefe! 😅'] },
+    { id: 'renas', tipo: 'bicho', nome: 'Renas da Fábrica', descricao: 'Pipoca, Biscoito, Nevasca e Faísca, no estábulo da Expedição.', mora_em: 'fabrica',
+      regras: ['nenhuma tem nariz vermelho'] },
     { id: 'passarinho', tipo: 'bicho', nome: 'Passarinho', descricao: 'Mora na casinha do quintal. Vem beliscar quando tem comedouro ou pinha no pinheiro.', mora_em: 'casa' },
     { id: 'papai', tipo: 'pessoa', nome: 'Papai', mora_em: 'casa', descricao: 'Tem medalhas de futebol na estante do escritório.' },
     { id: 'mamae', tipo: 'pessoa', nome: 'Mamãe', mora_em: 'casa', descricao: 'Os lugares das viagens dela estão no quadro do escritório.' },
@@ -89,6 +99,9 @@ export const ONTOLOGIA = {
     { id: 'rosanne', nome: 'Casa da vó Rosanne', descricao: 'Em Brasília. Ainda trancada no mapa.' },
     { id: 'ceu-estrelado', nome: 'Céu estrelado', descricao: 'Onde o Jack mora.', regras: ['lugar de carinho, nunca triste'] },
     { id: 'polo-norte', nome: 'Polo Norte', descricao: 'De onde a Charllotte veio.' },
+    { id: 'fabrica', nome: 'Fábrica de Brinquedos do Polo Norte', parte_de: 'polo-norte', chega_por: 'globo de neve (sacudir)',
+      descricao: 'Correio das Cartinhas, Linha de Montagem e Expedição. A criança é a Elfa-Chefe (certificado emoldurado). A mesa da Charllotte fica vazia: ela está em missão na casa da criança.',
+      regras: ['a Charllotte nunca se esconde aqui', 'o trenó fica coberto até a noite do dia 24', 'nada de lista de comportado/levado', 'nunca mostra a cartinha nem o presente da criança'] },
   ],
 
   brincadeiras: [
@@ -103,6 +116,10 @@ export const ONTOLOGIA = {
       regras: ['gatas e Jack só pedem chá, nunca doce', 'sem relógio e sem errar: quanto mais parecido, mais estrelinhas'],
       aparecem: ['silvana', 'camargo', 'lucas', 'mari', 'cereja', 'amora', 'jack', 'ossinho', 'yaga', 'lucia', 'marcio', 'jessica', 'noel'] },
     { id: 'boneco', nome: 'Boneco de neve', onde: 'casa', comodo: 'quintal', descricao: 'Ela monta o boneco de neve dela no quintal.' },
+    { id: 'montagem', nome: 'Montagem livre', onde: 'fabrica', descricao: 'Corpo, jeito de andar, braços, olhos e cor; depois o teste. Combinação maluca vai para o Museu dos Brinquedos Malucos.' },
+    { id: 'siga-brinquedo', nome: 'Siga um brinquedo', onde: 'fabrica', descricao: 'Da cartinha de uma criança do mundo até o saco do Papai Noel, pela esteira dos 3 cômodos.' },
+    { id: 'tres-erros', nome: 'Jogo dos 3 erros', onde: 'fabrica', descricao: 'Todo dia os elfos aprontam 3 coisas erradas pela Fábrica.' },
+    { id: 'quadro-semana', nome: 'Quadro da semana', onde: 'fabrica', descricao: 'De 17 a 24/12, uma estação agitada e uma tarefa de Chefe por dia. Depois do Natal, férias dos elfos.' },
   ],
 
   regras: [

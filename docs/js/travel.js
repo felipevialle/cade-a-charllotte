@@ -21,6 +21,8 @@ export const DESTINOS = {
   silvana: { id: 'silvana', name: 'Casa da vó Silvana', sub: 'Piratininga · Niterói', icon: '🏡', x: 742, y: 226, hours: 1, how: 'carro', open: false },
   rosanne: { id: 'rosanne', name: 'Casa da vó Rosanne', sub: 'Brasília', icon: '🏡', x: 250, y: 92, hours: 2, how: 'avião', open: false },
   vila: { id: 'vila', name: 'Vila das Abóboras', sub: 'um lugar mágico', icon: '🎃', x: 700, y: 74, hours: 0, how: 'magia', open: false },
+  // v5.25: lá no alto do mapa, no gelo: a Fábrica de Brinquedos do Polo Norte (vai sacudindo o globo de neve, em fabrica-tarefas.js)
+  fabrica: { id: 'fabrica', name: 'Fábrica de Brinquedos', sub: 'Polo Norte', icon: '🎁', x: 448, y: 40, hours: 0, how: 'globo', open: true },
 };
 // 8 segundos de jogo para cada hora de viagem de verdade (Casa de Praia: 4h = 32 s)
 export const SECONDS_PER_HOUR = 8;
@@ -48,7 +50,7 @@ export function travelMapSVG(current, opts = {}) {
   const bridge = line('M604 266 L664 276', '#B8C6D3', 7, 'opacity=".9"');
   const roadLucia = line('M536 244 Q500 262 476 260', '#FFFFFF', 4, 'stroke-dasharray="2 7" opacity=".95"');
   const planePath = line('M548 222 Q420 40 262 86', '#FFFFFF', 3.4, 'stroke-dasharray="1 10" opacity=".95"');
-  const plane = `<g transform="translate(404 96) rotate(-12)">${T(0, 10, '✈️', 26, '#fff')}</g>`;
+  const plane = `<g transform="translate(339 77) rotate(-18)">${T(0, 10, '✈️', 26, '#fff')}</g>`;
   const island = p('M268 400 Q290 384 318 390 Q336 396 326 408 Q300 418 272 412 Z', '#5DB866') + p('M690 330 Q700 322 712 328 Q716 336 704 338 Q692 338 690 330 Z', '#5DB866');
   // ilha mágica nas nuvens (Vila das Abóboras) e a trilha de estrelinhas até ela
   const magic = `<g class="tm-magic">${c(700, 74, 78, '#B58CF2', 'opacity=".28"')}${c(700, 74, 52, '#D7B8FF', 'opacity=".3"')}
@@ -56,6 +58,10 @@ export function travelMapSVG(current, opts = {}) {
     ${e(620, 100, 30, 11, '#FFFFFF', 'opacity=".95"')}${e(782, 98, 28, 10, '#FFFFFF', 'opacity=".95"')}${e(700, 150, 46, 9, '#FFFFFF', 'opacity=".9"')}
     ${c(614, 62, 12, '#FFF4C2')}${c(620, 58, 10, '#C9A6F5')}${T(780, 132, '✦', 14, '#FFF4C2')}${T(760, 70, '✦', 11, '#FFF4C2')}${T(604, 112, '🦇', 15, '#000')}${T(790, 84, '🦇', 13, '#000')}
     ${line('M566 222 Q620 170 676 118', '#FFD23F', 4, 'stroke-dasharray="1 10" opacity=".95"')}${T(624, 172, '✨', 16, '#000')}</g>`;
+  // o Polo Norte (v5.25): gelo no alto do mapa e uma aurora
+  const polo = `<g class="tm-polo">${line('M300 30 Q380 4 448 22 Q520 40 600 12', '#7CF0C0', 7, 'opacity=".45"')}${line('M310 44 Q392 18 450 36 Q520 52 590 26', '#B89CFF', 5, 'opacity=".4"')}
+    ${p('M330 0 L566 0 L566 16 Q540 30 506 24 Q476 38 446 28 Q414 40 384 26 Q356 34 330 18 Z', '#F4FBFF', 'stroke="#D6E8F5" stroke-width="2"')}
+    ${T(356, 18, '❄', 13, '#9CC7EE')}${T(546, 16, '❄', 12, '#9CC7EE')}${T(520, 62, '✦', 11, '#FFFFFF')}</g>`;
   const pins = Object.values(DESTINOS).map((d) => {
     const here = d.id === current;
     const o = opts[d.id] || {};
@@ -63,11 +69,11 @@ export function travelMapSVG(current, opts = {}) {
     const attrs = here ? 'class="tm-pin here"' : open ? `class="tm-pin${o.ready ? ' ready' : ''}" data-answer="${d.id}"` : `class="tm-pin locked" data-locked-pin="${d.id}"`;
     const below = d.id !== 'vila' && (d.y < 150 || d.id === 'casa');
     const ly = below ? d.y + 46 : d.y - 66;
-    const sub = o.sub || (d.how === 'magia' ? `🪄 mágica${open ? '' : ' · 🔒'}` : d.hours ? `${howIcon(d)} ${d.mins ? `${d.mins} min` : `${d.hours}h`}${open ? '' : ' · 🔒'}` : '');
+    const sub = o.sub || (d.how === 'globo' ? '❄️ globo de neve' : d.how === 'magia' ? `🪄 mágica${open ? '' : ' · 🔒'}` : d.hours ? `${howIcon(d)} ${d.mins ? `${d.mins} min` : `${d.hours}h`}${open ? '' : ' · 🔒'}` : '');
     const w = Math.max(116, d.name.length * 9.2 + 24);
     const lx = Math.max(w / 2 + 6, Math.min(800 - w / 2 - 6, d.x));
     return `<g ${attrs}>
-      ${c(d.x, d.y, 26, here ? '#FFE66D' : '#FFFFFF', `stroke="${here ? '#E0A800' : open ? (d.how === 'magia' ? '#8E5CD8' : '#D9263D') : '#9AA7B4'}" stroke-width="4"`)}
+      ${c(d.x, d.y, 26, here ? '#FFE66D' : '#FFFFFF', `stroke="${here ? '#E0A800' : open ? (d.how === 'magia' ? '#8E5CD8' : d.how === 'globo' ? '#2E7BD6' : '#D9263D') : '#9AA7B4'}" stroke-width="4"`)}
       ${T(d.x, d.y + 10, d.icon, 26, '#000')}
       ${open ? '' : `${c(d.x + 20, d.y - 20, 11, '#9AA7B4')}${T(d.x + 20, d.y - 15, '🔒', 13, '#fff')}`}
       ${r(lx - w / 2, ly, w, sub || here ? 40 : 26, '#FFFFFF', 12, 'stroke="#E9DED0" stroke-width="2" opacity=".96"')}
@@ -80,7 +86,7 @@ export function travelMapSVG(current, opts = {}) {
   return `<svg class="travel-map" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid meet">
     ${r(0, 0, 800, 420, '#7CC8F0')}${waves}${p(land, '#7BC96F')}${hills}${trees}${island}
     ${line(coast, '#F2E3B3', 6, 'opacity=".8"')}
-    ${roadPraia}${bridge}${roadSilvana}${roadLucia}${planePath}${plane}${magic}
+    ${polo}${roadPraia}${bridge}${roadSilvana}${roadLucia}${planePath}${plane}${magic}
     ${T(700, 404, 'Oceano Atlântico', 15, '#FFFFFF', 'opacity=".85"')}
     ${pins}
   </svg>`;
