@@ -60,7 +60,7 @@ Instruções para o Claude trabalhar neste projeto. O que o jogo tem, como jogar
 
 1. `APP_VERSION` em `docs/js/main.js`.
 2. `CACHE = 'charllotte-vX.Y'` em `docs/sw.js`, com todo `.js` novo em `CORE`.
-3. Entrada nova no topo de `CHANGES` (`docs/js/news.js`): 2 a 4 itens na voz da Charllotte, com `go` quando der, e `parents` para os pais.
+3. Entrada nova no topo de `CHANGES` (`docs/js/news.js`): 2 a 4 itens na voz da Charllotte, com `go` quando der, e `parents` para os pais. Cada item tem `short` (frase curta, até ~80 letras) e os destaques têm `top` (3 = lugar novo ou com data, 2 = destaque): a cartinha mostra só 3 destaques (ver o comentário no topo de `news.js`).
 4. README: histórico de versões, lista de arquivos e tabelas que mudaram. A imagem do README fica em `imagens/`, fora de `docs/`.
 5. Commit com mensagem em pt-BR no formato "O que chegou (X.Y)".
 6. O `git push origin main` roda no **Terminal do usuário** (`mcp__terminal__run_in_terminal`), porque precisa do login do Git Credential Manager.
