@@ -222,6 +222,106 @@ export function iceHeartSVG() {
   return `<g>${p('M0 12 L-16 -2 Q-22 -12 -14 -18 Q-6 -22 0 -12 Q6 -22 14 -18 Q22 -12 16 -2 Z', '#BFEFFF', `stroke="${RES.iceD}" stroke-width="1.6"`)}${p('M-10 -12 Q-8 -16 -4 -14', '#FFFFFF', 'stroke="#FFFFFF" stroke-width="2"')}${furTuftSVG(14, -16, 0.4)}</g>`;
 }
 
+// ---------- v5.29: os objetos das 12 travessuras novas ----------
+// uma tira de papel higiênico (com os furinhos), seguindo o caminho d
+export function tpStripSVG(d, w = 9) {
+  return line(d, '#D5DDE3', w + 2.4) + line(d, '#FFFFFF', w) + `<path d="${d}" fill="none" stroke="#E3E9EE" stroke-width="${w}" stroke-dasharray="1.2 13" />`;
+}
+// o rolinho de papel higiênico com uma pontinha verde
+export function tpRollSVG() {
+  return `<g>${c(0, 0, 13, '#FFFFFF', 'stroke="#D5DDE3" stroke-width="1.6"')}${c(0, 0, 4, '#DDE9F0')}${furTuftSVG(10, -10, 0.4)}</g>`;
+}
+// pegada de pantufa de farinha (branquinha, com a beirada verde de pelo)
+export function flourPrintSVG(x, y, rot = 0) {
+  const o = 'stroke="#C9B48E" stroke-width="1.6"';
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot})">${e(0, 0, 14, 6.5, '#FFFFFF', o)}${c(9, -5, 2.8, '#FFFFFF', o)}${c(12.5, 0, 2.8, '#FFFFFF', o)}${c(9, 5, 2.8, '#FFFFFF', o)}${e(-2, 0, 6, 2.4, RES.furL, 'opacity=".9"')}</g>`;
+}
+// uma sobrancelha de gelo pequenininha (para abóboras, pelúcias, patinhos, nuvem e boneco): de (x1,y1) até (x2,y2)
+export function iceBrowSVG(x1, y1, x2, y2, w = 5) {
+  const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / (w * 2.2)));
+  let s = line(`M${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)}`, RES.iceD, w + 2) + line(`M${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)}`, RES.ice, w);
+  for (let k = 0; k < n; k++) {
+    const t = (k + 0.5) / n;
+    const x = x1 + (x2 - x1) * t;
+    const y = y1 + (y2 - y1) * t + w / 2;
+    const L = w * (k % 2 ? 0.9 : 1.4);
+    s += p(`M${f1(x - w * 0.35)} ${f1(y)} L${f1(x)} ${f1(y + L)} L${f1(x + w * 0.35)} ${f1(y)} Z`, RES.ice, `stroke="${RES.iceD}" stroke-width=".6"`);
+  }
+  return s;
+}
+// o par de sobrancelhas bravas em cima de dois olhos (cx, cy = meio entre os olhos; gap = distância de cada olho ao meio)
+export function angryBrowsSVG(cx, cy, gap, s = 1) {
+  return iceBrowSVG(cx - gap - 6 * s, cy - 4 * s, cx - 1.5 * s, cy - 0.5 * s, 3.2 * s) + iceBrowSVG(cx + gap + 6 * s, cy - 4 * s, cx + 1.5 * s, cy - 0.5 * s, 3.2 * s);
+}
+// um cachecolzinho listrado (igual ao dele) em volta de um pescoço de largura w
+export function miniScarfSVG(x, y, w, s = 1) {
+  const d = `M${f1(x - w / 2)} ${f1(y)} Q${f1(x)} ${f1(y + 4 * s)} ${f1(x + w / 2)} ${f1(y)}`;
+  const tail = `M${f1(x + w * 0.3)} ${f1(y + 2 * s)} Q${f1(x + w * 0.45)} ${f1(y + 10 * s)} ${f1(x + w * 0.35)} ${f1(y + 18 * s)}`;
+  const sw = 4.4 * s;
+  return line(d, RES.sc1, sw) + stripe(d, RES.sc2, sw, `${f1(2.4 * s)} ${f1(4.6 * s)}`) + line(tail, RES.sc1, sw * 0.9) + stripe(tail, RES.sc2, sw * 0.9, `${f1(2.4 * s)} ${f1(4.6 * s)}`);
+}
+// um pedaço do cachecol listrado dele seguindo o caminho d (com franjinha na ponta, se fx/fy vierem)
+export function scarfBitSVG(d, w = 8, fx = null, fy = null, fang = 0) {
+  return scarfPath(d, w) + (fx != null ? fringe(fx, fy, fang) : '');
+}
+// pingentes de gelo pendurados de x0 até x1 na altura y (a torneira congelada)
+export function iciclesSVG(x0, x1, y, n = 5, maxL = 18) {
+  let s = '';
+  for (let k = 0; k < n; k++) {
+    const x = x0 + ((x1 - x0) * (k + 0.5)) / n;
+    const L = maxL * [1, 0.6, 0.85, 0.5, 0.75, 0.95][k % 6];
+    s += p(`M${f1(x - 3.4)} ${y} L${f1(x)} ${f1(y + L)} L${f1(x + 3.4)} ${y} Z`, RES.ice, `stroke="${RES.iceD}" stroke-width="1"`) + line(`M${f1(x - 1)} ${y + 2} L${f1(x - 0.4)} ${f1(y + L * 0.5)}`, '#FFFFFF', 1.1);
+  }
+  return s;
+}
+// a nuvenzinha de neve emburrada (com os flocos caindo até h embaixo)
+export function snowCloudSVG(h = 90) {
+  let flakes = '';
+  [[-34, 0], [-14, 0.5], [6, 1.1], [26, 0.25], [40, 0.8], [-24, 1.4], [16, 1.7]].forEach(([x, d], k) => {
+    flakes += `<g class="rs-fall" style="animation-delay:-${d}s;--fh:${h}px">${line(`M${x - 3} ${10 + (k % 3) * 6} L${x + 3} ${10 + (k % 3) * 6} M${x} ${7 + (k % 3) * 6} L${x} ${13 + (k % 3) * 6}`, '#FFFFFF', 1.8)}</g>`;
+  });
+  return `<g>${flakes}${fuzz(0, -6, 52, 20, 12, 9, '#C9D6E6', 'stroke="#9FB2C8" stroke-width="1.6"')}${e(-14, -14, 16, 6, '#FFFFFF', 'opacity=".35"')}` +
+    `${angryBrowsSVG(0, -10, 10, 1.3)}${c(-9, -2, 2.6, '#3A4A5E')}${c(9, -2, 2.6, '#3A4A5E')}${line('M-6 8 Q0 4 6 8', '#3A4A5E', 2)}${furTuftSVG(30, -24, 0.5)}</g>`;
+}
+// montinho de neve (no sofá, no chão da praia...)
+export function snowPileSVG(w = 60) {
+  return p(`M${-w / 2} 0 Q${-w * 0.35} ${-w * 0.22} ${-w * 0.12} ${-w * 0.16} Q0 ${-w * 0.3} ${w * 0.16} ${-w * 0.18} Q${w * 0.38} ${-w * 0.2} ${w / 2} 0 Z`, '#FFFFFF', 'stroke="#D6E6F2" stroke-width="1.4"');
+}
+// a tela do computador com ele quicando (como protetor de tela); cabe em w × h a partir de (x, y)
+export function screenBahSVG(x, y, w, h) {
+  let stars = '';
+  [[0.12, 0.2], [0.8, 0.15], [0.35, 0.8], [0.9, 0.7], [0.55, 0.3]].forEach(([u, v]) => { stars += c(f1(u * w), f1(v * h), 0.9, '#FFF6C9', 'opacity=".8"'); });
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden">${r(0, 0, w, h, '#1E2A44')}${stars}` +
+    `<g class="rs-dvdx" style="--dx:${f1(w - 48)}px"><g class="rs-dvdy" style="--dy:${f1(h - 26)}px"><g transform="translate(15 26) scale(.105)">${resmungoSVG('laugh', { tail: false })}</g>` +
+    `<text x="27" y="10" font-size="8" font-weight="900" fill="${RES.fur}" font-family="Fredoka, sans-serif">Bah!</text></g></g></svg>`;
+}
+// o boneco de neve emburrado que ele fez na praia ("Bah! Calor demais!"): já derretendo, com poça embaixo
+export function beachSnowmanSVG() {
+  return `<g>${e(0, 2, 40, 7, '#9FDDF0', 'opacity=".7"')}${c(0, -24, 26, '#FFFFFF', 'stroke="#D6E6F2" stroke-width="1.6"')}${c(0, -64, 18, '#FFFFFF', 'stroke="#D6E6F2" stroke-width="1.6"')}` +
+    `${angryBrowsSVG(0, -72, 7, 1.1)}${c(-6, -67, 2.3, '#2E2E36')}${c(6, -67, 2.3, '#2E2E36')}${e(0, -60, 5, 4.4, RES.nose)}${line('M-6 -52 Q0 -56 6 -52', '#2E2E36', 1.8)}` +
+    `${miniScarfSVG(0, -48, 30, 1.2)}${furTuftSVG(-6, -80, 0.55)}` +
+    // gotinhas de suor (está derretendo!)
+    `${p('M22 -70 Q25 -63 22 -60 Q19 -63 22 -70 Z', '#8FD8FF')}${p('M-24 -40 Q-21 -33 -24 -30 Q-27 -33 -24 -40 Z', '#8FD8FF')}` +
+    `${c(-4, -30, 2.2, '#2E2E36')}${c(-3, -20, 2.2, '#2E2E36')}</g>`;
+}
+// um patinho de borracha emburrado (com sobrancelhas de gelo) boiando
+export function grumpyDuckSVG(flip = 1) {
+  return `<g transform="scale(${flip} 1)">${e(0, 4, 18, 4, '#2BA9CF', 'opacity=".45"')}${e(0, -4, 15, 10, '#FFD43B', 'stroke="#E0A800" stroke-width="1.2"')}${c(9, -16, 8.5, '#FFD43B', 'stroke="#E0A800" stroke-width="1.2"')}` +
+    `${p('M16 -16 L25 -13 L16 -10 Z', '#FF8C42')}${c(11, -18, 1.7, '#333')}${iceBrowSVG(6, -24, 14, -21, 2.6)}${p('M-14 -8 Q-20 -14 -16 -2 Z', '#FFC21A')}</g>`;
+}
+// a ponta do cachecol dele presa na esteira (e enrolada no rolete)
+export function stuckScarfSVG() {
+  return `<g>${scarfPath('M-70 -30 Q-40 -46 -12 -26 Q4 -14 0 6', 14)}${fringe(-76, -30, 70)}${c(0, 10, 11, '#3A404A')}${c(0, 10, 4, '#9AA3B0')}` +
+    `${scarfPath('M-10 14 Q0 22 10 14', 10)}${p('M18 -22 L24 -34 M26 -16 L38 -22 M14 -30 L14 -42', 'none', 'stroke="#FFD23F" stroke-width="3" stroke-linecap="round"')}${furTuftSVG(-40, -46, 0.6)}</g>`;
+}
+// a estátua de gelo (a magia de congelar da Charllotte): ele inteiro dentro de um bloco de gelo brilhante
+export function frozenResSVG(mood = 'caught') {
+  return `<g>${`<g class="rs-shiver">${resmungoSVG(mood, { tail: false })}</g>`}` +
+    `${r(-118, -262, 236, 272, '#CFF3FF', 34, `opacity=".5" stroke="${RES.iceD}" stroke-width="5"`)}` +
+    `${p('M-92 -236 L-58 -236 L-104 -120 L-104 -190 Z', '#FFFFFF', 'opacity=".5"')}${p('M70 -40 L96 -80 L96 -20 L80 -4 Z', '#FFFFFF', 'opacity=".35"')}` +
+    `${iciclesSVG(-100, 100, 6, 7, 26)}${[[-80, -200], [84, -150], [-60, -40], [70, -230]].map(([x, y]) => `<g class="rs-glint" transform="translate(${x} ${y})">${line('M-9 0 L9 0 M0 -9 L0 9', '#FFFFFF', 3)}</g>`).join('')}</g>`;
+}
+
 // ---------- o arco de Natal ----------
 // a cartinha dele, amassada e esquecida no tubo do Correio da Fábrica
 export function oldLetterSVG() {
@@ -282,6 +382,17 @@ export const RES_CSS = `
 .rs-disco-ball{transform-box:fill-box;transform-origin:50% 0%;animation:rsspin .8s linear infinite}
 @keyframes rsspin{0%{transform:scaleX(1)}50%{transform:scaleX(.82)}100%{transform:scaleX(1)}}
 .toy.rs-off{filter:grayscale(.85) brightness(.82)}
+.rs-run{cursor:pointer}
+.rs-shiver{animation:rsshiver .14s linear infinite alternate}
+@keyframes rsshiver{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+.rs-glint{animation:rsglint 1.2s ease-in-out infinite alternate}
+@keyframes rsglint{from{opacity:.2}to{opacity:1}}
+.rs-fall{animation:rsfall 1.8s linear infinite}
+@keyframes rsfall{from{transform:translateY(0);opacity:1}to{transform:translateY(var(--fh,90px));opacity:0}}
+.rs-dvdx{animation:rsdvdx 3.1s linear infinite alternate}
+.rs-dvdy{animation:rsdvdy 1.9s linear infinite alternate}
+@keyframes rsdvdx{from{transform:translateX(0)}to{transform:translateX(var(--dx,40px))}}
+@keyframes rsdvdy{from{transform:translateY(0)}to{transform:translateY(var(--dy,20px))}}
 .sm-gone{display:none}
 .trip.resfinal{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#2D3F7A,#141C3E);
   font-family:'Fredoka',sans-serif;color:#fff;transition:opacity .4s}

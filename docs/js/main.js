@@ -49,7 +49,7 @@ import { resmungoSVG } from './resmungo-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.28';
+export const APP_VERSION = '5.29';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -426,6 +426,13 @@ function showLetter(d) {
 // v5.24.1: cartinha curta (3 destaques + "E mais"); all = tem o botão "Ver tudo" com os textos longos
 async function showNews(list, { all = false } = {}) {
   if (!list.length) return null;
+  // v5.29: versão só com o "Para os pais" (nada para a criança): não abre a cartinha, só marca como vista
+  if (!list.some((c) => c.items.length)) {
+    state.seenVersion = APP_VERSION;
+    save();
+    updateNewsDot();
+    return null;
+  }
   play('gift');
   let a = await openLetter(letterHTML({
     title: '✨ Chegou coisa nova!',
@@ -871,8 +878,8 @@ async function parentGate() {
 
 // v5.25: o contador do Resmungo para os pais medirem se cansa (feitas, desfeitas e flagras)
 function resCountHTML() {
-  const c = resmungo ? resmungo.counts() : { feitas: 0, desfeitas: 0, flagras: 0, bolinhas: 0 };
-  return `<p class="small">😾 Travessuras do Resmungo: ${c.feitas} feitas, ${c.desfeitas} desfeitas, ${c.flagras} ${c.flagras === 1 ? 'flagra' : 'flagras'}${c.bolinhas ? `, ${c.bolinhas} bolinhas desviadas na bike e nos esquis` : ''}.</p>`;
+  const c = resmungo ? resmungo.counts() : { feitas: 0, desfeitas: 0, flagras: 0, bolinhas: 0, congeladas: 0 };
+  return `<p class="small">😾 Travessuras do Resmungo: ${c.feitas} feitas, ${c.desfeitas} desfeitas, ${c.flagras} ${c.flagras === 1 ? 'flagra' : 'flagras'}${c.congeladas ? `, ${c.congeladas} ${c.congeladas === 1 ? 'congelada' : 'congeladas'} com as estrelinhas mágicas` : ''}${c.bolinhas ? `, ${c.bolinhas} bolinhas desviadas na bike e nos esquis` : ''}.</p>`;
 }
 async function parentPanel() {
   const letter = state.santa.sent ? paragraphs(state.santa.text) : '<p class="small">A criança ainda não escreveu a carta.</p>';
@@ -5078,6 +5085,7 @@ resmungo = initResmungo({
   ossAt: (room) => OSS_AT[room] || null,
   ossBusy: () => !!(vila && (vila.lessonReady() || vila.reqWaiting())) || giftIndexFor('ossinho') >= 0,
   devBike: () => travelTo(G.loc === 'lucia' ? 'casa' : 'lucia'),
+  esteira: () => (fabrica ? fabrica.esteira : null), // v5.29: a travessura da esteira travada
 });
 // v5.27: o Resmungo na Fábrica (a cartinha perdida no tubo do Correio, a caverna na janela da Expedição, um dos 3 erros e o brinquedo do dia 24 no quadro)
 if (fabrica && resmungo) {
@@ -5254,7 +5262,7 @@ async function saveFlow(blob, stars) {
   if (prev && prev.stars > stars) {
     const keep = await openModal(`<div class="hint-card"><div class="hint-icon">🤔</div><div><h2>Trocar a foto?</h2><p>A foto que já está no álbum tem <b>${prev.stars}</b> ${prev.stars === 1 ? 'estrela' : 'estrelas'}. Quer trocar pela nova?</p>
       <div class="row"><button class="big-btn grey" data-answer="keep">Manter a antiga</button><button class="big-btn red" data-answer="swap">Trocar</button></div></div></div>`);
-    if (keep !== 'swap') { G.shot = true; exitCamera(); return; }
+    if (keep !== 'swap') { G.shot = true; exitCamera(); if (resmungo) resmungo.afterPhoto(); return; }
   }
   await putPhoto(k, blob);
   state.jackPhotos = state.jackPhotos.filter((x) => x !== k);
@@ -5269,6 +5277,7 @@ async function saveFlow(blob, stars) {
   $('#btn-camera').classList.remove('pop');
   if (natal) natal.onPhoto();
   if (vila) vila.maybeVisit(3000);
+  if (resmungo) resmungo.afterPhoto(); // v5.29: a Charllotte dá as estrelinhas mágicas (espera as janelas fecharem)
   if (goodbyeDay(G.day)) {
     await showGoodbye();
     renderAlbum();

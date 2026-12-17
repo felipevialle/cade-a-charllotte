@@ -13,6 +13,16 @@
 
 export const CHANGES = [
   {
+    // v5.29: sem cartinha para a criança (as travessuras novas são surpresa e as estrelinhas chegam numa cartinha da Charllotte
+    // depois da foto do dia). Versão sem itens não abre a cartinha de novidades: só aparece no "Para os pais" do botão Novidades.
+    v: '5.29',
+    items: [],
+    parents: [
+      '😾 <b>12 travessuras novas do Resmungo</b>, em mais lugares: papel higiênico no banheiro; farinha derrubada com pegadas, torneira congelada e meias na guirlanda na cozinha; o computador do escritório só mostrando “Bah!”; as pelúcias do quarto emburradas; uma nuvem de neve em cima do sofá; um recado no espelho embaçado do sótão; um boneco de neve derretendo na praia; as abóboras da Vila com cara de brava; a esteira da Fábrica travada pelo cachecol dele; e a piscina da vó Silvana cheia de patinhos emburrados. Todas somem com um toque, a frequência é a mesma de antes e nenhuma fica perto da Charllotte do dia. Ela não recebeu aviso: são surpresas.',
+      '✨ <b>Estrelinhas mágicas</b>: depois da foto do dia, a Charllotte dá 3 estrelinhas (na primeira vez, numa cartinha). Tocar no Resmungo correndo ou espiando gasta uma: ele vira estátua de gelo, a travessura que acabou de fazer some e ele fica 3 minutos sem aprontar. Sem estrelinha ele só ri (“Sem pó de estrela não vale!”) e um aviso explica como ganhar. Quando ele vira amigo, no dia 24, as estrelinhas param. Não tem medalha nova, e o contador do Resmungo na Área dos pais agora mostra também quantas vezes ela congelou.',
+    ],
+  },
+  {
     v: '5.28',
     items: [
       { id: 'ski', icon: '🎿', title: 'Descida de esquis', top: 2, short: 'Indo para a Fábrica, você desce a montanha de esquis! Pegue as estrelinhas!',

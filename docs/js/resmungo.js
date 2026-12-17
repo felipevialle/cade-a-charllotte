@@ -11,6 +11,9 @@
 // O arco: a cartinha dele ficou presa no tubo do Correio da Fábrica. Do dia 22/12 em diante ela acha a carta
 // e, do dia 24 em diante, monta a caixinha de música dele na esteira. Depois disso ele vira amigo (8A):
 // mora perto da Fábrica e só deixa uns presentinhos "do bem" de vez em quando.
+// v5.29: mais 12 travessuras (banheiro, cozinha, escritório, quarto, sala, sótão, praia, Vila, Fábrica e piscina da vó)
+// e a magia de congelar: depois da foto do dia a Charllotte dá 3 estrelinhas; tocar nele correndo ou espiando
+// vira ele numa estátua de gelo, a travessura dele some e ele fica 3 minutos sem aprontar.
 import { RW } from './art.js';
 import { localFace } from './days.js';
 import { natalPhase, daysToEve } from './natal.js';
@@ -18,6 +21,8 @@ import { playNote, PIANO } from './audio.js';
 import {
   resmungoSVG, resmungoPortrait, scarfTipSVG, furTuftSVG, slipperPrintSVG, noteSVG, sockSVG, fishboneSVG, coalSVG, plugSVG,
   saltJarSVG, discoBallSVG, tagSVG, cocoaSVG, paperFlakeSVG, iceHeartSVG, oldLetterSVG, letterTipSVG, musicBoxSVG, sackSVG, beltSVG, RES_CSS,
+  RES, tpStripSVG, flourPrintSVG, iceBrowSVG, angryBrowsSVG, miniScarfSVG, iciclesSVG, snowCloudSVG, snowPileSVG, screenBahSVG,
+  beachSnowmanSVG, grumpyDuckSVG, stuckScarfSVG, frozenResSVG, scarfBitSVG,
 } from './resmungo-art.js';
 
 const SC = 0.6; // tamanho dele na cena
@@ -50,6 +55,7 @@ export function initResmungo(api) {
     const s = api.state;
     if (!s.resmungo || typeof s.resmungo !== 'object' || Array.isArray(s.resmungo)) s.resmungo = {};
     if (s.resmungo.seen && (typeof s.resmungo.seen !== 'object' || Array.isArray(s.resmungo.seen))) s.resmungo.seen = {};
+    if (s.resmungo.magic && (typeof s.resmungo.magic !== 'object' || Array.isArray(s.resmungo.magic))) delete s.resmungo.magic;
     return s.resmungo;
   };
   const isOff = () => !!api.state.resmungoOff;
@@ -316,6 +322,232 @@ export function initResmungo(api) {
     hit: (pk, t) => !!t.closest('.ossinho'),
     custom: true, // tocar não desfaz na hora: ela precisa corrigir o Ossinho
   };
+  // ---------- v5.29: 12 travessuras novas (cada lugar que não tinha ganhou a sua; um toque desfaz) ----------
+  const hitToys = (...names) => (pk, t) => !!t.closest(names.map((n) => `.toy[data-toy="${n}"]`).join(', '));
+  const avgX = (list) => clamp(list.reduce((s, q) => s + q[0], 0) / list.length, 170, RW - 170);
+  const hand = (x, y, size, txt, rot = 0) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="${RES.furD}" font-family="Patrick Hand, Fredoka, sans-serif"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${txt}</text>`;
+  // 🧻 enrola o banheiro de papel higiênico (pia, vaso, toalhas e o patinho da banheira)
+  T.papel = {
+    icon: '🧻', label: 'Papel higiênico',
+    tip: '🧻 O Resmungo enrolou o banheiro de papel higiênico! Toque para desenrolar.',
+    done: 'Banheiro desenrolado! 🧻✨',
+    can(room) {
+      if (room !== 2 || G().loc !== 'casa' || !toyEl(2, 'tp') || nearHide(2, 737, 300, 220)) return null;
+      const parts = [['sink', 485, 250], ['toilet', 655, 300], ['towels', 880, 140], ['duck', 88, 270]].filter(([, x, y]) => !nearHide(2, x, y, 190)).map(([k]) => k);
+      if (parts.length < 2) return null;
+      return { parts, ax: 700, ay: FLOOR_Y };
+    },
+    paint(pk) {
+      const P = {
+        sink: tpStripSVG('M428 240 Q485 264 544 240') + tpStripSVG('M440 246 Q434 292 446 332') + tpStripSVG('M532 246 Q542 282 528 314'),
+        toilet: tpStripSVG('M606 300 Q655 320 704 300') + tpStripSVG('M700 304 Q714 342 700 374') + tpStripSVG('M612 304 Q600 336 612 362'),
+        towels: tpStripSVG('M790 106 Q835 124 880 106 Q930 126 980 106') + tpStripSVG('M842 112 Q848 162 836 204') + tpStripSVG('M934 114 Q928 152 940 190'),
+        duck: tpStripSVG('M70 272 Q86 282 102 270', 6) + tpStripSVG('M98 274 Q122 302 112 334', 6),
+      };
+      return pk.d.parts.map((k, i) => `<g class="rs-pop" style="animation-delay:${i * 0.1}s">${P[k]}</g>`).join('') +
+        tpStripSVG('M737 298 Q746 360 730 420 Q720 470 742 506') + tpStripSVG('M716 512 Q738 492 760 514 Q782 494 802 516') +
+        furTuftSVG(790, 504, 0.7) + noteSVG(612, 478, -8);
+    },
+    hit: hitToys('tp', 'sink', 'flush', 'towel1', 'towel2', 'duck'),
+  };
+  // 👣 derruba a farinha da cozinha e sai pisando com as pantufas (pegadas branquinhas até a beirada)
+  T.farinha = {
+    icon: '👣', label: 'Farinha',
+    tip: '👣 O Resmungo derrubou a farinha e saiu pisando com as pantufas! Toque para limpar.',
+    done: 'Cozinha limpinha! ✨',
+    can(room) {
+      if (room !== 1 || G().loc !== 'casa' || !toyEl(1, 'flour') || nearHide(1, 250, 300, 240) || nearHide(1, 250, FLOOR_Y, 200)) return null;
+      return { ax: 250, ay: FLOOR_Y };
+    },
+    paint(pk) {
+      const dir = pk.edge != null && pk.edge > RW / 2 ? 1 : -1;
+      let prints = '';
+      for (let k = 0, x = 250 + dir * 64; k < 6 && x > 30 && x < RW - 30; k++, x += dir * 54) prints += flourPrintSVG(x, FLOOR_Y + 16 + (k % 2 ? 8 : -6), dir > 0 ? 0 : 180);
+      return `<g class="rs-pop"><path d="M204 252 Q228 240 262 246 Q292 242 304 252 L304 257 L204 257 Z" fill="#FFFFFF"/>` +
+        `<path d="M234 256 Q238 292 230 320 Q244 328 249 302 Q253 280 260 256 Z" fill="#FFFFFF"/>` +
+        `<g transform="translate(250 514)">${snowPileSVG(86)}</g>${[[222, 492, 9], [272, 488, 7], [246, 482, 6]].map(([x, y, rr]) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="#FFFFFF" opacity=".55"/>`).join('')}</g>` +
+        prints + furTuftSVG(268, 508, 0.7);
+    },
+    hit: hitToys('flour'),
+  };
+  // 🧊 congela a torneira da cozinha (pingentes de gelo e um fiozinho de água congelado)
+  T.torneira = {
+    icon: '🧊', label: 'Torneira',
+    tip: '🧊 O Resmungo congelou a torneira da cozinha! Toque para descongelar.',
+    done: 'Plic, plic! Descongelou! 💧',
+    can(room) {
+      if (room !== 1 || G().loc !== 'casa' || !toyEl(1, 'faucet') || nearHide(1, 460, 240, 230)) return null;
+      return { ax: 460, ay: FLOOR_Y };
+    },
+    paint() {
+      return `<g class="rs-pop"><rect x="428" y="200" width="46" height="21" rx="8" fill="#D8F6FF" opacity=".9" stroke="${RES.iceD}" stroke-width="2"/>` +
+        `<rect x="450" y="204" width="22" height="48" rx="7" fill="#D8F6FF" opacity=".8" stroke="${RES.iceD}" stroke-width="1.8"/>` +
+        `<path d="M434 220 L449 220 L447 252 L436 252 Z" fill="#BFEFFF" stroke="${RES.iceD}" stroke-width="1.6"/>${iciclesSVG(449, 472, 221, 3, 18)}` +
+        `<ellipse cx="462" cy="251" rx="44" ry="5" fill="#E2F8FF" stroke="${RES.iceD}" stroke-width="1.4"/>` +
+        `<path d="M432 206 L440 204 M455 212 L455 238" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<path d="M480 196 L480 210 M473 203 L487 203 M414 214 L414 226 M408 220 L420 220" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" class="rs-glint"/></g>` +
+        furTuftSVG(490, 216, 0.55) + noteSVG(548, 196, 8);
+    },
+    onHit() { api.play('splash'); },
+    hit: hitToys('faucet'),
+  };
+  // 🔔 embrulha a guirlanda com meias para ela não fazer barulho (ele odeia barulho!)
+  T.sininhos = {
+    icon: '🔔', label: 'Guirlanda',
+    tip: '🔔 O Resmungo embrulhou a guirlanda com meias para ela não fazer barulho! Toque para tirar.',
+    done: 'Blém, blém! A guirlanda toca de novo! 🔔',
+    can(room) {
+      if (room !== 1 || G().loc !== 'casa' || !toyEl(1, 'wreath') || nearHide(1, 1010, 110, 220)) return null;
+      return { ax: 980, ay: FLOOR_Y };
+    },
+    paint() {
+      return [[988, 82, -24], [1034, 80, 20], [1012, 130, 4]].map(([x, y, rot], k) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(.9)"><g class="rs-pop" style="animation-delay:${k * 0.12}s">${sockSVG(k === 1 ? '#EFE6D2' : '#E8E2D6', k === 1 ? '#7FC8A9' : '#B58CF2')}</g></g>`).join('') +
+        hand(1008, 172, 17, 'Shhh!', -6) + furTuftSVG(1048, 110, 0.6);
+    },
+    onHit() { api.play('jingle'); },
+    hit: hitToys('wreath'),
+  };
+  // 🖥️ põe a cara dele quicando na tela do computador do escritório
+  T.computador = {
+    icon: '🖥️', label: 'Computador',
+    tip: '🖥️ O Resmungo pôs a cara dele quicando na tela do computador! Toque no computador para desligar.',
+    done: 'Computador normal de novo! 💻',
+    can(room) {
+      if (room !== 4 || G().loc !== 'casa' || !toyEl(4, 'monitorA') || nearHide(4, 832, 270, 230)) return null;
+      return { ax: 832, ay: FLOOR_Y };
+    },
+    paint() { return `<g class="rs-pop">${screenBahSVG(794, 236, 76, 50)}</g>${furTuftSVG(880, 300, 0.6)}${noteSVG(748, 262, -8)}`; },
+    onHit() { api.play('beep'); },
+    hit: hitToys('monitorA'),
+  };
+  // 🧸 sobrancelhas de gelo e cachecol listrado nas pelúcias do quarto
+  T.pelucias = {
+    icon: '🧸', label: 'Pelúcias',
+    tip: '🧸 O Resmungo deixou as pelúcias com sobrancelhas de gelo e cachecol igual ao dele! Toque para arrumar.',
+    done: 'Pelúcias fofinhas de novo! 🧸',
+    can(room) {
+      if (room !== 3 || G().loc !== 'casa' || !toyEl(3, 'teddy') || nearHide(3, 486, 200, 200)) return null;
+      return { ax: 486, ay: FLOOR_Y };
+    },
+    paint() {
+      // e o cachecol comprido dele pendurado na prateleira (para dar para ver de longe)
+      return `<g class="rs-pop">${scarfBitSVG('M404 226 Q470 246 562 226', 9)}${scarfBitSVG('M408 228 Q398 262 410 292', 8, 410, 296, 0)}${scarfBitSVG('M558 228 Q570 258 560 284', 8, 560, 288, 0)}</g>` +
+        [[432, 185, 201, 22, 'teddy'], [462, 187, 201, 19, 'bunny'], [540, 191, 201, 22, 'penguin']].filter((q) => toyEl(3, q[4]))
+          .map(([x, by, sy, w], k) => `<g class="rs-pop" style="animation-delay:${k * 0.1}s">${angryBrowsSVG(x, by, 4, 1.4)}${miniScarfSVG(x, sy, w, 1)}</g>`).join('') +
+        furTuftSVG(500, 224, 0.5) + noteSVG(598, 186, 8);
+    },
+    hit: hitToys('teddy', 'bunny', 'penguin'),
+  };
+  // ❄️ uma nuvenzinha emburrada nevando em cima do sofá da sala
+  T.nuvem = {
+    icon: '❄️', label: 'Nuvem de neve',
+    tip: '❄️ O Resmungo pôs uma nuvenzinha nevando em cima do sofá! Toque para desmanchar.',
+    done: 'Nuvem desmanchada! ☁️✨',
+    can(room) {
+      if (room !== 0 || G().loc !== 'casa' || !toyEl(0, 'sofa') || nearHide(0, 980, 230, 250)) return null;
+      return { ax: 960, ay: FLOOR_Y };
+    },
+    paint() {
+      return `<g transform="translate(980 146)"><g class="rs-pop rs-bob">${snowCloudSVG(82)}</g></g>` +
+        `<g transform="translate(936 235)">${snowPileSVG(58)}</g><g transform="translate(1034 235)">${snowPileSVG(42)}</g>${furTuftSVG(1004, 228, 0.5)}`;
+    },
+    hit: hitToys('sofa'),
+  };
+  // 🪞 escreve "Bah! — R." no espelho embaçado do sótão
+  T.espelho = {
+    icon: '🪞', label: 'Espelho',
+    tip: '🪞 O Resmungo escreveu no espelho embaçado do sótão! Toque para limpar.',
+    done: 'Espelho limpinho! ✨',
+    can(room) {
+      if (room !== 6 || G().loc !== 'casa' || !toyEl(6, 'mirror') || nearHide(6, 948, 300, 230)) return null;
+      return { ax: 948, ay: FLOOR_Y };
+    },
+    paint() {
+      return `<g class="rs-pop"><ellipse cx="948" cy="270" rx="33" ry="80" fill="#FFFFFF" opacity=".62"/>${hand(946, 246, 25, 'Bah!', -8)}${hand(956, 280, 15, '— R.')}` +
+        `<path d="M930 304 L944 311 M966 304 L952 311 M937 330 Q948 321 959 330" fill="none" stroke="${RES.furD}" stroke-width="3" stroke-linecap="round" opacity=".85"/></g>${furTuftSVG(986, 352, 0.55)}`;
+    },
+    hit: hitToys('mirror'),
+  };
+  // ⛱️ "Bah! Calor demais!": um boneco de neve emburrado na praia (derretendo) e o cachecol dele no guarda-sol
+  T.praia = {
+    icon: '⛱️', label: 'Boneco na praia',
+    tip: '⛱️ “Bah! Calor demais!” O Resmungo fez um boneco de neve emburrado na praia! Toque para derreter.',
+    done: 'Derreteu! ☀️',
+    can(room) {
+      if (room !== 13 || G().loc !== 'praia') return null;
+      // longe do baldinho azul (que abre) e do castelo de areia
+      const spot = [[905, 508], [230, 508], [650, 522]].find(([x, y]) => !nearHide(13, x, y - 40, 210));
+      if (!spot) return null;
+      const pole = !!toyEl(13, 'umbrella') && !nearHide(13, 734, 330, 180);
+      return { x: spot[0], y: spot[1], pole, ax: spot[0], ay: FLOOR_Y };
+    },
+    paint(pk) {
+      return `<g transform="translate(${pk.d.x} ${pk.d.y})"><g class="rs-pop">${beachSnowmanSVG()}</g></g>` +
+        (pk.d.pole ? `<g class="rs-pop" style="animation-delay:.15s">${miniScarfSVG(734, 318, 12, 1.6)}${miniScarfSVG(734, 336, 12, 1.6)}</g>` : '') +
+        noteSVG(pk.d.x + 64, pk.d.y - 34, 8);
+    },
+    onHit() { api.play('splash'); },
+    hit: (pk, t) => pk.d.pole && !!t.closest('.toy[data-toy="umbrella"]'),
+  };
+  // 🎃 sobrancelhas de gelo nas abóboras da praça da Vila (todas de cara brava)
+  const VILA_PUMPKINS = [[90, 452, 1.1], [270, 470, 0.9], [990, 474, 1], [535, 378, 'big']];
+  T.abobora = {
+    icon: '🎃', label: 'Abóboras',
+    tip: '🎃 O Resmungo deixou as abóboras da praça com cara de brava! Toque numa abóbora para arrumar.',
+    done: 'Abóboras sorrindo de novo! 🎃',
+    can(room) {
+      if (room !== 7 || G().loc !== 'vila') return null;
+      const list = VILA_PUMPKINS.filter(([x, y]) => !nearHide(7, x, y - 30, 190));
+      if (list.length < 2) return null;
+      return { list, ax: avgX(list), ay: FLOOR_Y };
+    },
+    paint(pk) {
+      const [fx, fy] = pk.d.list[0];
+      return pk.d.list.map(([x, y, s], k) => {
+        const art = s === 'big'
+          ? `${iceBrowSVG(484, 336, 520, 347, 7)}${iceBrowSVG(586, 336, 550, 347, 7)}<circle cx="535" cy="380" r="54" fill="#fff" fill-opacity="0"/>`
+          : `<g transform="translate(${x} ${y}) scale(${s})">${iceBrowSVG(-14, -29, -3, -25, 3.6)}${iceBrowSVG(14, -29, 3, -25, 3.6)}<circle cx="0" cy="-18" r="24" fill="#fff" fill-opacity="0"/></g>`;
+        return `<g class="rs-pop" style="animation-delay:${k * 0.1}s">${art}</g>`;
+      }).join('') + furTuftSVG(fx + 30, fy - 4, 0.6) + noteSVG(clamp(fx + 70, 60, RW - 60), fy - 70, 8);
+    },
+  };
+  // 🏭 prende a ponta do cachecol na esteira da Linha de Montagem (a esteira trava até ela soltar)
+  T.esteira = {
+    icon: '🏭', label: 'Esteira',
+    tip: '🏭 O Resmungo prendeu a ponta do cachecol na esteira e ela travou! Toque no cachecol para soltar.',
+    done: 'Esteira andando de novo! 🏭',
+    can(room) {
+      const es = api.esteira && api.esteira();
+      if (room !== 25 || G().loc !== 'fabrica' || !es || es.travada) return null;
+      const pl = api.player();
+      const x = (pl ? pl.x - room * RW : RW / 2) < RW / 2 ? 760 : 340;
+      return { x, y: es.y || 262, ax: x, ay: FLOOR_Y };
+    },
+    paint(pk) {
+      const es = api.esteira && api.esteira();
+      if (es) es.travar();
+      return `<g transform="translate(${pk.d.x} ${pk.d.y + 4})"><g class="rs-pop">${stuckScarfSVG()}</g><rect x="-90" y="-60" width="130" height="90" fill="#fff" fill-opacity="0"/></g>${noteSVG(pk.d.x + 74, pk.d.y - 54, 8)}`;
+    },
+    unpaint() { const es = api.esteira && api.esteira(); if (es) es.destravar(); },
+  };
+  // 🦆 enche a piscina da vó Silvana de patinhos de borracha emburrados
+  const POOL_DUCKS = [[300, 392], [366, 404], [432, 384], [500, 402], [562, 384], [704, 398], [744, 410]];
+  T.patinhos = {
+    icon: '🦆', label: 'Patinhos',
+    tip: '🦆 O Resmungo encheu a piscina da vó de patinhos emburrados! Toque para recolher.',
+    done: 'Patinhos recolhidos! 🦆',
+    can(room) {
+      if (room !== 21 || G().loc !== 'silvana') return null;
+      const list = shuffle(POOL_DUCKS.filter(([x, y]) => !nearHide(21, x, y, 140))).slice(0, 5);
+      if (list.length < 3) return null;
+      return { list, ax: avgX(list), ay: FLOOR_Y };
+    },
+    paint(pk) {
+      return pk.d.list.map(([x, y], k) => `<g transform="translate(${x} ${y})"><g class="rs-pop" style="animation-delay:${k * 0.1}s"><g class="rs-bob">${grumpyDuckSVG(k % 2 ? -1 : 1)}</g></g></g>`).join('') +
+        furTuftSVG(812, 452, 0.6) + noteSVG(872, 444, 8);
+    },
+    onHit() { api.play('quack'); },
+  };
   // 💚 depois do Natal (amigo): um presentinho do bem
   T.mimo = {
     icon: '💚', label: 'Presentinho', friendly: true,
@@ -335,7 +567,8 @@ export function initResmungo(api) {
       return `<g class="rs-mimo" transform="translate(${pk.d.x} ${pk.d.y})"><g class="rs-pop rs-bob">${art}</g></g>${noteSVG(pk.d.x + 48, pk.d.y - 4, 8)}`;
     },
   };
-  const PRANK_IDS = ['meias', 'boneco', 'pinball', 'etiquetas', 'carvao', 'disco', 'sal', 'piano', 'oss'];
+  const PRANK_IDS = ['meias', 'boneco', 'pinball', 'etiquetas', 'carvao', 'disco', 'sal', 'piano', 'oss',
+    'papel', 'farinha', 'torneira', 'sininhos', 'computador', 'pelucias', 'nuvem', 'espelho', 'praia', 'abobora', 'esteira', 'patinhos'];
 
   // ======================= estado de agora (só desta vez que o jogo está aberto) =======================
   let active = []; // { id, type, room, loc, d, el, edge }
@@ -348,6 +581,114 @@ export function initResmungo(api) {
   let lastAt = 0;
   let recent = [];
   let camHidden = false;
+
+  // ======================= v5.29: a magia de congelar (estrelinhas que a Charllotte dá depois da foto do dia) =======================
+  // 3 estrelinhas por dia. Tocar nele correndo ou espiando gasta uma: ele vira estátua de gelo, a travessura que ele
+  // acabou de fazer some e ele fica 3 minutos sem aprontar. No save só fica { day, used, told } e magicIntro.
+  const MAGIC_N = 3;
+  const FREEZE_MS = 3 * 60 * 1000; // 3 minutinhos (o dono pediu 3 min)
+  let frozenUntil = 0;
+  let runCtl = null; // ele correndo agora (dá para congelar)
+  let lastPk = null; // a última travessura (some se ele for congelado logo depois)
+  let magicForce = false; // modo dev: estrelinhas mesmo sem a foto do dia
+  let magicHint = false; // a dica de como ganhar estrelinhas (uma vez por vez que abre o jogo)
+  let laughedAt = 0;
+  let telling = false;
+  const magicToday = () => { const m = st().magic; return m && m.day === api.dayKey() ? m : null; };
+  const magicOn = () => !isOff() && !!st().met && !friend() && (magicForce || (!!G().found && !!G().shot));
+  const magicLeft = () => (magicOn() ? Math.max(0, MAGIC_N - ((magicToday() || {}).used || 0)) : 0);
+  function magicEnsure() {
+    let m = magicToday();
+    if (!m) { m = { day: api.dayKey(), used: 0 }; st().magic = m; }
+    return m;
+  }
+  function onMagic() {
+    const m = magicEnsure();
+    m.used = (m.used || 0) + 1;
+    api.bumpStat('resCongelas');
+    api.save();
+    frozenUntil = Date.now() + FREEZE_MS;
+    schedule(FREEZE_MS + 1500);
+    const left = magicLeft();
+    setTimeout(() => api.toast(left > 1 ? `❄️ Congelou! Faltam ${left} estrelinhas` : left === 1 ? '❄️ Congelou! Falta 1 estrelinha' : '❄️ Congelou! Acabaram as estrelinhas de hoje', 3400), 800);
+  }
+  // a Charllotte entrega as estrelinhas (na 1ª vez, com uma cartinha explicando; depois, um aviso)
+  function tellMagic(tries = 0) {
+    if (telling || !gameOn || magicLeft() <= 0) return;
+    const m = magicEnsure();
+    if (m.told) return;
+    if (G().camera || (api.quiet && api.quiet()) || peek || running) { if (tries < 40) setTimeout(() => tellMagic(tries + 1), 3000); return; }
+    m.told = true;
+    api.play('magic');
+    if (st().magicIntro) { api.save(); api.toast('✨ A Charllotte te deu 3 estrelinhas mágicas! Se o Resmungo aparecer, toque nele para congelar. ❄️', 4600); return; }
+    st().magicIntro = Date.now();
+    api.save();
+    telling = true;
+    api.openModal(api.letterHTML({
+      title: '✨ Estrelinhas mágicas!',
+      greet: `${api.nome()}!`,
+      body: `<p>Toma: <b>3 estrelinhas mágicas</b> para hoje! ✨✨✨</p>
+        <p>Quando o Resmungo aparecer <b>correndo</b> ou <b>espiando</b>, toque nele: ele vira uma <b>estátua de gelo</b> e fica 3 minutinhos sem aprontar! ❄️</p>
+        <p>Amanhã, depois da nossa foto, tem mais. 😉</p>`,
+      button: 'Obaaa! ✨',
+    }), 'paper').then(() => { telling = false; });
+  }
+  const afterPhoto = () => setTimeout(() => tellMagic(), 5200);
+  // tocou nele correndo
+  function runTap() {
+    if (!runCtl || runCtl.frozen) return;
+    if (magicLeft() > 0) { runCtl.freeze(); return; }
+    if (Date.now() - laughedAt < 1500) return;
+    laughedAt = Date.now();
+    api.play('laugh');
+    api.speechAt(`Resmungo: ${st().magicIntro ? 'Bah! Sem pó de estrela não vale! Hihi!' : 'Hihihi! Não me pega!'}`, X(runCtl.room, clamp(runCtl.x, 200, RW - 260)), FLOOR_Y - 150, 34);
+    if (!magicHint && st().met && !friend() && !isOff()) {
+      magicHint = true;
+      const t = magicOn() ? '✨ As estrelinhas mágicas de hoje acabaram! Amanhã a Charllotte dá mais.' : '✨ Ache a Charllotte de hoje e tire a foto: ela te dá estrelinhas mágicas para congelar o Resmungo!';
+      setTimeout(() => api.toast(t, 4600), 900);
+    }
+  }
+  // a estátua de gelo: parado uns segundos tremendo ("Brrr... Bah!"), o gelo quebra e ele sai correndo
+  function freezeAt(room, x0, dir, say) {
+    return new Promise((resolve) => {
+      const L = layer(room);
+      if (!L) { resolve(); return; }
+      const x = clamp(x0, 130, RW - 210); // bem à vista (longe do menu dos cômodos, à direita)
+      L.insertAdjacentHTML('beforeend', `<g class="rs-frozen" transform="translate(${x.toFixed(1)} ${FLOOR_Y}) scale(${(dir * SC).toFixed(2)} ${SC})"><g class="rs-pop">${frozenResSVG('caught')}</g></g>`);
+      const el = L.lastElementChild;
+      api.play('magic');
+      setTimeout(() => api.play('cold'), 300);
+      burstAt(room, x, FLOOR_Y - 110, ['❄️', '✨', '⭐'], 14);
+      api.speechAt(`Resmungo: ${say}`, X(room, clamp(x + (x > RW / 2 ? -150 : 150), 200, RW - 260)), FLOOR_Y - 160, 34);
+      setTimeout(() => {
+        if (el.isConnected) el.remove();
+        api.play('pop');
+        burstAt(room, x, FLOOR_Y - 100, ['❄️', '💨', '🧊'], 12);
+        runOff(room, x, x < RW / 2 ? -90 : RW + 90).then(resolve);
+      }, 3600);
+    });
+  }
+  // ele sai correndo (tremendo de frio) da posição x0 até a beirada
+  function runOff(room, x0, edge) {
+    return new Promise((resolve) => {
+      const L = layer(room);
+      if (!L) { resolve(); return; }
+      L.insertAdjacentHTML('beforeend', `<g class="rs-run" pointer-events="none"><g>${resmungoSVG('caught', { run: true })}</g></g>`);
+      const g = L.lastElementChild;
+      const pos = g.firstElementChild;
+      const t0 = performance.now();
+      const dir = edge > x0 ? 1 : -1;
+      const step = () => {
+        if (!g.isConnected) { resolve(); return; }
+        const k = Math.min(1, (performance.now() - t0) / 800);
+        const x = x0 + (edge - x0) * k * k;
+        pos.setAttribute('transform', `translate(${x.toFixed(1)} ${(FLOOR_Y - Math.abs(Math.sin(k * 18)) * 6).toFixed(1)}) scale(${(dir * SC).toFixed(2)} ${SC})`);
+        if (k < 1) setTimeout(step, 33);
+        else { g.remove(); resolve(); }
+      };
+      step();
+    });
+  }
 
   function paintOne(pk) {
     const L = layer(pk.room);
@@ -366,6 +707,7 @@ export function initResmungo(api) {
   function setup() {
     peek = null;
     running = false;
+    runCtl = null;
     if (camHidden) return;
     active.forEach((pk) => { pk.el = null; paintOne(pk); });
     placeLetter();
@@ -380,6 +722,7 @@ export function initResmungo(api) {
     const pl = api.player();
     if (!pl || ['act', 'carried', 'fall'].includes(pl.mode)) return false;
     if (force) return true;
+    if (Date.now() < frozenUntil) return false; // v5.29: congelado pela magia (3 minutos)
     if (christmasNight() && !friend()) return false;
     // a primeira vez é só depois de achar a Charllotte do dia (para a apresentação não atrapalhar a caça)
     if (!st().met && (!g.found || (g.foundAt && Date.now() - g.foundAt < 20000))) return false;
@@ -420,14 +763,21 @@ export function initResmungo(api) {
     recent = [ch.id, ...recent.filter((x) => x !== ch.id)].slice(0, 5);
     lastAt = Date.now();
     const friendly = !!T[ch.id].friendly;
+    if (!friendly) lastPk = pk;
     await dash(room, ch.d.ax, edge, () => {
       active.push(pk);
       paintOne(pk);
       api.play(friendly ? 'sparkle' : 'puff');
       burstAt(room, ch.d.ax, ch.d.ay - 60, friendly ? ['💚', '✨', '❄️'] : ['💚', '✨'], 8);
-    }, friendly);
+      if (!friendly) api.bumpStat('resFeitas');
+    }, friendly, friendly ? null : (made) => {
+      // v5.29: congelado correndo. Se a travessura já tinha sido feita, ela some junto
+      onMagic();
+      if (made && active.includes(pk)) undo(pk);
+      setTimeout(() => sayHead('Congelei o Resmungo! ❄️😄'), 1200);
+    });
     if (!active.includes(pk)) return false;
-    if (friendly) { st().mimoDay = api.dayKey(); api.save(); } else api.bumpStat('resFeitas');
+    if (friendly) { st().mimoDay = api.dayKey(); api.save(); }
     // a reação dela (e a dica, nas primeiras vezes de cada travessura)
     setTimeout(() => {
       if (!gameOn || G().camera) return;
@@ -443,12 +793,15 @@ export function initResmungo(api) {
     return true;
   }
   // ele passa correndo da beirada até a travessura e volta (com a risadinha)
-  function dash(room, ax, edge, onMid, friendly) {
+  // v5.29: onFreeze = dá para tocar nele correndo; com estrelinha mágica ele congela (onFreeze(made): a travessura já tinha sido feita?)
+  function dash(room, ax, edge, onMid, friendly, onFreeze = null) {
     return new Promise((resolve) => {
       const L = layer(room);
       if (!L || edge == null) { onMid(); resolve(); return; }
       running = true;
-      L.insertAdjacentHTML('beforeend', `<g class="rs-run" pointer-events="none"><g>${resmungoSVG(friendly ? 'happy' : 'laugh', { run: true })}</g></g>`);
+      // a área de toque é bem maior do que ele (ele é rápido!)
+      L.insertAdjacentHTML('beforeend', `<g class="rs-run"${onFreeze ? '' : ' pointer-events="none"'}><g><g pointer-events="none">${resmungoSVG(friendly ? 'happy' : 'laugh', { run: true })}</g>` +
+        `${onFreeze ? '<rect x="-160" y="-270" width="320" height="300" fill="#fff" fill-opacity="0"/>' : ''}</g></g>`);
       const g = L.lastElementChild;
       const pos = g.firstElementChild;
       const t0 = performance.now();
@@ -457,22 +810,39 @@ export function initResmungo(api) {
       const BACK = 900;
       let mid = false;
       let said = false;
+      let x = edge;
+      let dir = 1;
       api.play('whoosh');
       const tx = clamp(ax + (edge < 0 ? -60 : 60), 90, RW - 90);
+      const ctl = { room, x, frozen: false };
+      const done = () => { running = false; if (runCtl === ctl) runCtl = null; resolve(); };
+      if (onFreeze) {
+        ctl.freeze = () => {
+          if (ctl.frozen) return;
+          ctl.frozen = true;
+          const made = mid;
+          mid = true; // a travessura não acontece mais
+          if (runCtl === ctl) runCtl = null;
+          g.remove();
+          onFreeze(made);
+          freezeAt(room, x, dir, 'Brrr... Bah! Congelei!').then(done);
+        };
+        runCtl = ctl;
+      }
       const step = () => {
+        if (ctl.frozen) return;
         const t = performance.now() - t0;
-        if (!g.isConnected) { if (!mid) { mid = true; onMid(); } running = false; resolve(); return; }
-        let x;
-        let dir;
+        if (!g.isConnected) { if (!mid) { mid = true; onMid(); } done(); return; }
         if (t < GO) { const k = t / GO; x = edge + (tx - edge) * (1 - (1 - k) * (1 - k)); dir = tx > edge ? 1 : -1; } else if (t < GO + STOP) {
           x = tx; dir = ax > tx ? 1 : -1;
           if (!mid) { mid = true; onMid(); api.play('laugh'); }
           if (!said && t > GO + 120) { said = true; api.speechAt(`Resmungo: ${friendly ? 'Bah... é pra você. Não conta pra ninguém!' : pickOne(RES_LINES)}`, X(room, Math.min(Math.max(tx, 200), RW - 260)), FLOOR_Y - 150, 34); }
         } else { const k = Math.min(1, (t - GO - STOP) / BACK); x = tx + (edge - tx) * k * k; dir = edge > tx ? 1 : -1; }
+        ctl.x = x;
         const bob = Math.abs(Math.sin(t / 70)) * -8;
         pos.setAttribute('transform', `translate(${x.toFixed(1)} ${(FLOOR_Y + bob).toFixed(1)}) scale(${(dir * SC).toFixed(2)} ${SC})`);
         if (t < GO + STOP + BACK) setTimeout(step, 33);
-        else { g.remove(); running = false; resolve(); }
+        else { g.remove(); done(); }
       };
       step();
     });
@@ -555,7 +925,8 @@ export function initResmungo(api) {
     if (!quietly) api.play('laugh');
     peek = null;
   }
-  function caught() {
+  // freeze (v5.29): com estrelinha mágica, o flagra também congela ele (e a última travessura dele some)
+  function caught(freeze = false) {
     if (!peek) return;
     const { room, side } = peek;
     endPeek(true);
@@ -563,6 +934,15 @@ export function initResmungo(api) {
     if (!L) return;
     const x = side === 'L' ? 90 : RW - 90;
     const dir = side === 'L' ? 1 : -1;
+    if (freeze) {
+      api.bumpStat('resFlagras');
+      onMagic();
+      if (lastPk && lastPk.room === room && active.includes(lastPk)) undo(lastPk);
+      running = true;
+      freezeAt(room, x + dir * 30, dir, 'Bah! Me pegou... e me congelou! Brrr!').then(() => { running = false; });
+      setTimeout(() => sayHead('Te peguei e te congelei, Resmungo! ❄️😄'), 1300);
+      return;
+    }
     L.insertAdjacentHTML('beforeend', `<g class="rs-caught" pointer-events="none" transform="translate(${x} ${FLOOR_Y + 6}) scale(${dir * SC} ${SC})"><g class="rs-pop">${resmungoSVG('caught')}</g></g>`);
     const el = L.lastElementChild;
     api.play('scare');
@@ -580,7 +960,9 @@ export function initResmungo(api) {
   // ======================= toques =======================
   function tap(target) {
     if (!target || !target.closest || G().camera) return false;
-    if (target.closest('.rs-peek')) { caught(); return true; }
+    if (target.closest('.rs-frozen')) { api.play('cold'); return true; }
+    if (target.closest('.rs-run')) { runTap(); return true; }
+    if (target.closest('.rs-peek')) { caught(magicLeft() > 0); return true; }
     if (target.closest('.rs-ltip, .rs-lspot')) { letterFlow(); return true; }
     const pel = target.closest('.rs-prank');
     const here = active.filter((a) => a.room === G().room && a.loc === G().loc);
@@ -758,7 +1140,7 @@ export function initResmungo(api) {
         mood = 'happy';
         draw();
         api.play('reward');
-        say('Resmungo: Tá bom, tá bom... eu devolvo tudo! As meias, a cenoura, o chapéu do boneco, o açúcar da vovó... e conserto o piano! 🎹');
+        say('Resmungo: Tá bom, tá bom... eu devolvo tudo! As meias, a cenoura do boneco, o açúcar da vovó, o papel higiênico, os patinhos... e conserto o piano! 🎹');
         next('E agora? 🛷', carry);
       }
       function carry() {
@@ -807,6 +1189,9 @@ export function initResmungo(api) {
     const free = g.found && (!g.foundAt || Date.now() - g.foundAt > 20000) && !g.camera && !(api.quiet && api.quiet());
     if (free && !invited && finalWaiting()) { invited = true; inviteFinal(); schedule(30000); return; }
     if (free && !hinted && letterWaiting() && (letterSpot || g.loc === 'casa')) { hinted = true; api.toast(letterHint(), 4600); }
+    // v5.29: as estrelinhas mágicas do dia (se a foto já foi tirada) e os 3 minutos de congelado
+    if (free && magicLeft() > 0 && !(magicToday() || {}).told) tellMagic();
+    if (Date.now() < frozenUntil) { schedule(frozenUntil - Date.now() + 1000); return; }
     // no mínimo 90 s entre uma travessura e outra (contando as do modo dev e das Novidades), e nunca enquanto ele espia
     const gap = Date.now() - lastAt;
     if (gap < 90000) { schedule(90000 - gap + 500); return; }
@@ -818,12 +1203,14 @@ export function initResmungo(api) {
     gameOn = true;
     enterAt = Date.now();
     const since = Date.now() - lastAt;
-    schedule(Math.max(40000 + Math.random() * 30000, 90000 - since));
+    schedule(Math.max(40000 + Math.random() * 30000, 90000 - since, frozenUntil - Date.now() + 1000));
+    setTimeout(() => tellMagic(), 7000);
   }
   function stop() {
     gameOn = false;
     clearTimeout(timer);
     endPeek(true);
+    runCtl = null;
   }
   // câmera aberta: some tudo dele (e volta igualzinho quando fechar)
   function camera(on) {
@@ -856,24 +1243,28 @@ export function initResmungo(api) {
   }
   function counts() {
     const s = api.state.stats || {};
-    return { feitas: s.resFeitas || 0, desfeitas: s.resDesfeitas || 0, flagras: s.resFlagras || 0, bolinhas: s.resBolinhas || 0 };
+    return { feitas: s.resFeitas || 0, desfeitas: s.resDesfeitas || 0, flagras: s.resFlagras || 0, bolinhas: s.resBolinhas || 0, congeladas: s.resCongelas || 0 };
   }
 
   // ======================= modo dev =======================
   // onde cada travessura acontece (para o painel levar até lá)
-  const DEV_AT = { meias: 0, etiquetas: 0, carvao: 0, disco: 0, boneco: 5, pinball: 6, piano: 3, sal: 20, oss: 'oss' };
+  const DEV_AT = {
+    meias: 0, etiquetas: 0, carvao: 0, disco: 0, boneco: 5, pinball: 6, piano: 3, sal: 20, oss: 'oss',
+    papel: 2, farinha: 1, torneira: 1, sininhos: 1, computador: 4, pelucias: 3, nuvem: 0, espelho: 6, praia: 13, abobora: 7, esteira: 25, patinhos: 21,
+  };
+  const DEV_LOC = { 7: 'vila', 13: 'praia', 20: 'silvana', 21: 'silvana', 25: 'fabrica' };
   function devHTML() {
     const s = st();
     const c = counts();
     const chips = [...PRANK_IDS, 'mimo'].map((id) => `<button class="dev-chip" data-act="res:${id}">${T[id].icon} ${T[id].label}</button>`).join('');
-    return `<div class="dev-sec"><h3>😾 Resmungo</h3><p>${s.met ? 'Já conhece o Resmungo' : 'Ainda não conhece o Resmungo'}. ${s.carta ? 'Achou a cartinha. ' : ''}${s.final ? 'Já é amigo (montou o brinquedo). ' : ''}Travessuras: ${c.feitas} feitas, ${c.desfeitas} desfeitas, ${c.flagras} flagras.${isOff() ? ' Está desligado na Área dos pais.' : ''}</p>
-      <p>Travessura agora (vai até o lugar dela):</p><div class="dev-row">${chips}<button class="dev-chip" data-act="res:bike">🚲 Bike</button><button class="dev-chip" data-act="res:peek">👀 Espiar</button></div>
+    const mg = magicToday();
+    return `<div class="dev-sec"><h3>😾 Resmungo</h3><p>${s.met ? 'Já conhece o Resmungo' : 'Ainda não conhece o Resmungo'}. ${s.carta ? 'Achou a cartinha. ' : ''}${s.final ? 'Já é amigo (montou o brinquedo). ' : ''}Travessuras: ${c.feitas} feitas, ${c.desfeitas} desfeitas, ${c.flagras} flagras, ${c.congeladas} congeladas. Estrelinhas hoje: ${magicLeft()} (usadas ${(mg && mg.used) || 0}).${Date.now() < frozenUntil ? ' ❄️ Congelado agora.' : ''}${isOff() ? ' Está desligado na Área dos pais.' : ''}</p>
+      <p>Travessura agora (vai até o lugar dela):</p><div class="dev-row">${chips}<button class="dev-chip" data-act="res:bike">🚲 Bike</button><button class="dev-chip" data-act="res:peek">👀 Espiar</button><button class="dev-chip" data-act="res:magia">✨ Estrelinhas</button></div>
       <div class="dev-row"><button class="dev-chip big" data-act="res:carta">💌 Achar a carta</button><button class="dev-chip big" data-act="res:final">🎁 Final do dia 24</button><button class="dev-chip big" data-act="res:reset">♻️ Zerar o Resmungo</button></div></div>`;
   }
   const devRoom = (id) => {
     if (DEV_AT[id] === 'oss') return { loc: 'vila', room: api.ossRoom ? api.ossRoom() : 7 };
-    if (DEV_AT[id] === 20) return { loc: 'silvana', room: 20 };
-    return DEV_AT[id] != null ? { loc: 'casa', room: DEV_AT[id] } : null;
+    return DEV_AT[id] != null ? { loc: DEV_LOC[DEV_AT[id]] || 'casa', room: DEV_AT[id] } : null;
   };
   async function devAct(id) {
     if (!st().met && !['reset', 'final', 'carta'].includes(id)) { st().met = Date.now(); api.save(); }
@@ -881,7 +1272,9 @@ export function initResmungo(api) {
       active.forEach((a) => undo(a, { silent: true }));
       endPeek(true);
       delete api.state.resmungo;
-      ['resFeitas', 'resDesfeitas', 'resFlagras', 'resBolinhas', 'resMimos', 'resAmigo'].forEach((k) => { delete api.state.stats[k]; });
+      ['resFeitas', 'resDesfeitas', 'resFlagras', 'resBolinhas', 'resMimos', 'resAmigo', 'resCongelas'].forEach((k) => { delete api.state.stats[k]; });
+      magicForce = false;
+      frozenUntil = 0;
       api.save();
       api.toast('♻️ O Resmungo voltou ao começo (apresentação, cartinha, final e contadores).', 3200);
       return;
@@ -890,6 +1283,17 @@ export function initResmungo(api) {
     if (id === 'final') { st().met = st().met || Date.now(); st().carta = st().carta || Date.now(); delete st().final; api.save(); finalFlow({ force: true }); return; }
     if (id === 'peek') { endPeek(true); startPeek(G().room); if (!peek) api.toast('👀 Aqui não dá: muito perto da Charllotte. Tente outro cômodo.', 3000); return; }
     if (id === 'bike') { bikeForce = true; return; } // o dev.js faz a viagem de bike
+    // v5.29: 3 estrelinhas de novo (mesmo sem a foto do dia) e o fim do congelado
+    if (id === 'magia') {
+      magicForce = true;
+      frozenUntil = 0;
+      const m = magicEnsure();
+      m.used = 0;
+      m.told = false;
+      api.save();
+      tellMagic();
+      return;
+    }
     if (id === 'mimo') {
       const was = st().final;
       st().final = st().final || Date.now();
@@ -904,7 +1308,11 @@ export function initResmungo(api) {
     await wait(500);
     const ok = await doPrank({ force: true, only: id });
     if (!ok) {
-      const why = { etiquetas: 'Embrulhe pelo menos 2 presentes primeiro (🎄 na árvore → Presente).', carvao: 'Embrulhe um presente primeiro (🎄 na árvore → Presente).', oss: 'O Ossinho está esperando uma aula ou um pedido: faça primeiro.', meias: 'Ponha enfeites no 🎨 modo decorar (ou vá para a sala).' }[id];
+      const why = {
+        etiquetas: 'Embrulhe pelo menos 2 presentes primeiro (🎄 na árvore → Presente).', carvao: 'Embrulhe um presente primeiro (🎄 na árvore → Presente).',
+        oss: 'O Ossinho está esperando uma aula ou um pedido: faça primeiro.', meias: 'Ponha enfeites no 🎨 modo decorar (ou vá para a sala).',
+        esteira: 'A esteira já está travada (ou a Fábrica ainda não abriu).',
+      }[id];
       api.toast(`😾 Agora não deu: ${why || 'muito perto da Charllotte ou alguma janela aberta.'}`, 3600);
     }
   }
@@ -952,7 +1360,8 @@ export function initResmungo(api) {
   return {
     setup, start, stop, tap, camera, drop, doPrank, intro, letterFlow, finalFlow, setLetterSpot, letterHint, fabricaPlug,
     teaGood, known, friend, bikeRes, bikeDone, counts, devHTML, devRoom, devAct,
-    letterWaiting, finalWaiting, st,
+    letterWaiting, finalWaiting, st, afterPhoto, magicLeft,
+    frozen: () => Date.now() < frozenUntil,
     active: () => active.map((a) => ({ type: a.type, room: a.room })),
     peeking: () => !!peek,
   };
