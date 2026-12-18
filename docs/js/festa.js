@@ -3,7 +3,10 @@
 // (o pedido aparece em desenhos e números, sem precisar ler).
 // 5.20: 🍫 chocolate quente de Natal e 🧋 chá de bolinhas. 5.21: 🌈 chá arco-íris (camadas, devagarinho) e 🍓 vitamina no liquidificador.
 // 5.24: as favoritas da família da Lúcia e do Papai Noel (a receita inventada por ela fica em cha.js, nos copos de lá).
+// 5.30: mais quatro bebidas (cappuccino com desenho, limonada, milkshake e raspadinha), que moram em bebidas.js e só entram nos pedidos depois de compradas na lojinha.
 // Aqui ficam os desenhos, os pedidos e as estrelinhas; o passo a passo (encher, mexer, chacoalhar, bater) fica em cha.js.
+import { NOVAS, NOVA_STEPS, NOVA_NAME, NOVA_INNER, novaOrder, novaText, novaHits, novaEmpty, novaSVG, novaBubble } from './bebidas.js';
+const isNova = (o) => !!o && NOVAS.includes(o.kind);
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
 const e = (cx, cy, rx, ry, f, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${extra}/>`;
@@ -48,8 +51,9 @@ export const DRINK_STEPS = {
   bolha: [{ id: 'bolinhas', icon: '⚫', name: 'Bolinhas' }, { id: 'cha', icon: '🍵', name: 'Chá' }, { id: 'leite', icon: '🥛', name: 'Leite' }, { id: 'chacoalhar', icon: '🌀', name: 'Chacoalhar' }],
   arco: [{ id: 'c1', icon: '1️⃣', name: 'Embaixo' }, { id: 'c2', icon: '2️⃣', name: 'No meio' }, { id: 'c3', icon: '3️⃣', name: 'Em cima' }],
   vita: [{ id: 'frutas', icon: '🍌', name: 'Frutas' }, { id: 'leite', icon: '🥛', name: 'Leite' }, { id: 'bater', icon: '🌪️', name: 'Bater' }, { id: 'enfeite', icon: '🍓', name: 'Enfeite' }],
+  ...NOVA_STEPS,
 };
-export const DRINK_NAME = { choco: 'chocolate quente', bolha: 'chá de bolinhas', arco: 'chá arco-íris', vita: 'vitamina' };
+export const DRINK_NAME = { choco: 'chocolate quente', bolha: 'chá de bolinhas', arco: 'chá arco-íris', vita: 'vitamina', ...NOVA_NAME };
 // por dentro dos copos novos (0 = vazio, 1 = na borda), como INNER em cha.js
 export const FESTA_INNER = {
   caneca: { bot: -8, top: -62, w: 27, opaque: true },
@@ -57,6 +61,7 @@ export const FESTA_INNER = {
   arco: { clip: 'M-20 -112 L20 -112 L17.2 -9 L-17.2 -9 Z', bot: -9, top: -110, w: 19 },
   liqui: { clip: 'M-18 -34 L18 -34 L26 -114 L-26 -114 Z', bot: -34, top: -112, w: 24 },
   vitaCopo: { clip: 'M-18.6 -75 L18.6 -75 L15 -3 L-15 -3 Z', bot: -3, top: -74, w: 17 },
+  ...NOVA_INNER,
 };
 export const FESTA_CLIPS = Object.entries(FESTA_INNER).filter(([, v]) => v.clip).map(([k, v]) => `<clipPath id="tsClip-${k}" clipPathUnits="userSpaceOnUse"><path d="${v.clip}"/></clipPath>`).join('');
 // onde ficam as faixas douradas (arco: o meio de cada camada; bater: o ponto da vitamina)
@@ -65,8 +70,14 @@ export const BANDS = { leite: 0.72, chaBolha: 0.45, leiteBolha: 0.85, arco: [0.2
 // ---------- pedidos ----------
 // a favorita de cada um, com quantidades que mudam sempre. null = pede chazinho (o Jack e as gatinhas: nada de chocolate para gato)
 // teas: os chás que a barraca tem (v5.24: os da lojinha entram nos pedidos depois de comprados)
-export function festaOrder(gid, teas = TEA_IDS) {
+// drinks: as bebidas novas que ela já comprou na lojinha (v5.30). Quem tem uma delas como favorita pede quase sempre;
+// a família às vezes (1 em 4) troca a de sempre por uma das novas
+export function festaOrder(gid, teas = TEA_IDS, drinks = []) {
   const T = teas && teas.length >= 3 ? teas : TEA_IDS;
+  const D = (drinks || []).filter((k) => NOVAS.includes(k));
+  const fav = (kind, old) => (D.includes(kind) && Math.random() < 0.7 ? novaOrder(kind, gid) : old());
+  if (D.length && ['silvana', 'camargo', 'lucas', 'mari'].includes(gid) && Math.random() < 0.25) return novaOrder(pickOne(D), gid);
+  if (D.length && gid === 'resmungo' && Math.random() < 0.3) return novaOrder(pickOne(D), gid);
   const choco = (o = {}) => ({ kind: 'choco', cup: 'caneca', spoons: rint(1, 3), chant: rint(0, 3), marsh: rint(0, 3), canela: Math.random() < 0.5, mel: Math.random() < 0.15, ...o });
   const bolha = (o = {}) => ({ kind: 'bolha', cup: 'bolha', pearl: pickOne(Object.keys(PEARLS)), scoops: rint(1, 3), tea: pickOne(T), ice: rint(0, 3), straw: pickOne(Object.keys(STRAWS)), ...o });
   // arco-íris: 3 chás diferentes, em camadas (o primeiro fica embaixo)
@@ -82,12 +93,13 @@ export function festaOrder(gid, teas = TEA_IDS) {
     case 'camargo': return vita();
     case 'lucas': return bolha(Math.random() < 0.6 ? { tea: 'amora' } : {});
     case 'mari': return arco();
-    case 'ossinho': { const k = Math.random(); return k < 0.34 ? bolha({ pearl: 'manga' }) : k < 0.67 ? choco({ marsh: rint(1, 3) }) : arco(); }
+    case 'ossinho': return fav('rasp', () => { const k = Math.random(); return k < 0.34 ? bolha({ pearl: 'manga' }) : k < 0.67 ? choco({ marsh: rint(1, 3) }) : arco(); });
     case 'yaga': return choco({ canela: true, mel: true });
     // v5.24: a família da Lúcia (bolinhas pra Lúcia, muito marshmallow pro Márcio, vitamina de morango pra Jéssica) e o Papai Noel
-    case 'lucia': return bolha(Math.random() < 0.5 ? { pearl: 'morango' } : {});
-    case 'marcio': return choco({ marsh: rint(2, 3) });
-    case 'jessica': return { kind: 'vita', cup: 'vitaCopo', fruits: { banana: rint(0, 1), morango: rint(2, 3), manga: 0 }, ice: rint(0, 2), garnish: 'morango' };
+    // v5.30: cada um tem a sua bebida nova favorita (cappuccino pra Lúcia, limonada azedinha pro Márcio, milkshake pra Jéssica)
+    case 'lucia': return fav('capu', () => bolha(Math.random() < 0.5 ? { pearl: 'morango' } : {}));
+    case 'marcio': return fav('limo', () => choco({ marsh: rint(2, 3) }));
+    case 'jessica': return fav('shake', () => ({ kind: 'vita', cup: 'vitaCopo', fruits: { banana: rint(0, 1), morango: rint(2, 3), manga: 0 }, ice: rint(0, 2), garnish: 'morango' }));
     case 'noel': return choco({ chant: rint(1, 3), marsh: rint(0, 2), canela: Math.random() < 0.6 });
     // v5.25: o Resmungo pede tudo no máximo (e reclama mesmo assim)
     case 'resmungo': {
@@ -104,6 +116,7 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const joinE = (a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} e ${a[a.length - 1]}`);
 // o pedido em palavras (para a dica e para ler em voz alta). T: os chás de cha.js ({ id: { name, icon, col } })
 export function festaText(o, T = {}) {
+  if (isNova(o)) return novaText(o);
   const tn = (id) => (T[id] ? T[id].name.toLowerCase() : id);
   if (o.kind === 'arco') return `um chá arco-íris: ${tn(o.layers[0])} embaixo, ${tn(o.layers[1])} no meio e ${tn(o.layers[2])} em cima`;
   if (o.kind === 'vita') {
@@ -125,6 +138,7 @@ export function festaText(o, T = {}) {
 }
 // quantas partes do pedido ela acertou (0 a 3)
 export function festaHits(o, m) {
+  if (isNova(o)) return novaHits(o, m);
   if (o.kind === 'arco') return o.layers.filter((t, i) => m.layers[i] && m.layers[i].tea === t).length;
   if (o.kind === 'vita') return [FRUIT_IDS.every((id) => (m.fruits[id] || 0) === (o.fruits[id] || 0)), m.ice === o.ice, m.garnish === o.garnish].filter(Boolean).length;
   if (o.kind === 'choco') return [m.spoons === o.spoons, m.chant === o.chant, m.marsh === o.marsh && !!m.canela === o.canela && !!m.mel === o.mel].filter(Boolean).length;
@@ -132,6 +146,7 @@ export function festaHits(o, m) {
 }
 // o que ela começa a montar
 export function emptyMake(o) {
+  if (isNova(o)) return novaEmpty(o);
   if (o.kind === 'arco') return { kind: 'arco', cup: 'arco', layers: [], cur: null };
   if (o.kind === 'vita') return { kind: 'vita', cup: 'liqui', fruits: { banana: 0, morango: 0, manga: 0 }, ice: 0, milk: 0, blend: 0, foam: 0, garnish: null };
   if (o.kind === 'choco') return { kind: 'choco', cup: 'caneca', spoons: 0, milk: 0, mix: 0, stir: 0, spoonIn: false, chant: 0, marsh: 0, canela: false, mel: false };
@@ -379,6 +394,7 @@ export function vitaCopoSVG(m) {
 }
 
 export const drinkSVG = (m, opts = {}) => {
+  if (isNova(m)) return novaSVG(m, opts);
   if (m.kind === 'choco') return canecaSVG(m, opts);
   if (m.kind === 'arco') return arcoSVG(m, opts);
   if (m.kind === 'vita') return m.cup === 'liqui' ? liquiSVG(m, opts) : vitaCopoSVG(m, opts);
@@ -407,6 +423,7 @@ const num = (x, y, n) => `<text x="${x}" y="${y}" font-size="15" font-weight="90
 const iceCell = (n) => (x, y) => (n ? `<g transform="rotate(-10 ${x - 7} ${y})">${r(x - 14, y - 7, 14, 14, '#DFF6FF', 3, 'stroke="#9FC9DC" stroke-width="1.4"')}</g>${num(x + 3, y + 6, `×${n}`)}` : `<text x="${x}" y="${y + 5}" font-size="11" text-anchor="middle" fill="#9A8A80" font-weight="700">sem gelo</text>`);
 // o balão (128..292 × 44..132). T: os chás de cha.js ({ id: { name, icon, col } })
 export function festaBubble(o, T = {}) {
+  if (isNova(o)) return novaBubble(o);
   let s = '';
   const cells = [];
   if (o.kind === 'arco') {

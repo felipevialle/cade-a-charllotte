@@ -9,11 +9,16 @@
 // v5.21: chá arco-íris (arrastar o bule para inclinar devagarinho, senão as cores misturam) e vitamina (segurar para bater até a cor do pedido).
 // v5.24: os clientes pagam em moedinhas de chocolate e ela compra na lojinha (loja.js) enfeites para a barraca e chás, extras e copos novos.
 // A família da Lúcia passa de vez em quando, o Papai Noel vem de 20 a 24/12 (chocolate quente para a viagem) e ela inventa a receita dela.
+// v5.30: mais quatro bebidas de festa, compradas na lojinha (bebidas.js): cappuccino com desenho (desenhar na espuma), limonada (espremer
+// tocando rápido), milkshake da Rochinha (fazer a bola arrastando a colher no pote) e raspadinha (girar a manivela do gelo).
 import { MILK, PEARLS, STRAWS, DRINK_STEPS, FESTA_INNER, FESTA_CLIPS, BANDS, festaOrder, festaText, festaHits, emptyMake,
   canecaSVG, bolhaSVG, drinkSVG, JUG_SPOUT, jugSVG, festaBubble, cardBackSVG, mixCol,
   FRUITS, FRUIT_IDS, vitaCol, arcoSVG, liquiSVG, vitaCopoSVG, garnishSVG } from './festa.js';
 import { SHOP, SHOP_BY, PAY, awningSVG, buntingSVG, counterSVG, placaSVG, vasosSVG, sinoSVG, decoIcon, MAGIC, TOPS, TOP_IDS, NAME1, NAME2, NAME3, recipeName, recipeArt } from './loja.js';
 import { starD, noelPortraitSVG, noelMugOrnSVG } from './natal-art.js';
+import { NOVAS, NOVA_BANDS, CAFE, FOAM, WATER, SHAPES, SHAPE_IDS, shapeDots, shapeIcon, DUSTS, LIMO_GARN, FLAVORS, FLAVOR_IDS, CALDAS, SYRUPS, SYRUP_IDS,
+  capuSVG, capuTopSVG, limoSVG, limoCol, juiceLv, limoGarnSVG, shakeSVG, shakeCol, ballArt, caldaArt, cherryArt, syrupArt, condArt, confArt,
+  cubeArt, lemonArt, sugarSpoonArt, novaLiq, novaIcon, novaSample, novaSVG, NOVA_YUM } from './bebidas.js';
 const r = (x, y, w, h, f, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx ? ` rx="${rx}"` : ''} fill="${f}" ${extra}/>`;
 const c = (cx, cy, rad, f, extra = '') => `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${f}" ${extra}/>`;
 const e = (cx, cy, rx, ry, f, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${extra}/>`;
@@ -77,18 +82,22 @@ const GUESTS = {
   amora: { leva: 'Leva no cesto? 💜', name: 'Amora', thanks: 'Obrigada', orders: [{ cup: 'xicara', tea: 'amora', extras: [] }, { cup: 'xicara', tea: 'amora', extras: ['mel'] }],
     hi: ['Miaau! Chá de amora pra Amora! 💜 ', 'Miau! '], yum: ['Miaau! Combina comigo! 💜', 'Prrrr... perfeito! 💜'] },
   ossinho: { leva: 'Leva lá no portal de abóbora? 🎃', name: 'Ossinho', thanks: 'Obrigado', orders: [{ cup: 'taca', tea: 'amora', extras: ['bolacha'] }, { cup: 'taca', tea: 'mate', extras: ['gelo'] }],
-    hi: ['Vim pelo portal de abóbora! 🎃 ', 'Ho ho ho... buu! 🎃 '], yumF: ['Que delícia de arrepiar! 💀', 'Assustadoramente gostoso! 🎃'], yum: ['Que chá assustadoramente gostoso! 🎃', 'Delícia de arrepiar! 💀'] },
+    hi: ['Vim pelo portal de abóbora! 🎃 ', 'Ho ho ho... buu! 🎃 '], yumF: ['Que delícia de arrepiar! 💀', 'Assustadoramente gostoso! 🎃'], yum: ['Que chá assustadoramente gostoso! 🎃', 'Delícia de arrepiar! 💀'],
+    yumK: { rasp: ['Gelada de arrepiar os ossinhos! Brrr! 💀🍧', 'Laranja e roxo, as cores da Vila! 🎃🍧'] } },
   // v5.20: a Vovó Yaga só vem no cardápio de festa (e só depois que as duas já se conheceram na Vila)
   yaga: { leva: 'Leva pra mim, ajudante? Minhas pernas de vovó estão cansadas! 🧹', name: 'Vovó Yaga', thanks: 'Obrigada', orders: [],
     hi: ['Toc, toc! Posso entrar na fila? Trouxe um potinho de mel! 🍯 ', 'Que barraca mais cheirosa! '], yum: ['Hmmm! Combina com os meus biscoitos de mel! 🍪', 'Que delícia, ajudante! 🍯'] },
   // v5.24: a família da Lúcia passa de vez em quando (depois que ela já foi de bike até lá; o desenho vem do lucia.js)
   lucia: { leva: 'Leva lá pra mim? O Tomás dormiu no meu colo! 🤫', name: 'Lúcia', thanks: 'Obrigada', orders: [{ cup: 'xicara', tea: 'hortela', extras: ['mel'] }, { cup: 'xicara', tea: 'camomila', extras: ['bolacha'] }],
-    hi: ['Oi, querida! Vim de bike só pra provar! 🚲 ', 'Que barraca mais linda! '], yumF: ['Bolinhas! Igualzinho às do Japão! 🧋💛', 'Hmm! Que delícia, querida! 💛'], yum: ['Hmm! Que chazinho gostoso! 💛', 'Você é uma barista de verdade! 💛'] },
+    hi: ['Oi, querida! Vim de bike só pra provar! 🚲 ', 'Que barraca mais linda! '], yumF: ['Bolinhas! Igualzinho às do Japão! 🧋💛', 'Hmm! Que delícia, querida! 💛'], yum: ['Hmm! Que chazinho gostoso! 💛', 'Você é uma barista de verdade! 💛'],
+    yumK: { capu: ['Um desenho na espuma! Igualzinho às cafeterias do Rio! ☕💛', 'Que cappuccino mais lindo, querida! Vou tirar foto! 📸💛'] } },
   marcio: { leva: 'Leva lá pra mim? Estou vigiando a bike! 😎', name: 'Márcio', thanks: 'Valeu', orders: [{ cup: 'copo', tea: 'mate', extras: ['limao'] }, { cup: 'copo', tea: 'mate', extras: ['gelo', 'bolacha'] }],
     hi: ['E aí, campeã? Pode anotar na minha conta! 😜 ', 'Hoje quem paga é a Lúcia, tá? Hehe! 😜 '], yumF: ['Quanto marshmallow! Tá aprovado! 😎', 'Hmm! Nota 10! 😜'], yum: ['Tá aprovado! 😎', 'Hmm! Nota 10! 😜'],
+    yumK: { limo: ['Azedinha que nem eu! Tá aprovada! 😎🍋', 'Hmm! Bem azedinha! Nota 10! 😜🍋'] },
     pays: 'Brincadeira, toma as suas moedinhas! 😜' },
   jessica: { leva: 'Leva pra mim, linda? Estou com o Tomás no colo! 👶', name: 'Jéssica', thanks: 'Obrigada', orders: [{ cup: 'taca', tea: 'amora', extras: ['gelo'] }, { cup: 'copo', tea: 'hortela', extras: ['gelo', 'limao'] }],
-    hi: ['Oi, linda! ', 'Que barraca mais fofa! 💛 '], yumF: ['Vitamina de morango! A minha favorita! 🍓💛', 'Que delícia! Você é demais! 💛'], yum: ['Que delícia! Você é demais! 💛', 'Hmm! Perfeito! ✨'] },
+    hi: ['Oi, linda! ', 'Que barraca mais fofa! 💛 '], yumF: ['Vitamina de morango! A minha favorita! 🍓💛', 'Que delícia! Você é demais! 💛'], yum: ['Que delícia! Você é demais! 💛', 'Hmm! Perfeito! ✨'],
+    yumK: { shake: ['Milkshake de morango! Igualzinho ao da Rochinha! 🍓💛', 'Que milkshake mais lindo! Você é demais! 🍦💛'] } },
   // v5.24: de 20 a 24 de dezembro o Papai Noel passa na barraca: chocolate quente para a viagem (sempre pede para levar) e deixa gorjeta
   noel: { leva: 'É para a viagem: leva até o trenó? As renas estão esperando! 🦌', always: true, tip: 3, name: 'Papai Noel', thanks: 'Obrigado', orders: [],
     hi: ['Ho, ho, ho! Feliz Natal! 🎅 ', 'Ho, ho, ho! Até no Polo Norte falam desta barraca! '], yum: ['Ho, ho, ho! Agora tenho energia pra noite toda! 🎅✨', 'Ho, ho, ho! O melhor chocolate do mundo! 🎅'] },
@@ -118,7 +127,7 @@ const INNER = {
   estrela: { clip: 'M-20.5 -87 L20.5 -87 L16.6 -4 L-16.6 -4 Z', bot: -4, top: -87, w: 20 },
 };
 const INN = { ...INNER, ...FESTA_INNER }; // com os copos do cardápio de festa
-const scaleOf = (cup) => (cup === 'bolha' || cup === 'arco' || cup === 'liqui' ? 1 : 1.35); // os copos altos e o liquidificador ficam menores na bancada (não tampam o pedido)
+const scaleOf = (cup) => (['bolha', 'arco', 'liqui', 'limo', 'shake', 'rasp'].includes(cup) ? 1 : 1.35); // os copos altos e o liquidificador ficam menores na bancada (não tampam o pedido)
 export const BAND = 0.72; // a medida certinha (meio da faixa dourada)
 const levelY = (cup, lv) => INN[cup].bot + (INN[cup].top - INN[cup].bot) * Math.max(0, Math.min(1, lv));
 const liquid = (cup, lv, col) => {
@@ -342,7 +351,14 @@ export function runTeaStand(api) {
   let stirAcc = 0;
   let chantT = 0; // apertando o chantilly
   const memo = { on: false, flipped: false, peeked: false, t: 0, back: 0 }; // pedido de cabeça (v5.20)
-  const taught = { pour: false, carry: false, mexer: false, chacoalhar: false, arco: false, bater: false };
+  const taught = { pour: false, carry: false, mexer: false, chacoalhar: false, arco: false, bater: false, desenho: false, espremer: false, sorvete: false, manivela: false };
+  // v5.30: desenhar na espuma (D), espremer o limão (sqT) e a colher de sorvete (K)
+  let D = { on: false, drawing: false, choose: false, hit: new Set(), out: false };
+  let sqT = 0;
+  let sqLast = 0;
+  let sqWarn = false;
+  let K = null;
+  const drinkIds = () => NOVAS.filter((k) => has(k));
   const touch = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
   let motionOK = false;
 
@@ -365,7 +381,7 @@ export function runTeaStand(api) {
       <div class="te-btns"><button class="big-btn grey" data-x="out">🚪 Fechar</button><button class="big-btn grey ts-peek hidden" data-x="peek">👀 Espiar</button><button class="big-btn red ts-serve" data-x="serve">🫖 Encher!</button></div>
       <div class="ts-shop">
         <h2>🛍️ Lojinha <span class="ts-coins">🪙 0</span></h2>
-        <div class="te-tabs"><button data-stab="deco">🎪 Barraca</button><button data-stab="ing">🍵 Ingredientes</button></div>
+        <div class="te-tabs"><button data-stab="deco">🎪 Barraca</button><button data-stab="ing">🍵 Ingredientes</button><button data-stab="drink">🍹 Receitas</button></div>
         <p class="te-tip ts-stip"></p>
         <div class="te-items ts-sitems"></div>
         <div class="te-btns"><button class="big-btn grey" data-x="sback">⬅️ Voltar</button></div>
@@ -549,7 +565,7 @@ export function runTeaStand(api) {
     const gid = queue[qi];
     let fo = null;
     if (qi === recipeAt && validRecipe(B.recipe)) fo = recipeOrder();
-    else if (mode === 'festa' || !G.orders.length) fo = festaOrder(gid, teaIds()); // o Papai Noel pede chocolate quente nos dois cardápios
+    else if (mode === 'festa' || !G.orders.length) fo = festaOrder(gid, teaIds(), mode === 'festa' ? drinkIds() : []); // o Papai Noel pede chocolate quente nos dois cardápios
     order = fo || { kind: 'cha', ...pickOne(G.orders) };
     if (order.kind === 'cha') spice(order, gid);
     if (order.kind === 'bolha') order.teaCol = TEAS[order.tea].col;
@@ -561,6 +577,10 @@ export function runTeaStand(api) {
     fi = 0;
     F = {};
     stirAcc = 0;
+    D = { on: false, drawing: false, choose: false, hit: new Set(), out: false };
+    clearInterval(sqT);
+    sqWarn = false;
+    K = null;
     el.classList.toggle('ts-festa', order.kind !== 'cha');
     $('.ts-guest').removeAttribute('transform');
     $('.ts-order').removeAttribute('display');
@@ -583,7 +603,8 @@ export function runTeaStand(api) {
     const said = order.kind === 'cha' ? orderText(order) : order.kind === 'minha' ? `Eu quero a receita da ${api.nome()}: ${recipeArt(order.name)} ${recipeName(order.name, api.nome())}` : festaText(order, TEAS);
     // chá novo da lojinha no pedido: sem as falas que dizem o chá de sempre ("One mint tea", "Chá de amora pra Amora")
     const his = (order.kind !== 'cha' && G.hiF) || G.hi;
-    const hiOk = order.newTea ? his.filter((h) => !/mint tea|chá de/i.test(h)) : his;
+    let hiOk = order.newTea ? his.filter((h) => !/mint tea|chá de/i.test(h)) : his;
+    if (NOVAS.includes(order.kind)) hiOk = hiOk.filter((h) => !/chá|tea|rainbow/i.test(h)); // v5.30: pedindo uma bebida nova, sem as falas do chá
     say(`${G.name}: ${pickOne(hiOk.length ? hiOk : his)}${said.replace(/^u/, 'U')}, por favor!${order.leva ? ` ${G.leva}` : ''}`, true);
     api.play('ring');
     if (memo.on) { const g0 = gen; memo.t = setTimeout(() => { if (g0 === gen) flipCard(); }, 6500); }
@@ -626,7 +647,7 @@ export function runTeaStand(api) {
     const hi = Math.min(1, P.center + P.band / 2);
     const potArt = o.pot === 'jarra' ? jugSVG() : o.pot === 'liqui' ? '' : teapotSVG();
     $('.ts-pour').innerHTML = r(264, 138, 20, 114, '#FFFFFF', 10, 'stroke="#E3D7CC" stroke-width="2"')
-      + `<rect class="ts-gfill" x="267" y="250" width="14" height="0" rx="6" fill="${o.col}" opacity=".9" stroke="${o.col === MILK ? '#E3D7CC' : 'none'}"/>`
+      + `<rect class="ts-gfill" x="267" y="250" width="14" height="0" rx="6" fill="${o.col}" opacity=".9" stroke="${{ [MILK]: '#E3D7CC', [WATER]: '#A9CDE0', [FOAM]: '#D9C2A6' }[o.col] || 'none'}"/>`
       + (o.under || []).map((u) => r(267, gy(u.to).toFixed(1), 14, (gy(u.from) - gy(u.to)).toFixed(1), u.col, 3, 'opacity=".9"')).join('')
       + r(262, gy(hi), 24, gy(lo) - gy(hi), '#FFD23F', 4, 'opacity=".45" stroke="#E5B400" stroke-width="2"')
       + `<text x="252" y="${(gy(P.center) + 5).toFixed(1)}" font-size="13" text-anchor="middle">⭐</text>`
@@ -642,7 +663,7 @@ export function runTeaStand(api) {
         + `<text x="192" y="${(LV((P.fast + 1) / 2) + 6).toFixed(1)}" font-size="16" text-anchor="middle">🌀</text>`
         + `<circle class="tf-knob" cx="162" cy="${LV(0)}" r="11" fill="#E5414F" stroke="#FFFFFF" stroke-width="3"/></svg><small>Arraste para baixo, devagarinho</small>`;
     } else {
-      const icon = o.pot === 'liqui' ? `<svg viewBox="-36 -134 76 138" aria-hidden="true">${liquiSVG(make)}</svg>`
+      const icon = o.holdIcon ? o.holdIcon : o.pot === 'liqui' ? `<svg viewBox="-36 -134 76 138" aria-hidden="true">${liquiSVG(make)}</svg>`
         : `<svg viewBox="${o.pot === 'jarra' ? '-40 -36 80 70' : '-58 -36 108 70'}" aria-hidden="true">${potArt}</svg>`;
       $('.ts-hold').innerHTML = `${icon}<small>${o.holdLabel || 'Segure para encher'}</small>`;
     }
@@ -779,7 +800,7 @@ export function runTeaStand(api) {
     const steps = STEPS[order.kind];
     chips();
     const id = steps[fi].id;
-    if (id !== 'leite' && !(id === 'cha' && phase === 'pour')) drawMake({ spoon: id === 'mexer' });
+    if (id !== 'leite' && !(id === 'cha' && phase === 'pour')) drawMake({ spoon: id === 'mexer', juicer: order.kind === 'limo' && id === 'limoes' });
     STEP[order.kind][id]();
   }
   function goStep(n, tip = '') {
@@ -988,6 +1009,207 @@ export function runTeaStand(api) {
         setNext('✅ Pronto!', !!make.garnish, festaDone);
       },
     },
+    // v5.30: ☕ cappuccino com desenho. Café e espuma até as faixas douradas, desenhar na espuma passando o dedo nos pontinhos, açúcar e o pó por cima
+    capu: {
+      cafe() {
+        if (phase === 'pour') return;
+        pourStart({ col: CAFE, from: 0, center: NOVA_BANDS.cafe, rate: 0.32, pot: 'bule', draw: (lv) => capuSVG(make, { cafeLv: lv }),
+          tip: 'Segure o bule de café e solte na faixa dourada do meio! ☕ (o resto é espuma)',
+          done: (res) => { make.cafe = res.level; F.cafe = res; goStep(1); } });
+      },
+      espuma() {
+        if (phase === 'pour') return;
+        const toDraw = (tip) => {
+          goStep(2, tip || (taught.desenho ? 'Qual é o desenho do pedido? ✏️' : 'Agora o desenho na espuma! ✏️ Escolha o desenho do pedido e depois passe o dedo nos pontinhos.'));
+          taught.desenho = true;
+        };
+        // encheu de café até a borda: não cabe espuma (mas ainda dá para desenhar)
+        if (make.cafe >= 0.95) { F.milk = { level: make.cafe, inBand: false, spill: 0 }; make.foam = make.cafe; toDraw('A xícara já está cheinha de café! 😄 Sem espuma hoje... mas dá pra desenhar! ✏️'); return; }
+        pourStart({ col: FOAM, from: make.cafe, center: NOVA_BANDS.espuma, rate: 0.28, pot: 'jarra', under: [{ from: 0, to: make.cafe, col: CAFE }],
+          draw: (lv) => capuSVG(make, { foamLv: lv }), tip: 'Agora a espuma de leite, até a faixa dourada lá de cima! 🥛',
+          done: (res) => { make.foam = res.level; F.milk = res; toDraw(); } });
+      },
+      desenho() {
+        // primeiro escolhe o desenho; depois a xícara aparece vista de cima, com os pontinhos para cobrir com o dedo
+        if (!make.shape) {
+          drawEnd();
+          items(SHAPE_IDS.map((id) => `<button class="te-it" data-shape="${id}">${ico(shapeIcon(id), '-44 -44 88 88')}<small>${SHAPES[id].name}</small></button>`).join(''));
+          on('[data-shape]', 'click', (b) => {
+            make.shape = b.dataset.shape;
+            make.trace = [];
+            make.cover = 0;
+            D.hit = new Set();
+            api.play('pop');
+            say('Passe o dedo nos pontinhos da xícara! ✏️ Se errar, toque em 🧽 Apagar.');
+            fRender();
+          });
+          setNext('Próximo ➡️', false, null);
+          return;
+        }
+        D.on = true;
+        $('.ts-order').setAttribute('display', 'none');
+        drawTop();
+        items(`<div class="tf-draw">${ico(shapeIcon(make.shape), '-44 -44 88 88')}<div><div class="tf-bar"><i style="width:${Math.round(make.cover * 100)}%"></i></div>`
+          + `<small>Passe o dedo nos pontinhos! ✏️</small></div></div>${btn('erase', '🧽', 'Apagar')}${btn('swap', '↩️', 'Trocar desenho')}`);
+        on('[data-f="erase"]', 'click', () => { make.trace = []; make.cover = 0; D.hit = new Set(); api.play('tap'); fRender(); });
+        on('[data-f="swap"]', 'click', () => { make.shape = null; make.trace = []; make.cover = 0; D.hit = new Set(); api.play('tap'); fRender(); });
+        setNext('Próximo ➡️', make.cover >= DRAW_OK, () => { drawEnd(); goStep(3, 'Que lindo! ✨ Agora o açúcar e o pó por cima, se o pedido tiver. 🍬'); });
+      },
+      final() {
+        items(`${btn('sugar', ico(cubeArt(0, 0, 2.2), '-12 -12 24 24'), '+1 cubinho', `<em>${make.sugar}</em>`)}${btn('unsugar', '↩️', 'Tirar')}`
+          + Object.keys(DUSTS).map((id) => `<button class="te-it ${make.dust === id ? 'on' : ''}" data-dust="${id}">${dustIco(id)}<small>${DUSTS[id].name}</small></button>`).join(''));
+        on('[data-f="sugar"]', 'click', () => { if (make.sugar >= 4) return; make.sugar += 1; api.play('click'); fRender(); });
+        on('[data-f="unsugar"]', 'click', () => { if (!make.sugar) return; make.sugar -= 1; api.play('tap'); fRender(); });
+        on('[data-dust]', 'click', (b) => { make.dust = make.dust === b.dataset.dust ? null : b.dataset.dust; api.play('sparkle'); fRender(); });
+        setNext('✅ Pronto!', true, festaDone);
+      },
+    },
+    // v5.30: 🍋 limonada. Espremer tocando rápido (cada limão espremido cai no copo), açúcar (rosa = com morango), água até a faixa dourada, gelo e o enfeite
+    limo: {
+      limoes() {
+        items(`<button class="te-it tf-squeeze" data-f="sq">${ico(lemonArt(0, 4, 2.2), '-22 -20 44 28')}<small>Toque rápido!</small><em>${make.lemons}</em>`
+          + `<span class="tf-sqbar"><i style="width:${Math.round(make.sq * 100)}%"></i></span></button>${btn('reset', '↩️', 'Recomeçar')}`);
+        on('[data-f="sq"]', 'pointerdown', (b, ev) => { if (ev.cancelable) ev.preventDefault(); squeeze(); });
+        on('[data-f="sq"]', 'contextmenu', (b, ev) => ev.preventDefault());
+        on('[data-f="reset"]', 'click', () => { make.lemons = 0; make.sq = 0; sqWarn = false; api.play('tap'); fRender(); });
+        clearInterval(sqT);
+        sqT = setInterval(sqDecay, 60);
+        setNext('Próximo ➡️', make.lemons > 0, () => { clearInterval(sqT); make.sq = 0; goStep(1, 'Agora o açúcar! 🥄 Limonada rosa leva morango. 🍓'); });
+      },
+      acucar() {
+        items(`${btn('sugar', ico(sugarSpoonArt(0, 0, 1.5), '-16 -16 32 32'), '+1 colher', `<em>${make.sugar}</em>`)}${btn('unsugar', '↩️', 'Tirar')}`
+          + `<button class="te-it ${make.rosa ? 'on' : ''}" data-f="rosa">${ico(limoGarnSVG('morango', 0, 0), '-12 -13 24 24')}<small>Rosa (morango)</small></button>`);
+        on('[data-f="sugar"]', 'click', () => { if (make.sugar >= 4) return; make.sugar += 1; api.play('pop'); fRender(); });
+        on('[data-f="unsugar"]', 'click', () => { if (!make.sugar) return; make.sugar -= 1; api.play('tap'); fRender(); });
+        on('[data-f="rosa"]', 'click', () => { make.rosa = !make.rosa; api.play('sparkle'); fRender(); });
+        setNext('Próximo ➡️', make.sugar > 0, () => goStep(2));
+      },
+      agua() {
+        if (phase === 'pour') return;
+        const j = juiceLv(make);
+        pourStart({ col: WATER, from: j, center: NOVA_BANDS.agua, rate: 0.3, pot: 'jarra', under: [{ from: 0, to: j, col: limoCol(make, 0) }],
+          draw: (lv) => limoSVG(make, { lv }), tip: 'Agora a água gelada, até a faixa dourada! 💧',
+          done: (res) => { make.water = res.level; F.agua = res; goStep(3, 'Gelo e o enfeite da borda! 🧊'); } });
+      },
+      final() {
+        items(`${btn('ice', '🧊', '+1 gelo', `<em>${make.ice}</em>`)}${btn('unice', '↩️', 'Tirar')}`
+          + Object.keys(LIMO_GARN).map((id) => `<button class="te-it ${make.garnish === id ? 'on' : ''}" data-lgarn="${id}">${ico(limoGarnSVG(id, 0, 0), '-13 -13 26 26')}<small>${LIMO_GARN[id].name}</small></button>`).join(''));
+        on('[data-f="ice"]', 'click', () => { if (make.ice >= 4) return; make.ice += 1; api.play('click'); fRender(); });
+        on('[data-f="unice"]', 'click', () => { if (!make.ice) return; make.ice -= 1; api.play('tap'); fRender(); });
+        on('[data-lgarn]', 'click', (b) => { make.garnish = b.dataset.lgarn; api.play('pop'); fRender(); });
+        setNext('✅ Pronto!', !!make.garnish, festaDone);
+      },
+    },
+    // v5.30: 🍦 milkshake da Rochinha. Fazer as bolas arrastando o dedo no pote (do tamanho do círculo dourado), leite, bater e a cobertura
+    shake: {
+      sorvete() {
+        items(`<div class="tf-scoop"><svg viewBox="0 0 270 124" aria-hidden="true"></svg><small>Arraste o dedo dentro do pote! 🍨 Solte quando a bola encher o círculo dourado.</small></div>${btn('undo', '↩️', 'Tirar a última')}`);
+        scoopDraw();
+        const pad = el.querySelector('.tf-scoop svg');
+        const at = (ev) => { const m0 = pad.getScreenCTM(); const pt = pad.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(m0.inverse()); return [q.x, q.y]; };
+        pad.addEventListener('pointerdown', (ev) => {
+          if (busy || phase !== 'step') return;
+          if (ev.cancelable) ev.preventDefault();
+          if (make.balls.length >= 5) { api.play('nope'); say('Já tem 5 bolas! Não cabe mais nenhuma! 😄'); return; }
+          const [x, y] = at(ev);
+          const t = clamp(Math.floor(x / 90), 0, 2);
+          K = { drag: true, f: FLAVOR_IDS[t], t, size: 0, last: [x, y] };
+          api.play('tap');
+          scoopDraw();
+        });
+        pad.addEventListener('pointermove', (ev) => {
+          if (!K || !K.drag || phase !== 'step') return;
+          const [x, y] = at(ev);
+          const was = K.size;
+          K.size = Math.min(1.5, K.size + Math.hypot(x - K.last[0], y - K.last[1]) / Math.max(150, 220 - 12 * qi));
+          K.last = [x, y];
+          if (was < SC_LO && K.size >= SC_LO) api.play('pop');
+          scoopDraw();
+        });
+        on('[data-f="undo"]', 'click', () => { if (!make.balls.length) return; make.balls.pop(); api.play('tap'); fRender(); });
+        setNext('Próximo ➡️', make.balls.length > 0, () => { K = null; goStep(1, 'Agora o leite! 🥛'); });
+      },
+      leite() {
+        if (phase === 'pour') return;
+        pourStart({ col: MILK, from: 0, center: NOVA_BANDS.leiteShake, rate: 0.3, pot: 'jarra', draw: (lv) => shakeSVG(make, { lv }),
+          tip: 'Agora o leite no copo, até a faixa dourada! 🥛', done: (res) => { make.milk = res.level; F.milk = res; goStep(2); } });
+      },
+      bater() {
+        if (phase === 'pour') return;
+        pourStart({ col: shakeCol(make), from: 0, center: NOVA_BANDS.bater, rate: 0.3, pot: 'liqui', holdLabel: 'Segure para bater',
+          holdIcon: `<svg viewBox="-30 -162 60 166" aria-hidden="true">${shakeSVG(make, { spindle: true })}</svg>`,
+          tip: 'Segure para bater! 🌪️ As bolas vão sumindo. Solte na faixa dourada!',
+          overMsg: 'Ops! Bateu demais e espumou! 😅 Tudo bem: toque em ✅ Pronto.',
+          draw: (lv, Q) => shakeSVG(make, { blend: lv, flow: Q.flow, foam: Q.spill, spindle: true }),
+          done: (res) => { make.blend = res.level; make.foam = res.spill; F.blend = res; goStep(3, 'Batido! 🌪️ Agora a cobertura: a calda e a cereja!'); } });
+      },
+      topo() {
+        if (!make.chant) { make.chant = true; drawMake(); } // o chantilly vem sempre
+        items(Object.keys(CALDAS).map((id) => `<button class="te-it ${make.calda === id ? 'on' : ''}" data-calda="${id}">${ico(caldaArt(id, 0, 0, 1.3), '-14 -14 28 30')}<small>Calda de ${CALDAS[id].name.toLowerCase()}</small></button>`).join('')
+          + `<button class="te-it ${make.cereja ? 'on' : ''}" data-f="cereja">${ico(cherryArt(-2, 6, 1.6), '-14 -22 30 34')}<small>Cereja</small></button>`);
+        on('[data-calda]', 'click', (b) => { make.calda = make.calda === b.dataset.calda ? null : b.dataset.calda; api.play('bubble'); fRender(); });
+        on('[data-f="cereja"]', 'click', () => { make.cereja = !make.cereja; api.play('pop'); fRender(); });
+        setNext('✅ Pronto!', true, festaDone);
+      },
+    },
+    // v5.30: 🍧 raspadinha. Girar a manivela para ralar o gelo (parar na faixa dourada; demais cai pra fora), as caldas em listras na ordem do pedido e o enfeite
+    rasp: {
+      gelo() {
+        items(`<div class="tf-pad tf-crank"><svg viewBox="-60 -60 120 120" aria-hidden="true"></svg><small>Gire a manivela! ❄️ Pare na faixa dourada.</small></div>${btn('reset', '↩️', 'Recomeçar')}`);
+        crankDraw();
+        stirAt = null;
+        const pad = el.querySelector('.tf-crank svg');
+        const need = Math.PI * 2 * 2.5; // duas voltas e meia enchem o copinho
+        const ang = (ev) => { const b = pad.getBoundingClientRect(); const x = ev.clientX - (b.left + b.width / 2); const y = ev.clientY - (b.top + b.height / 2); return Math.hypot(x, y) < b.width * 0.08 ? null : Math.atan2(y, x); };
+        pad.addEventListener('pointerdown', (ev) => { if (busy || phase !== 'step') return; if (ev.cancelable) ev.preventDefault(); stirAt = ang(ev); });
+        pad.addEventListener('pointermove', (ev) => {
+          if (stirAt === null || phase !== 'step') return;
+          const a = ang(ev);
+          if (a === null) return;
+          let d = a - stirAt;
+          if (d > Math.PI) d -= Math.PI * 2;
+          if (d < -Math.PI) d += Math.PI * 2;
+          stirAt = a;
+          const was = make.ice;
+          make.crank = (make.crank || 0) + d;
+          make.ice = Math.min(1.2, make.ice + Math.abs(d) / need);
+          crankDraw();
+          drawMake();
+          $('.ts-serve').disabled = make.ice < 0.3;
+          if (Math.floor(was * 10) !== Math.floor(make.ice * 10)) api.play('click');
+          if (was <= 1 && make.ice > 1) { api.play('puff'); say('Opa! Gelo demais, caiu pra fora! 😅'); }
+        });
+        on('[data-f="reset"]', 'click', () => { make.ice = 0; make.crank = 0; api.play('tap'); fRender(); });
+        setNext('Próximo ➡️', make.ice >= 0.3, () => {
+          stirAt = null;
+          F.gelo = { level: make.ice, inBand: Math.abs(make.ice - NOVA_BANDS.gelo) <= geloBand() / 2, spill: Math.max(0, make.ice - 1) };
+          make.spill = F.gelo.spill;
+          api.play(F.gelo.inBand ? 'coin' : 'tap');
+          goStep(1, 'Agora as caldas, na ordem do desenho! 🎨');
+        });
+      },
+      caldas() {
+        items(SYRUP_IDS.map((id) => { const k = make.syrups.indexOf(id); return `<button class="te-it ${k >= 0 ? 'on' : ''}" data-syr="${id}">${ico(syrupArt(id, 0, 0, 1.3), '-14 -14 28 30')}<small>${SYRUPS[id].name}</small>${k >= 0 ? `<em>${k + 1}</em>` : ''}</button>`; }).join('')
+          + btn('undo', '↩️', 'Tirar a última'));
+        on('[data-syr]', 'click', (b) => {
+          const id = b.dataset.syr;
+          if (make.syrups.includes(id)) { make.syrups = make.syrups.filter((x) => x !== id); api.play('tap'); fRender(); return; }
+          if (make.syrups.length >= 3) { api.play('nope'); say('No máximo 3 caldas! 😊'); return; }
+          make.syrups.push(id);
+          api.play('bubble');
+          fRender();
+        });
+        on('[data-f="undo"]', 'click', () => { if (!make.syrups.length) return; make.syrups.pop(); api.play('tap'); fRender(); });
+        setNext('Próximo ➡️', make.syrups.length > 0, () => goStep(2, 'E o enfeite! ✨'));
+      },
+      final() {
+        items(`<button class="te-it ${make.cond ? 'on' : ''}" data-f="cond">${ico(condArt(0, 0, 1.4), '-14 -18 28 34')}<small>Leite condensado</small></button>`
+          + `<button class="te-it ${make.confeito ? 'on' : ''}" data-f="conf">${ico(confArt(0, 0, 1.6), '-15 -15 30 30')}<small>Confeitos</small></button>`);
+        on('[data-f="cond"]', 'click', () => { make.cond = !make.cond; api.play('bubble'); fRender(); });
+        on('[data-f="conf"]', 'click', () => { make.confeito = !make.confeito; api.play('sparkle'); fRender(); });
+        setNext('✅ Pronto!', true, festaDone);
+      },
+    },
     // v5.24: a receita dela. Copo, a base (enchendo até a faixa dourada), a cor mágica e as coberturas
     minha: {
       copo() {
@@ -1022,6 +1244,151 @@ export function runTeaStand(api) {
       },
     },
   };
+  // ---------- v5.30: os jeitos novos de fazer ----------
+  // ☕ desenhar na espuma: a xícara vista de cima, no meio da cena (o pedido some enquanto ela desenha)
+  const TOPV = { x: 186, y: 150, k: 1.05 };
+  const DRAW_OK = 0.5; // cobrindo metade dos pontinhos já pode seguir (o capricho é cobrir quase tudo)
+  const dustIco = (id) => ico(c(0, 0, 12, FOAM, 'stroke="#D9C6AE" stroke-width="1.2"') + [[-5, -4], [3, -6], [6, 1], [-1, 1], [-6, 4], [2, 6], [-2, -8], [8, -4], [-8, -1]].map(([x, y]) => c(x, y, 1.4, DUSTS[id].col)).join(''), '-16 -16 32 32');
+  function drawTop() {
+    const g = $('.ts-cup');
+    g.setAttribute('transform', `translate(${TOPV.x} ${TOPV.y}) scale(${TOPV.k})`);
+    g.innerHTML = capuTopSVG(make, { guide: true, hit: D.hit });
+  }
+  function drawEnd() {
+    D.on = false;
+    D.drawing = false;
+    $('.ts-cup').setAttribute('transform', 'translate(160 262)');
+    $('.ts-order').removeAttribute('display');
+    drawMake();
+  }
+  const segDist = (px, py, a, b) => {
+    const vx = b[0] - a[0];
+    const vy = b[1] - a[1];
+    const L = vx * vx + vy * vy;
+    const t = L ? clamp(((px - a[0]) * vx + (py - a[1]) * vy) / L, 0, 1) : 0;
+    return Math.hypot(px - (a[0] + t * vx), py - (a[1] + t * vy));
+  };
+  function drawDown(ev) {
+    if (!D.on || busy || phase !== 'step' || !make.shape) return;
+    if (ev.cancelable) ev.preventDefault();
+    D.drawing = true;
+    make.trace.push([]);
+    drawAt(ev);
+  }
+  const drawMove = (ev) => { if (D.on && D.drawing && phase === 'step') drawAt(ev); };
+  function drawAt(ev) {
+    const svg = $('.ts-svg');
+    const m0 = svg && svg.getScreenCTM();
+    if (!m0) return;
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX;
+    pt.y = ev.clientY;
+    const q = pt.matrixTransform(m0.inverse());
+    const x = (q.x - TOPV.x) / TOPV.k;
+    const y = (q.y - TOPV.y) / TOPV.k;
+    const tr = make.trace;
+    let st = tr[tr.length - 1];
+    // fora da espuma: o lápis levanta
+    if (Math.hypot(x, y) > 50) { if (st && st.length) tr.push([]); return; }
+    if (!st) { st = []; tr.push(st); }
+    const last = st[st.length - 1];
+    if (last && Math.hypot(x - last[0], y - last[1]) < 2.2) return;
+    if (tr.reduce((n, s0) => n + s0.length, 0) > 900) return;
+    st.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+    const dots = shapeDots(make.shape);
+    const was = make.cover;
+    const from = last || [x, y];
+    dots.forEach(([dx, dy], i) => { if (!D.hit.has(i) && segDist(dx, dy, from, [x, y]) < 8.5) D.hit.add(i); });
+    make.cover = D.hit.size / dots.length;
+    drawTop();
+    const bar = el.querySelector('.tf-draw .tf-bar i');
+    if (bar) bar.style.width = `${Math.round(make.cover * 100)}%`;
+    $('.ts-serve').disabled = make.cover < DRAW_OK;
+    if (Math.floor(was * 4) !== Math.floor(make.cover * 4) && make.cover < 0.85) api.play('bubble');
+    if (was < 0.85 && make.cover >= 0.85) { api.play('sparkle'); say('Que desenho lindo! ✨ Toque em Próximo.'); }
+  }
+  // 🍋 espremer: cada toque aperta um pouco; parando, o limão volta (tem que tocar rápido)
+  function squeeze() {
+    if (busy || phase !== 'step' || !order || order.kind !== 'limo' || fi !== 0) return;
+    if (make.lemons >= 4) { if (!sqWarn) { sqWarn = true; say('Já tem limão demais! 🍋😄'); } api.play('nope'); return; }
+    sqLast = performance.now();
+    make.sq += 0.16 / (1 + 0.06 * qi);
+    if (make.sq >= 1) {
+      make.sq = 0;
+      make.lemons += 1;
+      api.play('bubble');
+      say(`${make.lemons} ${make.lemons === 1 ? 'limão espremido' : 'limões espremidos'}! 🍋`);
+      fRender();
+      return;
+    }
+    api.play('tap');
+    sqDraw();
+  }
+  function sqDraw() {
+    drawMake({ juicer: true, drip: performance.now() - sqLast < 220 });
+    const bar = el.querySelector('.tf-sqbar i');
+    if (bar) bar.style.width = `${Math.round(make.sq * 100)}%`;
+  }
+  function sqDecay() {
+    if (phase !== 'step' || !order || order.kind !== 'limo' || fi !== 0) { clearInterval(sqT); return; }
+    const now = performance.now();
+    if (make.sq > 0 && now - sqLast > 260) { make.sq = Math.max(0, make.sq - 0.012); sqDraw(); } else if (now - sqLast < 400) sqDraw();
+  }
+  // 🍦 a colher de sorvete: arrastando dentro do pote a bola cresce; o círculo dourado é o tamanho certo
+  const SC_LO = 0.72;
+  const SC_HI = 1.12;
+  const scoopK = (sz) => 0.6 + 1.9 * sz; // o tamanho da bola na colher (a bola tem raio 8)
+  function scoopDraw() {
+    const pad = el.querySelector('.tf-scoop svg');
+    if (!pad) return;
+    const rLo = 8 * scoopK(SC_LO);
+    const rHi = 8 * scoopK(SC_HI);
+    pad.innerHTML = FLAVOR_IDS.map((f, i) => {
+      const x = 45 + i * 90;
+      const Q = FLAVORS[f];
+      const n = make.balls.filter((b) => b.f === f).length;
+      const cur = K && K.t === i;
+      const inB = cur && K.size >= SC_LO && K.size <= SC_HI;
+      let s0 = e(x, 92, 40, 26, '#FFFFFF', 'stroke="#D9CCBE" stroke-width="2"') + e(x, 93, 34, 20, Q.col, `stroke="${Q.dark}" stroke-width="1.2"`)
+        + e(x - 11, 88, 9, 4, '#FFFFFF', 'opacity=".35"') + line(`M${x - 18} 99 q9 -6 18 0 q9 6 18 0`, Q.dark, 1.4, 'opacity=".5"')
+        + `<text x="${x}" y="122" font-size="10.5" font-weight="800" text-anchor="middle" fill="#7A5A50">${Q.name}</text>`
+        + c(x, 36, ((rLo + rHi) / 2).toFixed(1), 'none', `stroke="${inB ? '#7FC8A9' : '#FFD23F'}" stroke-width="${(rHi - rLo).toFixed(1)}" opacity="${cur ? 0.6 : 0.35}"`);
+      if (cur && K.size > 0.02) s0 += ballArt(f, x, 34, scoopK(K.size));
+      if (n) s0 += c(x + 33, 70, 10, '#E5414F', 'stroke="#FFFFFF" stroke-width="2"') + `<text x="${x + 33}" y="74.5" font-size="12" font-weight="900" text-anchor="middle" fill="#FFFFFF">${n}</text>`;
+      return s0;
+    }).join('');
+  }
+  function scoopUp() {
+    const k = K;
+    K = null;
+    if (!k || phase !== 'step' || !order || order.kind !== 'shake') return;
+    if (k.size < 0.35) { api.play('nope'); say('Bem pequenininha... 🤏 Arraste mais o dedo dentro do pote!'); scoopDraw(); return; }
+    const ok = k.size >= SC_LO && k.size <= SC_HI;
+    make.balls.push({ f: k.f, size: Math.round(Math.min(1.4, k.size) * 100) / 100, ok });
+    api.play(ok ? 'sparkle' : 'bubble');
+    const n = make.balls.filter((b) => b.f === k.f).length;
+    say(`${ok ? 'Bola perfeita! 🍦' : k.size > SC_HI ? 'Que bolona! 😄' : 'Bolinha pequena! 😊'} ${n} ${n === 1 ? 'bola' : 'bolas'} de ${FLAVORS[k.f].name.toLowerCase()}.`);
+    fRender();
+  }
+  // 🍧 a manivela do gelo: o anel azul enche; a faixa dourada é o ponto certo e a vermelha é gelo demais
+  const geloBand = () => Math.max(0.12, 0.22 - 0.03 * qi);
+  function crankDraw() {
+    const pad = el.querySelector('.tf-crank svg');
+    if (!pad) return;
+    const b = geloBand();
+    const lo = NOVA_BANDS.gelo - b / 2;
+    const iv = Math.min(1.2, make.ice);
+    const inB = Math.abs(iv - NOVA_BANDS.gelo) <= b / 2;
+    const a = ((make.crank || 0) * 180) / Math.PI;
+    const sa = ((-90 + (NOVA_BANDS.gelo / 1.2) * 360) * Math.PI) / 180;
+    pad.innerHTML = c(0, 0, 52, '#EEF8FF', 'stroke="#BFDDEE" stroke-width="3"')
+      + `<g transform="rotate(-90)">${c(0, 0, 52, 'none', 'stroke="#FF8A80" stroke-width="7" pathLength="120" stroke-dasharray="20 120" stroke-dashoffset="-100" opacity=".8"')}`
+      + c(0, 0, 52, 'none', `stroke="#FFD23F" stroke-width="9" pathLength="120" stroke-dasharray="${(b * 100).toFixed(1)} 120" stroke-dashoffset="${(-lo * 100).toFixed(1)}" opacity=".9"`)
+      + c(0, 0, 43, 'none', `stroke="${inB ? '#7FC8A9' : '#8CC7E6'}" stroke-width="7" stroke-linecap="round" pathLength="120" stroke-dasharray="${(iv * 100).toFixed(1)} 120"`) + '</g>'
+      + `<text x="${(Math.cos(sa) * 52).toFixed(1)}" y="${(Math.sin(sa) * 52 + 4).toFixed(1)}" font-size="11" text-anchor="middle">⭐</text>`
+      + `<g transform="rotate(${a.toFixed(0)})">${line('M0 0 L0 -28', '#9AA3AE', 6)}${c(0, -28, 8, '#E5414F', 'stroke="#FFFFFF" stroke-width="2.5"')}</g>`
+      + c(0, 0, 9, '#C9CED6', 'stroke="#9AA3AE" stroke-width="2"');
+  }
   // os botões da receita (usados no passo a passo e na hora de inventar)
   const baseButtons = (sel, key = 'mbase') => ['leite', 'choco', ...teaIds()].map((b) => `<button class="te-it ${sel === b ? 'on' : ''}" data-${key}="${b}"><span class="gw-emo">${baseIcon(b)}</span><small>${baseName(b)}</small></button>`).join('');
   const magicButtons = (sel) => `<button class="te-it ${sel === null ? 'on' : ''}" data-mag=""><span class="gw-emo">🚫</span><small>Sem cor</small></button>`
@@ -1105,13 +1472,18 @@ export function runTeaStand(api) {
     stopShake();
     clearInterval(chantT);
     const hits = order.kind === 'minha' ? minhaHits(order, make) : festaHits(order, make);
-    const spill = [F.milk, F.tea, F.base, ...(F.layers || [])].reduce((s0, x) => s0 + ((x && x.spill) || 0), 0);
+    const spill = [F.milk, F.tea, F.base, F.cafe, F.agua, F.gelo, ...(F.layers || [])].reduce((s0, x) => s0 + ((x && x.spill) || 0), 0);
     const foam = (F.blend && F.blend.spill) || 0; // vitamina: bateu demais
     let capricho;
     if (order.kind === 'choco') capricho = !!(F.milk && F.milk.inBand && spill < 0.02 && make.mix >= 1);
     else if (order.kind === 'bolha') capricho = !!(F.tea && F.milk && F.tea.inBand && F.milk.inBand && spill < 0.02 && make.shake >= 1);
     else if (order.kind === 'arco') capricho = !!(F.layers && F.layers.length === 3 && F.layers.every((x) => x.inBand && (x.mix || 0) < 0.25) && spill < 0.02);
     else if (order.kind === 'minha') capricho = !!(F.base && F.base.inBand && spill < 0.02);
+    // v5.30: as bebidas novas
+    else if (order.kind === 'capu') capricho = !!(F.cafe && F.milk && F.cafe.inBand && F.milk.inBand && spill < 0.02 && make.cover >= 0.85);
+    else if (order.kind === 'limo') capricho = !!(F.agua && F.agua.inBand && spill < 0.02);
+    else if (order.kind === 'shake') capricho = !!(F.milk && F.blend && F.milk.inBand && F.blend.inBand && spill + foam < 0.02 && make.balls.length && make.balls.every((b) => b.ok));
+    else if (order.kind === 'rasp') capricho = !!(F.gelo && F.gelo.inBand && spill < 0.02);
     else capricho = !!(F.milk && F.blend && F.milk.inBand && F.blend.inBand && spill + foam < 0.02);
     const bonus = { hits, pour: capricho, spilled: spill >= 0.02, foamy: foam >= 0.02 };
     drawMake();
@@ -1128,6 +1500,7 @@ export function runTeaStand(api) {
     if (make.kind === 'arco') return make.layers.length ? make.layers[make.layers.length - 1].col : MILK;
     if (make.kind === 'vita') return vitaCol(make.fruits);
     if (make.kind === 'minha') return make.base ? minhaCol(make) : MILK;
+    if (NOVAS.includes(make.kind)) return novaLiq(make);
     return TEAS[make.tea].col;
   };
   const screenAngle = () => {
@@ -1235,6 +1608,10 @@ export function runTeaStand(api) {
     stopMotion();
     stopShake();
     clearInterval(chantT);
+    clearInterval(sqT);
+    D.on = false;
+    D.drawing = false;
+    K = null;
     memoOff();
     stirAt = null;
     phase = 'make';
@@ -1275,10 +1652,12 @@ export function runTeaStand(api) {
     // mostra o pedido de novo, para ela comparar
     if (!bonus.carried) drawBubble();
     const rname = order.kind === 'minha' ? recipeName(order.name, api.nome()) : '';
-    const yum = order.kind === 'minha' ? [`Hmm! ${recipeArt(order.name).toUpperCase()} ${rname} é a minha bebida favorita agora! 💖`, 'Que receita mais criativa! Quero de novo amanhã! ✨'] : (isFesta() && G.yumF) || G.yum;
+    const yum = order.kind === 'minha' ? [`Hmm! ${recipeArt(order.name).toUpperCase()} ${rname} é a minha bebida favorita agora! 💖`, 'Que receita mais criativa! Quero de novo amanhã! ✨']
+      : NOVAS.includes(order.kind) ? (G.yumK && G.yumK[order.kind]) || NOVA_YUM[order.kind] : (isFesta() && G.yumF) || G.yum;
     let line1 = hits === 3 ? pickOne(yum) : hits === 2 ? 'Hmm, ficou bem parecido com o que eu pedi! 😄' : 'Hmm, não era bem esse... mas ficou gostoso! 😄';
     if (G.bah && order.kind !== 'minha') line1 = visit && visit.good ? pickOne(G.good) : pickOne(G.bah); // v5.25: o Resmungo nunca fica satisfeito (até o dia 24)
-    const capr = { choco: 'Mexido no capricho! ✨', bolha: 'Chacoalhado no capricho! ✨', arco: 'Camadas certinhas, sem misturar! 🌈', vita: 'Batida no ponto! ✨' }[order.kind] || 'Na medida certinha! ✨';
+    const capr = { choco: 'Mexido no capricho! ✨', bolha: 'Chacoalhado no capricho! ✨', arco: 'Camadas certinhas, sem misturar! 🌈', vita: 'Batida no ponto! ✨',
+      capu: 'Que desenho caprichado! ✏️✨', limo: 'Na medida certinha! 🍋', shake: 'Bolas perfeitas e batido no ponto! 🍦', rasp: 'Montanha de gelo perfeita! 🍧' }[order.kind] || 'Na medida certinha! ✨';
     const notes = [bonus.pour ? capr : bonus.spilled ? 'Derramou um pouquinho, mas tudo bem!' : bonus.foamy ? 'Espumou um pouquinho, mas tudo bem! 🫧' : '',
       bonus.carried ? (bonus.carry ? 'Que entrega caprichada! 🛎️' : 'Pingou um pouquinho no caminho, mas chegou! 😄') : '',
       memoStar ? 'E você lembrou de tudo de cabeça! 🧠' : '',
@@ -1330,6 +1709,7 @@ export function runTeaStand(api) {
     window.removeEventListener('pointercancel', holdUp);
     window.removeEventListener('pointermove', shakeMove);
     window.removeEventListener('pointermove', tiltMove);
+    window.removeEventListener('pointermove', drawMove);
     window.removeEventListener('keydown', keyDown);
     window.removeEventListener('keyup', keyUp);
     api.play('tap');
@@ -1377,6 +1757,7 @@ export function runTeaStand(api) {
     if (it.tab === 'deco') return decoIcon(it.id, api.nome());
     if (it.kind === 'tea') return `<span class="gw-emo">${TEAS[it.id].icon}</span>`;
     if (it.kind === 'extra') return sv(EXTRAS[it.id].art(0, 0, 1.1));
+    if (it.kind === 'drink') return novaIcon(it.id);
     return cupIcon(it.id);
   };
   // um ingrediente na bancada, para ela ver como fica
@@ -1409,7 +1790,7 @@ export function runTeaStand(api) {
       saveB();
       api.play('coin');
       setTimeout(() => api.play('sparkle'), 250);
-      shopSay(it.slot ? `Comprou: ${it.name}! 🎉 Olha como ficou a barraca!` : `Comprou: ${it.name}! 🎉 Agora a família pode pedir!`);
+      shopSay(it.slot ? `Comprou: ${it.name}! 🎉 Olha como ficou a barraca!` : it.kind === 'drink' ? `Comprou a receita: ${it.name}! 🎉 Agora ela aparece no 🎉 Cardápio de festa!` : `Comprou: ${it.name}! 🎉 Agora a família pode pedir!`);
       $('.ts-fx').innerHTML = `<text class="ts-pop" x="150" y="150" font-size="30" text-anchor="middle">🎉</text>`;
     } else if (it.slot) {
       if (B.deco[it.slot] === id) delete B.deco[it.slot];
@@ -1421,7 +1802,7 @@ export function runTeaStand(api) {
       api.play('tap');
       shopSay(`Você já tem: ${it.name}! 😊`);
     }
-    $('.ts-cup').innerHTML = it.tab === 'ing' ? `<g transform="scale(1.35)">${cupSVG(preview(it))}</g>` : '';
+    $('.ts-cup').innerHTML = it.tab === 'ing' ? `<g transform="scale(1.35)">${cupSVG(preview(it))}</g>` : it.kind === 'drink' ? `<g transform="scale(${scaleOf(it.id)})">${novaSVG(novaSample(it.id), { big: false })}</g>` : '';
     renderDeco();
     renderShop();
   }
@@ -1541,6 +1922,8 @@ export function runTeaStand(api) {
     if (phase === 'pour') holdOn(ev);
     else if (phase === 'carry') ptrAt(ev);
     else if (S) shakeDown(ev);
+    else if (D.on) drawDown(ev);
+    else if (phase === 'step' && order && order.kind === 'limo' && fi === 0) { if (ev.cancelable) ev.preventDefault(); squeeze(); }
   });
   $('.ts-svg').addEventListener('pointermove', (ev) => { if (phase === 'carry' && C && C.ptr !== null) ptrAt(ev); });
   // as mãozinhas: segurar o lado que está caindo
@@ -1554,12 +1937,15 @@ export function runTeaStand(api) {
     if (S) S.drag = null;
     stirAt = null;
     clearInterval(chantT);
+    D.drawing = false;
+    if (K && K.drag) scoopUp();
     el.querySelectorAll('[data-lift].on').forEach((b) => b.classList.remove('on'));
   };
   window.addEventListener('pointerup', holdUp);
   window.addEventListener('pointercancel', holdUp);
   window.addEventListener('pointermove', shakeMove);
   window.addEventListener('pointermove', tiltMove);
+  window.addEventListener('pointermove', drawMove);
   window.addEventListener('keydown', keyDown);
   window.addEventListener('keyup', keyUp);
   $('[data-x="bye"]').addEventListener('click', close);

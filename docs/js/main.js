@@ -49,7 +49,7 @@ import { resmungoSVG } from './resmungo-art.js';
 import { OSS_AT, VILA_MORE_HIDEOUTS, OF_TOYS } from './vila-rooms.js';
 
 // versão mostrada no canto da tela inicial (aumente a cada publicação)
-export const APP_VERSION = '5.29';
+export const APP_VERSION = '5.30';
 
 const $ = (s) => document.querySelector(s);
 const state = loadState();
@@ -635,7 +635,7 @@ function markNew(key) {
   save();
 }
 const NEW_BUBBLE = ['acro', 'singmenu', 'facemenu', 'snake', 'decor'];
-const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'lojinha', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball', 'ctx:boneco': 'boneco', 'ctx:pinheiro': 'pinheiro' };
+const CTX_NEW = { 'ctx:jantar': 'jantar', 'ctx:piano': 'piano', 'ctx:arvore': 'arvore', 'ctx:presente': 'presente', 'ctx:cha': 'bebidas', 'ctx:cadeira': 'sonecaJack', 'ctx:microfone': 'radio', 'ctx:pinball': 'pinball', 'ctx:boneco': 'boneco', 'ctx:pinheiro': 'pinheiro' };
 // v5.22: depois que a Vila abre, o NOVO da máquina do sótão é da mesa nova
 const newKeyOf = (id) => (NEW_BUBBLE.includes(id) ? id : id === 'ctx:pinball' && roomOpen(7) ? 'pinVila' : CTX_NEW[id] || null);
 const nvTag = (on) => (on ? '<em class="nv">NOVO</em>' : '');

@@ -1242,3 +1242,22 @@ details.news-parents { padding: 6px 12px; }
   .ts-mini { padding: 6px 12px; font-size: 14px; }
   .trip.teastand .ts-menu .ta-icon, .trip.teastand .ts-end .ta-icon { display: none; }
 }
+
+/* ---------- barraca de chá: mais bebidas de festa (v5.30) ---------- */
+.tf-draw { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 18px; background: #FFF6EC; box-shadow: inset 0 0 0 3px #F3C9A8; }
+.tf-draw > svg { flex: 0 0 auto; width: 52px; height: 52px; }
+.tf-draw > div { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tf-draw small { font-size: 13px; font-weight: 700; color: #7A5A50; }
+.ts-items .te-it.tf-squeeze { width: 150px; padding: 8px 6px 10px; background: #FFFBE6; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ts-items .te-it.tf-squeeze svg { width: 88px; height: 56px; background: none; }
+.ts-items .te-it.tf-squeeze small { font-size: 14px; font-weight: 800; }
+.ts-items .te-it.tf-squeeze:active { transform: scale(.96); }
+.tf-sqbar { display: block; width: 100%; height: 10px; margin-top: 4px; border-radius: 5px; background: #fff; box-shadow: inset 0 0 0 2px #EFE2A8; overflow: hidden; }
+.tf-sqbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #F4D24A, #F27FA0); border-radius: 5px; }
+.tf-scoop { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tf-scoop svg { width: min(270px, 100%); height: auto; aspect-ratio: 270 / 124; background: #FFF6EC; border-radius: 16px; touch-action: none; cursor: grab; }
+.tf-scoop small { font-size: 13px; font-weight: 700; color: #7A5A50; text-align: center; }
+@media (max-height: 430px) {
+  .tf-scoop svg { width: min(240px, 100%); }
+  .ts-items .te-it.tf-squeeze svg { width: 72px; height: 46px; }
+}

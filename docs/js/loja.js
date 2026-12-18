@@ -12,7 +12,7 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&
 const FONT = 'font-family="Fredoka, Arial Rounded MT Bold, sans-serif"';
 
 // ---------- catálogo ----------
-// tab: 'deco' (enfeites) ou 'ing' (ingredientes). slot: o lugar do enfeite (só um de cada no mesmo lugar). kind: tea | extra | cup
+// tab: 'deco' (enfeites), 'ing' (ingredientes) ou 'drink' (v5.30: receitas de festa, de bebidas.js). slot: o lugar do enfeite (só um de cada no mesmo lugar). kind: tea | extra | cup | drink
 export const SHOP = [
   { id: 'toldoRosa', tab: 'deco', slot: 'toldo', name: 'Toldo rosa', price: 10 },
   { id: 'toldoAzul', tab: 'deco', slot: 'toldo', name: 'Toldo azul', price: 12 },
@@ -35,6 +35,11 @@ export const SHOP = [
   { id: 'marsh', tab: 'ing', kind: 'extra', name: 'Marsh\u00ADmallow', price: 12 },
   { id: 'rena', tab: 'ing', kind: 'cup', name: 'Caneca de rena', price: 20 },
   { id: 'estrela', tab: 'ing', kind: 'cup', name: 'Copo de estrela', price: 20 },
+  // v5.30: as receitas novas do cardápio de festa (só aparecem nos pedidos depois de compradas)
+  { id: 'capu', tab: 'drink', kind: 'drink', name: 'Cappuccino com desenho', price: 35 },
+  { id: 'limo', tab: 'drink', kind: 'drink', name: 'Limonada', price: 30 },
+  { id: 'shake', tab: 'drink', kind: 'drink', name: 'Milkshake da Rochinha', price: 40 },
+  { id: 'rasp', tab: 'drink', kind: 'drink', name: 'Raspadinha', price: 35 },
 ];
 export const SHOP_BY = Object.fromEntries(SHOP.map((it) => [it.id, it]));
 // quanto cada bebida paga: a base, mais uma se ficou no capricho e mais uma se lembrou do pedido de cabeça

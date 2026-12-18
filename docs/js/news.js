@@ -13,6 +13,20 @@
 
 export const CHANGES = [
   {
+    v: '5.30',
+    items: [
+      { id: 'bebidas', icon: '🍹', title: 'Quatro bebidas novas', top: 2, short: 'Cappuccino, limonada, milkshake e raspadinha na lojinha da barraca! 🍹',
+        text: 'Tem receita nova na lojinha da barraca, na aba 🍹 Receitas! ☕ No cappuccino você desenha na espuma com o dedo (coração, estrela, patinha, abóbora ou árvore). 🍋 Na limonada, toque bem rápido para espremer os limões. 🍦 No milkshake, arraste o dedo no pote para fazer cada bola de sorvete do tamanho certinho. 🍧 E na raspadinha, gire a manivela para ralar o gelo e faça as listras de calda na ordem do pedido! Depois de comprar, a família começa a pedir no 🎉 Cardápio de festa.',
+        go: 'barraca', goLabel: '🍹 Abrir a barraca' },
+      { id: 'favoritas', icon: '💛', title: 'Cada um com a sua favorita', short: 'A Lúcia, o Márcio, a Jéssica e o Ossinho têm bebida favorita nova! 💛',
+        text: 'A Lúcia adora cappuccino com desenho, o Márcio quer a limonada bem azedinha, a Jéssica pede milkshake de morango e o Ossinho só quer raspadinha laranja e roxa, as cores da Vila! 🎃 A vovó, o vovô, o tio Lucas e a tia Mari também pedem uma das novas de vez em quando.' },
+    ],
+    parents: [
+      '🍹 <b>4 bebidas novas no Cardápio de festa</b>, compradas na lojinha da barraca (aba 🍹 Receitas): limonada por 30 moedinhas, cappuccino e raspadinha por 35 e milkshake por 40. Elas só aparecem nos pedidos depois de compradas. Cada uma tem um gesto novo: no cappuccino, café e espuma até as faixas douradas e um desenho na espuma, passando o dedo nos pontinhos; na limonada, espremer tocando rápido (se parar, o limão volta), açúcar, água e gelo; no milkshake, fazer as bolas de sorvete arrastando o dedo no pote até o tamanho do círculo dourado, leite e bater; na raspadinha, girar a manivela do gelo e parar na faixa dourada (gelo demais cai pra fora) e as caldas em listras, na ordem do pedido.',
+      '💛 A Lúcia costuma pedir o cappuccino, o Márcio a limonada, a Jéssica o milkshake e o Ossinho a raspadinha. A vó, o vô, o tio Lucas e a tia Mari pedem uma das novas mais ou menos 1 vez em cada 4. Os gatos continuam pedindo só chá e o Papai Noel, chocolate quente. Não tem medalha nova (89 no total).',
+    ],
+  },
+  {
     // v5.29: sem cartinha para a criança (as travessuras novas são surpresa e as estrelinhas chegam numa cartinha da Charllotte
     // depois da foto do dia). Versão sem itens não abre a cartinha de novidades: só aparece no "Para os pais" do botão Novidades.
     v: '5.29',
